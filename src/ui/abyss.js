@@ -3,18 +3,21 @@ import { Word } from './word.js';
 import { Stone, smooth } from './stone.js';
 import { COLD, Sheet, level, hash, dimmer } from './press.js';
 import { Sign } from './glyph.js';
+import { plate } from './closer.js';
+import { swaps } from './swap.js';
 
 // The black page. The hands that hold it, the hole in it, and one question. The dust falls into it and does not come out, and by places it falls round a sign.
 // Far behind it, very small, there is a stone. Whoever is seen by it keeps the sign.
-//   await page(ui, { sign })                      true: he looks. sign: what is written there (src/data/spells.js)
-//   await pageResult(ui, key, { sign, known, how })
-//                                                 key: won, lost, spent, refused. known: the ids of the three he holds already, when there is no room left in him. how: true while his thumb does not know how to call it
-//                                                 gives back which of them he lets go of, 0..2, or false when he leaves this one. null: there was nothing to choose
+//   await page(ui, { sign, read })                true: he looks. sign: what is written there (src/data/spells.js). read: he has seen it already, nothing is asked
+//   await pageResult(ui, key, { sign, read, held })
+//                                                 key: won, lost, spent, refused. held: the spells one of which has to go for this one, or null when there is room
+//                                                 Once the sign is written, two plates: he takes it, or he leaves it on the page. If one has to go he says which (swap.js), and can still change his mind
+//                                                 gives back true: he takes it. 0..2: he takes it in the place of that one of held. false: he leaves it. null: the page has gone before he could say
 
 // The sheet of parchment inside the framed plate, in fractions of the plate.
 const HOLE = { x: 0.5, y: 0.5, w: 0.44, h: 0.53 };
 
-export async function page(ui, { sign = null } = {}) {
+export async function page(ui, { sign = null, read = false } = {}) {
   const { clock, texts } = ui, V = texts.VOID, el = ui.open('abyss'), tight = ui.vh < 700, dim = dimmer(ui, el, 0.5), me = (ui.abyss = { el });
   dim(0); clock.run(0.3, dim, { by: ui.ease.out });
   const p = new Plate(ui.base + 'ui/', 'page'), eye = new Stone(ui.base + 'ui/'); await Promise.all([ui.letters, p.load(), eye.load().catch(() => {})]);
@@ -48,6 +51,7 @@ export async function page(ui, { sign = null } = {}) {
   let acc = 0; me.stop = clock.add((dt) => { if (!el.isConnected) return false; me.t += dt; for (const m of motes) { m.a += dt * (0.25 + 0.5 / (m.r + 0.12)) * m.v * 0.5; m.r -= dt * (0.05 + 0.06 / (m.r + 0.15)) * m.v; if (m.r < 0.05) { m.r = 1; m.a = Math.random() * 6.28; } } if ((acc += dt) < (me.look > 0 ? 0 : 1 / 31)) return; acc = 0; p.draw(); });
   clock.run(0.7, (k) => p.set(k, 0.95), { delay: 0.1 });
 
+  if (read) { Object.assign(me, { p, say, vw, said: true }); me.wait = clock.run(2.5, () => {}); me.wait.then(() => { if (!me.told) ui.close(el); }); return true; }
   const ask = new Word(V.ask, { face: 'small', size: 30, width: vw - 44, seed: 9 }); ask.el.style.display = 'block'; ask.sheet.canvas.style.margin = '0 auto'; say.append(ask.el); clock.run(0.7, (k) => ask.set(k), { delay: 0.35 });
   Object.assign(me, { p, say, ask, vw });
 
@@ -61,10 +65,11 @@ export async function page(ui, { sign = null } = {}) {
   return said;
 }
 
-export async function pageResult(ui, key, { sign = null, known = null, how = false } = {}) {
+export async function pageResult(ui, key, { sign = null, held = null, read = false } = {}) {
   const { clock, texts } = ui, V = texts.VOID, me = ui.abyss, text = V[key]; if (!text) return;
   if (!me || !me.say || !me.el.isConnected) { ui.whisper(text, { dur: 2.6 }); await clock.wait(1.2); return null; } // the page is already gone: only the words
-  me.told = true; me.wait?.stop(); const { el, p, say, vw } = me; say.textContent = '';
+  me.told = true; me.wait?.stop(); const { el, p, say, vw } = me; say.textContent = ''; const last = async (w) => { el.style.pointerEvents = 'none'; await clock.run(0.35, (k) => { p.set(1 - k); w?.set(1 - k); say.style.opacity = 1 - k; }); ui.close(el); };
+  if (read) { await clock.wait(0.5); const his = sign && el.isConnected ? await taught(ui, me, null, sign, held) : null; await last(); return his; }
   const w = new Word(text, { face: 'small', size: 30, width: vw - 44, seed: 11 }); w.el.style.display = 'block'; w.sheet.canvas.style.margin = '0 auto'; say.append(w.el);
   let skip; const out = new Promise((r) => { skip = r; }); ui.tap(el, () => skip(), { sound: null, after: 0.7 });
   clock.run(0.6, (k) => w.set(k), { delay: key === 'won' ? 1.55 : 0.2 });
@@ -78,34 +83,26 @@ export async function pageResult(ui, key, { sign = null, known = null, how = fal
   if (key === 'refused') clock.run(0.4, (k) => p.set(1, 0.95 - k * 0.55));
   if (key === 'spent') clock.run(0.5, (k) => { me.calm = 1 - k; });
   await Promise.race([clock.wait(key === 'won' ? 2.95 : 2.3), out]);
-  const his = key === 'won' && sign && el.isConnected ? await taught(ui, me, w, sign, known, how) : null;
-  el.style.pointerEvents = 'none';
-  await clock.run(0.35, (k) => { p.set(1 - k); w.set(1 - k); say.style.opacity = 1 - k; }); ui.close(el); return his;
+  const his = key === 'won' && sign && el.isConnected ? await taught(ui, me, w, sign, held) : null;
+  await last(w); return his;
 }
 
-// It has seen him. What it was looking through writes itself in the hole, and this is all there is to know about it: a name, and what it does.
-async function taught(ui, me, said, id, known, how) {
-  const { clock, texts } = ui, { el, p, say, vw } = me, t = texts.SPELLS[id], tight = ui.vh < 700, WRITES = 1.5; if (!t) return null;
-  me.sign ||= new Sign(id, p.w * 0.22); clock.run(0.25, (k) => { me.look = Math.min(me.look, 1 - k); said.set(1 - k); }); await clock.wait(0.3); if (!el.isConnected) return null; say.textContent = '';
-  const name = new Word(t.name, { face: 'big', size: tight ? 34 : 43, width: vw - 40, seed: t.name.length, worn: 0.35 }), does = new Word(t.effect, { face: 'small', size: tight ? 25 : 28, width: Math.min(vw - 52, 380), seed: 5 }); const thumb = how && new Word(texts.HINTS.cast, { face: 'small', size: tight ? 23 : 25, width: Math.min(vw - 52, 340), seed: 8, tone: 165 }), all = [name, does, thumb].filter(Boolean);
-  for (const w of all) { w.el.style.display = 'block'; w.sheet.canvas.style.margin = '0 auto'; say.append(w.el); } does.el.style.marginTop = tight ? '4px' : '10px'; if (thumb) thumb.el.style.marginTop = tight ? '10px' : '30px'; say.setAttribute('role', 'status'); say.setAttribute('aria-label', `${t.name}. ${t.effect}`);
+// It has seen him. What it was looking through writes itself in the hole, and this is all there is to know about it: a name, and what it does. Then it is for him to say whether he wants it.
+async function taught(ui, me, said, id, held) {
+  const { clock, texts } = ui, { el, p, say, vw } = me, t = texts.SPELLS[id], T = texts.UI, tight = ui.vh < 700, WRITES = said ? 1.5 : 0.7; if (!t) return null;
+  me.sign ||= new Sign(id, p.w * 0.22); clock.run(0.25, (k) => { me.look = Math.min(me.look, 1 - k); me.calm = Math.min(me.calm, 1 - k); said?.set(1 - k); }); await clock.wait(0.3); if (!el.isConnected) return null; say.textContent = '';
+  const name = new Word(t.name, { face: 'big', size: tight ? 34 : 43, width: vw - 40, seed: t.name.length, worn: 0.35 }), does = new Word(t.effect, { face: 'small', size: tight ? 25 : 28, width: Math.min(vw - 52, 380), seed: 5 });
+  for (const w of [name, does]) { w.el.style.display = 'block'; w.sheet.canvas.style.margin = '0 auto'; say.append(w.el); } does.el.style.marginTop = tight ? '4px' : '10px'; say.setAttribute('role', 'status'); say.setAttribute('aria-label', `${t.name}. ${t.effect}`);
   for (const s of me.sign.strokes) ui.audio?.stuff?.('nail', { dur: Math.max(0.07, (s.end - s.at) * WRITES), delay: s.at * WRITES, gain: 0.34, rate: 0.9 + 0.2 * hash(Math.round(s.at * 97), 3, 1) }); ui.buzz(me.sign.strokes.flatMap((s, i, l) => [9, Math.max(0, Math.round(((l[i + 1]?.at ?? s.at) - s.at) * WRITES * 1000) - 9)]));
-  clock.run(WRITES, (k) => { me.known = k; }); clock.run(0.55, (k) => name.set(k), { delay: WRITES * 0.62 }); clock.run(0.7, (k) => does.set(k), { delay: WRITES * 0.62 + 0.4 }); if (thumb) clock.run(0.7, (k) => thumb.set(k), { delay: WRITES * 0.62 + 1.2 });
-  await clock.wait(WRITES * 0.62 + 1); if (!el.isConnected) return null; await new Promise((r) => { ui.tap(el, () => r(), { sound: null }); clock.wait(9).then(r); }); if (!known?.length || !el.isConnected) return null;
-  return lets(ui, me, all, known);
-}
+  clock.run(WRITES, (k) => { me.known = k; }); clock.run(0.55, (k) => name.set(k), { delay: WRITES * 0.62 }); clock.run(0.7, (k) => does.set(k), { delay: WRITES * 0.62 + 0.4 });
+  await clock.wait(WRITES * 0.62 + 0.8); if (!el.isConnected) return null;
 
-// There is no room left in him for another one. The three he has, and he says which of them he can do without.
-async function lets(ui, me, gone, known) {
-  const { clock, texts } = ui, { el, say, vw } = me, V = texts.VOID, tight = ui.vh < 700, n = known.length, wide = Math.min(132, (vw - 24) / n); await clock.run(0.25, (k) => { for (const w of gone) w.set(1 - k); }); if (!el.isConnected) return false; say.textContent = '';
-  const ask = new Word(V.full, { face: 'small', size: tight ? 25 : 28, width: vw - 44, seed: 9 }), row = document.createElement('div'); ask.el.style.display = 'block'; ask.sheet.canvas.style.margin = '0 auto'; row.style.cssText = `display:flex;justify-content:center;margin-top:${tight ? 4 : 12}px`; say.append(ask.el, row);
-  let answer; const done = new Promise((r) => { answer = r; }); el.onclose = () => answer(false);
-  const all = known.map((id, i) => {
-    const b = document.createElement('button'), r = tight ? 23 : 31, sheet = new Sheet(r * 2 + 7, r * 2 + 7), s = new Sign(id, r), w = new Word(texts.SPELLS[id].name, { face: 'small', size: 22, width: wide - 4, seed: i + 3 }); b.type = 'button'; b.setAttribute('aria-label', texts.SPELLS[id].name); b.style.cssText = `width:${wide}px;padding:4px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px`; b.append(sheet.canvas, w.el); row.append(b);
-    const o = { b, w, set: (k, gain = 1) => { sheet.clear(); s.draw(sheet.px, sheet.w, sheet.h, (sheet.w - 1) / 2, (sheet.h - 1) / 2, { k, tone: 1.05 * gain }); sheet.put(); w.set(k, gain); } }; b.onlit = (on) => o.set(1, on ? 1.35 : 1); ui.tap(b, () => answer(i), { sound: 'ui_confirm', after: 0.5 }); return o;
-  });
-  const foot = document.createElement('div'), leave = ui.choice(V.leave, () => answer(false), { face: 'small', size: 30, seed: 4, after: 0.5 }); foot.className = 'mid'; foot.style.cssText = `bottom:calc(${tight ? 1 : 3}% + var(--b))`; foot.append(leave); el.append(foot); el.keys = { no: () => answer(false) };
-  clock.run(0.4, (k) => ask.set(k)); all.forEach((o, i) => clock.run(0.5, (k) => o.set(k), { delay: 0.2 + i * 0.12 })); clock.run(0.4, (k) => leave.word.set(k), { delay: 0.6 });
-  const i = await done; if (!el.isConnected) return false; row.style.pointerEvents = foot.style.pointerEvents = 'none'; if (i !== false) ui.audio?.stuff?.('nail', { dur: 0.35, gain: 0.4, rate: 0.7 });
-  await clock.run(0.5, (k) => { all.forEach((o, j) => o.set(1, (j === i ? 1 - Math.min(1, k * 1.6) : 1 - k * 0.6))); ask.set(1 - k); leave.word.set(1 - k); }); foot.remove(); return i;
+  const foot = document.createElement('div'), old = el.refit; let answer, asking = false; const done = new Promise((r) => { answer = r; }); el.onclose = () => answer(null);
+  const takes = async () => {
+    if (!held) { answer(true); return; } if (asking) return; asking = true; const one = await swaps(ui, el, { t: { kind: 'spell', id }, list: held, title: held.length > 1 ? texts.VOID.full : texts.fill(T.swap, { name: texts.SPELLS[held[0].id].name }), first: held.length > 1 ? null : held[0] }); asking = false; if (one) answer(held.indexOf(one));
+  };
+  const lays = () => { const wide = Math.min(176, ((ui.flat ? ui.vw * 0.54 - ui.safe.r : ui.vw) - 42) / 2); foot.className = 'ways3'; foot.style.cssText = ui.flat ? `left:46%;right:${ui.safe.r + 10}px` : ''; foot.replaceChildren(plate(ui, T.takes, takes, { how: 'take', main: true, wide }), plate(ui, T.leave, () => answer(false), { how: 'leave', wide })); };
+  foot.addEventListener('pointerdown', (e) => e.stopPropagation());          // the page under them listens for a touch as well, and would take hold of the finger
+  lays(); el.append(foot); el.refit = () => { old?.(); lays(); }; el.keys = { ok: takes, no: () => answer(false) }; foot.style.opacity = 0; clock.run(0.3, (k) => { foot.style.opacity = k; });
+  const his = await done; el.onclose = null; el.refit = old; foot.style.pointerEvents = 'none'; if (typeof his === 'number') ui.audio?.stuff?.('nail', { dur: 0.35, gain: 0.4, rate: 0.7 }); if (el.isConnected) clock.run(0.25, (k) => { foot.style.opacity = 1 - k; }); return his;
 }

@@ -17,8 +17,7 @@
     "lost": "Something prowls, but does not see you.",
     "spent": "You feel nothing.",
     "refused": "You choose to look away.",
-    "full": "You can only remember three spells. Which one do you forget?",
-    "leave": "Leave this one"
+    "full": "You can only remember three spells. Which one do you forget?"
   },
   "UI": {
     "absent": "Not available in this version.",
@@ -45,6 +44,11 @@
     "away": "Drop",
     "swap": "It takes the place of your {name}.",
     "bag": "Your bag is full, touch it to make room.",
+    "takes": "Take",
+    "replace": "Replace",
+    "keeps": "Back",
+    "packed": "Your bag is full. What do you leave in its place?",
+    "arms": "You already carry two weapons. Which one do you leave?",
     "look": "Look",
     "turn": "Touch the screen to turn the game.",
     "sound": "Sound",
@@ -2361,7 +2365,9 @@
     "none": "You have nothing to sell.",
     "gone": "He will not come back.",
     "buy": "Buy",
-    "sell": "Sell"
+    "sell": "Sell",
+    "before": "Previous things",
+    "after": "Next things"
   },
   "DEATH": {
     "lines": [
@@ -8420,6 +8426,8 @@
         ["Heal", "Bag, Flesh, remedy"],
         ["Keep a find", "Tap the item"],
         ["Leave a find", "Swipe up"],
+        ["Replace, bag full", "Keep, choose the item"],
+        ["Other things to sell", "Swipe, at the merchant’s"],
         ["Level card", "Top left corner"]
       ]
     },

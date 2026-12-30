@@ -60,7 +60,7 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 //   ui.hint('move'|'trace'|'use'|...|null)         a thumbprint does the gesture, and a small box says it, with a cross to close it: hint.js
 //   await ui.take({items, from, to, finds, keep, leave})   what he has found, large: a touch and it is his, a stroke upwards and it is thrown away: take.js
 //   ui.coins(n, {x, y})                               coins, from there into his purse: purse.js
-//   await ui.page({ sign }) -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused', { sign, known })   (abyss.js)
+//   await ui.page({ sign, read }) -> bool,  await ui.pageResult('won'|'lost'|'spent'|'refused', { sign, read, held })   (abyss.js)
 //   await ui.death({places, kills})                   resolves at the tap on "Again".
 //   await ui.ending({depth}) -> 'look' | 'turn'
 //   await ui.cards()                                  a level is owed: three cards, he takes one: cards.js

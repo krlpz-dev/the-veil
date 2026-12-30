@@ -9,6 +9,7 @@ import { brief as short_, tells } from './gauges.js';
 import { nails } from './nails.js';
 import { rankOf } from '../data/rank.js';
 import { plate as iron } from './closer.js';
+import { swaps as chooses } from './swap.js';
 import { handled, wordsOf } from './stuff.js';
 import { RELICS } from '../data/relics.js';
 import { POOR, WEAPONS } from '../data/weapons.js';
@@ -20,7 +21,8 @@ import { POOR, WEAPONS } from '../data/weapons.js';
 //     from(), to()   where they come from and where the man is on the screen, in css px: the picture behind still moves
 //     finds(t)       { place, out }: where it would go, and the weapon he would let go of for it. null: he has no room left
 //     beside(t)      what he has now of the same kind, to compare it with, when it takes the place of nothing
-//     keep(t)        it is his. Called when it has reached him. False: there was no room after all
+//     swaps(t)       [{ t, place }]: what he can let go of for it when he has no room left. He is asked which one (swap.js)
+//     keep(t, give)  it is his, in the place of give if he has chosen one. Called when it has reached him. False: there was no room after all
 //     leave(t)       he does not want it
 //   Turned on its side: a thing alone is on the left, its words and the two plates on the right. More: all in one row. When the phone is turned, what is still there is shown again, in its place (turned).
 //   -> 'bag' when he wants to look into his bag first. Else nothing: all of it is settled, or he has had enough
@@ -52,7 +54,7 @@ class Framed {
   light(gain) { this.plate.set(1, gain); }
 }
 
-export async function take(ui, { items, from, to, finds, keep, leave, beside = null, turned = false }) {
+export async function take(ui, { items, from, to, finds, keep, leave, beside = null, swaps = () => [], turned = false, asks = null }) {
   if (!items.length) return null;
   const { clock, texts, bag } = ui, T = texts.UI, el = ui.open('take'), one = items.length === 1, { flat } = ui, tight = ui.vh < 700, plated = one && PLATED(items[0]), dark = night(ui, el, flat ? 1.2 : 0.6), prints = new Prints(ui.base + 'ui/'), plate = plated ? new Plate(ui.base + 'ui/', items[0].id) : null; el.quiet = () => true; ui.hangs(true);
   let over = false, answer; const done = new Promise((ok) => { answer = ok; }); el.onclose = () => { over = true; ui.hangs(false); answer(null); };
@@ -64,7 +66,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   const words = document.createElement('div'); words.className = 'at told'; el.append(words);
   // Its words, all of them. One thing alone: they come first, and the picture has what is left above his hands. On a small screen what it looks like is not said when that would leave nothing to see of it.
   const under = ui.vh - ui.safe.b - PLATE - (tight ? 34 : 60), box = (t, short) => {
-    const w = wordsOf(texts, t), f = finds(t), o = document.createElement('div'), says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); o.append(s.el); says.push(s); }; o.className = 'said'; const nail = one && nails(ui, t), more = one ? tells(ui, t, f?.out || beside?.(t), !f?.out) : null; if (nail) o.append(nail.el); if (!short || (!w.effect && !flat)) add(w.line, ''); if (!more || more.says) add(w.effect, 'effect'); if (f?.out && one) add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap');
+    const w = wordsOf(texts, t), f = finds(t), o = document.createElement('div'), says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); o.append(s.el); says.push(s); }; o.className = 'said'; const nail = one && nails(ui, t), more = one ? tells(ui, t, f?.out || beside?.(t), !f?.out) : null; if (nail) o.append(nail.el); if (!short || (!w.effect && !flat)) add(w.line, ''); if (!more || more.says) add(w.effect, 'effect'); if (f?.out && one && !swaps(t).length) add(texts.fill(T.swap, { name: wordsOf(texts, f.out).name }), 'swap');
     const g = more?.el; if (g) o.append(g); return { el: o, says, g, nail };
   };
   let brief = false; const ends_ = (y) => clamp(y, ui.vh * 0.6, ui.vh - ui.safe.b - PLATE - (tight ? 20 : 48)), high_ = (t, short) => { const b = box(t, short); for (const s of b.says) s.set(1); words.append(b.el); const h = b.el.offsetHeight; b.el.remove(); return h; };
@@ -106,12 +108,17 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
 
   // ---- what becomes of them
   const left = () => all.filter((o) => o.state === 'here' || o.state === 'in' || o.state === 'held').length, hide = (o) => { const ink = o.name.ink; clock.run(0.14, (k) => { o.name.set(ink * (1 - k)); if (o.nail) o.nail.el.style.opacity = 1 - k; if (o.tell) o.tell.style.opacity = 1 - k; }); };
+  let asking = null;
+  async function asks_(o) {
+    if (over || asking) return; asking = o; o.state = 'here'; finger = null; const l = swaps(o.t), arm = o.t.kind === 'weapon', give = await chooses(ui, el, { t: o.t, list: l.map((q) => q.t), title: arm ? T.arms : T.packed, first: arm ? l[0].t : null }); if (over) return; asking = null;
+    if (give) { o.give = give; o.goes = l.find((q) => q.t === give).place; keeps(o); }
+  }
   function keeps(o) {
-    if (over || !['here', 'held'].includes(o.state)) return; const f = finds(o.t); if (!f) { refuses(o); return; }
+    if (over || asking || !['here', 'held'].includes(o.state)) return; if (!o.give && swaps(o.t).length) return asks_(o); const f = o.give ? { place: o.t.kind === 'weapon' ? 'held' : o.goes } : finds(o.t); if (!f) { refuses(o); return; }
     o.state = 'go'; o.t0 = 0; o.place = f.all ? 'bag' : f.place; o.x0 = o.px; o.y0 = o.py; hide(o); ui.buzz(10); handled(ui, o.t, 0.6); if (one) tell(null);
   }
   // One after the other, as long as there is room.
-  async function keepsAll() { for (const o of all) { if (over) return; if (o.state !== 'here') continue; keeps(o); if (o.state === 'here') return; await clock.wait(FLASH + GO + 0.06); } }
+  async function keepsAll() { for (const o of all) { if (over) return; if (o.state !== 'here') continue; await keeps(o); if (over || o.state === 'here') return; await clock.wait(FLASH + GO + 0.06); } }
   // No room. It stays where it is, and his bag shows that it is full.
   function refuses(o) { o.state = 'here'; o.no = 0.42; ui.buzz([6, 40, 6]); bag.bump(-0.5); ui.sound('ui_tick', { gain: 0.6, rate: 0.6 }); tell(o.t, ui.who?.sworn?.(o.t) || T.bag); }
   function throws(o, v = 0) {
@@ -119,7 +126,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   }
   const settled = () => { if (!over && !all.some((o) => o.state !== 'done')) ends(); };
   function lands(o) {
-    if (keep(o.t) === false) { refuses(o); clock.run(0.2, (k) => { o.name.set(k); if (o.nail) o.nail.el.style.opacity = k; if (o.tell) o.tell.style.opacity = k; }); return; }
+    if (keep(o.t, o.give) === false) { o.give = null; refuses(o); clock.run(0.2, (k) => { o.name.set(k); if (o.nail) o.nail.el.style.opacity = k; if (o.tell) o.tell.style.opacity = k; }); return; }
     o.state = 'done'; o.view.el.remove(); handled(ui, o.t); ui.buzz(14); if (o.place.startsWith('bag')) bag.bump(1); if (!one) { tell(o.t, wordsOf(texts, o.t).line); for (const q of all) if (q.tell && q.state === 'here') q.tell.replaceChildren(...short_(ui, q.t, finds(q.t)?.out || beside?.(q.t)).childNodes); } settled();
   }
 
@@ -160,13 +167,15 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
 
   // The phone is turned: what was on its way has arrived, and the rest is there, where it has to be now.
   function turns() {
-    if (over) return; over = true; for (const o of all) if (o.state === 'go') { o.state = 'done'; keep(o.t); }
-    const rest = all.filter((o) => o.state !== 'done' && o.state !== 'up').map((o) => o.t); el.onclose = null; ui.hangs(false); ui.close(el); answer(take(ui, { items: rest, from, to, finds, keep, leave, beside, turned: true }));
+    if (over) return; over = true; for (const o of all) if (o.state === 'go') { o.state = 'done'; keep(o.t, o.give); }
+    const rest = all.filter((o) => o.state !== 'done' && o.state !== 'up').map((o) => o.t); el.onclose = null; ui.hangs(false); ui.close(el); answer(take(ui, { items: rest, from, to, finds, keep, leave, beside, swaps, turned: true, asks: asking?.t }));
   }
+
+  if (asks) clock.wait(RISE + 0.05).then(() => { const o = all.find((q) => q.t === asks && q.state === 'here'); if (o) asks_(o); });          // he was choosing when it was turned
 
   // What is left goes back to where it was.
   async function ends(how = null) {
-    if (over) return; over = true; finger = null; el.style.pointerEvents = 'none'; tell(null); for (const o of all) if (o.state === 'go') { o.state = 'done'; o.view.el.remove(); if (keep(o.t) !== false && o.place.startsWith('bag')) bag.bump(1); }
+    if (over) return; over = true; finger = null; el.style.pointerEvents = 'none'; tell(null); for (const o of all) if (o.state === 'go') { o.state = 'done'; o.view.el.remove(); if (keep(o.t, o.give) !== false && o.place.startsWith('bag')) bag.bump(1); }
     const rest = all.filter((o) => o.state !== 'done' && o.state !== 'up'), a = from(), ink = shown; rest.forEach((o) => { o.x0 = o.px; o.y0 = o.py; o.state = 'done'; });
     await clock.run(rest.length ? 0.32 : 0.24, (k) => { dark(1 - k); show(ink * (1 - clamp(k * 2))); const s = k * k; for (const o of rest) { o.px = o.x0 + (a.x - o.x0) * s; o.py = o.y0 + (a.y - o.y0) * s; o.size = 1 - 0.85 * s; o.alpha = 1 - s; pose(o); o.name.set(1 - clamp(k * 2.5)); if (o.nail) o.nail.el.style.opacity = 1 - clamp(k * 2.5); if (o.tell) o.tell.style.opacity = 1 - clamp(k * 2.5); } });
     el.onclose = null; ui.hangs(false); ui.close(el); answer(how);

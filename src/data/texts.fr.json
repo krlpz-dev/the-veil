@@ -17,8 +17,7 @@
     "lost": "Une présence rôde mais ne vous voit pas.",
     "spent": "Aucune sensation.",
     "refused": "Vous préférez détourner le regard.",
-    "full": "Vous ne pouvez retenir que trois sorts. Lequel oubliez-vous ?",
-    "leave": "Laisser celui-ci"
+    "full": "Vous ne pouvez retenir que trois sorts. Lequel oubliez-vous ?"
   },
   "UI": {
     "absent": "Non disponible dans cette version.",
@@ -45,6 +44,11 @@
     "away": "Jeter",
     "swap": "Ceci prend la place de : {name}.",
     "bag": "Votre sac est plein, touchez-le pour faire de la place.",
+    "takes": "Prendre",
+    "replace": "Remplacer",
+    "keeps": "Retour",
+    "packed": "Votre sac est plein. Quel objet laissez-vous à la place ?",
+    "arms": "Vous portez déjà deux armes. Laquelle laissez-vous ?",
     "look": "Regarder",
     "turn": "Touchez l’écran pour tourner le jeu.",
     "sound": "Son",
@@ -2086,7 +2090,9 @@
     "none": "Vous n’avez rien à vendre.",
     "gone": "Il ne reviendra pas.",
     "buy": "Acheter",
-    "sell": "Vendre"
+    "sell": "Vendre",
+    "before": "Objets précédents",
+    "after": "Objets suivants"
   },
   "DEATH": {
     "lines": [
@@ -8145,6 +8151,8 @@
         ["Se soigner", "Sac, Chair, remède"],
         ["Garder une trouvaille", "Toucher l’objet"],
         ["Laisser une trouvaille", "Glisser vers le haut"],
+        ["Remplacer, sac plein", "Garder, choisir l’objet"],
+        ["Autres objets à vendre", "Glisser, chez le marchand"],
         ["Carte de niveau", "Coin haut gauche"]
       ]
     },

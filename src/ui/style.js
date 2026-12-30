@@ -341,6 +341,22 @@ const CSS = `
 .veil .gauge5 .notch.on{background:#cfc6ae;border-color:#cfc6ae}
 .veil .seal5{position:absolute;padding:0;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .veil .plate3.off{opacity:.45}
+.veil .swap6{pointer-events:auto;background:#0c0c0d;z-index:4}
+.veil .new6{display:flex;align-items:center;gap:14px;text-align:left}
+.veil .new6 .slot,.veil .grid6 .slot{position:relative;flex:none;padding:0}
+.veil .new6>div:last-child{min-width:0;flex:1}
+.veil .new6 .brief5,.veil .new6 .brief5.row{align-items:flex-start;justify-content:flex-start;text-align:left}
+.veil .ask6{margin-top:14px;text-align:center;text-wrap:balance;color:#cfc6ae}
+.veil.flat .ask6{text-align:left}
+.veil .grid6{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.veil .said6{text-align:center}
+.veil.flat .said6{margin-top:12px;text-align:left}
+.veil.flat .said6 .brief5{align-items:flex-start;justify-content:flex-start;text-align:left}
+.veil .turn6{position:absolute;width:52px;height:64px;padding:0;display:flex;align-items:center;justify-content:center;color:#d9d0b8}
+.veil .turn6.off .word{opacity:.2}
+.veil .dots6{position:absolute;display:flex;gap:9px;transform:translateX(-50%);pointer-events:none}
+.veil .dots6 i{width:7px;height:7px;border:1px solid #8ba497;transform:rotate(45deg)}
+.veil .dots6 i.on{background:#d9d0b8;border-color:#d9d0b8}
 .veil .card{position:absolute;padding:0;text-align:left;color:#cfc6ae;will-change:transform,opacity}
 .veil .card:not(.rare){z-index:1}
 .veil .card>.dots{position:relative}

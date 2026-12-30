@@ -137,9 +137,16 @@ export class Things {
     const of = this.brews(id, takes); if (!of) return null; const { at } = this, made = thing(id), first = this.where(of[0]); for (const q of of) { at[this.where(q)] = null; this.fresh.delete(q); } const place = QUICK.find((p) => !at[p]) || first;
     at[place] = made; this.fresh.add(made); this.act(); this.ctx.bus.emit('things', { thing: made, place, found: true }); return place;
   }
-  // It is his. Gives back its place, or null: no room, and nothing has moved.
-  accept(t) {
-    const f = this.finds(t); if (!f) return null; const { at } = this, { place, out, all } = f;
+  // What it could take the place of when there is no room left for it, the likeliest first: he chooses one of them. A third weapon is for one of the two he carries, unless one of them is the same less well made: that one goes by itself.
+  // Empty: there is room, or it cannot be his at all.
+  swaps(t) {
+    if (t.kind === 'spell') return []; const f = this.finds(t), { held, rest } = this.at; if (t.kind === 'weapon') return f?.out && !(f.out.id === t.id && makeOf(f.out) < makeOf(t)) ? [f.out, f.out === rest ? held : rest] : [];
+    return f ? [] : this.fits(t).filter((p) => this.at[p] && !(t.black && p === 'cape')).map((p) => this.at[p]);
+  }
+  // It is his. Gives back its place, or null: no room, and nothing has moved. give: the one of those (swaps) it takes the place of. He has it no longer, and whoever asked says where it goes; only a weapon falls by itself.
+  accept(t, give = null) {
+    if (give && !this.swaps(t).includes(give)) return null; let f = this.finds(t); if (give && t.kind === 'weapon') f = { ...f, out: give }; else if (give) { const p = this.where(give); this.at[p] = null; this.fresh.delete(give); this.ctx.bus.emit('things', { thing: give, place: null }); f = { place: p, out: null }; }
+    if (!f) return null; const { at } = this, { place, out, all } = f;
     if (all) { const made = thing(all.id); for (const q of all.of) { at[this.where(q)] = null; this.fresh.delete(q); } at[place] = made; this.fresh.add(made); this.act(); this.ctx.bus.emit('things', { thing: made, place, found: true }); this.ctx.bus.emit('whole', { thing: made, of: [...all.of, t], last: t }); return place; }
     if (t.kind === 'weapon') { if (out) { if (out === at.rest) at.rest = null; else at.held = null; this.ctx.hero.lays?.(out); } if (at.held) at.rest = at.held; }
     else if (at[place]) at[BAG.find((p) => !at[p])] = at[place];

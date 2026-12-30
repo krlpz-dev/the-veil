@@ -11,7 +11,7 @@ import { qrot } from '../anim/flat.js';
 import { UI, BODY, SURVIVORS, OATHS } from '../data/texts.js';
 import { BARE, GEAR, ON } from '../data/wear.js';
 import { SPELL, again, thing } from './things.js';
-import { SPELLS } from '../data/spells.js';
+import { LIT, SPELLS } from '../data/spells.js';
 import { ON_FOOT, lying, looks, standing } from '../gfx/small.js';
 import { CACHES } from '../world/caches.js';
 import { hash, makeRng } from '../core/rng.js';
@@ -224,7 +224,7 @@ export class Marks {
       if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && m.kind !== 'bell' && m.kind !== 'crown' && m.kind !== 'candle' && m.kind !== 'duel' && m.kind !== 'rope' && m.kind !== 'moor' && m.kind !== 'winch' && this.run.playing) {
         const r = (m.far || SEES[m.kind] || FAR) * (m.kind === 'stash' || m.far === SEES.stash ? (this.ctx.growth?.self.finds || 1) * (this.ctx.growth?.m.finds ?? 1) * this.run.graces.more('noir', 'finds') : 1); stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)), m.kind === 'chest' || m.kind === 'loot');
       }
-      if (d > reach(m) + 1.1) m.away = true; if (m.asked && !(BACK.has(m.kind) && this.returns(m, d, busy, dt))) continue;        // he has seen what is there: a finger opens it again, or he comes back and stands over it
+      if (d > reach(m) + 1.1) m.away = true; if (m.asked && !((BACK.has(m.kind) || m.page?.read) && this.returns(m, d, busy, dt))) continue;        // he has seen what is there: a finger opens it again, or he comes back and stands over it
       const calm = (HASTE.has(m.kind) || m.hot ? !this.ctx.enemies.some((e) => e.alive && e.aware && e.d < 2) : !busy) && hero.alive && hero.phase === 'free' && m.away && d < reach(m) && (hero.speed < 0.3 || hero.steer.mag < 0.5);
       m.near = calm ? m.near + dt * (hero.speed < 0.3 ? 2 : 1) : 0;
       if (m.near > DWELL[m.kind] && (m.kind === 'fire' || !this.held.has(m.uid || m.key))) { m.near = 0; m.away = false; this.run.script(this[m.kind](m)); return; }
@@ -325,8 +325,8 @@ export class Marks {
     const out = (t) => { const i = list.indexOf(t); if (i >= 0) list.splice(i, 1); };
     while (list.length) {
       const some = list.slice(0, MOST), n = list.length, how = yield ui.take({
-        items: some, from: () => shown(stage.toScreen({ x: p.x, y, z: p.z })), to: () => shown(stage.toScreen({ x: hero.x, y: 0.9, z: hero.z })), finds: (t) => things.finds(t), beside: (t) => things.beside(t),
-        keep: (t) => { if (!things.finds(t)) return false; out(t); this.puts(t); kept?.(t); return true; }, leave: (t) => { out(t); left(t); },
+        items: some, from: () => shown(stage.toScreen({ x: p.x, y, z: p.z })), to: () => shown(stage.toScreen({ x: hero.x, y: 0.9, z: hero.z })), finds: (t) => things.finds(t), beside: (t) => things.beside(t), swaps: (t) => things.swaps(t).map((q) => ({ t: q, place: things.where(q) })),
+        keep: (t, give = null) => { if (give ? !things.swaps(t).includes(give) : !things.finds(t)) return false; out(t); this.puts(t, give); if (give && give.kind !== 'weapon') this.left([give]); kept?.(t); return true; }, leave: (t) => { out(t); left(t); },
       });
       if (how === 'bag') yield ui.pack(); else if (n - list.length < some.length) break;                                   // what is left there was his choice
     }
@@ -375,7 +375,7 @@ export class Marks {
   dons(e, t) { const on = this.on(t); if (!on || !e.look) return false; if (e.look[on] !== t.id) this.dress(e, { [on]: t.id, ...(t.black && { black: true }) }); return true; }
   dress(e, part) { const b = e.body, { kit } = this.ctx, look = (e.look = { ...e.look, ...part }), put = () => { if (!b.gone && e.look === look) b.wear(kit.shape(e.def.char, look, e.back)); }, wait = kit.clothes?.(look); if (wait) wait.then(put, () => {}); else put(); }
   // It is on him, or in his bag. The wool settles, some dust comes out of it.
-  puts(t) { const { hero, stage } = this.ctx, on = t.kind === 'wear' && this.on(t); if (!take(this.run, t)) return; stage.fx.dust({ x: hero.x, y: on === 'legs' ? 0.3 : 0.9, z: hero.z + 0.15 }, 0.28, 3); if (t.kind === 'weapon' || on) hero.body.shrug?.(on ? 1 : 0.6); }
+  puts(t, give = null) { const { hero, stage } = this.ctx, on = t.kind === 'wear' && this.on(t); if (!take(this.run, t, give)) return; stage.fx.dust({ x: hero.x, y: on === 'legs' ? 0.3 : 0.9, z: hero.z + 0.15 }, 0.28, 3); if (t.kind === 'weapon' || on) hero.body.shrug?.(on ? 1 : 0.6); }
   // Behind a stone, under a plank.
   *stash(m) {
     if (!this.reaches(m.key)) return;
@@ -415,16 +415,17 @@ export class Marks {
     yield* tween(0.45, (k) => { stage.lights.dark = k * 0.75; });
     if (!m.page.spent && !this.has(m.key)) { stage.lights.dark = 0; hero.gaze = null; run.look(null); run.release(); return; }          // somebody else had it in his hand
     run.pause();
-    const { magic } = this.ctx, sign = this.sign(m), yes = yield ui.page({ sign: m.page.spent ? null : sign }), what = yes ? run.gaze(m) : 'refused', full = magic.known.length === SPELL.length; if (yes && what !== 'spent') this.ctx.bus.emit('deed', { of: 'looks' }); if (what === 'lost' || what === 'refused') this.ctx.bus.emit('deed', { of: what });
-    if (what === 'won') audio.play('void_open', { gain: 0.8, delay: -0.9 });
+    // read: he has seen what is on it already, and has left it there. It asks him nothing any more.
+    const { magic, things } = this.ctx; if (magic.knows(m.page.read)) m.page.read = null; const { read } = m.page, sign = read || this.sign(m), yes = yield ui.page({ sign: m.page.spent ? null : sign, read: !!read }), what = read ? 'won' : yes ? run.gaze(m) : 'refused', flame = magic.known.find((t) => t.id === LIT), held = flame ? [flame] : magic.known.length === SPELL.length ? magic.known : null; if (yes && !read && what !== 'spent') this.ctx.bus.emit('deed', { of: 'looks' }); if (what === 'lost' || what === 'refused') this.ctx.bus.emit('deed', { of: what });
+    if (what === 'won' && !read) audio.play('void_open', { gain: 0.8, delay: -0.9 });
     else if (what === 'lost') audio.play('whisper', { gain: 0.9 });
-    const gone = yield ui.pageResult(what, what === 'won' ? { sign, known: full ? magic.known.map((t) => t.id) : null, how: !run.first.has('cast') } : undefined);      // the same page answers, then closes by itself
-    if (what === 'won' && !(full && (gone ?? false) === false)) magic.learn(sign, full ? SPELL[gone] : null);
+    const gone = yield ui.pageResult(what, what === 'won' ? { sign, read: !!read, held, known: held && held.map((t) => t.id) } : undefined), takes = what === 'won' && (gone ?? !held) !== false;      // the same page answers, then closes by itself
+    if (takes) { m.page.spent = true; m.page.read = null; magic.learn(sign, held ? things.where(held[gone]) : null); } else if (what === 'won') { m.page.spent = false; m.page.read = sign; m.asked = true; }
     run.resume();
     yield* tween(0.6, (k) => { stage.lights.dark = (1 - k) * 0.75; });
     hero.gaze = null; run.look(null); run.release();
-    if (what === 'won') this.empties(m.key); else this.lets(m.key);
-    if (what === 'spent' || (m.low && what === 'won')) m.done = true;
+    if (takes) this.empties(m.key); else this.lets(m.key);
+    if (what === 'spent' || (m.low && takes)) m.done = true;
   }
 
   dispose() { this.wipes(); this.list.length = 0; this.laid = []; }
