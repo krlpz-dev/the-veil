@@ -15,6 +15,7 @@ import { Profile } from '../src/game/profile.js';
 import { CHAPTERS } from '../src/data/book.js';
 import { FEATS } from '../src/data/feats.js';
 import { ALL } from '../src/data/survivors.js';
+import { raise } from '../src/game/stigmata.js';
 import { wearing } from '../src/ui/effigy.js';
 import { SEG } from '../src/anim/skeleton.js';
 
@@ -58,6 +59,7 @@ function known({ every = 2, fresh = 6, name = 'Aldric', cloud = null } = {}) {
   for (const [k, v] of Object.entries({ lives: 34, ends: 3, kills: 412, parries: 96, hours: 11.4, km: 41.2, 'arm.epee': 160, 'kill.frais': 88, 'kill.gueux': 41, severs: 30, chests: 22 })) p.add(k, v); p.most('level', 17); const keep = new Set(p.p.fresh.filter((_, n) => n % 9 === 0).slice(0, fresh)); for (const k of [...p.p.fresh]) if (!keep.has(k)) p.looked(k); p.rename(name); for (const [i, o] of [['soldat', 'ruines_colonnade', 'chevalier', 812, 640, 6, { held: 'batarde', top: 'mail', legs: 'hose', cape: 'mantle' }], ['erudit', 'foret_souche', 'frais', 233, 190, 2, { held: 'couteau', top: 'coat', legs: 'hose' }], ['chasseur', 'village_puits', 'abomination', 1540, 1210, 14, { held: 'or', top: 'peau', legs: 'greaves', cape: 'loup' }]].entries()) { const [who, land, by, m, sec, n, on] = o; p.buries({ t: Date.UTC(2026, 11, 11 - i), vows: i ? [] : ['armure', 'remede', 'nuit'], who, land, by, m, s: sec, n, on }); if (i === 1) p.heir(Date.UTC(2026, 11, 10)); }
   ui.cloud = cloud && { state: cloud, on: () => () => {}, ready: async () => {}, enter: async () => 'failed', leave: async () => {} }; return (ui.profile = p);
 }
+const paid = (p) => { p.add('glow', 240); for (const id of ['force', 'force', 'vie']) raise(p, 'nonne', id); return p; };          // his stigmata, and some of them spent on the nun
 const SHOW = {
   gate: (o = {}) => { known({ cloud: 'out' }); Object.assign(ui.cloud, { later() {}, enter: async () => o.enter ?? 'failed' }); return ui.gate(); },
   honours: (o = {}) => { known(); for (const id of o.ids || ['kills_50', 'looks_4']) ui.honours(id); },
@@ -72,7 +74,7 @@ const SHOW = {
   hold: () => { ui.who = null; return ui.hold(); },
   pack: (o) => { somebody(o); return ui.pack(); }, 'pack, hurt': () => { somebody({ hurt: ['chest', 'leg'] }); return ui.pack(); },
   leaf: ({ id = 'l5' } = {}) => ui.leaf(id),
-  sleepers: (o = {}) => ui.sleepers(ALL.map((id) => ({ id, at: wearing(id), up: !o.up || o.up.includes(id), near: [3, 10] })), { last: o.last || null }),
+  sleepers: (o = {}) => ui.sleepers(ALL.map((id) => ({ id, at: wearing(id), up: !o.up || o.up.includes(id), near: [3, 10] })), { last: o.last || null, profile: o.poor ? null : paid(known()) }),
   cards: (o) => { somebody(o); return ui.cards(); }, play: (o) => { somebody(o); }, learn: (o = {}) => { ui.who.growth.learn(o.path || 'strength', o.v ?? 0.4); },
   attributes: (o) => { somebody(o); return ui.pack({ tab: 4 }); }, deck: (o) => { somebody(o); return ui.pack({ tab: 5 }); },
   magic: (o = {}) => { somebody({ give: ['herbs', 'bandage'], ...o }); const { magic, things } = ui.who; for (const id of o.spells || ['flame', 'thread', 'hands']) magic.learn(id); for (const id of o.bones || ['tear', 'pyre', 'hush']) things.accept({ kind: 'bone', id: 'bone_' + id }); if (magic.known[1]) magic.known[1].wait = 6; return ui.pack({ tab: 3 }); },

@@ -211,6 +211,7 @@ const CSS = `
 .veil .sleepers .words{position:absolute;color:#cfc6ae;display:flex;flex-direction:column;justify-content:center;gap:9px;pointer-events:none}
 .veil .sleepers .words .word{align-self:flex-start;margin-left:-3px}
 .veil .sleepers .words .ink{margin:0;align-self:flex-start;text-align:left;font-size:19px;line-height:1.22}
+.veil .sleepers .words .rank5{color:#8ba497;line-height:1}
 .veil .sleepers .words .lack{color:#8ba497}
 .veil .daily{position:absolute;inset:0;z-index:3;background:#0c0d0d}
 .veil .daily .head{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px}

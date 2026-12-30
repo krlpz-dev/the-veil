@@ -12,6 +12,7 @@ import { Word } from './word.js';
 
 // The marks of each survivor, over the first screen or over the one that says he is dead: he stands there in the dark, and his chart is drawn over him, as in the old books that showed which star rules which part of a man. One touches a mark to read it, and pays to have it engraved.
 //   await stigmata(ui, { host, leave })      over host, until he goes back. leave: what the way out is called, the first screen by default
+//   who: this one at once, without the choice, and only one way out (sleepers.js). -> whoever was there last
 //   He chooses one of them first (company.js), and then goes from one to the next with the arrows or a finger: the statue is pushed aside, the next one comes (steles.js). The left plate always leads back to the choice. The other one leads out, unless there is something to be done with the mark he reads: a touch beside the marks lets go of it.
 //   A mark is a small round picture, those of the gates are lozenges, and those halfway between two lines are square. Its ring is in as many parts as it can be raised, and each of them lights up in turn. Nothing blinks.
 //   Upright: his name and what the White Lady holds are above, what a mark does under it. On its side: the chart lies down on the left, the words are on the right.
@@ -38,15 +39,15 @@ class Seal extends Sheet {
   }
 }
 
-export async function stigmata(ui, { host = ui.screen, profile = ui.profile || mine, leave = ui.texts.DAILY.home } = {}) {
-  const was = { keys: host.keys, refit: host.refit }, all = CHARTED.filter((id) => wakes(profile, id)), last = all.reduce((a, b) => (profile.top('up_at.' + b) > profile.top('up_at.' + a) ? b : a), all[0]), el = make('marks8', 'opacity:0'), at = { who: last, on: null }; await ui.fonts; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', ui.texts.STIGMATA.title); host.append(el);
+export async function stigmata(ui, { host = ui.screen, profile = ui.profile || mine, leave = ui.texts.DAILY.home, who = null } = {}) {
+  const was = { keys: host.keys, refit: host.refit }, all = CHARTED.filter((id) => wakes(profile, id)), last = all.reduce((a, b) => (profile.top('up_at.' + b) > profile.top('up_at.' + a) ? b : a), all[0]), el = make('marks8', 'opacity:0'), at = { who: who && all.includes(who) ? who : last, on: null, only: !!who }; await ui.fonts; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', ui.texts.STIGMATA.title); host.append(el);
   // The keys and the turning of the screen go to whichever page is there.
   host.keys = { left: () => el.keys?.left?.(), right: () => el.keys?.right?.(), up: () => el.keys?.up?.(), down: () => el.keys?.down?.(), ok: () => el.keys?.ok?.(), no: () => el.keys?.no?.() }; host.refit = () => el.refit?.(); ui.clock.run(ui.still ? 0.02 : 0.25, (k) => { el.style.opacity = k; });
-  let how = null, still = false; for (;;) {
+  let how = null, still = false; if (who) await stands(ui, el, profile, all, at, leave); else for (;;) {
     how = await company(ui, el, { profile, last: at.who, leave, still }); still = how === 'again'; if (still) continue; if (!how || !el.isConnected) break; if (how !== at.who) at.on = null; at.who = how;
     how = await stands(ui, el, profile, all, at, leave); if (how !== 'choose' || !el.isConnected) break;
   }
-  host.keys = was.keys; host.refit = was.refit; el.style.pointerEvents = 'none'; await ui.clock.run(ui.still ? 0.02 : 0.25, (k) => { el.style.opacity = 1 - k; }); el.remove();
+  host.keys = was.keys; host.refit = was.refit; el.style.pointerEvents = 'none'; await ui.clock.run(ui.still ? 0.02 : 0.25, (k) => { el.style.opacity = 1 - k; }); el.remove(); return at.who;
 }
 
 // Where everything is, for this screen.
@@ -112,7 +113,7 @@ async function lies(ui, el, room, profile, at, m, leave, turned = false) {
   const about = make('about about8', `left:${px}px;width:${pw}px;height:${flat ? ui.vh - safe.t - low - 52 - 98 : says}px;${flat ? `top:${safe.t + 92}px` : `bottom:${low + 68}px`}`), ways = make('ways3', flat ? `left:${px}px;right:auto;width:${pw}px;bottom:${low}px` : `bottom:${low}px`); page.append(about, ways);
   const words = (s, n) => { const { mark } = s; if (mark.card) return texts.CARDS[mark.card].effects?.[n - 1] || texts.CARDS[mark.card].line; const { line } = T.marks[s.id]; return texts.fill(Array.isArray(line) ? line[n - 1] : line, { n: mark.n?.[n - 1] ?? '' }); }, called = (s) => (s.mark.card ? texts.CARDS[s.mark.card].name : T.marks[s.id].name), sum = (n, a, b) => texts.fill(n === 1 ? b : a, { n });
   const tells = (name, l) => { const w = name && new Word(name, { face: 'small', size: flat || tight ? 25 : 28, width: pw, seed: name.length + 2, worn: 0.2 }).set(1, 1.15), s = l.filter(([t]) => t).map(([t, cls = '']) => new Say(t, cls)); about.replaceChildren(...(w ? [w.el] : []), ...s.map((q) => q.el)); for (const q of s) q.set(1); };
-  const outs = () => [[T.choose, () => { ui.sound('ui_tick', { gain: 0.5 }); ends('choose'); }], [leave, () => { ui.sound('ui_tick', { gain: 0.5 }); ends('back'); }]], press = (l) => ways.replaceChildren(...l.map(([text, fn, main, off]) => { const b = plate(ui, text, fn, { main, size: flat ? 21 : 24, wide: main ? Math.min(226, pw - 146) : Math.min(166, (pw - 10) / 2 + (l.length > 1 && l[1][2] ? -40 : 0)) }); b.classList.toggle('off', !!off); return b; })), back = outs()[0];
+  const outs = () => [...(at.only ? [] : [[T.choose, () => { ui.sound('ui_tick', { gain: 0.5 }); ends('choose'); }]]), [leave, () => { ui.sound('ui_tick', { gain: 0.5 }); ends('back'); }]], press = (l) => ways.replaceChildren(...l.map(([text, fn, main, off]) => { const b = plate(ui, text, fn, { main, size: flat ? 21 : 24, wide: main ? Math.min(226, pw - 146) : Math.min(166, (pw - 10) / 2 + (l.length > 1 && l[1][2] ? -40 : 0)) }); b.classList.toggle('off', !!off); return b; })), back = outs()[0];
   function reads(id) {
     if (busy) return; asks = false; at.on = id; if (!id) { tells(null, [[held(profile) || level(had) ? T.touch : T.first]]); press(outs()); return; }
     if (id === HEART) { const n = worth(profile, who); tells(texts.fill(T.level, { n: level(had) }), [[texts.SURVIVORS[who].gift], [texts.SURVIVORS[who].lack, 'dim']]); press(n ? [back, [T.clear, erases, true]] : outs()); return; }

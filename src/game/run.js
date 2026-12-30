@@ -207,7 +207,7 @@ export class Run {
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
   *before() {
-    const { heard, offers, graces, ctx } = this, { ui } = ctx, says = (n, sure) => graces.says(n, sure); this.heard = true; if (!offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some, { last: lastOf(ctx.profile) }) : null;
+    const { heard, graces, ctx } = this, { ui } = ctx, says = (n, sure) => graces.says(n, sure); this.heard = true; if (!this.offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some, { last: lastOf(ctx.profile), profile: ctx.profile }) : null, { offers } = this;          // what she holds is counted after he has chosen: he may have spent some of it there
     // Then the White Lady, for the one he has chosen. Whoever has been asked to come takes no more than the one who has begun.
     const { limit } = graces, none = !offers || (limit?.sure && !limit.n && !offers.oaths.length), deal = none ? null : yield ui.wishes({ ...offers, limit: () => graces.limit, leads: graces.leads, told: (n) => says(n, false) }); says(costs(deal?.graces || []), true);
     if (who || deal || this.ctx.profile) this.becomes(who?.id, deal?.sworn, deal?.graces); this.telling = false; this.open();
