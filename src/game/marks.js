@@ -16,6 +16,7 @@ import { ON_FOOT, lying, looks, standing } from '../gfx/small.js';
 import { CACHES } from '../world/caches.js';
 import { hash, makeRng } from '../core/rng.js';
 import { tween } from './co.js';
+import { inward, within } from './edges.js';
 import { SEATS } from '../net/seats.js';
 import { comes, kneels, leans, opens, rises, walk } from './reach.js';
 
@@ -30,6 +31,8 @@ const FIGHTS = new Set(['solitude', 'meute', 'embuscade']);
 const FINGER = 92, OVER = 1.5, WALKS = 3.4, AFAR = 6.5;                                    // css px round what is touched; metres: he stands over a dead man; he goes there by himself; and to a fire
 const SPARES = 3;                                                              // metres: closer than that a finger is for the blade, wherever it lands
 const V = new Float32Array(3);
+const LIES = new Set(['loot', 'stash', 'rest', 'leaf', 'page']);                       // what lies on the ground: never at a way out (edges.js)
+const OURS = new WeakMap();
 const ONCE = new Set(['loot', 'page', 'fire', 'stash']);
 const NEEDS = { cocher: 'herbs' };                                                // what grows near somebody who will ask for it
 const PLAIN = new Set(['corpse_lying', 'corpse_lying_2', 'corpse_seated', 'corpse_seated_2']);
@@ -68,7 +71,8 @@ export class Marks {
     for (const p of timber(run, node, [...this.list, ...bell])) if (firm(p)) this.shows(Object.assign(this.add('stash', p), { wood: p.wood, found: wooden(run, node, p.wood) }));
   }
   // key: its name for all of them (see: once for all of them). What is made afterwards has another one, or none.
-  add(kind, p, afterFight = false) { const m = { kind, key: ONCE.has(kind) ? `${kind} ${Math.round(p.x * 10)} ${Math.round(p.z * 10)}` : null, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false }; this.list.push(m); return m; }
+  add(kind, p, afterFight = false) { const m = { kind, key: ONCE.has(kind) ? `${kind} ${Math.round(p.x * 10)} ${Math.round(p.z * 10)}` : null, x: p.x, z: p.z, waits: afterFight, near: 0, away: true, done: false }; if (LIES.has(kind)) this.moves(m); this.list.push(m); return m; }
+  moves(m) { const { x, z } = inward(this.ctx, m); m.x = x; m.z = z; }
   // Where he was hidden: his things, or somebody's, in the first thing that could be shut. And what only those find who look for it.
   //   at.art: how it is painted, when it is not one of those one meets everywhere; at.open: it was open already.   satchel: somebody's bag, at the end of what leads to it (build.marks): what would lie in two corners is in there
   closed(at, hidden = []) {
@@ -171,9 +175,9 @@ export class Marks {
   *meet(m) { yield* this.run.meets.deals(m); }
   // What he has put down stays where he stood. He has to walk away before he can want it again.
   left(items) {
-    if (!items.length) return; const { hero, net } = this.ctx, old = this.list.find((m) => m.kind === 'rest' && !m.done && (!net?.busy || (m.uid && !this.held.has(m.uid))) && Math.hypot(m.x - hero.x, m.z - hero.z) < 1);
+    if (!items.length) return; const { hero, net } = this.ctx, at = inward(this.ctx, hero), old = this.list.find((m) => m.kind === 'rest' && !m.done && (!net?.busy || (m.uid && !this.held.has(m.uid))) && Math.hypot(m.x - at.x, m.z - at.z) < 1);
     if (old) { old.items.push(...items); old.away = false; this.shows(old); this.share(old); return; }
-    const m = this.add('rest', hero); m.items = items; m.away = false; m.asked = true; this.shows(m); this.share(m); this.ctx.audio.play('step_grass', { gain: 0.3, rate: 0.6 });
+    const m = this.add('rest', at); m.items = items; m.away = false; m.asked = true; this.shows(m); this.share(m); this.ctx.audio.play('step_grass', { gain: 0.3, rate: 0.6 });
   }
 
   // ---- once for all of them -------------------------------------------------------------------------------------------
@@ -207,7 +211,7 @@ export class Marks {
   iron(e, l) { return e.nid ? `w ${e.nid} ${l.weapon}` : null; }
   share(m) { const { net } = this.ctx; if (!net?.busy) return; m.uid ||= this.names(); net.say('left', { i: m.uid, x: m.x, z: m.z, l: m.items.map(plain) }); }
   // What one of them has laid down.
-  lay(uid, x, z, items) { this.out.delete(uid); let m = this.list.find((q) => q.uid === uid); if (!m) { m = this.add('rest', { x, z }); m.uid = uid; m.asked = true; } m.items = items; m.done = !items.length; this.shows(m); }
+  lay(uid, x, z, items) { this.out.delete(uid); let m = this.list.find((q) => q.uid === uid); if (!m) { m = this.add('rest', { x, z }); m.x = x; m.z = z; m.uid = uid; m.asked = true; } m.items = items; m.done = !items.length; this.shows(m); }
 
   update(dt) {
     const { hero, director, stage } = this.ctx, busy = director.pressing > 0;
@@ -215,7 +219,7 @@ export class Marks {
       if (m.shown) { const l = this.what(m); if (l.length !== m.shown.length || l.some((t, i) => t.id !== m.shown[i].id)) this.shows(m); }          // somebody has taken some of it
       if (m.body) { m.x = m.body.x; m.z = m.body.z; }                          // it may still be sliding
       if (m.done || m.waits || (m.after > 0 && (m.after -= dt) > 0)) continue;
-      if (m.falls) { m.falls = false; m.body = null; this.shows(m); this.ctx.audio.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 2.1 }); stage.fx.dust({ x: m.x, y: 0.03, z: m.z }, 0.2, 2); }
+      if (m.falls) { m.falls = false; m.body = null; this.moves(m); this.shows(m); this.ctx.audio.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 2.1 }); stage.fx.dust({ x: m.x, y: 0.03, z: m.z }, 0.2, 2); }
       const d = Math.hypot(hero.x - m.x, hero.z - m.z);
       if ((m.kind !== 'page' || m.low) && m.kind !== 'fire' && m.kind !== 'trader' && m.kind !== 'meet' && m.kind !== 'bell' && m.kind !== 'crown' && m.kind !== 'candle' && m.kind !== 'duel' && m.kind !== 'rope' && m.kind !== 'moor' && m.kind !== 'winch' && this.run.playing) {
         const r = (m.far || SEES[m.kind] || FAR) * (m.kind === 'stash' || m.far === SEES.stash ? (this.ctx.growth?.self.finds || 1) * (this.ctx.growth?.m.finds ?? 1) * this.run.graces.more('noir', 'finds') : 1); stage.fx.lure(m, m, clamp((r - d) / (r * 0.4)), m.kind === 'chest' || m.kind === 'loot');
@@ -237,7 +241,9 @@ export class Marks {
   // Whoever can have let something fall: those he fights, those one meets, himself.
   get armed() { const { enemies, hero } = this.ctx, { who } = this.run.meets || {}; return who?.nid ? [...enemies, hero, who] : [...enemies, hero]; }
   // The dead one can go through, and where each of them lies. An animal has nothing on it.
-  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !e.def.beast && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p)) yield p; }
+  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !e.def.beast && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p) && this.ours(p)) yield p; }
+  // One of those the place was painted with, and he can get to him without leaving it.
+  ours(p) { let is = OURS.get(p); if (is === undefined) OURS.set(p, (is = within(this.ctx, p.x, p.z))); return is; }
   // The same, with the one who only looks dead: as long as she has not moved, nothing tells her from the others but what she does with her hands.
   *quiet() { yield* this.dead(); for (const e of this.ctx.enemies) if (e.alive && e.asleep && e.spawn.feigns && !this.sunk(e.body)) yield e; }
   // How many of them have been gone through in this place, by anybody.

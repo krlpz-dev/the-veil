@@ -1,3 +1,4 @@
+import { inward } from './edges.js';
 import { clamp, lerp, yawOf } from '../core/mathx.js';
 import { nearestFloor } from '../world/collide.js';
 import { standing } from '../gfx/small.js';
@@ -77,7 +78,7 @@ export class Crown {
   throws() {
     const { hero, world, director, audio } = this.ctx; if (!this.mine || !hero.alive || !this.run.playing) return false; const l = this.court.filter((e) => e.aware), far = l.filter((e) => dist(e, hero) > 1.2), of = far.length ? far : l; let x = Math.sin(hero.yaw), z = Math.cos(hero.yaw), n = FAR;
     if (of.length) { x = z = 0; for (const e of of) { const d = dist(e, hero) || 1, w = 1 / (1 + d * 0.25); x += ((e.x - hero.x) / d) * w; z += ((e.z - hero.z) / d) * w; } const k = Math.hypot(x, z); if (k < 0.15) { x = of[0].x - hero.x; z = of[0].z - hero.z; } const s = Math.hypot(x, z) || 1; x /= s; z /= s; n = clamp(Math.max(...of.map((e) => (e.x - hero.x) * x + (e.z - hero.z) * z)), 2.8, FAR); }
-    const m = director.kit.moveCircle(hero.x, hero.z, 0.3, x * n, z * n, world, {}), p = nearestFloor(m.x, m.z, world, 0.4, {}); this.turns('down', { x: p.x, z: p.z, from: { x: hero.x, z: hero.z } }); audio.play?.('swing_light', { gain: 0.5, rate: 1.4 }); return true;
+    const m = director.kit.moveCircle(hero.x, hero.z, 0.3, x * n, z * n, world, {}), p = inward(this.ctx, nearestFloor(m.x, m.z, world, 0.4, {})); this.turns('down', { x: p.x, z: p.z, from: { x: hero.x, z: hero.z } }); audio.play?.('swing_light', { gain: 0.5, rate: 1.4 }); return true;
   }
 
   // ---- them -----------------------------------------------------------------------------------------------------------
@@ -103,7 +104,7 @@ export class Crown {
     if (this.state === 'none' || this.state === 'won' || this.run.state !== 'place') return; const { ctx, spot } = this, { hero } = ctx; this.t += dt; if (this.tells > 0 && ((this.tells -= dt) <= 0 || !this.mine)) { this.tells = 0; this.ctx.ui.hint?.(null); } if (this.hand !== this.holder || this.hand) this.carried(this.holder);
     if (this.state === 'held') {
       if (this.mine) { if (!hero.alive) this.turns('down', { x: hero.x, z: hero.z }); else if (!this.court.length && this.run.playing) { this.turns('won'); this.gives = true; } } else { const a = this.ally(this.seat); if (this.leads && (!a || !a.alive)) this.turns('down', a ? { x: a.x, z: a.z } : this.at.to); }
-    } else if (this.state === 'borne') { const e = this.bearer; if (!e?.alive && this.leads) { const p = nearestFloor(e?.x ?? spot.x, e?.z ?? spot.z, ctx.world, 0.4, {}); this.turns('down', { x: p.x, z: p.z }); } } else if (this.state === 'down') {
+    } else if (this.state === 'borne') { const e = this.bearer; if (!e?.alive && this.leads) { const p = inward(ctx, nearestFloor(e?.x ?? spot.x, e?.z ?? spot.z, ctx.world, 0.4, {})); this.turns('down', { x: p.x, z: p.z }); } } else if (this.state === 'down') {
       if (this.from && this.t <= AIR) { const k = clamp(this.t / AIR), f = this.from; this.lies(lerp(f.x, spot.x, k), lerp(1.1, 0.05, k) + Math.sin(k * Math.PI) * 0.9, lerp(f.z, spot.z, k)); if (k >= 1) this.from = null; } else if (this.from) { this.from = null; this.lies(spot.x, 0.05, spot.z); this.rings(); }
       if (this.t > AIR + 0.35 && hero.alive && this.run.playing && dist(hero, spot) < NEAR && hero.phase !== 'stagger') this.turns('held', { seat: this.me });
     }
