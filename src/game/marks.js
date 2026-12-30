@@ -217,7 +217,7 @@ export class Marks {
     const { hero, director, stage } = this.ctx, busy = director.pressing > 0;
     for (const m of this.list) {
       if (m.shown) { const l = this.what(m); if (l.length !== m.shown.length || l.some((t, i) => t.id !== m.shown[i].id)) this.shows(m); }          // somebody has taken some of it
-      if (m.body) { m.x = m.body.x; m.z = m.body.z; }                          // it may still be sliding
+      if (m.body) { const p = this.run.edges.of(m.body); m.x = p.x; m.z = p.z; }                          // it may still be sliding
       if (m.done || m.waits || (m.after > 0 && (m.after -= dt) > 0)) continue;
       if (m.falls) { m.falls = false; m.body = null; this.moves(m); this.shows(m); this.ctx.audio.stuff?.('knock', { dur: 0.09, gain: 0.3, rate: 2.1 }); stage.fx.dust({ x: m.x, y: 0.03, z: m.z }, 0.2, 2); }
       const d = Math.hypot(hero.x - m.x, hero.z - m.z);
@@ -241,7 +241,7 @@ export class Marks {
   // Whoever can have let something fall: those he fights, those one meets, himself.
   get armed() { const { enemies, hero } = this.ctx, { who } = this.run.meets || {}; return who?.nid ? [...enemies, hero, who] : [...enemies, hero]; }
   // The dead one can go through, and where each of them lies. An animal has nothing on it.
-  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !e.def.beast && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p) && this.ours(p)) yield p; }
+  *dead() { for (const e of this.ctx.enemies) if (!e.alive && e.body && !e.def.beast && !this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(this.lies(e))) yield e; for (const p of this.laid) if (!this.searched.has(p) && this.shut(p) && !this.sunk(p) && this.ours(p)) yield p; }
   // One of those the place was painted with, and he can get to him without leaving it.
   ours(p) { let is = OURS.get(p); if (is === undefined) OURS.set(p, (is = within(this.ctx, p.x, p.z))); return is; }
   // The same, with the one who only looks dead: as long as she has not moved, nothing tells her from the others but what she does with her hands.
@@ -252,7 +252,9 @@ export class Marks {
   shut(o) { const k = this.pockets(o); return !this.out.has(k) && !this.held.has(k); }
   // The black is over it (rift.js): it cannot be seen, and nobody puts his hand there to find out.
   sunk(p) { const { rift } = this.run; return !!rift && rift.depth(p) > 0.05; }
-  lies(o) { return o.body || o; }
+  lies(o) { return o.body ? this.run.edges.of(o.body) : o; }
+  // There is still something to look for on this one.
+  holds(e) { const m = this.list.find((q) => q.body === e.body && !q.done); return !!m || (!this.searched.has(e) && this.shut(e) && e.body.group?.visible !== false && !this.sunk(e.body)); }
   // What they were holding, and what he has laid down himself: { l, e, at } with three places along it, from the hand to the iron. What was his alone is given back with the rest of it.
   *arms() {
     const of = (e) => e.body?.loose || [];

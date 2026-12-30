@@ -7,7 +7,7 @@ import { inPoly, simplify, slab } from './geom.js';
 import { clamp } from '../core/mathx.js';
 import { stands } from './folk.later.js';
 
-const DIRT = 1, MUD = 2, FLAGS = 3;
+const DIRT = 1, MUD = 2, FLAGS = 3, PASS = 1.15;                                 // metres from the middle of the way to the end of a wall
 const about = (d, C, t) => { d.landmark = t || { x: C.x, z: C.z }; if (t) show(d, t, 14); return t; };
 // The free side of the heart of the place, from its middle outwards.
 const open = (C, k = 1, n = 26) => Array.from({ length: n }, (_, i) => { const a = i * 2.4, q = 0.4 * Math.sqrt(i) * k; return [C.x + C.side * (1.2 + q * Math.cos(a)), C.z - 0.4 + q * Math.sin(a)]; });
@@ -95,7 +95,7 @@ export const SCENES = {
   // What the town had put aside for the day it would open again.
   tresor: { kinds: [], form: 'place rue', whole: true, quiet: true, run(d, C, splat) {
     const s = C.side, z = C.z - C.r * 0.55, x = C.x + s * 0.8, p = d.put('door_treasury', x, z - 0.35, { s: 1.05, flip: false, force: true, live: true, any: true, exact: true }); about(d, C, { x, z }); d.marks.treasury = { x: r2(x), z: r2(z + 0.35), dz: r2(z - 0.35), i: d.props.indexOf(p) };
-    d.wall([[x - 3.4, z - 0.6], [x - 1.0, z - 0.6]], { h: 2.9, t: 0.6, ruin: 0.12 }); d.wall([[x + 1.0, z - 0.6], [x + 3.4, z - 0.6]], { h: 2.9, t: 0.6, ruin: 0.12 }); d.bar(x - 1.1, z - 0.45, x + 1.1, z - 0.45, 0.25, 2); splat.dab(x, z + 0.6, 3, FLAGS, 0.9, d.noise, 1.2); d.reserve(x, z + 0.6, 1);
+    for (const k of [-1, 1]) { let far = 1; while (far < 3.4 && d.toLane(x + k * (far + 0.2), z - 0.6) > PASS) far += 0.2; if (far > 1.5) d.wall([[x + k, z - 0.6], [x + k * far, z - 0.6]], { h: 2.9, t: 0.6, ruin: 0.12 }); }          // the wall stops where the way goes by: with a house on the other side of it nobody would get out any more d.bar(x - 1.1, z - 0.45, x + 1.1, z - 0.45, 0.25, 2); splat.dab(x, z + 0.6, 3, FLAGS, 0.9, d.noise, 1.2); d.reserve(x, z + 0.6, 1);
     for (const k of [-1, 1]) d.set('street_lamp', x + k * 1.6, z + 0.15, { s: 0.95, gap: 0.1, hide: 60, any: true }); d.light('candles', x, z + 0.5, { y: 2.2, radius: 5.5, intensity: 1.1 }); around(d, { x, z }, s, [['corpse_pile', -2.5, 1.2, 1], ['strongbox', 2.6, 0.8, 1], ['shoes', 1.3, 1.6]]);
   } },
   // The last cart that wanted to come in. Whoever drove it is against the gates, and he had something to hand over (src/game/daughter.js).

@@ -29,13 +29,17 @@ test('where another phone says that something lies, it lies', () => {
   const p = inward(g.ctx, e); assert.deepEqual(inward(g.ctx, p), p, 'what is well placed does not move'); g.dispose();
 });
 
-test('those who guard a way out do not keep what they had: their corpses and their weapons end up on this side of it', async () => {
-  const bad = []; let n = 0;
+test('those who guard a way out do not keep what they had: the corpse stays, its purse and its weapon are on this side of it, and he takes them without leaving', async () => {
+  const bad = []; let n = 0, moved = 0, took = 0;
   for (const [biome, seed] of [['foret', 93], ['falaises', 124], ['greve', 93], ['ville', 93], ['forges', 62], ['abbaye', 186], ['ruines', 124]]) {
-    const g = begin({ biome, kind: 'meute', seed }), { ctx } = g; await wait(g, 3, () => g.run.playing && !ctx.hero.auto);
-    const way = ctx.build.exits[0], l = ctx.enemies.filter((e) => e.alive && !e.def.beast).slice(0, 3); l.forEach((e, i) => { e.x = way.x + [0, 0.7, -0.4][i]; e.z = way.z + [0, 0.5, -0.8][i]; e.place(); }); await wait(g, 0.1); for (const e of l) e.perish(0, 1, -1, 'test'); await wait(g, 5);
-    for (const e of l) { n++; if (!clear(ctx.build, e.body.x, e.body.z, ROOM - 0.25)) bad.push(`${biome} ${seed}: a corpse at ${Math.min(...ctx.build.exits.map((x) => gap(x, e.body))).toFixed(2)}`); for (const q of e.body.loose) if (q.weapon && !q.piece.gone && !clear(ctx.build, q.piece.x, q.piece.z, ROOM - 0.35)) bad.push(`${biome} ${seed}: ${q.weapon} at ${Math.min(...ctx.build.exits.map((x) => gap(x, q.piece))).toFixed(2)}`); assert.ok(!e.body.rag || e.body.rag.asleep, `${biome} ${seed}: it does not lie still, ${JSON.stringify([e.type, e.body.x, e.body.z, e.body.rag?.rig.age, e.body.erased])}`); }
-    g.dispose();
+    const g = begin({ biome, kind: 'meute', seed }), { ctx } = g, { marks, edges } = g.run, { hero, build } = ctx; await wait(g, 3, () => g.run.playing && !hero.auto);
+    const way = build.exits[0], l = ctx.enemies.filter((e) => e.alive && !e.def.beast).slice(0, 3); for (const e of ctx.enemies) if (!l.includes(e)) e.perish(0, 1, -1, 'test'); l.forEach((e, i) => { e.x = way.x + [0, 0.7, -0.4][i]; e.z = way.z + [0, 0.5, -0.8][i]; e.place(); }); await wait(g, 0.1); const from = l.map((e) => [e.body.x, e.body.z]); for (const e of l) e.perish(0, 1, -1, 'test'); await wait(g, 6);
+    for (const [i, e] of l.entries()) {
+      n++; moved = Math.max(moved, Math.hypot(e.body.x - from[i][0], e.body.z - from[i][1])); const p = marks.lies(e); if (!within(ctx, p.x, p.z)) bad.push(`${biome} ${seed}: what a corpse had`); assert.ok(p === e.body || !marks.holds(e) || Math.abs(edges.spots.get(e.body).bx - e.body.x) < 0.41);
+      for (const q of e.body.loose) if (q.weapon && !q.piece.gone && !clear(build, q.piece.x, q.piece.z, ROOM - 0.35)) bad.push(`${biome} ${seed}: ${q.weapon}`);
+      if (p !== e.body && marks.holds(e) && !g.run.leaving) { for (const o of ctx.enemies) if (o.alive) o.perish(0, 1, 1, 'test'); const { node } = g.run; hero.place(p.x, p.z, Math.PI); await wait(g, 6, () => g.run.playing); hero.place(p.x, p.z, Math.PI); const q = ctx.stage.toScreen({ x: p.x, y: 0.25, z: p.z }); assert.ok(marks.touch({ px: q.x, py: q.y }), `${biome} ${seed} ${i}: ${JSON.stringify([g.run.state, g.run.playing, hero.phase, ctx.director.pressing, ctx.enemies.filter((o) => o.alive).length, [...marks.dead()].length, edges.spots.size, p])}`); await wait(g, 5, () => !marks.holds(e) && g.run.playing); assert.ok(!marks.holds(e)); assert.equal(g.run.node, node); assert.ok(!g.run.leaving); await wait(g, 0.1); assert.equal(edges.spots.get(e.body)?.mesh ?? null, null); took++; }
+    }
+    const at = [...edges.spots.values()]; assert.ok(at.every((a, i) => at.every((b, k) => i === k || Math.hypot(a.x - b.x, a.z - b.z) > 0.5)), 'one on the other'); g.dispose();
   }
-  assert.deepEqual(bad, []); assert.ok(n >= 5, String(n));
+  assert.deepEqual(bad, []); assert.ok(n >= 15, String(n)); assert.ok(took >= 5, `taken ${took}`); assert.ok(moved < 2.2, `a corpse went ${moved.toFixed(2)} m`);
 });

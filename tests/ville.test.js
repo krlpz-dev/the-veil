@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { thing } from '../src/game/things.js';
 import { cleanMeta } from '../src/game/meta.js';
 import { generateZone } from '../src/world/generate.js';
+import { makeWorld } from '../src/world/collide.js';
+import { Flow } from '../src/world/flow.js';
 import { there as placed, run, answers } from './places.js';
 
 const there = (scene, o) => placed(scene, { biome: 'ville', ...o });
@@ -67,4 +69,7 @@ test('the scaffold: they look as long as it lasts, and the man follows', () => {
 test('whoever is outside when it shuts can push the wood back from there', () => {
   const g = makeGame({ meta: { v: 1, runs: 9, deaths: 8 } }); let doors = null; for (let seed = 1; !doors && seed < 40; seed++) { g.run.at = 'ville_barricade'; g.run.prepare({ seed, step: 5, kind: 'solitude', biome: 'ville', weapon: 'epee' }); g.run.open(); doors = g.ctx.build.marks.house && g.run.quests.parts.find((q) => q.doors?.length); }
   const { hero } = g.ctx, [o] = doors.doors; hero.x = o.x; hero.z = o.z - o.side; doors.turns(o, 'shut'); doors.update(1 / 60); assert.ok((o.mark.z - o.z) * o.side < 0, 'inside, it is where he stands'); hero.z = o.z + o.side; doors.update(1 / 60); assert.ok((o.mark.z - o.z) * o.side > 0, 'and outside too'); doors.turns(o, 'open'); doors.update(1 / 60); assert.ok((o.mark.z - o.z) * o.side < 0); g.dispose();
+});
+test('what the town had put aside: whoever has no key can still walk on', () => {
+  for (const exits of [[{ side: 'only', next: 'silence', to: 'a' }], [{ side: 'left', next: 'silence', to: 'a' }, { side: 'right', next: 'silence', to: 'b' }]]) for (let s = 1; s <= 40; s++) { const z = generateZone({ biome: 'ville', scene: 'tresor', kind: 'silence', step: 4, place: 7, seed: (s * 2654435761) >>> 0, exits }), f = new Flow(makeWorld(z)); f.target(z.entry.x, z.entry.z); for (const e of z.exits) assert.ok(f.dist(e.x, e.z) < 1e6, `seed ${s}, ${exits.length} ways: walled in`); }
 });
