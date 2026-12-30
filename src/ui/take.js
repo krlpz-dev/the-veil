@@ -131,7 +131,7 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
       o.age += dt; if (o.state === 'done' || o.age < 0) continue;
       if (o.state === 'in') {
         const k = clamp(o.age / RISE), s = out(k); if (!o.seen) { o.seen = true; if (!turned) ui.sound('page_touch', { gain: 0.24, rate: 1.2 + o.beat * 0.07 }); } o.px = a.x + (o.x - a.x) * s; o.py = a.y + (o.y - a.y) * s; o.size = 0.16 + 0.84 * (1 + 1.9 * (k - 1) ** 3 + 0.9 * (k - 1) ** 2); o.alpha = k * 4; o.gain = 1.3 - 0.2 * k; if (k >= 1) { o.state = 'here'; o.size = 1; o.vx = o.vy = 0; o.born = t; if (one) tell(o.t); else if (o.nail) { if (turned) o.nail.set(1); else o.nail.drive(); } } pose(o);
-        if (o.name) o.name.set(clamp((o.age - RISE * 0.5) / 0.36), 1); if (o.tell) o.tell.style.opacity = clamp((o.age - RISE * 0.6) / 0.2); continue;
+        if (o.name) o.name.set(clamp((o.age - RISE * 0.5) / (RISE * 0.5)), 1); if (o.tell) o.tell.style.opacity = clamp((o.age - RISE * 0.6) / 0.2); continue;
       }
       if (o.state === 'go') {
         o.t0 += dt; if (o.t0 < FLASH) { const k = o.t0 / FLASH; o.size = 1 + 0.12 * k; o.gain = 1.1 + 0.9 * k; pose(o); continue; }

@@ -423,10 +423,13 @@ const CSS = `
 .veil .account5 button:not(.google){min-height:40px;padding:0 6px;font-size:18px;color:#141713;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .veil .account5 button:not(.google).lit{opacity:.6}
 .veil .last5{position:absolute;display:flex;justify-content:center;gap:12px}
-.veil .honour{position:absolute;z-index:5;left:0;right:0;top:0;min-height:calc(116px + var(--t));padding:calc(10px + var(--t)) 0 30px;box-sizing:border-box;background:linear-gradient(#0b0b0c calc(100% - 34px),#0b0b0c00);display:flex;align-items:center;justify-content:center;gap:13px;pointer-events:auto;touch-action:none;cursor:pointer;color:#d8d0ba;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c;font-size:18px;line-height:1.15}
-.veil .honour div{max-width:62%}
+.veil .honour{position:absolute;z-index:5;left:50%;bottom:calc(6px + var(--b));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:min(430px,calc(100% - 2*(70px + max(var(--l),var(--r)))));padding:7px 0 7px 9px;background:#0c0d0df0;border:1px solid #3d524b;box-shadow:0 0 0 3px #0c0d0dc0;display:flex;align-items:center;gap:9px;pointer-events:auto;touch-action:none;cursor:pointer;color:#d8d0ba;font-size:15.5px;line-height:1.12}
+.veil .honour canvas{flex:none}
+.veil .honour div{min-width:0}
 .veil .honour p{margin-top:1px}
-.veil .honour .dots{filter:drop-shadow(0 0 3px #0b0b0c) drop-shadow(0 0 7px #0b0b0c)}
+.veil .honour span{display:inline-block}
+.veil .honour .shut{margin:0 9px 0 -1px}
+.veil.flat:has(.honour){--say:100px}
 .veil .icon.new5::after{content:"";position:absolute;right:13px;top:14px;width:8px;height:8px;border-radius:50%;background:#e2d9c0;box-shadow:0 0 5px #0b0b0c}
 .veil .again{left:50%}
 .veil .zone{left:0;height:26%}
