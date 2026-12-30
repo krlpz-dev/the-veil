@@ -5,11 +5,12 @@ export const CALM = 15;                                                        /
 // Its music stops dead with a blow of a blade on the picture where the flames leave the title (tools/film_music.py): so it is held to the film. off: seconds by which it is ahead. -> null: put it where the film is; else how fast it goes
 export const pace = (off, was = 1) => { const l = Math.abs(off); return l > 0.25 ? null : l > (was === 1 ? 0.035 : 0.01) ? (off > 0 ? 0.98 : 1.02) : 1; };
 const CUT = 0.78;                                                              // how much of it may be left when it fills a screen of another shape. The title takes 0.72 of the upright one
+const BOOK = 0.7;                                                              // the same on a tablet or an unfolded phone, whose shape is between the two films: neither of them loses anything of its title there
 
 export const kindOf = (vw, vh) => (vw > vh ? 'wide' : 'tall');
 // Where a film is on this screen, in css px: all of the screen when that cuts little of it, else whole, in the middle of the dark.
 export function fits(vw, vh, kind = kindOf(vw, vh)) {
-  const F = FILMS[kind], fills = Math.max(vw / F.w, vh / F.h), left = Math.min(1, vw / (F.w * fills)) * Math.min(1, vh / (F.h * fills)), k = left >= CUT ? fills : Math.min(vw / F.w, vh / F.h);
+  const F = FILMS[kind], fills = Math.max(vw / F.w, vh / F.h), left = Math.min(1, vw / (F.w * fills)) * Math.min(1, vh / (F.h * fills)), between = vw / vh > FILMS.tall.w / FILMS.tall.h && vw / vh < FILMS.wide.w / FILMS.wide.h, k = left >= (between ? BOOK : CUT) ? fills : Math.min(vw / F.w, vh / F.h);
   return { k, x: (vw - F.w * k) / 2, y: (vh - F.h * k) / 2, w: F.w * k, h: F.h * k };
 }
 // Where its title is then: the corner of its paper, and one dot.

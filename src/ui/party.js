@@ -1,3 +1,4 @@
+import { shown } from '../core/glass.js';
 import { APP } from '../app.js';
 import { Chat } from './chat.js';
 import { Icon, parse } from './icons.js';
@@ -129,7 +130,7 @@ export class PartyView {
     const { ui } = this, { stage, hero, run } = net.ctx, quiet = !!ui.screen || run.state !== 'place';
     for (const a of net.allies) {
       let k = this.points.get(a.seat); if (!k) { k = new Knife(); this.points.set(a.seat, k); k.canvas.style.cssText += ';position:absolute;left:0;top:0;pointer-events:none;will-change:transform'; ui.root.insertBefore(k.canvas, ui.turn); }
-      const p = stage.toScreen({ x: a.x, y: 1, z: a.z }), m = EDGE, l = ui.safe.l + m, r = ui.vw - ui.safe.r - m, t = ui.safe.t + m + 40, b = ui.vh - ui.safe.b - m, out = p.x < 6 || p.x > ui.vw - 6 || p.y < 10 || p.y > ui.vh - 10, on = !quiet && a.here && !a.waking && hero.body && (out || !a.alive);
+      const p = shown(stage.toScreen({ x: a.x, y: 1, z: a.z })), m = EDGE, l = ui.safe.l + m, r = ui.vw - ui.safe.r - m, t = ui.safe.t + m + 40, b = ui.vh - ui.safe.b - m, out = p.x < 6 || p.x > ui.vw - 6 || p.y < 10 || p.y > ui.vh - 10, on = !quiet && a.here && !a.waking && hero.body && (out || !a.alive);
       k.canvas.style.display = on ? '' : 'none'; if (!on) continue; k.set({ gain: 1, red: !a.alive }); const x = Math.max(l, Math.min(r, p.x)), y = out ? Math.max(t, Math.min(b, p.y)) : p.y - 58 + Math.sin(performance.now() / 260) * 3, turn = out ? Math.atan2(p.x - ui.vw / 2, ui.vh / 2 - p.y) + Math.PI : 0, w = k.canvas.offsetWidth / 2, h = k.canvas.offsetHeight / 2;
       k.canvas.style.transform = `translate(${(x - w).toFixed(1)}px,${(y - h).toFixed(1)}px) rotate(${turn.toFixed(2)}rad)`;
     }

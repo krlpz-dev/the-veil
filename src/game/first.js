@@ -1,3 +1,4 @@
+import { shown } from '../core/glass.js';
 import { FIRST, HINTS } from '../data/texts.js';
 import { HINT_KEYS } from './meta.js';
 import { QUICK } from './things.js';
@@ -73,7 +74,7 @@ export class First {
   go() { if (!this.slow) return; if (this.now === this.slow) this.hide(); this.slow = null; this.ctx.feel.slowLeft = 0; }
 
   // Where his things are, as long as he is free to go there and nobody is upon him.
-  shows(on) { if (on === !!this.shown) return; this.shown = on; const { ui, stage } = this.ctx, c = this.run.marks.first; ui.points?.(on ? () => stage.toScreen({ x: c.x, y: HIGH[c.id] ?? HIGH.chest, z: c.z }) : null); }
+  shows(on) { if (on === !!this.shown) return; this.shown = on; const { ui, stage } = this.ctx, c = this.run.marks.first; ui.points?.(on ? () => shown(stage.toScreen({ x: c.x, y: HIGH[c.id] ?? HIGH.chest, z: c.z })) : null); }
   get calls() { const { ctx, run } = this; return this.wanted && (run.firstLife || this.ctx.meta.hints.chest === false) && !this.has('chest') && !!run.marks.first && !run.marks.first.done && run.playing && !ctx.director.engaged && ctx.hero.alive; }
 
   // real: seconds of the clock, because this must be readable while time is slowed.
@@ -114,19 +115,19 @@ export class First {
     if (LATER.includes(this.now) && !alone && hero.phase !== 'use') { this.hide(); return; } if (this.now || this.quiet < 1.2) return;
     if (!this.has('use') && this.waits.use < 3 && hero.light < 0.62 && QUICK.some((p) => things.get(p))) { this.waits.use++; this.quiet = -14; this.show('use'); return; }
     if (!this.has('wound') && this.waits.wound < 3 && wounds.list.length && things.inBag.some((t) => wounds.heals(t))) { this.waits.wound++; this.quiet = -14; this.show('wound'); return; }
-    if (!this.has('rift') && this.waits.rift < 2 && this.run.rift.worth && Math.hypot(hero.x - this.run.rift.x, hero.z - this.run.rift.z) < 4.5) { const { rift } = this.run; this.waits.rift++; this.quiet = -14; this.show('rift', undefined, () => stage.toScreen({ x: rift.x, y: 0.1, z: rift.z })); return; }
-    if (!this.has('fire') && this.waits.fire < 2) { const f = this.run.fires.calls(hero); if (f) { this.waits.fire++; this.quiet = -14; this.show('fire', undefined, () => stage.toScreen({ x: f.x, y: 0.35, z: f.z })); return; } }
-    if (this.has('search') && !this.has('tool') && this.waits.tool < 2) { const a = marks.arm(1.9), q = a?.at[1]; if (q) { this.waits.tool++; this.quiet = -10; this.show('tool', undefined, () => stage.toScreen({ x: q.x, y: 0.15, z: q.z })); return; } }
+    if (!this.has('rift') && this.waits.rift < 2 && this.run.rift.worth && Math.hypot(hero.x - this.run.rift.x, hero.z - this.run.rift.z) < 4.5) { const { rift } = this.run; this.waits.rift++; this.quiet = -14; this.show('rift', undefined, () => shown(stage.toScreen({ x: rift.x, y: 0.1, z: rift.z }))); return; }
+    if (!this.has('fire') && this.waits.fire < 2) { const f = this.run.fires.calls(hero); if (f) { this.waits.fire++; this.quiet = -14; this.show('fire', undefined, () => shown(stage.toScreen({ x: f.x, y: 0.35, z: f.z }))); return; } }
+    if (this.has('search') && !this.has('tool') && this.waits.tool < 2) { const a = marks.arm(1.9), q = a?.at[1]; if (q) { this.waits.tool++; this.quiet = -10; this.show('tool', undefined, () => shown(stage.toScreen({ x: q.x, y: 0.15, z: q.z }))); return; } }
     if (this.kinds()) return;
     if (!this.has('run') && this.waits.run < 3 && this.has('move') && this.quiet > 4 && hero.mayRun && hero.speed > 1.2) { this.waits.run++; this.quiet = -20; this.show('run'); return; }
-    if (this.has('search') || this.waits.search > 2) return; const p = marks.under(1.9); if (p) { this.waits.search++; this.quiet = -10; this.show('search', undefined, () => stage.toScreen({ x: p.x, y: 0.2, z: p.z })); }
+    if (this.has('search') || this.waits.search > 2) return; const p = marks.under(1.9); if (p) { this.waits.search++; this.quiet = -10; this.show('search', undefined, () => shown(stage.toScreen({ x: p.x, y: 0.2, z: p.z }))); }
   }
 
   // What is near, then what he has.
   kinds() {
     if (!this.wanted) return false; const { ctx, run } = this, { hero, stage, ui } = ctx; let best = null, bd = NEXT;
     for (const m of run.marks.list) { const n = NEARBY[m.kind]; if (!n || this.has(n[0]) || m.done || m.open || m.waits || m.asked || m === run.marks.first) continue; const d = Math.hypot(m.x - hero.x, m.z - hero.z); if (d < bd) { bd = d; best = m; } }
-    if (best) { const [k, y] = NEARBY[best.kind]; this.quiet = REST; this.show(k, undefined, () => stage.toScreen({ x: best.x, y, z: best.z })); return true; }
+    if (best) { const [k, y] = NEARBY[best.kind]; this.quiet = REST; this.show(k, undefined, () => shown(stage.toScreen({ x: best.x, y, z: best.z }))); return true; }
     for (const k in KINDS) if (!this.has(k) && KINDS[k](this)) { this.quiet = REST; this.show(k, undefined, k === 'power' ? () => ui.powers.where(ctx.growth.actives[0]) : null); return true; }
     return false;
   }

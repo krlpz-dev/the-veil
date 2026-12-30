@@ -9,6 +9,9 @@ test('there is one for each way of holding the phone, and it fills the glass', (
   assert.equal(kindOf(390, 844), 'tall'); assert.equal(kindOf(844, 390), 'wide');
   for (const [w, h] of [[390, 844], [844, 390], [360, 640], [412, 915]]) { const f = fits(w, h); assert.ok(f.x <= 0.01 && f.y <= 0.01 && f.w >= w - 0.01 && f.h >= h - 0.01, `${w}x${h}`); }
 });
+test('it fills a tablet and an unfolded phone too, held either way', () => {
+  for (const [w, h] of [[820, 1180], [1180, 820], [820, 1106], [669, 867], [951, 669], [951, 585]]) { const f = fits(w, h); assert.ok(f.x <= 0.01 && f.y <= 0.01 && f.w >= w - 0.01 && f.h >= h - 0.01, `${w}x${h}`); }
+});
 test('its title is whole and in the middle, also for the instant when the phone has just been turned', () => {
   for (const [w, h] of SCREENS) for (const k of ['tall', 'wide']) { const e = ends(w, h, k); assert.ok(e.x >= -0.01 && e.x + 138 * e.dot <= w + 0.01, `${w}x${h} ${k}`); assert.ok(e.y > 0 && e.y + 48 * e.dot < h); assert.ok(Math.abs(e.x + 69 * e.dot - w / 2) < 0.01); }
 });

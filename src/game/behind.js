@@ -1,3 +1,4 @@
+import { shown } from '../core/glass.js';
 import { clamp, yawOf } from '../core/mathx.js';
 import { looks, lying } from '../gfx/small.js';
 import { camps } from '../anim/camp.js';
@@ -47,10 +48,10 @@ export class Behind {
     const { run, at } = this, { hero, ui, stage, things, growth } = this.ctx; if (this.state !== 'sits' || !run.marks.reaches('purse')) return; let got = false; const waits = !this.ctx.net?.busy;
     run.hold(); hero.gaze = yawOf(at.x - hero.x, at.z - hero.z); run.look((at.x + hero.x) / 2, at.z - 1.2, 0.8, 1.4); yield 0.6;
     if (hero.alive && hero.phase === 'free' && this.state === 'sits' && run.marks.has('purse')) {
-      if (waits) run.pause(); yield ui.take({ items: [{ kind: 'purse', id: 'purse' }], from: () => stage.toScreen({ x: at.x, y: 0.5, z: at.z }), to: () => stage.toScreen({ x: hero.x, y: 0.9, z: hero.z }), finds: () => ({ place: 'bag' }), keep: () => { got = true; return true; }, leave: () => {} }); if (waits) run.resume();
+      if (waits) run.pause(); yield ui.take({ items: [{ kind: 'purse', id: 'purse' }], from: () => shown(stage.toScreen({ x: at.x, y: 0.5, z: at.z })), to: () => shown(stage.toScreen({ x: hero.x, y: 0.9, z: hero.z })), finds: () => ({ place: 'bag' }), keep: () => { got = true; return true; }, leave: () => {} }); if (waits) run.resume();
     }
     hero.gaze = null; run.look(null); run.release(); m.away = false; m.asked = !got; if (!got) { run.marks.lets('purse'); return; }
-    run.marks.empties('purse'); const n = Math.round((GOLD[0] + Math.floor(run.rng.next() * GOLD[1])) * (growth?.m?.coins ?? 1)); things.earn(n); ui.coins?.(n, stage.toScreen({ x: at.x, y: 0.3, z: at.z })); this.ctx.bus.emit('deed', { of: 'purse' }); this.rises();
+    run.marks.empties('purse'); const n = Math.round((GOLD[0] + Math.floor(run.rng.next() * GOLD[1])) * (growth?.m?.coins ?? 1)); things.earn(n); ui.coins?.(n, shown(stage.toScreen({ x: at.x, y: 0.3, z: at.z }))); this.ctx.bus.emit('deed', { of: 'purse' }); this.rises();
   }
   // told: one of the others has said it.
   rises(told = false) {

@@ -1,6 +1,8 @@
 // The press. Everything the interface shows is printed the same way: black paper, four tones of ink, a 4x4 screen of dots.
 // A dot is a whole number of screen pixels, about 1.3 css px, so the print is crisp on every phone.
 
+import { glass } from '../core/glass.js';
+
 const rgb = (r, g, b) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0; // little endian, as ImageData wants it
 export const COLD = Uint32Array.of(0, rgb(31, 52, 51), rgb(97, 124, 113), rgb(207, 198, 174)); // paper, deep teal, oxidised teal, bone
 export const BLOOD = Uint32Array.of(0, rgb(74, 19, 15), rgb(142, 42, 29), rgb(196, 104, 78));
@@ -15,9 +17,10 @@ const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const LEVEL = new Uint8Array(16 * 256);
 for (let i = 0; i < 16; i++) for (let t = 0; t < 256; t++) { const v = (t / 255) * 3, f = Math.min(2, Math.floor(v)); LEVEL[(i << 8) | t] = v - f > (i + 0.5) / 16 ? f + 1 : f; }
 
+// dpr: pixels of the screen in one px of the interface, which is larger than a css px on a large screen (core/glass.js).
 export const grid = { k: 1, dot: 1, dpr: 1 };
 export function setGrid() {
-  const dpr = Math.min(4, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+  const dpr = Math.min(4, ((typeof window !== 'undefined' && window.devicePixelRatio) || 1) * glass.zoom);
   grid.dpr = dpr; grid.k = Math.max(1, Math.round(1.33 * dpr)); grid.dot = grid.k / dpr;
   return grid;
 }
@@ -156,10 +159,10 @@ export function sharpen(t, w, h, amount) {
 
 let masks = null;
 export function inkMasks() {
-  if (masks && masks.k === grid.k) return masks;
+  if (masks && masks.k === grid.k && masks.dpr === grid.dpr) return masks;
   const k = Math.max(1, Math.round(grid.k * 0.75)), c = document.createElement('canvas'); c.width = c.height = 4 * k; const g = c.getContext('2d');
   masks = Array.from({ length: 17 }, (_, n) => { g.clearRect(0, 0, 4 * k, 4 * k); g.fillStyle = '#000'; for (let i = 0; i < 16; i++) if (B4[i] < n) g.fillRect((i & 3) * k, (i >> 2) * k, k, k); return n === 16 ? 'none' : `url(${c.toDataURL()})`; });
-  masks.k = grid.k; masks.size = (4 * k) / grid.dpr + 'px';
+  masks.k = grid.k; masks.dpr = grid.dpr; masks.size = (4 * k) / grid.dpr + 'px';
   return masks;
 }
 export function maskInk(el, v) {

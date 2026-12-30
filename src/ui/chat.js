@@ -1,3 +1,4 @@
+import { glass, shown, xOf, yOf } from '../core/glass.js';
 import { KEPT, MOST, lasts, tidy } from '../net/talk.js';
 
 // What they say to each other, when there are several of them. Alone, nothing of this is there.
@@ -20,11 +21,11 @@ export class Chat {
   listens(el) {
     if (this.glass === el || !el) return; for (const f of this.off) f(); this.off.length = 0; this.glass = el; let from = null;
     const on = (n, f) => { el.addEventListener(n, f); this.off.push(() => el.removeEventListener(n, f)); }, down = (x, y, t, id) => { from = this.touch(x, y) ? { x, y, t, id } : null; }, up = (x, y, t, id) => { const a = from; if (!a || a.id !== id) return; from = null; if (t - a.t < SHORT && Math.hypot(x - a.x, y - a.y) < SHAKE) this.writes(); };
-    on('touchstart', (e) => { const p = e.changedTouches[0]; down(p.clientX, p.clientY, e.timeStamp, p.identifier); }); on('touchend', (e) => { for (const p of e.changedTouches) up(p.clientX, p.clientY, e.timeStamp, p.identifier); }); on('touchcancel', () => { from = null; });
-    on('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.button) down(e.clientX, e.clientY, e.timeStamp, 'mouse'); }); on('click', (e) => { if (from?.id === 'mouse') up(e.clientX, e.clientY, e.timeStamp, 'mouse'); });
+    on('touchstart', (e) => { const p = e.changedTouches[0]; down(p.clientX, p.clientY, e.timeStamp, p.identifier); }); on('touchend', (e) => { for (const p of e.changedTouches) up(xOf(p), yOf(p), e.timeStamp, p.identifier); }); on('touchcancel', () => { from = null; });
+    on('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.button) down(e.clientX, e.clientY, e.timeStamp, 'mouse'); }); on('click', (e) => { if (from?.id === 'mouse') up(xOf(e), yOf(e), e.timeStamp, 'mouse'); });
   }
   // Is this place on the glass its own? The game asks too, so that the same touch does nothing else.
-  touch(x, y) { const { ui } = this; return this.on && !this.open && ui.hand(x) > ui.vw - ui.far - ZONE && y > ui.vh - ui.safe.b - ZONE; }
+  touch(x, y) { const { ui } = this; x /= glass.zoom; y /= glass.zoom; return this.on && !this.open && ui.hand(x) > ui.vw - ui.far - ZONE && y > ui.vh - ui.safe.b - ZONE; }
   get foot() { return this.on ? FOOT : 0; }
 
   // ---- what has been said ---------------------------------------------------------------------------------------------
@@ -47,7 +48,7 @@ export class Chat {
     for (const [seat, h] of this.heads) {
       const own = seat === net.seat, who = own ? hero : net.ally(seat); if (!who) { this.drops(seat); continue; }
       const shown = !quiet && (own ? !!hero.body : who.here && !who.waking); h.el.style.visibility = shown ? '' : 'hidden'; if (!shown) { if (!own && !who.here && !quiet) { this.news = true; this.drops(seat); } continue; }          // he is somewhere else: it can be read in the list
-      if ((h.left -= dt) <= 0) { this.drops(seat); continue; } const p = stage.toScreen({ x: who.x, y: who.alive ? HEAD : FALLEN, z: who.z }), w = h.el.offsetWidth, tall = h.el.offsetHeight, side = p.x < 0 || p.x > ui.vw || p.y < 0 || p.y > ui.vh ? 46 : 8;
+      if ((h.left -= dt) <= 0) { this.drops(seat); continue; } const p = shown(stage.toScreen({ x: who.x, y: who.alive ? HEAD : FALLEN, z: who.z })), w = h.el.offsetWidth, tall = h.el.offsetHeight, side = p.x < 0 || p.x > ui.vw || p.y < 0 || p.y > ui.vh ? 46 : 8;
       h.el.style.opacity = Math.min(1, (h.T - h.left) / 0.18, h.left / 0.6).toFixed(2); all.push({ h, w, tall, y0: p.y, x: clamp(p.x, ui.safe.l + side + w / 2, ui.vw - ui.safe.r - side - w / 2), y: clamp(p.y - (who.alive ? NEAR : 76), ui.safe.t + side + tall, low - 8) });
     }
     all.sort((a, b) => b.y0 - a.y0).forEach((a, i) => { for (const b of all.slice(0, i)) if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 + 6 && a.y > b.y - b.tall - 4 && a.y - a.tall < b.y + 4) a.y = Math.max(ui.safe.t + a.tall, b.y - b.tall - 6); a.h.el.style.transform = `translate(${(a.x - a.w / 2).toFixed(1)}px,${(a.y - a.tall).toFixed(1)}px)`; });
@@ -74,8 +75,8 @@ class Writing {
   adds(m) { const { list } = this, b = make('div', m.own ? 'own' : ''); b.append(make('b', '', m.name), make('p', '', m.text)); list.append(b); list.scrollTop = list.scrollHeight; }
   // Just above the keyboard, wherever it is. Some phones make the page smaller, others lay the keyboard over it.
   lays() {
-    if (this.over) return; const { ui, bar, list } = this, W = ui.root.clientWidth, H = ui.root.clientHeight, vv = window.visualViewport; if (W !== this.wide) { this.wide = W; this.tall = H; this.most = 0; this.turned = true; }
-    const from = vv ? vv.offsetTop : 0, seen = vv ? H - vv.offsetTop - vv.height : 0; let under = Math.max(0, seen, this.vk?.boundingRect?.height || 0); const up = under + Math.max(0, this.tall - H);
+    if (this.over) return; const { ui, bar, list } = this, W = ui.root.clientWidth, H = ui.root.clientHeight, vv = window.visualViewport, { zoom } = glass; if (W !== this.wide) { this.wide = W; this.tall = H; this.most = 0; this.turned = true; }
+    const from = vv ? vv.offsetTop / zoom : 0, seen = vv ? H - (vv.offsetTop + vv.height) / zoom : 0; let under = Math.max(0, seen, (this.vk?.boundingRect?.height || 0) / zoom); const up = under + Math.max(0, this.tall - H);
     if (up > this.most) this.most = up; else if (this.most > KEYS && up < SHUT) { this.shut(); return; }                                       // the button of the phone has put it away
     if (this.most < KEYS && !this.turned && performance.now() - this.born > LATE && matchMedia('(pointer:coarse)').matches) under = Math.round(H * 0.46);          // it is there, and this phone says nothing of it
     this.top = H - under - (under > 0 ? 0 : ui.safe.b) - bar.offsetHeight; bar.style.top = `${this.top}px`; const high = from + ui.safe.t + (ui.flat ? 8 : 78), was = list.style.maxHeight; list.style.bottom = `${H - this.top + 8}px`; list.style.maxHeight = `${Math.max(40, this.top - 8 - high)}px`; if (was !== list.style.maxHeight) list.scrollTop = list.scrollHeight;

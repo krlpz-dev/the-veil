@@ -1,3 +1,4 @@
+import { shown } from '../core/glass.js';
 import { LATER } from './later.js';
 import { bus } from '../core/bus.js';
 import { BIOMES } from '../data/biomes.js';
@@ -71,7 +72,7 @@ export class Juice {
   // He has learnt something, in the middle of it: the bar shows, and a nail on stone for a new rank. A whole level: light falls on him once, a few voices answer it, and some of his own comes back to him (growth.js).
   learn({ path, v }) { if (v > 0.005) this.ctx.ui.powers?.learn(path); }
   notch({ path, n }) { this.ctx.audio.stone?.('grind', { dur: 0.13, gain: 0.2, rate: 1.9 }); this.ctx.ui.powers?.learn(path, n); }
-  level() { const { hero, stage } = this.ctx; this.ctx.audio.stuff?.('grace', { dur: GRACE, gain: 0.62 }); this.ctx.ui.graces?.(stage.toScreen({ x: hero.x, y: 0, z: hero.z })); stage.fx.wave(V.set(hero.x, 0.02, hero.z), 2.6, 0.9); stage.fx.embers(V.set(hero.x, 0.4, hero.z), 10); this.buzz([14, 60, 24]); }
+  level() { const { hero, stage } = this.ctx; this.ctx.audio.stuff?.('grace', { dur: GRACE, gain: 0.62 }); this.ctx.ui.graces?.(shown(stage.toScreen({ x: hero.x, y: 0, z: hero.z }))); stage.fx.wave(V.set(hero.x, 0.02, hero.z), 2.6, 0.9); stage.fx.embers(V.set(hero.x, 0.4, hero.z), 10); this.buzz([14, 60, 24]); }
   // A card he uses with his thumb. What it does to the others is seen on them.
   power({ hero, id, target }) {
     const { stage, kit } = this.ctx, mine = hero === this.ctx.hero, feel = mine ? this.ctx.feel : null, { fx } = stage, low = V.set(hero.x, 0.02, hero.z), wave = (r, t) => fx.wave(low, r, t), up = (y) => W.set(hero.x, y, hero.z); if (mine) this.buzz(18);

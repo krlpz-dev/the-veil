@@ -1,3 +1,4 @@
+import { glass, shown } from '../core/glass.js';
 import { COLD, Sheet, grid, hash, level, noise } from './press.js';
 
 // Ink under the finger, and the breath that is left.
@@ -28,7 +29,7 @@ export class Trace {
     if (!this.sheet) {
       this.sheet = new Sheet(w, h); this.sheet.canvas.style.cssText += ';position:absolute;left:0;top:0;display:none;pointer-events:none;opacity:.92'; ui.root.insertBefore(this.sheet.canvas, ui.turn || null);
       this.line = new Sheet(WIDE + 2, 4); this.line.canvas.style.cssText += ';position:absolute;left:0;top:0;opacity:0;pointer-events:none;will-change:transform,opacity'; ui.root.insertBefore(this.line.canvas, this.sheet.canvas);
-    } else if (this.sheet.w !== w || this.sheet.h !== h) this.sheet.resize(w, h);
+    } else if (this.sheet.w !== w || this.sheet.h !== h || this.sheet.dot !== grid.dot) { this.sheet.resize(w, h); if (this.line.dot !== grid.dot) { this.line.resize(this.line.w, this.line.h); this.left = -1; } }
   }
 
   // Once per picture, in seconds of the clock.
@@ -45,11 +46,11 @@ export class Trace {
   follow(p, hero) {
     let s = null; for (const q of this.strokes) if (q.n && q.id === p.line) s = q;
     if (!s) {
-      s = this.strokes[this.next++ % KEEP]; s.n = 0; s.id = p.line; s.age = 0; s.live = true; s.breath = hero.winded ? 0 : hero.breath; s.from = 0; s.add(p.ox, p.oy);
+      s = this.strokes[this.next++ % KEEP]; s.n = 0; s.id = p.line; s.age = 0; s.live = true; s.breath = hero.winded ? 0 : hero.breath; s.from = 0; s.add(p.ox / glass.zoom, p.oy / glass.zoom);
       const many = Math.min(p.n, p.trail.length / 3); let k = 1; while (k < many) { const i = ((p.n - 1 - k) % (p.trail.length / 3)) * 3; if (Math.hypot(p.trail[i] - p.ox, p.trail[i + 1] - p.oy) < 3) break; k++; }
       s.from = p.n - k;
     }
-    const size = p.trail.length / 3; for (let i = Math.max(s.from, p.n - size); i < p.n; i++) { const j = (i % size) * 3; s.add(p.trail[j], p.trail[j + 1]); }
+    const size = p.trail.length / 3; for (let i = Math.max(s.from, p.n - size); i < p.n; i++) { const j = (i % size) * 3; s.add(p.trail[j] / glass.zoom, p.trail[j + 1] / glass.zoom); }
     s.from = p.n; s.seen = this.tick; s.live = true;
   }
 
@@ -65,7 +66,7 @@ export class Trace {
 
   // One line of ink: a brush of a few dots that walks along it, its hairs parting where the ink is short.
   ink(s) {
-    const { px, w, h } = this.sheet, d = grid.dot, b = this.box, unit = this.ctx.input.unit || 1; let whole = 0;
+    const { px, w, h } = this.sheet, d = grid.dot, b = this.box, unit = (this.ctx.input.unit || 1) / glass.zoom; let whole = 0;
     for (let i = 1; i < s.n; i++) whole += Math.hypot(s.x[i] - s.x[i - 1], s.y[i] - s.y[i - 1]);
     const k = s.live ? 0 : s.age / GONE, long = Math.min(1, Math.max(0, (whole / unit - 30) / 160)), hw = THICK[0] + (THICK[1] - THICK[0]) * long, thirst = (1 - s.breath) * (1 - s.breath) * 0.62 + (s.breath <= 0.004 ? 0.2 : 0); let at = 0;
     for (let i = 1; i < s.n; i++) {
@@ -94,7 +95,7 @@ export class Trace {
       for (let i = 0; i < WIDE; i++) { const full = i >= a && i < a + n, o = l.w + 1 + i; if (full) { l.px[o] = COLD[dim ? 2 : 3]; l.px[o + l.w] = COLD[dim ? 1 : 2]; } else if (i % 3 === 0) l.px[o] = COLD[1]; }
       l.put();
     }
-    SPOT.x = hero.x; SPOT.y = 0; SPOT.z = hero.z; const p = stage.toScreen(SPOT), x = Math.round(p.x - l.w * l.dot / 2), y = Math.round(p.y + FEET);
+    SPOT.x = hero.x; SPOT.y = 0; SPOT.z = hero.z; const p = shown(stage.toScreen(SPOT)), x = Math.round(p.x - l.w * l.dot / 2), y = Math.round(p.y + FEET);
     l.canvas.style.transform = `translate(${x}px,${y}px)`; l.canvas.style.opacity = (0.9 * this.lit).toFixed(2);
   }
   dispose() { this.sheet?.canvas.remove(); this.line?.canvas.remove(); }

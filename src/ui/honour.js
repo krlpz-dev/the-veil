@@ -1,3 +1,4 @@
+import { xOf } from '../core/glass.js';
 import { FEATS } from '../data/feats.js';
 import { JEWELS } from '../data/jewels.js';
 import { Mark } from './marks.js';
@@ -21,8 +22,8 @@ function shows(ui, id) {
 function pushed(ui, el, what) {
   let id = null, x0 = 0, x = 0, v = 0, at = 0; const put = () => { for (const e of what) e.style.transform = x ? `translateX(${x.toFixed(1)}px)` : ''; el.style.opacity = 1 - Math.min(1, Math.abs(x) / (ui.vw * 0.8)); };
   el.slides = (dt) => { if (el.gone) { x += el.gone * dt * ui.vw * 4; put(); return Math.abs(x) > ui.vw * 0.8; } if (x) { x = Math.abs(x) < 1 ? 0 : x * Math.exp(-dt * 16); put(); } return false; };
-  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (id !== null || el.gone || e.button) return; id = e.pointerId; x0 = e.clientX - x; v = 0; at = e.timeStamp; el.held = true; try { el.setPointerCapture(id); } catch { /* gone */ } });
-  el.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = e.clientX - x0, to = Math.abs(d) < SLIP ? 0 : d - Math.sign(d) * SLIP, dt = e.timeStamp - at; if (dt > 0) { v += ((to - x) / dt * 1000 - v) * 0.5; at = e.timeStamp; } x = to; put(); });
+  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (id !== null || el.gone || e.button) return; id = e.pointerId; x0 = xOf(e) - x; v = 0; at = e.timeStamp; el.held = true; try { el.setPointerCapture(id); } catch { /* gone */ } });
+  el.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = xOf(e) - x0, to = Math.abs(d) < SLIP ? 0 : d - Math.sign(d) * SLIP, dt = e.timeStamp - at; if (dt > 0) { v += ((to - x) / dt * 1000 - v) * 0.5; at = e.timeStamp; } x = to; put(); });
   el.addEventListener('pointerup', (e) => { if (e.pointerId !== id) return; id = null; el.held = false; const still = !x; if (still || Math.abs(x) > FAR || (Math.abs(v) > FAST && v * x > 0)) { el.gone = Math.sign(x) || 1; ui.sound('ui_tick', { gain: 0.6 }); ui.buzz(7); } });
   el.addEventListener('pointercancel', (e) => { if (e.pointerId === id) { id = null; el.held = false; } });
 }

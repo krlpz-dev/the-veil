@@ -40,8 +40,8 @@ async function lies(ui, el, list, at, turned, gone) {
   const pw = at.profile ? Math.min(178, (gw - 10) / 2) : 230, size = at.profile && gw < 330 ? 21 : tight || at.profile ? 25 : 28, go = plate(ui, T.choose, () => { const o = list.find((q) => q.id === at.id); if (t < WAITS && !turned) return; if (!o.up || seen?.id !== at.id) { ui.buzz(8); return; } ends(at.id); }, { main: true, size, wide: pw });
   // His marks, over all this. He comes back to the one whose marks he has looked at last.
   const marks = at.profile && plate(ui, texts.STIGMATA.title, async () => {
-    if (over || !ups || seen?.id !== at.id) { ui.buzz(8); return; } ui.sound('ui_confirm', { gain: 0.5 }); const was = `${ui.vw}|${ui.vh}`; page.style.pointerEvents = 'none';
-    const id = await ui.stigmata({ host: el, profile: at.profile, leave: texts.DAILY.back, who: at.id }); if (over || !page.isConnected) return; page.style.pointerEvents = ''; if (id) at.id = id; if (was !== `${ui.vw}|${ui.vh}`) { ends('again'); return; } looks(list.find((o) => o.id === at.id));
+    if (over || !ups || seen?.id !== at.id) { ui.buzz(8); return; } ui.sound('ui_confirm', { gain: 0.5 }); const was = `${ui.vw}|${ui.vh}|${grid.dpr}`; page.style.pointerEvents = 'none';
+    const id = await ui.stigmata({ host: el, profile: at.profile, leave: texts.DAILY.back, who: at.id }); if (over || !page.isConnected) return; page.style.pointerEvents = ''; if (id) at.id = id; if (was !== `${ui.vw}|${ui.vh}|${grid.dpr}`) { ends('again'); return; } looks(list.find((o) => o.id === at.id));
   }, { size, wide: pw }); if (marks) ways.append(marks); ways.append(go); const plates = marks ? [marks, go] : [go], fades = (k) => { for (const b of plates) b.style.opacity = k; };
   // Another one takes his place: what was there goes out, he comes. Whoever is touched meanwhile is the one who comes.
   const looks = async (o, dur = TURNS) => {

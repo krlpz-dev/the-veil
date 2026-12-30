@@ -179,7 +179,7 @@ export class Director {
 
   // ------------------------------------------------------------ the right to strike
   visible(e, m = 0) {
-    const t = this.ctx.stage?.cam?.target, h = this.ctx.hero, x = t && (t.x || t.z) ? t.x : h.x, z = t && (t.x || t.z) ? t.z : h.z, V = this.ctx.stage?.cam?.flat ? WIDE : VIEW;
+    const t = this.ctx.stage?.cam?.target, h = this.ctx.hero, x = t && (t.x || t.z) ? t.x : h.x, z = t && (t.x || t.z) ? t.z : h.z, { cam } = this.ctx.stage || {}, V = cam?.large || (cam?.flat ? WIDE : VIEW);
     return Math.abs(e.x - x) < V.w + m && e.z - z > -V.up - m && e.z - z < V.down + m;
   }
   // Behind a crown of leaves or a high wall the player does not see it: nobody strikes from there. (The picture opens by itself round the hero.)

@@ -1,3 +1,4 @@
+import { boxOf, xOf, yOf } from '../core/glass.js';
 import { CHAPTERS, PAGES, entry, thingOf } from '../data/book.js';
 import { nails } from './nails.js';
 import { FEATS, KINS } from '../data/feats.js';
@@ -156,7 +157,7 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
   async function sleeps(e) { if (near) return; const token = (near = {}); ui.sound('page_touch', { gain: 0.35, rate: 0.8 }); ui.buzz(6); const n_ = await closer(ui, el, { mid: true, name: T.unknown, lines: [[waits(e.id), 'note']], back: () => { near = null; } }); if (near === token) near = n_; }
   // From nearer: its words, what it does, when it was found.
   async function looks(c, e, of, b, art) {
-    if (near) return; const token = (near = {}), r = art.getBoundingClientRect(), R = el.getBoundingClientRect(), t = e.T, had = profile.state(e) === 'found', n = c.of === 'foe' ? profile.sum('kill.' + e.id) : 0; ui.sound('page_touch', { gain: 0.35, rate: 1.2 }); ui.buzz(6);
+    if (near) return; const token = (near = {}), r = boxOf(art), R = boxOf(el), t = e.T, had = profile.state(e) === 'found', n = c.of === 'foe' ? profile.sum('kill.' + e.id) : 0; ui.sound('page_touch', { gain: 0.35, rate: 1.2 }); ui.buzz(6);
     const a = await pictureOf(ui, e, of); if (over) return; const big = c.of !== 'thing' && c.of !== 'spell';
     const n_ = await closer(ui, el, { art: copy(a, 100, 100), from: { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }, lying: a.width > a.height * 1.6 && !big, name: t.name, rare: rankless(c.id, e), lines: [[t.line || '', ''], [t.effect || t.effects?.[0] || '', 'effect'], [n ? `${T.fallen} : ${n}` : '', 'note'], [had ? texts.fill(c.of === 'survivor' ? texts.SURVIVORS.woke : c.of === 'oath' ? texts.OATHS.kept : c.of === 'grace' ? texts.GRACES.had : T.found, { date: day(ui, profile.p.found[e.key]) }) : c.of === 'oath' ? texts.OATHS.open : c.of === 'grace' ? texts.GRACES.seen : T.appeared, 'note']], ways: [], back: () => { near = null; } }); if (near === token) near = n_;
   }
@@ -179,9 +180,9 @@ export async function book(ui, { host = ui.screen, profile = ui.profile || mine,
     n = clamp(n, 0, pages.length - 1); if (n === i || turning || over || !open) return; const on = n > i; leaf(n); if (from === null) lifts(n); const a = on ? from ?? 0 : from ?? END, z = on ? END : 0, way = Math.abs(z - a) / END;
     ui.sound('page_touch', { gain: 0.5, rate: 0.85 + Math.random() * 0.2 }); ui.buzz(6); steers(n); turning = clock.run(ui.still || !bend.on ? 0.02 : TURN * (0.35 + 0.65 * way), (k) => bend.pose(a + (z - a) * (from === null ? ui.ease.inout(k) : ui.ease.out(k)))); turning.then(() => { turning = null; i = n; if (!over) rests(); });
   }
-  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.isPrimary === false || near || turning || over || !open || el.writes) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, k: 0, way: 0, at: e.timeStamp }; });
+  el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (e.isPrimary === false || near || turning || over || !open || el.writes) return; drag = { id: e.pointerId, x: xOf(e), y: yOf(e), far: 0, k: 0, way: 0, at: e.timeStamp }; });
   el.addEventListener('pointermove', (e) => {
-    const d = drag; if (e.pointerId !== d?.id) return; const dx = e.clientX - d.x; if (!d.far && (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(e.clientY - d.y))) return; d.far = 1; const way = dx < 0 ? 1 : -1; if (way !== d.way) { d.way = way; d.to = leaf(i + way); if (d.to) lifts(i + way); else { shows(i); bend.lies(); } }
+    const d = drag; if (e.pointerId !== d?.id) return; const dx = xOf(e) - d.x; if (!d.far && (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(yOf(e) - d.y))) return; d.far = 1; const way = dx < 0 ? 1 : -1; if (way !== d.way) { d.way = way; d.to = leaf(i + way); if (d.to) lifts(i + way); else { shows(i); bend.lies(); } }
     d.k = clamp(Math.abs(dx) / (W * 1.15)) * END; if (d.to) bend.pose(way > 0 ? d.k : END - d.k); d.v = Math.abs(dx) / Math.max(1, e.timeStamp - d.at);
   });
   const lets = (e) => { const d = drag; if (e.pointerId !== d?.id) return; setTimeout(() => { if (drag === d) drag = null; }); if (!d.far || !d.to) return; const { way, k } = d, from = way > 0 ? k : END - k; if ((k > 0.26 || (d.v > 0.4 && k > 0.04)) && e.type === 'pointerup') { goes(i + way, from); return; } const back = way > 0 ? 0 : END; turning = clock.run(0.24, (q) => bend.pose(from + (back - from) * ui.ease.out(q))); turning.then(() => { turning = null; shows(i); bend.lies(); }); };

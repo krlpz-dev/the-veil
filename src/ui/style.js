@@ -1,7 +1,7 @@
 // Style of the interface, injected once. No transitions here: everything that moves follows clock.js.
 const CSS = `
 .veil{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;color:#cfc6ae;font:400 20px/1.34 VeilText,"Iowan Old Style",Georgia,serif;font-kerning:normal;
- --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);
+ --t:calc(env(safe-area-inset-top,0px)/var(--zoom,1));--b:calc(env(safe-area-inset-bottom,0px)/var(--zoom,1));--l:calc(env(safe-area-inset-left,0px)/var(--zoom,1));--r:calc(env(safe-area-inset-right,0px)/var(--zoom,1));
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:none;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
 .veil *,.veil *::before{box-sizing:border-box;margin:0;padding:0}
 .veil .dots{display:block;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;image-rendering:pixelated;pointer-events:none}

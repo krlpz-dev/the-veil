@@ -1,3 +1,4 @@
+import { xOf, yOf } from '../core/glass.js';
 import { grid, inkOrder, dimmer } from './press.js';
 import { Stone, smooth } from './stone.js';
 import { Paper } from './paper.js';
@@ -19,7 +20,7 @@ export async function ending(ui, { depth = 0 } = {}) {
   const light = (k) => { eye.light = { x: eye.bx - 46 * eye.f, y: eye.by - 40 * eye.f, r: W * 0.86, k: 1.12 * k, low: 0.05 * k }; };
   let phase = 'wait', gx = -0.35, gy = 0.2, tx = 0, ty = 0, t = 0, acc = 0, ink = 0, off = 0, out = 0, speed = 0.05; light(1); el.refit = () => { dim.refit(); paper.refit(ui.vw, ui.vh); fits(); light(1); paint(); };          // turned: the same stone, cut again for the other side
   // It looks at the thumb, when there is one. Otherwise at us.
-  const look = (e) => { tx = clamp((e.clientX / ui.vw - 0.5) * 0.8, -0.45, 0.45); ty = clamp((e.clientY / ui.vh - 0.4) * 0.9, -0.4, 0.4); };
+  const look = (e) => { tx = clamp((xOf(e) / ui.vw - 0.5) * 0.8, -0.45, 0.45); ty = clamp((yOf(e) / ui.vh - 0.4) * 0.9, -0.4, 0.4); };
   el.addEventListener('pointerdown', look); el.addEventListener('pointermove', look); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { tx = ty = 0; });
   const paint = () => {
     const beat = 1 + 0.07 * Math.max(0, Math.sin(t * 2.35)) ** 6; eye.gx = gx; eye.gy = gy; eye.compose(t);

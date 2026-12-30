@@ -1,3 +1,4 @@
+import { xOf, yOf } from '../core/glass.js';
 import { Sheet, COLD, grid, hash, level, noise } from './press.js';
 import { Say } from './say.js';
 import { Word } from './word.js';
@@ -78,7 +79,7 @@ export async function joins(ui, { of, whole, place = 'bag', asks = false, makes 
     if (state === 'burns') { const k = clamp(since / FLASH); if (brews) { big.light(1.1 + 1.3 * (1 - k) ** 2); if (since > STAYS) goes(); } else if (t - drawn > LIVE) { drawn = t; big.draw(1.12 + 1.3 * (1 - k) ** 2, t); } at(big, mid, by + (cy - by) * (1 - out(k)), 0.72 + 0.28 * (1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2), 1); }
     else if (state === 'goes') { const k = clamp(since / GO), s = k * k * (1.6 - 0.6 * k), b = his(ui, place, () => bag); at(big, mid + (b.x - mid) * s, by + (b.y - by) * s - Math.sin(Math.PI * k) * 24, 1 + (30 / big.w - 1) * s, k > 0.86 ? 1 - (k - 0.86) / 0.2 : 1); if (k >= 1) { if (place.startsWith('bag')) bag.bump(1); ui.buzz(14); ends(); } }
   });
-  const near = (e) => { let best = null, bd = R * 0.95; for (const o of all) { const d = Math.hypot(e.clientX - o.px, e.clientY - o.py); if (o.state === 'here' && d < bd) { bd = d; best = o; } } return best; };
+  const near = (e) => { let best = null, bd = R * 0.95; for (const o of all) { const d = Math.hypot(xOf(e) - o.px, yOf(e) - o.py); if (o.state === 'here' && d < bd) { bd = d; best = o; } } return best; };
   el.addEventListener('pointerdown', (e) => { if (over || e.isPrimary === false) return; ui.audio?.unlock?.(); if (state === 'burns') { goes(); return; } const o = near(e); if (o) sends(o); });
   if (asks) { const late = (v) => ({ delay: turned ? 0 : v }), long = turned ? 0.02 : 0.4; clock.run(long, (k) => name.set(k), late(0.35)); clock.run(long, (k) => says.set(k), late(0.45)); clock.run(long, (k) => { if (!sure) c.show(k); }, late(0.55)); }
   el.keys = { ok: () => { const o = all.find((q) => q.state === 'here'); if (o) sends(o); else goes(); }, no: () => (asks && state === 'waits' ? !sure && ends() : goes()) }; el.refit = () => turns(); el.state = { all, get now() { return state; }, spot: (id) => { const o = all.find((q) => q.t.id === id); return o ? [o.px, o.py] : [mid, by]; } };
