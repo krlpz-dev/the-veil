@@ -22,9 +22,16 @@ test('a longer arm, a shorter step: a blow goes as far as it did', () => { asser
 test('men and women do not walk alike, and nobody slides', () => {
   const uses = (her, kit) => { const a = new Animator(hero.clips); a.her = her; a.kit = kit; a.carry(false, false); return [a.use.walk, a.use.run]; };
   assert.deepEqual(uses(false, 'sword'), ['stroll', 'jog_free']); assert.deepEqual(uses(true, 'sword'), ['stroll_her', 'jog_free_her']); assert.deepEqual(uses(false, 'spear'), ['stroll_spear', 'jog_free_spear']); assert.deepEqual(uses(true, 'spear'), ['stroll_spear_her', 'jog_free_spear_her']);
-  for (const n of ['stroll', 'stroll_her', 'jog_free', 'jog_free_her', 'stroll_spear', 'stroll_spear_her', 'jog_free_spear', 'jog_free_spear_her']) {
+  for (const n of ['stroll', 'stroll_her', 'jog_free', 'jog_free_her', 'stroll_spear', 'stroll_spear_her', 'jog_free_spear', 'jog_free_spear_her', ...['', '_dagger', '_axe', '_spear', '_hand'].flatMap((k) => [`walk${k}`, `walk${k}_her`, `jog${k}`, `jog${k}_her`])]) {
     const c = hero.clips.get(n), d = new Dummy(hero); let worst = 0; assert.ok(/jog/.test(n) ? c.speed > 2.7 && c.speed < 3.1 : c.speed > 1.5 && c.speed < 1.8, `${n}: ${c.speed}`);
     for (const [k, toe] of [['Left', 'LeftToeBase'], ['Right', 'RightToeBase']]) { const [a, b] = c.def.feet[k], n0 = c.def.frames; let z0 = null; for (let f = a + 2; f <= b - 2; f++) { d.from(c, (f % n0) / c.fps); const z = d.pos[J[toe] * 3 + 2] + (c.speed * (f - a)) / c.fps; z0 ??= z; worst = Math.max(worst, Math.abs(z - z0)); } }
     assert.ok(worst < 0.05, `${n} slides by ${(worst * 100).toFixed(1)} cm`);
   }
+});
+
+test('with his weapon out he walks and runs the same way, and both hands stay on what they hold', () => {
+  const uses = (her, kit) => { const a = new Animator(hero.clips); a.her = her; a.kit = kit; a.carry(true, false); return [a.use.walk, a.use.run]; };
+  assert.deepEqual(uses(false, 'sword'), ['walk', 'jog']); assert.deepEqual(uses(true, 'axe'), ['walk_axe_her', 'jog_axe_her']);
+  const d = new Dummy(hero), gap = (n, t) => { d.from(hero.clips.get(n), t); return Math.hypot(...[0, 1, 2].map((k) => d.pos[J.LeftHand * 3 + k] - d.pos[J.RightHand * 3 + k])); };
+  for (const k of ['', '_axe', '_spear']) { const g = gap(`idle${k}`, 0); for (const n of [`walk${k}`, `walk${k}_her`, `jog${k}`, `jog${k}_her`]) for (let t = 0; t < hero.clips.get(n).dur; t += 0.05) assert.ok(Math.abs(gap(n, t) - g) < 0.06, `${n}: ${gap(n, t).toFixed(2)} for ${g.toFixed(2)}`); }
 });
