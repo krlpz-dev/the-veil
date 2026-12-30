@@ -44,7 +44,7 @@ function shafts(set, asset, name, from) {
 const UP = ['Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'head_end', 'headfront'].map((n) => J[n]).filter((j) => j !== undefined), BOTH = ['Left', 'Right'].map((k) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((n) => J[k + n]));
 function armed(set, asset, gait, from, run, kit) {
   const c = set.map.get(gait), h = set.map.get(from); if (!c || !h) return null; const d = new Dummy(asset), e = new Dummy(asset), n = c.n, out = new Int16Array(n * POSE), first = J.Spine02;
-  const hold = kit === 'dagger' ? BOTH[1] : BOTH.flat();
+  const hold = kit === 'hand' ? [] : kit === 'dagger' ? BOTH[1] : BOTH.flat();
   for (let f = 0; f < n; f++) {
     d.from(c, (f / n) * c.dur); e.from(h, (h.strike[0] + ((f / n) * c.dur - c.strike[0]) / c.dur * h.dur + h.dur) % h.dur);
     if (!run) { for (const j of [...UP, ...BOTH.flat()]) for (let k = 0; k < 4; k++) d.p[3 + j * 4 + k] = e.p[3 + j * 4 + k]; d.fk(); for (let k = 0; k < 4; k++) d.quat[first * 4 + k] = e.quat[first * 4 + k]; d.local(first); d.fk(); }
@@ -57,6 +57,6 @@ function armed(set, asset, gait, from, run, kit) {
 export function runs(set, asset) {
   jogs(set, asset, 'stroll_spear', 'jog_free_spear', 0); jogs(set, asset, 'walk', 'jog', 0); for (const k of ['dagger', 'axe', 'spear', 'hand']) if (set.map.has(`walk_${k}`)) jogs(set, asset, `walk_${k}`, `jog_${k}`, 0);
   if (!set.map.has('stroll')) return; gaits(set); const made = []; for (const w of ['stroll', 'jog_free']) for (const her of ['_her', '']) made.push([`${w}_spear${her}`, shafts(set, asset, w + her, `${w}_spear`)]);
-  for (const k of ['', '_dagger', '_axe', '_spear']) for (const her of ['_her', '']) made.push([`walk${k}${her}`, armed(set, asset, 'stroll' + her, 'walk' + k, false, k.slice(1))], [`jog${k}${her}`, armed(set, asset, 'jog_free' + her, 'walk' + k, true, k.slice(1))]);
+  for (const k of ['', '_dagger', '_axe', '_spear', '_hand']) for (const her of ['_her', '']) made.push([`walk${k}${her}`, armed(set, asset, 'stroll' + her, 'walk' + k, false, k.slice(1))], [`jog${k}${her}`, armed(set, asset, 'jog_free' + her, 'walk' + k, true, k.slice(1))]);
   for (const [name, m] of made) if (m) set.add(name, m, FPS);
 }
