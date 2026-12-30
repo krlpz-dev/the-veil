@@ -33,6 +33,13 @@ test('he is hidden when it begins: he comes out by himself, nothing hurries him 
   }
 });
 
+test('she is given her own body while she comes out, whenever her clothes arrive: she goes on, and then she obeys', async () => {
+  for (const depart of HIDES) for (const at of [0.2, 1.8, 3]) {
+    const g = begin(depart), { hero, input } = g.ctx; await wait(g, at); assert.ok(!awake(g)); const old = hero.body, { name, t } = old.anim.still; g.reborn(); assert.notEqual(hero.body, old); assert.equal(hero.body.anim.still?.name, name, `${depart}: she forgets where she was`); assert.ok(Math.abs(hero.body.anim.still.t - t) < 1e-9); assert.ok(!hero.body.feet.on);
+    const s = at + (await wait(g, 14, () => awake(g))); assert.ok(awake(g), `${depart}, ${at} s: she never gets up`); assert.ok(s > 2.5, `${depart}, ${at} s: she is up at once`); assert.ok(hero.body.feet.on && hero.body.group.visible); const { x, z } = hero; input.sim.stick(0, 1); await wait(g, 1.6); assert.ok(Math.hypot(hero.x - x, hero.z - z) > 0.5, depart); g.dispose();
+  }
+});
+
 test('whoever begins again after his death is somebody else: that is all he is told', async () => {
   const g = makeGame({ meta: known }), { hero, ui } = g.ctx, told = () => ui.log.filter((l) => l.startsWith('tale')), dies = async (n) => { await wait(g, 40, () => { if (g.run.playing) hero.light = 0; return told().length > n; }); }; g.run.tells = true; g.run.prepare({ seed: 5, depart: 'camp' }); g.run.open(); await wait(g, 12, () => awake(g)); assert.deepEqual(told(), ['tale']);
   await dies(1); assert.deepEqual(told(), ['tale', 'tale:next']); await wait(g, 12, () => awake(g)); await dies(2); assert.deepEqual(told(), ['tale', 'tale:next', 'tale:next']); assert.ok(ui.log.filter((l) => l === 'death').length === 2); assert.equal(Object.keys(PROLOGUE_NEXT).length, 1, 'one paragraph'); g.dispose();

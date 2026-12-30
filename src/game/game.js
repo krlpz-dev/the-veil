@@ -133,6 +133,8 @@ export class Game {
   reborn() {
     const { hero: h } = this.ctx, old = h.body, b = this.makeBody('hero', null, { hero: true, look: h.look }); h.body = b; b.owner = h; b.x = old.x; b.y = old.y; b.z = old.z; b.yaw = old.yaw; if (b.sheath) b.sheath.tell = old.sheath?.tell; b.group.visible = old.group.visible; old.dispose();
     const { armed, second } = h; b.equip(h.weapon); b.bear?.(second); if (!armed) b.sheath?.sleep?.(); h.straps();
+    // Whatever he was in the middle of, he goes on with it: he may still be coming out of where he was hidden (wake.js).
+    const { still } = old.anim; if (still?.name && b.anim.clips.has(still.name)) { const { t, loop, rate, next, ends } = still; b.anim.pose(still.name, { from: t, loop, rate, next, ends, blend: 0, mirror: still.clip === old.anim.clips.get(still.name).mirrored }); } b.feet.on = old.feet.on;
   }
 
   // ---- one picture --------------------------------------------------------------------------------------------------
