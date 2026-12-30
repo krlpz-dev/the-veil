@@ -25,7 +25,7 @@ const SMALL = (o) => { const r = {}; for (const k in o) { const v = o[k]; if (ty
 const xyz = (p) => (p ? [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)] : [0, 0, 0]), of3 = (a) => ({ x: a[0], y: a[1], z: a[2], set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; } });
 // One more in the ring (game/circle.js): between two of them, a step behind if somebody is there already.
 const between = (s, { marks: { circle: c }, spawns }) => { const ring = spawns.filter((q) => q.trance), a = Math.atan2(s.x - c.x, s.z - c.z), r = Math.hypot(s.x - c.x, s.z - c.z), at = (b, k) => ({ x: c.x + Math.sin(b) * k, z: c.z + Math.cos(b) * k }); let best = null, top = -1; for (let i = -4; i < 5; i++) for (const k of [r, r - 0.7]) { const p = at(a + i * 0.26, k), m = Math.min(...ring.map((q) => Math.hypot(q.x - p.x, q.z - p.z))) - Math.abs(i) * 0.02 - (k < r ? 0.1 : 0); if (m > top) { top = m; best = p; } } return { ...s, ...best, yaw: Math.atan2(c.x - best.x, c.z - best.z) }; };
-const RESULT = ['kind', 'dmg', 'sever', 'crit', 'truth', 'kill', 'power', 'stop', 'heavy', 'corpse', 'void', 'burst', 'bite', 'through', 'spell', 'burn'], brief = (r) => { const o = {}; for (const k of RESULT) if (r?.[k] !== undefined && r[k] !== null && r[k] !== false) o[k] = r[k]; return o; };
+const RESULT = ['kind', 'dmg', 'sever', 'crit', 'truth', 'kill', 'power', 'stop', 'heavy', 'corpse', 'void', 'burst', 'bite', 'through', 'spell', 'burn', 'great'], brief = (r) => { const o = {}; for (const k of RESULT) if (r?.[k] !== undefined && r[k] !== null && r[k] !== false) o[k] = r[k]; return o; };
 
 export class Net {
   // say(what, seat), show(bytes): to the others who are playing. clock: seconds.

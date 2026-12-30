@@ -95,3 +95,10 @@ test('with one of them near he only bends for a weapon, and only when he has non
 test('what is left of it goes with him, and comes back with him', () => {
   const g = armed('fourche', 6, 'epee'); const k = bequeath(g.ctx); assert.deepEqual(k.left, { fourche: 6 }); assert.deepEqual(k.on.slice(0, 2).sort(), ['epee', 'fourche']); g.dispose();
 });
+
+test('a blow that was held and goes in where it must opens the air once, whoever it goes through; one that was not held never does', () => {
+  const g = armed('longue'), { hero, relics, stage } = g.ctx, mods = relics.modsFor.bind(relics); let cuts = 0; stage.fx.cleave = () => { cuts++; }; relics.modsFor = (...a) => ({ ...mods(...a), forceTrue: true });
+  for (const x of [-0.8, 0, 0.8]) stands(g, x, 1.4); const l = hits(g); hero.command({ type: 'load' }); run(g, 1); line(g, 1, 0, 150, 1.4);
+  assert.ok(l.length > 1 && l.every((q) => q.result.great), 'all of them are great ones'); assert.equal(cuts, 1);
+  run(g, 1); l.length = 0; line(g, -1, 0, 150, 1.4); assert.ok(l.length && l.every((q) => !q.result.great)); assert.equal(cuts, 1); l.off(); g.dispose();
+});

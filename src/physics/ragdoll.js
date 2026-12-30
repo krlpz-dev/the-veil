@@ -163,6 +163,7 @@ function fitted(fit, rest, id, S, K, s) {
 
 const SPHERES_MAT = { flesh: [0.85, 0, 0.5], bone: [0.6, 0.22, 0.12] }; // friction, bounce, rolling resistance
 
+const GOES = [1.1, 0.55, 1.5, 4.5, 2.6], HUGE = 140;            // m/s: how fast a blow of no power and each unit of power may carry a whole body, how fast upwards, how fast down, how fast at most somebody who was running already; kg
 export class Ragdoll {
   get kind() { return MAN; }
   constructor(phys, o) {
@@ -374,6 +375,7 @@ export class Ragdoll {
       const d = Math.hypot(x - r.wa[i] - ux * t, y - r.wa[i + 1] - uy * t, z - r.wa[i + 2] - uz * t) - r.cr[b]; if (d < best) { best = d; hit = b; }
     }
     if (hit < 0) return;
+    const [gx, , gz] = this.goes(), had = Math.hypot(gx, gz);
     const c = (r.on[CHE] ? CHE : hit) * 3, away = r.v[c] * dx + r.v[c + 1] * dy + r.v[c + 2] * dz; if (away > 0) power *= 4 / (4 + away); // what already goes that way takes less of the blow
     // share by distance along the skeleton
     const far = FAR; far.fill(99); far[hit] = 0;
@@ -392,10 +394,18 @@ export class Ragdoll {
       const hy = (r.p[i + 1] - cy) * tip, hd = ((r.p[i] - cx) * dx + (r.p[i + 2] - cz) * dz) * tip; // the whole body tips over
       r.v[i] += dx * (s + all + hy) + (r.p[i + 2] - cz) * spinY * 0.6; r.v[i + 1] += dy * s + up - hd; r.v[i + 2] += dz * (s + all + hy) - (r.p[i] - cx) * spinY * 0.6; r.w[i] += dz * tip; r.w[i + 1] += spinY * 0.6; r.w[i + 2] -= dx * tip;
     }
+    this.weighs(power, had);
     const i = hit * 3, rx = x - r.p[i], ry = y - r.p[i + 1], rz = z - r.p[i + 2], m = r.m[hit] * k * 0.6 * r.it[hit];
     let wx = (ry * dz - rz * dy) * m, wy = (rz * dx - rx * dz) * m, wz = (rx * dy - ry * dx) * m; l = Math.hypot(wx, wy, wz); if (l > 12) { l = 12 / l; wx *= l; wy *= l; wz *= l; }
     r.w[i] += wx; r.w[i + 1] += wy; r.w[i + 2] += wz;
     this.wake();
+  }
+
+  // Nobody flies. Several blows, or one that goes on through him, never carry the whole of him faster than one good blow does; his limbs still whip about as they were struck. Who was already running keeps some of it, and what weighs more than two men all of it. had: how fast he went before.
+  goes() { const r = this.rig; let x = 0, y = 0, z = 0, W = 0; for (let b = 0; b < NB; b++) if (r.on[b]) { const m = r.m[b]; W += m; x += r.v[b * 3] * m; y += r.v[b * 3 + 1] * m; z += r.v[b * 3 + 2] * m; } return [x / W, y / W, z / W]; }
+  weighs(power, had) {
+    const r = this.rig, [x, y, z] = this.goes(), v = Math.hypot(x, z), most = Math.max(GOES[0] + GOES[1] * Math.min(power, 2.6), Math.min(had, GOES[4])), k = this.mass < HUGE && v > most ? most / v - 1 : 0, up = Math.max(-GOES[3], Math.min(GOES[2], y)) - y; if (!k && !up) return;
+    for (let b = 0; b < NB; b++) if (r.on[b]) { r.v[b * 3] += x * k; r.v[b * 3 + 1] += up; r.v[b * 3 + 2] += z * k; }
   }
 
   // World transforms of the 24 joints: the rotations of the bodies, then the bones laid end to end from the hips.

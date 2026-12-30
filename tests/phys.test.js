@@ -98,6 +98,13 @@ test('every death ends in less than four seconds, lying down', () => {
   assert.ok(longest < 4, `the longest one took ${longest.toFixed(2)} s`); assert.ok(up <= 2, `${up} of ${N} did not lie down`);
 });
 
+test('nobody is sent flying: a blow that goes on through him, as hard as they come, leaves him where he stood or a step or two away', () => {
+  const far = []; for (let i = 0; i < 24; i++) {
+    const { phys } = world(), d = die(phys, makeRng(i), { yaw: Math.PI, speed: 0, dir: 0, y: 1.2, power: 2.6, mass: [70, 45, 62][i % 3], missing: i % 2 ? 1 << 4 : 0 }), x = d.x, z = d.z; for (let k = 0; k < 4; k++) d.impulse(x, 1.1 + 0.1 * k, z, 0.3, 0.3, 1, 2.1); run(phys, 3); far.push(Math.hypot(d.x - x, d.z - z));
+  }
+  far.sort((a, b) => a - b); assert.ok(far[12] < 2.2 && far[23] < 3.2, `${far[12].toFixed(1)} m, ${far[23].toFixed(1)} m at most`); assert.ok(far[12] > 0.3, 'but he does not fall like a sack either');
+});
+
 test('the same blow gives the same corpse', () => {
   const once = () => { const { phys } = world(), rng = makeRng(77), out = []; for (let i = 0; i < 4; i++) die(phys, rng, { x: i * 0.4 }); phys.addPiece({ ...weaponShape('epee'), pos: [0.3, 1, 0], vel: [1, 2, 0], ang: [3, 4, 5] }); run(phys, 1.7); for (const r of phys.rigs) out.push(...r.p, ...r.q); return out; };
   assert.deepEqual(once(), once());

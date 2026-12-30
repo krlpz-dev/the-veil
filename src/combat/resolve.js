@@ -83,5 +83,5 @@ export function resolve(contact, ctx) {
   if (weapon.mows && FLAT.has(move.clip) && energy > 0.15) { through = true; cost = ctx.met ? MOWS * 0.3 : MOWS; }       // and some were made to go through a whole row: who stands too close is pushed aside by the wood
   if (heavy) cost *= 0.7;
   const bone = kind === 'bone' ? 1.25 : 1, stop = (move.stop ?? 0.055) * (crit ? 1.5 : 1) * (kill ? 1.2 : 1) * (isLimb(seg) && sever < 0 ? 0.8 : 1) * (through && !crit ? 0.8 : 1) * bone * (energy < 0.6 ? 0.5 : 1);
-  return { dmg, crit, truth, sever, kill, burst, dull, iron, void: !!mods.void && crit, stop: Math.min(stop, 0.16), bite: 0, kind: blunt || (dull && kind === 'flesh') ? 'blunt' : kind, through, cost, heavy, power: clamp((0.65 + 0.45 * dmg) * (weapon.weight ?? 1) * (heavy ? 1.35 : 1), 0.3, 2.6) };
+  return { dmg, crit, truth, sever, kill, burst, dull, iron, void: !!mods.void && crit, great: crit && !!move.heavy, stop: Math.min(stop, 0.16), bite: 0, kind: blunt || (dull && kind === 'flesh') ? 'blunt' : kind, through, cost, heavy, power: clamp((0.65 + 0.45 * dmg) * (weapon.weight ?? 1) * (heavy ? 1.35 : 1), 0.3, 2.6) };
 }

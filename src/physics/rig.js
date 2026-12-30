@@ -4,6 +4,7 @@
 export const GRAVITY = 15; // a little more than life: weight must read from a high camera
 export const HZ = 480; // sub-steps per second
 const PUSH = 1.1; // m/s, the fastest way out of an overlap that was already there: it stops there, it does not add up
+const PAST = 0.25, BONE = 2000; // rad, Nm per radian: no ordinary fall forces bone against bone further than that. What does is held four times as hard, or an arm caught under a heap bends the wrong way
 
 const F = (n) => new Float64Array(n);
 
@@ -145,7 +146,7 @@ export function solveJoints(r, h) {
         if (s < 1e-4) continue;
         // the axis goes back to the world through the parent
         const vx = 2 * (ay * z - az * y), vy = 2 * (az * x - ax * z), vz = 2 * (ax * y - ay * x), i = 1 / s;
-        hinge(r, a, b, (x + aw * vx + ay * vz - az * vy) * i, (y + aw * vy + az * vx - ax * vz) * i, (z + aw * vz + ax * vy - ay * vx) * i, Math.min(-c * i, 0.35), soft, Infinity);
+        hinge(r, a, b, (x + aw * vx + ay * vz - az * vy) * i, (y + aw * vy + az * vx - ax * vz) * i, (z + aw * vz + ax * vy - ay * vx) * i, Math.min(-c * i, 0.35), -c * i > PAST && lk[j] > BONE ? soft * 0.25 : soft, Infinity);
       }
       const t = (rx * ox + ry * oy + rz * oz) / (rw < 1e-6 ? 1e-6 : rw);
       if (t < tl[j] || t > th[j]) {

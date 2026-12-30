@@ -7,6 +7,8 @@ const DODGED = Object.freeze({ ...NOTHING, kind: 'dodge' }), TURNED = Object.fre
 
 const COMES = 1.3;                                                               // m/s: who strikes at you is coming to you, whatever its feet do
 
+const DRIVEN = -0.45;                                                            // a loaded blow that is a true one does not send anybody away: it drives him into the ground
+
 // The only door through which anybody gets hurt, in both directions.
 export function applyHit(attacker, target, contact, move, weapon = null, mods = {}) {
   const strike = contact.strike || null;
@@ -45,6 +47,7 @@ export function applyHit(attacker, target, contact, move, weapon = null, mods = 
   if (!r.void) body.flash?.();                                          // what takes gives no light
   if (weapon && r.kind !== 'blunt') attacker.body?.stain?.((ctx.flesh === 'black' ? 0.02 : 0.1) * (r.crit ? 2 : 1));
   const push = r.power * (target.firm ? 0.2 : 1);
+  if (r.great) dir.y = Math.min(dir.y, DRIVEN);
   if (r.sever >= 0 && !r.kill && target.holds?.(r, contact, attacker)) r.sever = -1; // some do not come apart before the last blow
   if (r.sever === SEG.head) r.kill = true;                              // nobody lives without a head...
   if (r.kill && !hero) {

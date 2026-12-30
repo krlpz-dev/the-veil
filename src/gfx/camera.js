@@ -47,6 +47,8 @@ export class Cam {
   shake(amp = 0.08, dur = 0.25) {
     if (amp >= this.amp * this.trauma * this.trauma) { this.amp = Math.min(amp, 0.35); this.trauma = 1; this.traumaFall = 1 / Math.max(dur, 0.05); }
   }
+  // It comes nearer at once, k of the way, and goes back by itself.
+  punch(k = 0.04) { this.z = Math.max(this.z, Math.min(this.z, this.zoom) * (1 + k)); }
   update(dt, w, h) {
     const t = this.target;
     if (this.fresh) { this.at.copy(t); this.last.copy(t); this.vel.set(0, 0, 0); this.look.set(0, 0, 0); this.z = this.zoom; this.fresh = false; }

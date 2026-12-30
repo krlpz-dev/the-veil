@@ -272,7 +272,7 @@ export class AudioBox {
 
   // What is made on the spot and needs no file, as long as no recording answers (matter.js). Stone on stone: 'grind' (drags for dur seconds), 'thud', 'crumbs'. A blade and its leather: 'in', 'home', 'out', 'hang'.
   // What he carries: 'cloth', 'lid', 'coins', 'coin', 'gulp', 'chew', 'tear', 'crack', 'snap', 'nail'. What lives there: 'caw', 'wings'.
-  stone(kind, { dur = 0.4, gain = 1, rate = 1 } = {}) { this.real(kind, { dur, gain, rate }) || this.once(stone, 22050, kind, dur, gain, rate); }
+  stone(kind, { dur = 0.4, gain = 1, rate = 1, delay = 0, x = 0, z = 0, made = false } = {}) { const o = { dur, gain, rate, delay, x, z }; (!made && this.real(kind, o)) || this.once(stone, 22050, kind, dur, gain, rate, delay, x, z); }
   leather(kind, { dur = 0.25, gain = 1, rate = 1 } = {}) { this.real(kind, { dur, gain, rate }) || this.once(leather, 32000, kind, dur, gain, rate); }
   // x, z: metres from the centre of the screen, for what somebody else does over there. made: never the recording, for what belongs to a blow.
   stuff(kind, { dur = 0.4, gain = 1, rate = 1, delay = 0, x = 0, z = 0, made = false } = {}) { const o = { dur, gain, rate, delay, x, z }; return (!made && this.real(kind, o)) || this.once(stuff, SAMPLES[kind] || 32000, STANDS[kind] || kind, dur, gain, rate, delay, x, z); }

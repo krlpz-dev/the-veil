@@ -24,7 +24,7 @@ const LIMB = { [SEG.head]: 2.4, [SEG.torso]: 2.2, [SEG.thighL]: 2, [SEG.thighR]:
 
 export class Juice {
   constructor(game) {
-    this.g = game; this.ctx = game.ctx; this.owed = []; this.musicK = null; this.quiet = 0; this.warned = new WeakMap(); this.low = 0; this.lowSent = -1; this.voids = []; this.steel = new WeakSet();
+    this.g = game; this.ctx = game.ctx; this.owed = []; this.musicK = null; this.quiet = 0; this.warned = new WeakMap(); this.low = 0; this.lowSent = -1; this.voids = []; this.steel = new WeakSet(); this.greats = new WeakMap();
     this.ahead = { x: 0, z: 0, dx: 0, dz: 0 };                                  // the point the light looks at
     this.ctx.audio.keep?.('grace', GRACE, 1);                                   // made now, not in the middle of a fight
     this.calm = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -136,9 +136,20 @@ export class Juice {
       stage.fx.blood(p, v, clamp((truth ? 0.8 : r.corpse ? 0.2 : r.kind === 'blunt' ? 0.14 : 0.3) + (cut ? 0.2 : 0) + (r.kill ? 0.15 : 0)), kind, mine ? this.from(attacker) : undefined);
       if (truth) this.play('blood_splat', this.at(p.x, p.z, { gain: 0.6 * soft, delay: 0.16 }));
     }
+    if (r.great && !r.corpse) this.great(attacker, target, contact, mine, bone);
     if (r.iron) { this.play('clang', this.at(p.x, p.z, { gain: 0.5 * soft, rate: 0.72 })); audio.stuff?.('plate', { dur: 0.3, gain: 0.8 * soft, rate: 1.15, x: p.x, z: p.z, made: true }); stage.fx.sparks(p, V.set(-v.x * 0.03, 0.7, -v.z * 0.03), 8); }          // most of it has stayed in what he has on
     if ((bone || cut) && !voided) stage.fx.chips(p, v, bone ? 6 : 3);
     if (r.kill && voided) this.swallow(target);
+  }
+  // All of his weight behind it, and it went in where it had to: the air opens along the blade, everything is held a little longer, then the ground takes what is left of the blow.
+  // Once for a blow: whoever else it goes through has the wound and the sound of it, not the ground again.
+  great(who, target, { point: p, vel: v, strike }, mine, bone) {
+    const { stage, feel, audio } = this.ctx, { fx, cam } = stage, last = this.greats.get(who); if (last && (strike ? strike === last.strike : this.g.time - last.t < 0.8)) return; this.greats.set(who, { strike, t: this.g.time });      // the blow of somebody else comes without its name: two of them are never that close
+    const o = this.at(p.x, p.z), l = Math.hypot(v.x, v.z) || 1, big = target.def?.big ? 1.25 : 1, low = W.set(target.x, 0.02, target.z), b = /^(thrust|stab)/.test(who.act?.id || '') && who.body?.blade;      // a thrust goes the way the blade points, not the way its edge slides
+    fx.cleave(p, b ? V.set(b.bx - b.ax, b.by - b.ay, b.bz - b.az) : v, who, big * (who.weaponDef?.class === 'dagger' ? 0.75 : 1), !!b); fx.wave(low, 1.5 * big, 0.38); fx.dust(low, 0.8, 8); stage.post.heaves?.(target.x, target.z);
+    this.play('swing_heavy', { ...o, gain: 0.95, rate: 1.45 }); this.play('abom_slam', { ...o, gain: 0.62, rate: 0.82, delay: 0.03 }); this.play('hit_bone', { ...o, gain: 0.85, rate: bone ? 0.6 : 0.68, delay: 0.02 }); audio.stone?.('thud', { dur: 0.1, gain: 0.9, rate: 0.7, delay: 0.05, x: o.x, z: o.z, made: true });
+    if (!mine) { cam.shake(0.05, 0.25); return; }
+    feel.stop(0.14); feel.slow(0.32, 0.2); cam.kick(v.x / l, v.z / l, 0.2); cam.shake(0.13, 0.36); if (!this.calm) cam.punch?.(0.045); this.buzz([45, 30, 70]);
   }
   // Two pictures of white, never twice in half a second: a scythe through a crowd must not blink. None at all when the phone asks for calm.
   flash() { if (this.calm || this.g.time - (this.flashed ?? -9) < 0.5) return; this.flashed = this.g.time; this.ctx.stage.post.flash?.(); }
