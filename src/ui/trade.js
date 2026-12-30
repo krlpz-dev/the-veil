@@ -1,3 +1,4 @@
+import { boxOf } from '../core/glass.js';
 import { Sheet, grid } from './press.js';
 import { closer } from './closer.js';
 import { copy, picture } from './fine.js';
@@ -49,7 +50,8 @@ export async function trade(ui, page) {
   }
   const places = (list) => {
     if (ui.flat) return beside(list);
-    if (mode === 'buy') return list.map((o) => HERE.buy[o.spot]); const w = scene.wide * scene.tall, n = list.length, first = n > 4 ? Math.ceil(n / 2) : n, wide = Math.min(ui.vw - 20, w * 0.84);
+    const short = ui.vh < 700 && ui.vw > ui.vh * 0.6;           // a folded phone: two rows would run into the words under them
+    if (mode === 'buy' && !short) return list.map((o) => HERE.buy[o.spot]); const w = scene.wide * scene.tall, n = list.length, first = n > 4 ? Math.ceil(n / 2) : n, wide = Math.min(ui.vw - 20, w * 0.84);
     return list.map((o, i) => { const row = i < first ? 0 : 1, many = row ? n - first : first, each = Math.min(wide / 4, w * 0.24), px = ui.vw / 2 + ((i - (row ? first : 0)) - (many - 1) / 2) * each * (row ? 1.03 : 0.97); return [(px - scene.x) / w, n > 4 ? HERE.sell[row] : 0.77, Math.min(0.086, (each - 14) / scene.tall)]; });
   };
   function lays(late = 0) {
@@ -88,7 +90,7 @@ export async function trade(ui, page) {
   function removes(q) { lie = lie.filter((p) => p !== q); clock.run(0.2, (k) => { q.b.style.opacity = 1 - k; q.l.sheet.canvas.style.opacity = 1 - k; }).then(() => drops(q)); }
 
   // ---- coins, from the purse to his hand, or from his hand into the purse. way: what that does to the sum
-  const middle = () => { const r = bag.sheet.canvas.getBoundingClientRect(), a = el.getBoundingClientRect(); return { x: r.left - a.left + r.width * 0.47, y: r.top - a.top + r.height * 0.24 }; };
+  const middle = () => { const r = boxOf(bag.sheet.canvas), a = boxOf(el); return { x: r.left - a.left + r.width * 0.47, y: r.top - a.top + r.height * 0.24 }; };
   function throws(n, from, to, way) {
     const seen = Math.min(n, MOST), S = COIN * 2 + 5; open = 1; for (let i = 0; i < seen; i++) { const s = new Sheet(S, S); s.canvas.classList.add('at', 'flies'); s.canvas.style.visibility = 'hidden'; el.append(s.canvas); air.push({ s, t: -i * STEP - (way < 0 ? 0.05 : 0), dur: COINS * (0.92 + Math.random() * 0.16), from, to, a: Math.random() * 6, spin: 12 + Math.random() * 9, high: 40 + Math.random() * 46, bend: (Math.random() - 0.5) * 46, way, worth: Math.floor((n * (i + 1)) / seen) - Math.floor((n * i) / seen) }); }
   }

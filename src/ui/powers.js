@@ -1,3 +1,4 @@
+import { glass } from '../core/glass.js';
 import { Sheet, COLD, BLOOD, level, grid } from './press.js';
 import { Word } from './word.js';
 import { artOf, inks } from './card.js';
@@ -15,7 +16,7 @@ const BORNE = { crown: 'cercle_or' };                                           
 const R = 21, STEP = 66, ZONE = 33, BAR = 62, SHOWS = 2.6, BAG = 28, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export class Powers {
   constructor(ui) {
-    this.ui = ui; this.all = []; this.key = ''; this.v = 0; this.up = 0; this.shown = 0; this.full = 0; this.rank = null; this.level = 0; this.fresh = 0;
+    this.ui = ui; this.all = []; this.key = ''; this.v = 0; this.up = 0; this.shown = 0; this.full = 0; this.rank = null; this.level = 0; this.fresh = 0; this.dpr = grid.dpr;
     const el = (this.el = document.createElement('div')); el.className = 'at'; el.style.cssText = 'inset:0;pointer-events:none'; ui.root.insertBefore(el, ui.turn);
     const row = (this.row = document.createElement('div')); row.className = 'at'; row.style.cssText = `width:${R * 2 * grid.dot}px;opacity:0`;
     const mark = (this.mark = document.createElement('div')); mark.className = 'at rise'; mark.style.cssText = 'top:calc(20px + var(--t));opacity:0'; mark.setAttribute('role', 'status');
@@ -76,6 +77,7 @@ export class Powers {
   spot(i) { const { ui } = this, r = R * grid.dot, [a, b] = this.steps(i); return { x: ui.hand(ui.vw - ui.far - 12 - r - a), y: ui.vh - ui.safe.b - this.low - r - b }; }
 
   touch(x, y) {
+    x /= glass.zoom; y /= glass.zoom;
     const { ui } = this, { who } = ui, g = who?.growth; if (!this.here) return false;
     if (g.owed > 0 && (ui.lefty ? x > ui.vw - ui.safe.r - 90 : x < ui.safe.l + 90) && y < ui.safe.t + 88) { ui.buzz(9); if (who.sealed) ui.whisper(ui.texts.UI.near, { dur: 1.6 }); else { this.shown = 0; ui.cards(); } return true; }
     for (const p of this.all) { const s = this.spot(p.i); if (Math.hypot(x - s.x, y - s.y) > ZONE) continue; if (who.power(p.id)) { p.flash = 1; ui.buzz(14); } else { p.no = 1; ui.buzz([6, 30, 6]); } return true; }
@@ -83,5 +85,5 @@ export class Powers {
   }
   // How high the lowest one is. When there are several of them, the corner is for what they say (chat.js).
   get low() { return Math.max(this.ui.vh * 0.09, this.ui.chat?.foot || 0); }
-  refit() { this.sides(); this.row.style.bottom = `${this.low + this.ui.safe.b}px`; this.key = ''; this.row.style.width = R * 2 * grid.dot + 'px'; }
+  refit() { if (this.dpr !== grid.dpr) { this.dpr = grid.dpr; this.strip?.canvas.remove(); this.sign?.canvas.remove(); this.many?.el.remove(); this.word?.el.remove(); this.strip = this.sign = this.many = this.word = null; this.drawn = this.count = -1; this.said = ''; } this.sides(); this.row.style.bottom = `${this.low + this.ui.safe.b}px`; this.key = ''; this.row.style.width = R * 2 * grid.dot + 'px'; }
 }

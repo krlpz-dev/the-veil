@@ -1,3 +1,4 @@
+import { shown } from '../core/glass.js';
 import { MEETS } from '../data/meets.js';
 import { roadOf } from '../data/seldom.js';
 import { VIEWS } from '../data/views.js';
@@ -93,7 +94,7 @@ export class Game {
       lights: (place) => { const t = ctx.things.get(place); if (t?.kind === 'fire') g.run.fires.wish = t; },
       // He has all it takes to brew a potion, and this is part of it; he does it once his bag is closed.
       brews: (t) => g.run.brew.can(t), brew: () => g.run.brew.wants(),
-      at: () => ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z }),
+      at: () => shown(ctx.stage.toScreen({ x: ctx.hero.x, y: 1.05, z: ctx.hero.z })),
       // A level is owed to him: the three cards, and the one he takes. power: one of those he uses with his thumb.
       draw: () => ctx.growth.offer(ctx.rng), take: (id) => ctx.growth.take(id),
       power: (id) => (id === 'crown' ? g.run.crown.throws() : g.run.playing && !g.paused && ctx.growth.use(id)), get bears() { return g.run?.crown?.mine ? 'crown' : null; },
@@ -269,7 +270,7 @@ export class Game {
   }
   // The picture never leaves what is painted.
   frameIn(o) {
-    const b = this.ctx.build.bounds, z = (this.run.zoom || 1) / this.ctx.growth.far, hw = VIEW.half / z, { flat } = this.ctx.stage.cam, up = (flat ? VIEW.low : VIEW.up) / z, down = (flat ? VIEW.low : VIEW.down) / z;
+    const b = this.ctx.build.bounds, z = (this.run.zoom || 1) / this.ctx.growth.far, hw = VIEW.half / z, { flat, large } = this.ctx.stage.cam, up = (large ? large.keeps : flat ? VIEW.low : VIEW.up) / z, down = (large ? large.keeps : flat ? VIEW.low : VIEW.down) / z;
     if (b.maxX - b.minX > hw * 2) o.x = clamp(o.x, b.minX + hw, b.maxX - hw); else o.x = (b.minX + b.maxX) / 2;
     if (b.maxZ - b.minZ > up + down) o.z = clamp(o.z, b.minZ + up, b.maxZ - down); else o.z = (b.minZ + b.maxZ) / 2;
     return o;

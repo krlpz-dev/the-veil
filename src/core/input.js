@@ -27,7 +27,10 @@
 //                        'cast'   black magic: px, py where the finger is (px 0: no finger), x: 0 the one at his fingertips, 1 2 3 which of the three
 //   input.sim            hands without a body, for bots and tests
 
+import { unfolds } from './glass.js';
+
 const RADIUS = 56; // css px: the stick at full stretch
+const LARGE = 500; // css px: a glass whose short side has as much is not a phone
 const DEAD = 0.08;
 const PUSH = 34, FADES = 300, EASES = 0.55, EDGE = 16; // to run: css px past the full stretch, ms in which they are forgotten; how far the stick may come back before he walks again; css px: a thumb this near the edge of the glass can go no further
 const START = 20; // css px: from there a direction can be read, forwards or backwards
@@ -260,6 +263,7 @@ export class Input {
     this.left = r ? r.left : 0; this.top = r ? r.top : 0;
     this.w = (r && r.width) || 390; this.h = (r && r.height) || 844;
     this.unit = Math.max(0.82, Math.min(1.5, Math.min(this.w, this.h) / 390, Math.max(this.w, this.h) / 740));      // the same hand, whichever way it holds the phone
+    if (Math.min(this.w, this.h) >= LARGE && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) this.unit = 1;                                   // and it does not grow with a tablet
   }
 
   listen() {
@@ -310,7 +314,7 @@ export class Input {
     on(win, 'keyup', (e) => { const k = KEYS[e.code]; if (k) this.keys.delete(k); });
     on(win, 'blur', () => this.letGo());
     on(doc, 'visibilitychange', () => { if (doc.hidden) this.letGo(); });
-    on(win, 'resize', () => this.measure());
+    on(win, 'resize', () => { const { w, h } = this; this.measure(); if (unfolds(w, h, this.w, this.h)) this.clear(); });          // no finger has kept its place on a phone that has been opened
     on(win, 'gamepadconnected', () => { this.usesPad = true; });
   }
 

@@ -1,3 +1,4 @@
+import { xOf, yOf } from '../core/glass.js';
 import { HEART, chart, costs } from '../data/stigmata.js';
 import { held } from '../data/graces.js';
 import { wakes } from '../data/survivors.js';
@@ -64,7 +65,7 @@ async function stands(ui, el, profile, all, at, leave) {
     // Asked for once more while they move: it goes on in the same way as soon as he has stopped.
     const turn = (n) => { if (over || all.length < 2 || page?.busy || (!moving && !page?.ends)) return; ui.sound('ui_tick', { gain: 0.5 }); if (moving) { next = n; return; } page.ends({ turn: n }); };
     if (all.length > 1) { for (const n of [-1, 1]) { const b = make('turn8', n < 0 ? 'left:2px' : 'right:2px', 'button'); b.type = 'button'; b.dataset.n = n; b.innerHTML = arrow(n); ui.tap(b, () => turn(n), { sound: null }); bars.append(b); } calls(); room.append(bars); }
-    let from = null; room.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }); room.addEventListener('pointerup', (e) => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null; if (Math.abs(dx) > SWIPE && Math.abs(dx) > 2 * Math.abs(dy)) turn(Math.sign(dx) * HAND); else if (Math.hypot(dx, dy) < 12 && !e.target.closest?.('button') && !moving) page?.lets(); });
+    let from = null; room.addEventListener('pointerdown', (e) => { from = [xOf(e), yOf(e)]; }); room.addEventListener('pointerup', (e) => { if (!from) return; const dx = xOf(e) - from[0], dy = yOf(e) - from[1]; from = null; if (Math.abs(dx) > SWIPE && Math.abs(dx) > 2 * Math.abs(dy)) turn(Math.sign(dx) * HAND); else if (Math.hypot(dx, dy) < 12 && !e.target.closest?.('button') && !moving) page?.lets(); });
     el.refit = () => { over = true; answer(); }; el.keys = {}; let answer; const turned = new Promise((ok) => { answer = ok; });
     clock.add((dt) => { if (!room.isConnected) return false; steles.step(dt); });
     // He is there, and his marks come over him.

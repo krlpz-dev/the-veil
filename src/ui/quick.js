@@ -1,3 +1,4 @@
+import { glass } from '../core/glass.js';
 import { COLD, Sheet, grid } from './press.js';
 import { Loose, Prints } from './prints.js';
 import { brief } from './gauges.js';
@@ -61,6 +62,7 @@ export class Quick {
   spot(i, n = 1) { const { ui } = this; if (ui.flat) return { x: ui.hand(ui.vw - ui.far - 62 - (i % 3) * 116), y: ui.safe.t + 58 + ((i / 3) | 0) * 150 }; const step = Math.min(STEP, (ui.vh - ui.safe.t - ui.safe.b - 130) / n); return { x: ui.hand(ui.vw - ui.far - 52), y: ui.safe.t + 64 + i * step }; }
 
   touch(x, y) {
+    x /= glass.zoom; y /= glass.zoom;
     const { ui } = this, c = this.column, mine = ui.hand(x) > ui.vw - ui.far - (this.wide || ZONE) && y < ui.safe.t + (this.tall || ZONE);
     if (c) { if (!c.gone) c.left = Math.min(c.left, 0); return mine; }
     if (!mine || !this.here || !this.prints) return false; const list = this.list; if (!list.length) return false; this.open(list); return true;

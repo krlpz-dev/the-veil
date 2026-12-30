@@ -1,3 +1,4 @@
+import { shown } from '../core/glass.js';
 import { yawOf, clamp } from '../core/mathx.js';
 import { offer, take } from './loot.js';
 import { given, hidden, mail, pocket } from './pockets.js';
@@ -308,7 +309,7 @@ export class Marks {
   // Coins go into his purse by themselves. A thing comes up from where it was, and he decides.
   *gives(got, p) {
     if (!got) return; const { ui, stage, things } = this.ctx;
-    if (got.coins) { const n = Math.round(got.coins * (this.ctx.growth?.m.coins ?? 1)); things.earn(n); ui.coins?.(n, stage.toScreen({ x: p.x, y: 0.3, z: p.z })); return; } yield* this.offers([got], p);
+    if (got.coins) { const n = Math.round(got.coins * (this.ctx.growth?.m.coins ?? 1)); things.earn(n); ui.coins?.(n, shown(stage.toScreen({ x: p.x, y: 0.3, z: p.z }))); return; } yield* this.offers([got], p);
   }
   // All of them wait in the air until he has decided, and the world waits too, except where nobody has found him yet. kept(t), left(t): what becomes of each. What he throws away lies at his feet, unless somebody says otherwise.
   *offers(items, p, { kept = null, left = (t) => this.left([t]) } = {}) {
@@ -316,7 +317,7 @@ export class Marks {
     const out = (t) => { const i = list.indexOf(t); if (i >= 0) list.splice(i, 1); };
     while (list.length) {
       const some = list.slice(0, MOST), n = list.length, how = yield ui.take({
-        items: some, from: () => stage.toScreen({ x: p.x, y, z: p.z }), to: () => stage.toScreen({ x: hero.x, y: 0.9, z: hero.z }), finds: (t) => things.finds(t), beside: (t) => things.beside(t),
+        items: some, from: () => shown(stage.toScreen({ x: p.x, y, z: p.z })), to: () => shown(stage.toScreen({ x: hero.x, y: 0.9, z: hero.z })), finds: (t) => things.finds(t), beside: (t) => things.beside(t),
         keep: (t) => { if (!things.finds(t)) return false; out(t); this.puts(t); kept?.(t); return true; }, leave: (t) => { out(t); left(t); },
       });
       if (how === 'bag') yield ui.pack(); else if (n - list.length < some.length) break;                                   // what is left there was his choice

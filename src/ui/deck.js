@@ -1,3 +1,4 @@
+import { xOf } from '../core/glass.js';
 import { Say } from './say.js';
 import { Word } from './word.js';
 import { ROMAN, pips } from './card.js';
@@ -30,8 +31,8 @@ export function deck(ui, host) {
     says.forEach((s, i) => clock.run(0.24, (k) => s.set(k), { delay: i * 0.05 }));
   }
   let goal = null; const glide = (to) => { goal = clamp(to, 0, most); v = 0; };
-  el.addEventListener('pointerdown', (e) => { if (e.isPrimary === false || drag) return; e.stopPropagation(); goal = null; v = 0; drag = { id: e.pointerId, x: e.clientX, from: x, last: e.clientX, at: e.timeStamp, far: 0, card: e.target.closest?.('.card3')?.dataset.id }; try { el.setPointerCapture(e.pointerId); } catch { /* gone */ } });
-  el.addEventListener('pointermove', (e) => { const d = drag; if (e.pointerId !== d?.id) return; d.far = Math.max(d.far, Math.abs(e.clientX - d.x)); if (d.far > TAP) { const to = d.from + d.x - e.clientX; x = to < 0 ? to * 0.35 : to > most ? most + (to - most) * 0.35 : to; } const ms = Math.max(1, e.timeStamp - d.at); v = v * 0.5 + (((d.last - e.clientX) / ms) * 1000) * 0.5; d.last = e.clientX; d.at = e.timeStamp; });
+  el.addEventListener('pointerdown', (e) => { if (e.isPrimary === false || drag) return; e.stopPropagation(); goal = null; v = 0; drag = { id: e.pointerId, x: xOf(e), from: x, last: xOf(e), at: e.timeStamp, far: 0, card: e.target.closest?.('.card3')?.dataset.id }; try { el.setPointerCapture(e.pointerId); } catch { /* gone */ } });
+  el.addEventListener('pointermove', (e) => { const d = drag; if (e.pointerId !== d?.id) return; d.far = Math.max(d.far, Math.abs(xOf(e) - d.x)); if (d.far > TAP) { const to = d.from + d.x - xOf(e); x = to < 0 ? to * 0.35 : to > most ? most + (to - most) * 0.35 : to; } const ms = Math.max(1, e.timeStamp - d.at); v = v * 0.5 + (((d.last - xOf(e)) / ms) * 1000) * 0.5; d.last = xOf(e); d.at = e.timeStamp; });
   const lets = (e) => { const d = drag; if (e.pointerId !== d?.id) return; drag = null; if (d.far <= TAP) { v = 0; if (e.type === 'pointerup' && d.card && open > 0.2) { ui.sound('page_touch', { gain: 0.35, rate: 1.3 }); ui.buzz(6); choose(d.card); } return; } const step = w + GAP; goal = clamp(Math.round((x + v * 0.22) / step) * step, 0, most); };        // it stops where a card begins
   el.addEventListener('pointerup', lets); el.addEventListener('pointercancel', lets);
   const stop = clock.add((dt) => { if (!el.isConnected) return false; open += dt; if (!drag && goal !== null) { x += (goal - x) * Math.min(1, dt * 11); if (Math.abs(goal - x) < 0.3) { x = goal; goal = null; } } for (const o of all) o.up += ((o.id === sel ? 1 : 0) - o.up) * Math.min(1, dt * 14); place(); });

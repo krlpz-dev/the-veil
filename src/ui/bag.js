@@ -14,6 +14,8 @@ export function outline(px, w, h) {
 
 export class Bag {
   constructor(ui, wide = 40) { this.w = this.h = wide; this.sheet = new Sheet(wide + 14, wide + 10); this.sway = this.sv = this.sink = this.kv = 0; this.last = ''; }
+  // The dots of the screen are not the same any more.
+  refit() { const { sheet } = this; sheet.resize(sheet.w, sheet.h); this.last = ''; }
   bump(k = 1) { this.kv += 62 * k; this.sv += (Math.random() < 0.5 ? -1 : 1) * (20 + 26 * Math.random()) * Math.abs(k); }
   step(dt, { gain = 1, news = false, hurt = false } = {}) {
     const d = Math.min(dt, 0.034); for (let n = 2; n--;) { this.kv += (-this.sink * 420 - this.kv * 17) * d * 0.5; this.sink += this.kv * d * 0.5; this.sv += (-this.sway * 90 - this.sv * 4.2) * d * 0.5; this.sway += this.sv * d * 0.5; }

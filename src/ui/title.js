@@ -1,3 +1,4 @@
+import { boxOf, xOf, yOf } from '../core/glass.js';
 import { Word } from './word.js';
 import { profile as mine } from '../game/profile.js';
 import { ASH } from './press.js';
@@ -70,7 +71,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   const lay = () => {
     const { vw, vh } = ui, head = document.createElement('div'); name?.el.parentElement?.remove(); air.fit(vw, vh); place(); listen.style.cssText = low((top + foot) / 2) + 'pointer-events:none'; told = '';
     head.className = 'mid'; head.style.pointerEvents = 'none'; head.style.top = `${Math.round(vh * 0.041 + ui.safe.t * 0.8)}px`; name = new Word(texts.TITLE || 'The Veil', { face: 'big', size: Math.min(vw * 0.24, vh * (ui.flat ? 0.165 : 0.115), 118), worn: 0.6, tone: 255, seed: 29, dir: 2, width: vw }); head.append(name.el); el.append(head); name.el.style.transformOrigin = '0 0';
-    const r = name.sheet.canvas.getBoundingClientRect(), o = el.getBoundingClientRect(); own9 = { x: r.left - o.left, y: r.top - o.top, dot: r.width / name.sheet.w }; if (away) name.set(ink); flies();
+    const r = boxOf(name.sheet.canvas), o = boxOf(el); own9 = { x: r.left - o.left, y: r.top - o.top, dot: r.width / name.sheet.w }; if (away) name.set(ink); flies();
   };
   // One and the same title: at its place (0), or where the film has it (1), to the dot.
   let own9 = null, down = 0, ink = 0, away = false, calm = 0, wrote = 0, now = 0, halt = null; const flies = (v = down) => { down = v; if (!v) { name.el.style.transform = ''; return; } const c = ends(ui.vw, ui.vh); name.el.style.transform = `translate(${(c.x - own9.x) * v}px,${(c.y - own9.y) * v}px) scale(${1 + (c.dot / own9.dot - 1) * v})`; }, inks = (v, light = 1) => { ink = v; name.set(v, light); }, here9 = () => !!yes && ui.screen === el;
@@ -102,7 +103,7 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
   let knows = false; if (wanted) tune.then(() => { knows = true; });
 
   // A finger on her: the light goes there, and the veils make way.
-  const touch = [0, 0, 0]; let held = false; const point = (e) => { touch[0] = e.clientX; touch[1] = e.clientY; };
+  const touch = [0, 0, 0]; let held = false; const point = (e) => { touch[0] = xOf(e); touch[1] = yOf(e); };
   el.addEventListener('pointerdown', (e) => { if (e.target.closest?.('button')) return; held = true; point(e); }); el.addEventListener('pointermove', (e) => { if (held) point(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; });
 
   // The path of the day has not been tried yet: its line is as bright as the first one, and a slow light goes over it now and then. Once he has been there it is the grey of a burnt thing until tomorrow, and it still leads to the list.

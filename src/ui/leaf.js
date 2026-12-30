@@ -1,5 +1,5 @@
 import { artOf } from '../data/leaves.js';
-import { image } from './press.js';
+import { grid, image } from './press.js';
 import { plate } from './closer.js';
 import { Say } from './say.js';
 
@@ -14,13 +14,13 @@ let hand = null; export const letters = (ui) => (hand ||= (async () => { if (typ
 export const signs = (T, p) => { const s = make('span', 'sign6'); s.textContent = T.sign; p.append(s); return s; };
 
 export async function drawing(ui, id, w) {
-  const q = Math.min(3, Math.max(2, window.devicePixelRatio || 1)), c = make('canvas', '', `display:block;width:${w}px;height:${w * SHAPE}px`), g = c.getContext('2d', { willReadFrequently: true }); c.width = Math.round(w * q); c.height = Math.round(w * SHAPE * q); c.setAttribute('aria-hidden', 'true'); const img = await image(`${ui.base}ui/book/${artOf(id)}.webp`); if (!img) return c;
+  const q = Math.min(3, Math.max(2, grid.dpr)), c = make('canvas', '', `display:block;width:${w}px;height:${w * SHAPE}px`), g = c.getContext('2d', { willReadFrequently: true }); c.width = Math.round(w * q); c.height = Math.round(w * SHAPE * q); c.setAttribute('aria-hidden', 'true'); const img = await image(`${ui.base}ui/book/${artOf(id)}.webp`); if (!img) return c;
   g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); const o = g.getImageData(0, 0, c.width, c.height), d = o.data; for (let i = 0; i < d.length; i += 4) { const v = 255 - d[i]; d[i] = 26; d[i + 1] = 23; d[i + 2] = 22; d[i + 3] = v * 0.94; } g.putImageData(o, 0, 0); return c;
 }
 
 // The paper: torn on the left where it was in the book, worn on the other sides, folded twice.
 async function paper(ui, w, h, seed) {
-  const q = Math.min(2, window.devicePixelRatio || 1), c = make('canvas', '', `position:absolute;inset:0;width:${w}px;height:${h}px`), g = c.getContext('2d', { willReadFrequently: true }), img = await image(`${ui.base}ui/book/open.webp`), W = (c.width = Math.round(w * q)), H = (c.height = Math.round(h * q));
+  const q = Math.min(2, grid.dpr), c = make('canvas', '', `position:absolute;inset:0;width:${w}px;height:${h}px`), g = c.getContext('2d', { willReadFrequently: true }), img = await image(`${ui.base}ui/book/open.webp`), W = (c.width = Math.round(w * q)), H = (c.height = Math.round(h * q));
   if (img) g.drawImage(img, img.width * PAGE.x, img.height * PAGE.y, img.width * PAGE.w, img.height * PAGE.h, 0, 0, W, H); else { g.fillStyle = `rgb(${TINT})`; g.fillRect(0, 0, W, H); }
   const o = g.getImageData(0, 0, W, H), d = o.data; let mean = 0; for (let i = 0; i < d.length; i += 404) mean += d[i + 1]; mean /= Math.ceil(d.length / 404);
   const wave = (t, k) => Math.sin(t * 0.021 / q + seed + k) * 1.6 + Math.sin(t * 0.067 / q + seed * 2 + k * 3) * 1.1 + Math.sin(t * 0.23 / q + seed * 5 + k) * 0.7 + Math.sin(t * 0.61 / q + k) * 0.45, L = [], R = [], T = [], B = []; for (let y = 0; y < H; y++) { L.push((7 + wave(y, 1) * 2.1) * q); R.push((4 + wave(y, 2) * 0.8) * q); } for (let x = 0; x < W; x++) { T.push((4 + wave(x, 3) * 0.8) * q); B.push((4 + wave(x, 4) * 0.9) * q); }
@@ -37,7 +37,7 @@ export async function reads(ui, id) {
   let sheet = null, says = null, sign = null; const writes = () => { says?.set(shown); if (sign) sign.style.opacity = clamp(shown * 6 - 5); }; const lays = async () => {
     const { flat, safe } = ui, tight = ui.vh < 700, foot = safe.b + (flat ? 66 : tight ? 74 : 96), room = ui.vh - safe.t - foot - (flat ? 12 : 26), w = flat ? Math.min(ui.vw - safe.l - safe.r - 40, room * 2.1, 760) : Math.min(ui.vw - 30, 430, room / 1.36), h = flat ? room : Math.min(room, w * 1.52), box = make('div', 'leaf6', `left:${(ui.vw - w) / 2}px;top:${safe.t + (flat ? 10 : 18) + (room - h) / 2}px;width:${w}px;height:${h}px;transform:rotate(${flat ? -0.4 : -0.9}deg)`), dw = flat ? Math.min(w * 0.42, (h - 50) / SHAPE) : Math.min(w * 0.76, (h * 0.52) / SHAPE);
     const [skin, ink] = await Promise.all([paper(ui, w, h, +id.slice(1)), drawing(ui, id, dw), letters(ui)]); if (over) return; const text = make('div', 'hand6', flat ? `left:${dw + 52}px;right:34px;top:0;bottom:0;font-size:${w > 640 ? 27 : 23}px` : `left:${w * 0.1}px;right:${w * 0.08}px;top:${h * 0.075 + dw * SHAPE}px;bottom:${h * 0.05}px;font-size:${tight ? 23 : w > 380 ? 29 : 26}px`);
-    ink.style.cssText += `;position:absolute;left:${flat ? 30 : (w - dw) / 2 + 3}px;top:${flat ? (h - dw * SHAPE) / 2 : h * 0.055}px`; says = new Say(T[id]); sign = signs(T, says.el); writes(); text.append(says.el); box.append(skin, ink, text); sheet?.remove(); sheet = box; el.prepend(box);
+    ink.style.cssText += `;position:absolute;left:${flat ? 30 : (w - dw) / 2 + 3}px;top:${flat ? (h - dw * SHAPE) / 2 : h * 0.055}px`; says = new Say(T[id]); sign = signs(T, says.el); writes(); text.append(says.el); box.append(skin, ink, text); if (sheet) { box.style.opacity = sheet.style.opacity; box.style.translate = sheet.style.translate; sheet.remove(); } sheet = box; el.prepend(box);
     for (let s = parseFloat(text.style.fontSize); s > 17 && says.el.offsetHeight > text.clientHeight; s--) text.style.fontSize = `${s}px`;
   };
   await lays(); if (over) return done; el.setAttribute('aria-label', `${T[id]} ${T.sign}`);

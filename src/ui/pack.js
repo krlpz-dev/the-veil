@@ -1,3 +1,4 @@
+import { boxOf, xOf, yOf } from '../core/glass.js';
 import { faceOf } from '../data/survivors.js';
 import { Say } from './say.js';
 import { attributes } from './attributes.js';
@@ -115,7 +116,7 @@ export async function pack(ui, { tab = last, turned = false } = {}) {
 
   // ---- one thing, closer
   const whole = () => who.light >= (who.most ?? 1) - 0.01, sewn = (t) => !!who.refuses?.(t), idle = (t) => t.kind === 'item' && !(who.heals?.(t) && wounds().length) && (whole() || sewn(t)), why = (t) => who.sworn?.(t) || (sewn(t) ? texts.BODY.sewn.name : P.nothing);          // nothing of him needs it, or he cannot take it for now
-  const place = (p) => { if (p instanceof Element) return box(p); const s = page().slots[p]; if (s) return box(s); const c = stone.cells[p]; return { x: x0 + c.x, y: head + c.y, w: c.w, h: c.h }; }, box = (e) => { const r = e.getBoundingClientRect(), o = el.getBoundingClientRect(); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
+  const place = (p) => { if (p instanceof Element) return box(p); const s = page().slots[p]; if (s) return box(s); const c = stone.cells[p]; return { x: x0 + c.x, y: head + c.y, w: c.w, h: c.h }; }, box = (e) => { const r = boxOf(e), o = boxOf(el); return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }; };
   const ways = (t) => { const l = []; if (who.bound) return l; const calm = !who.sealed, add = (how, text) => l.push({ how, text, fn: () => act(how, t) }); if (calm && ((t.kind === 'item' && !idle(t)) || t.kind === 'fire')) add('use', P.use); if (calm && who.brews?.(t)) add('brew', T.brew); else if (things.goes(t, 'equip')) add('equip', T.equip); else if (at !== 1 && (things.goes(t, 'stow') || things.goes(t, 'stow') === '')) add('stow', T.stow); if (things.lets(t)) add('drop', T.drop); return l; };
   async function closerTo(o) { if (near || over) return; const token = (near = { over: false }), c = await o(), n = !over && near === token && (await closer(ui, el, { ...c, back: () => { near = null; c.back?.(); } })); if (n) { near = n; if (over) n.el.remove(); } }
   const barred = (t) => who.bound || (who.sealed && (t.kind === 'item' || t.kind === 'fire'));
@@ -156,17 +157,17 @@ export async function pack(ui, { tab = last, turned = false } = {}) {
   async function falls(t, p) { const c = page().cells[p], l = await loose(t, p), x = c.x + c.w / 2, y = c.y + c.h / 2; await clock.run(ui.still ? 0.02 : 0.36, (k) => { l.pose(x, y + 110 * k * k, 14 * k); l.style.opacity = 1 - k; }); l.remove(); }
 
   // ---- a finger
-  let finger = null; const inPage = (e) => [e.clientX - x0, e.clientY - head], gapTo = (c, X, Y) => Math.max(c.x - X, X - c.x - c.w, c.y - Y, Y - c.y - c.h), lit = (p, k) => { if (page() === stone) hot[p] = k; else page().slots[p]?.style.setProperty('--lit', k); }, onHim = (X, Y) => { const [x, y] = dotsAt(X, Y); return at === 0 && x > slab.w * 0.22 && x < slab.w * 0.78 && y > 0 && y < slab.h; };
+  let finger = null; const inPage = (e) => [xOf(e) - x0, yOf(e) - head], gapTo = (c, X, Y) => Math.max(c.x - X, X - c.x - c.w, c.y - Y, Y - c.y - c.h), lit = (p, k) => { if (page() === stone) hot[p] = k; else page().slots[p]?.style.setProperty('--lit', k); }, onHim = (X, Y) => { const [x, y] = dotsAt(X, Y); return at === 0 && x > slab.w * 0.22 && x < slab.w * 0.78 && y > 0 && y < slab.h; };
   const hurts = (o) => { const c = slab.where(o); return [(slab.x + c.x) * dot, top + c.y * dot]; }, wound = (X, Y, far) => { let best = null, bd = far; if (at === 1) for (const o of wounds()) { const [x, y] = hurts(o), d = Math.hypot(x - X, y - Y); if (d < bd) { bd = d; best = o; } } return best; };
   function what(X, Y) {
     const o = wound(X, Y, 34); if (o) return { wound: o }; const { cells } = page(); let best = null, bd = flat ? 9 : 5; for (const p in cells) { if (at < 2 && (slab.open(p) || !there(p))) continue; const d = gapTo(cells[p], X, Y); if (d < bd) { bd = d; best = p; } } if (best) return { place: best, thing: holds(best) };
     if (at === 2) return Y > H - footH && X < wide / 2 ? { coins: true } : {}; const p = at === 0 ? slab.touched(...dotsAt(X, Y)) : null; return p ? { place: p, thing: holds(p), part: true } : { lid: true };
   }
   // The remedies are buttons of their own: if the page took hold of the finger, they would never know that it has left them.
-  const pointed = (e) => { if (finger || over || near || at > 2 || e.isPrimary === false || rack.contains(e.target)) return; const [X, Y] = inPage(e), g = page().el; audio?.unlock?.(); const w = what(X, Y); finger = { id: e.pointerId, x: e.clientX, y: e.clientY, X, Y, far: 0, what: w, lid: lid.x }; if (w.thing && !w.part) lit(w.place, 0.6); try { g.setPointerCapture(e.pointerId); } catch { /* gone */ } };
+  const pointed = (e) => { if (finger || over || near || at > 2 || e.isPrimary === false || rack.contains(e.target)) return; const [X, Y] = inPage(e), g = page().el; audio?.unlock?.(); const w = what(X, Y); finger = { id: e.pointerId, x: xOf(e), y: yOf(e), X, Y, far: 0, what: w, lid: lid.x }; if (w.thing && !w.part) lit(w.place, 0.6); try { g.setPointerCapture(e.pointerId); } catch { /* gone */ } };
   const moved = (e) => {
-    const f = finger; if (e.pointerId !== f?.id || over) return; [f.X, f.Y] = inPage(e); f.far = Math.max(f.far, Math.hypot(e.clientX - f.x, e.clientY - f.y)); if (f.far < TAP) return;
-    if (f.slides || (at < 2 && !f.what.thing && !grab)) { if (!f.slides) { f.slides = true; choose(null); } lid.held = true; lid.x = clamp(f.lid + (e.clientX - f.x) / dot, 0, slab.most); dirty = true; return; }          // the lid follows him
+    const f = finger; if (e.pointerId !== f?.id || over) return; [f.X, f.Y] = inPage(e); f.far = Math.max(f.far, Math.hypot(xOf(e) - f.x, yOf(e) - f.y)); if (f.far < TAP) return;
+    if (f.slides || (at < 2 && !f.what.thing && !grab)) { if (!f.slides) { f.slides = true; choose(null); } lid.held = true; lid.x = clamp(f.lid + (xOf(e) - f.x) / dot, 0, slab.most); dirty = true; return; }          // the lid follows him
     const { thing: t, place: p } = f.what; if (!t || grab || t.kind === 'spell') return; if (who.bound || (who.sealed && at === 1)) { if (at < 2) says(shy(t), true); return; }
     const [x, y] = mid(p), g = (grab = { t, place: p, from: things.where(t), over: null, l: null, x, y, vx: 0, vy: 0 }); loose(t, p).then((l) => { if (grab !== g) { l.remove(); return; } g.l = l; l.pose(g.x, g.y); away.add(t); draw(p); }); handled(ui, t, 0.5); ui.buzz(6); lit(p, 0); for (const q in page().cells) if (q !== g.from && things.may(t, q)) lit(q, 0.45);
   };

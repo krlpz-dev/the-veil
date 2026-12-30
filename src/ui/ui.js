@@ -1,3 +1,4 @@
+import { LEANS, boxOf, fits, glass, unfolds, xOf, yOf } from '../core/glass.js';
 import { injectStyle } from './style.js';
 import { setGrid, grid, Sheet, print, image } from './press.js';
 import { Clock, ease } from './clock.js';
@@ -66,6 +67,7 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 //   ui.powers     what he learns, the mark of a level, and the cards he uses with his thumb: powers.js
 //   ui.quick      what he can use at once, in the corner: quick.js
 //   ui.pause      true while the interface holds the game
+//   ui.vw, ui.vh, ui.safe   the page it is printed on, in px of a phone. On a tablet or an unfolded phone that page is shown larger (core/glass.js): every place given to the interface is in these px, shown(stage.toScreen(p)), and only the touches the game hands over (ui.reaches, powers.touch, quick.touch, chat.touch) are in css px
 //   ui.flat       the phone lies on its side: wide and low. Every screen has its own way of being laid out then, and goes from one to the other where it stands: el.refit()
 //   ui.looks()    what he carries: pack.js.  ui.hold()  the pause.  ui.busy: a screen is open.  ui.settings, ui.onSetting(key, value), ui.buzz(ms)
 const TOUCH = { ui_tick: 'touch', ui_confirm: 'book', page_touch: 'page' };
@@ -163,7 +165,7 @@ export class UI {
   open(name, cls = '') {
     this.close(); this.whisper(null); this.hint(null); this.noted?.();
     const el = document.createElement('div'); el.className = `screen ${name} ${cls}`; this.root.insertBefore(el, this.turn); this.screen = el; el.dataset.name = name;
-    el.addEventListener('pointerdown', (e) => { if (e.isPrimary !== false && !el.quiet?.(e)) this.touch(e.clientX, e.clientY); });
+    el.addEventListener('pointerdown', (e) => { if (e.isPrimary !== false && !el.quiet?.(e)) this.touch(xOf(e), yOf(e)); });
     this.peek.style.display = 'none';
     return el;
   }
@@ -177,11 +179,11 @@ export class UI {
   // Answers in the picture of the touch; acts when the finger leaves, if it is still there. fast: acts at the touch.
   tap(el, fn, { word = null, fast = false, sound = 'ui_tick', after = 0 } = {}) {
     const t0 = performance.now(); let id = null, x0 = 0, y0 = 0;
-    const inside = (e) => { if (Math.hypot(e.clientX - x0, e.clientY - y0) < 16) return true; const r = el.getBoundingClientRect(), m = 26; return e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; };
+    const inside = (e) => { if (Math.hypot(xOf(e) - x0, yOf(e) - y0) < 16) return true; const r = boxOf(el), m = 26; return xOf(e) > r.left - m && xOf(e) < r.right + m && yOf(e) > r.top - m && yOf(e) < r.bottom + m; };
     const lit = (on) => { if (word) { word.set(word.ink, on ? 1.5 : 1); word.el.style.transform = on ? `translate(${grid.dot}px,${grid.dot * 2}px)` : ''; } el.onlit?.(on); };
     el.addEventListener('pointerdown', (e) => {
       if (performance.now() - t0 < after * 1000 || (e.pointerType === 'mouse' && e.button)) return;
-      id = e.pointerId; x0 = e.clientX; y0 = e.clientY; lit(true); if (sound) this.sound(sound, { gain: 0.8 }); this.buzz(7);
+      id = e.pointerId; x0 = xOf(e); y0 = yOf(e); lit(true); if (sound) this.sound(sound, { gain: 0.8 }); this.buzz(7);
       try { el.setPointerCapture(id); } catch { /* gone */ }
       if (fast) { id = null; fn(e); }
     });
@@ -256,11 +258,21 @@ export class UI {
     const next = () => { const f = list.shift(); if (f) image(`${this.base}ui/${f}.webp`).then(() => setTimeout(next, 150)); }; setTimeout(() => load(this.base + 'ui/').catch(() => {}).then(next), 2500);
   }
 
+  // Its own page: as many px as a phone has, on the whole of the screen. On a large one it is shown larger (core/glass.js), and vw, vh, safe are what that page has.
+  sizes() {
+    const r = this.host.getBoundingClientRect(), W = r.width || innerWidth || 390, H = r.height || innerHeight || 844, { style } = this.root, was = glass.zoom, s = this.edges();
+    glass.zoom = fits(W, H, { touch: typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0, dpr: window.devicePixelRatio || 1, sides: (s.l + s.r) * was, ends: (s.t + s.b) * was }); const z = glass.zoom;
+    if (z !== was) { const on = z !== 1; style.setProperty('--zoom', z); Object.assign(style, { right: on ? 'auto' : '', bottom: on ? 'auto' : '', width: on ? `${100 / z}%` : '', height: on ? `${100 / z}%` : '', transform: on ? `scale(${z})` : '', transformOrigin: on ? '0 0' : '' }); } setGrid();
+  }
   measure() {
-    const r = this.root?.getBoundingClientRect(); this.vw = (r && r.width) || innerWidth || 390; this.vh = (r && r.height) || innerHeight || 844;
-    this.flat = this.vh < 560 && this.vw > this.vh * 1.25; this.root.classList.toggle('flat', this.flat);
+    this.sizes();
+    const r = boxOf(this.root); this.vw = (r && r.width) || innerWidth || 390; this.vh = (r && r.height) || innerHeight || 844;
+    this.flat = (this.vh < 560 || glass.zoom !== 1) && this.vw > this.vh * LEANS; this.root.classList.toggle('flat', this.flat);
+    this.safe = this.edges();
+  }
+  edges() {
     if (!this.probe) { this.probe = document.createElement('i'); this.probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding:var(--t) var(--r) var(--b) var(--l)'; this.root.append(this.probe); }
-    const c = getComputedStyle(this.probe), n = (v) => parseFloat(v) || 0; this.safe = { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
+    const c = getComputedStyle(this.probe), n = (v) => parseFloat(v) || 0; return { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
   }
   loadFonts() {
     if (typeof FontFace === 'undefined' || !document.fonts) return Promise.resolve();
@@ -270,7 +282,7 @@ export class UI {
   }
   listen() {
     let id = 0;
-    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh; setGrid(); this.measure(); if (Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { this.quick.refit(); this.powers.refit(); this.screen?.refit?.(); } }); };
+    this.onresize = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => { const w = this.vw, h = this.vh, { dpr } = grid, z = glass.zoom; this.measure(); const cut = grid.dpr !== dpr; if (cut) { this.bag.refit(); this.thumbs.length = 0; } if (cut || Math.abs(w - this.vw) > 1 || Math.abs(h - this.vh) > 1) { this.quick.refit(); this.powers.refit(); this.screen?.refit?.(); } if (unfolds(w * z, h * z, this.vw * glass.zoom, this.vh * glass.zoom) && this.started && !this.busy && this.who?.near && !this.who.together) this.hold(); }); };          // opened or closed in the middle of a fight, it takes both his hands: the night waits
     window.addEventListener('resize', this.onresize);
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.started && !this.busy) this.hold(); });
     // A keyboard does what a thumb does: Enter or Space answers, arrows choose, Escape leaves.
@@ -298,6 +310,7 @@ export class UI {
     });
     const opens = () => { wish = 0; this.buzz(7); bag.bump(-0.5); this.looks(); }, there = () => !up && !this.screen && this.started && !!this.who?.here;
     this.reaches = (x, y) => {
+      x /= glass.zoom; y /= glass.zoom;
       if (!there() || Math.abs(x - this.vw / 2) > 46 || y > this.safe.t + 84) return false;
       if (!this.who.bound) opens(); else wish = 2.5; return true;
     };

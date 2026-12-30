@@ -1,3 +1,4 @@
+import { boxOf, xOf } from '../core/glass.js';
 import { LOUD } from '../game/meta.js';
 import { nameable, profile as mine } from '../game/profile.js';
 import { any, known } from '../data/avatars.js';
@@ -25,7 +26,7 @@ export async function menu(ui, { host = ui.screen, spoken = () => {}, picked = (
 function level(ui, label, wide, get, on) {
   const el = make('div', 'level6', `width:${wide}px`), line = make('b'), knob = make('s'), notches = []; el.append(make('i'), line); for (let i = 0; i <= LOUD; i++) { const u = make('u', '', `left:${(i / LOUD) * 100}%`); notches.push(u); el.append(u); } el.append(knob); el.setAttribute('role', 'slider'); el.setAttribute('aria-label', label); el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', LOUD); el.tabIndex = 0;
   const show = () => { const v = get(); line.style.width = knob.style.left = `${(v / LOUD) * 100}%`; notches.forEach((u, i) => u.classList.toggle('on', i <= v)); el.setAttribute('aria-valuenow', v); }, to = (v) => { v = clamp(Math.round(v), 0, LOUD); if (v === get()) return; on(v); ui.buzz(5); };
-  let id = null; const at = (e) => { const r = el.getBoundingClientRect(); to(((e.clientX - r.left) / r.width) * LOUD); }; el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (id !== null || (e.pointerType === 'mouse' && e.button)) return; id = e.pointerId; try { el.setPointerCapture(id); } catch { /* gone */ } el.classList.add('held'); ui.audio?.unlock?.(); at(e); }); el.addEventListener('pointermove', (e) => { if (e.pointerId === id) at(e); });
+  let id = null; const at = (e) => { const r = boxOf(el); to(((xOf(e) - r.left) / r.width) * LOUD); }; el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (id !== null || (e.pointerType === 'mouse' && e.button)) return; id = e.pointerId; try { el.setPointerCapture(id); } catch { /* gone */ } el.classList.add('held'); ui.audio?.unlock?.(); at(e); }); el.addEventListener('pointermove', (e) => { if (e.pointerId === id) at(e); });
   for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, (e) => { if (e.pointerId === id) { id = null; el.classList.remove('held'); } }); el.addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.code]; if (d) { e.preventDefault(); e.stopPropagation(); to(get() + d); } }); show(); return { el, show };
 }
 

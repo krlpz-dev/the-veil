@@ -1,4 +1,4 @@
-import { image } from './press.js';
+import { grid, image } from './press.js';
 
 // The body of the grimoire (book.js): the open book with its thickness of old skin, and a page that bends while it turns.
 //
@@ -9,7 +9,7 @@ import { image } from './press.js';
 //                                     b.on is false on a phone that cannot draw it: the pages change at once
 const BOX = { w: 1100, h: 1886, x: 40, y: 47, right: 959, bottom: 1744, top: 230, low: 1470 };          // the picture: its size, the page in it, and between which lines it can get longer
 export function tomeOf(w, h) { const k = w / BOX.w; return { w, h, k, x: BOX.x * k, y: BOX.y * k, W: (BOX.right - BOX.x) * k, H: h - (BOX.y + BOX.h - BOX.bottom) * k }; }
-const make = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, sharp = () => Math.min(2, window.devicePixelRatio || 1);
+const make = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, sharp = () => Math.min(2, grid.dpr);
 
 export async function opened(ui, t) {
   const img = await image(`${ui.base}ui/book/open.webp`), q = sharp(), c = make(t.w * q, t.h * q), g = c.getContext('2d', { willReadFrequently: true }); if (!img) { g.fillStyle = '#8f8a7a'; g.fillRect(0, 0, c.width, c.height); return c; }

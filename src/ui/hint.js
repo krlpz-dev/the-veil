@@ -1,3 +1,4 @@
+import { boxOf, glass } from '../core/glass.js';
 import { Thumb } from './thumb.js';
 import { Say } from './say.js';
 import { cross } from './icons.js';
@@ -51,12 +52,12 @@ export function hint(ui, key, at = null, { host = null, foot = null, left = fals
   box.append(say.el, shut); el.append(box);
   const lays = () => {
     const f = ui.flat ? 1 : 0; box.style.width = `${Math.min(WIDE[left ? 0 : foot && f ? 2 : f], (left ? ui.vw * 0.46 : ui.vw) - ui.safe.l - ui.safe.r - 32)}px`; box.style.left = left ? `${ui.safe.l + (ui.vw - ui.safe.l - ui.safe.r) * 0.27 - 8}px` : '50%'; let y = ui.safe.t + TOP[f];
-    if (foot) { const r = foot.getBoundingClientRect(), h = box.offsetHeight, low = ui.vh - ui.safe.b - 8 - h; y = left ? low : r.bottom + 12 <= low ? r.bottom + 12 : r.top - h - 10; } box.style.top = `${y}px`;
+    if (foot) { const r = boxOf(foot), h = box.offsetHeight, low = ui.vh - ui.safe.b - 8 - h; y = left ? low : r.bottom + 12 <= low ? r.bottom + 12 : r.top - h - 10; } box.style.top = `${y}px`;
   }; lays(); let vw = ui.vw, vh = ui.vh;
   const where = g.spot ? () => g.spot(ui) : at, first = where?.() || null, prints = []; let x0 = first ? first.x : ui.hand(ui.vw * (g.x ?? 0.5)), y0 = first ? first.y : ui.vh * (g.y ?? 0.5);
   let ring = null;
   if (g.ring) { // where the thumb rests, a stick is born
-    const r = Math.round(56 / grid.dot); ring = new Sheet(r * 2 + 3, r * 2 + 3); for (let i = 0; i < 44; i++) { const a = (i / 44) * 6.2832; ring.px[Math.round(r + 1 + Math.sin(a) * r) * ring.w + Math.round(r + 1 + Math.cos(a) * r)] = COLD[i & 1 ? 2 : 3]; } ring.put();
+    const r = Math.round(56 / glass.zoom / grid.dot); ring = new Sheet(r * 2 + 3, r * 2 + 3); for (let i = 0; i < 44; i++) { const a = (i / 44) * 6.2832; ring.px[Math.round(r + 1 + Math.sin(a) * r) * ring.w + Math.round(r + 1 + Math.cos(a) * r)] = COLD[i & 1 ? 2 : 3]; } ring.put();
     Object.assign(ring.canvas.style, { position: 'absolute', opacity: 0 }); el.append(ring.canvas);
   }
   el.style.opacity = 0;

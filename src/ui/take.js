@@ -1,3 +1,4 @@
+import { xOf, yOf } from '../core/glass.js';
 import { Sheet, COLD, grid, level, noise } from './press.js';
 import { Say } from './say.js';
 import { Word } from './word.js';
@@ -146,12 +147,12 @@ export async function take(ui, { items, from, to, finds, keep, leave, beside = n
   });
 
   // ---- a finger on one of them
-  const hit = (e) => { let best = null, bd = 1e9; for (const o of all) { if (o.state !== 'here') continue; const x = Math.abs(e.clientX - o.x), y = e.clientY - o.y, h = o.view.h / 2; if (x > o.half + 6 || y < -h - 14 || y > h + 34 + (o.tell?.offsetHeight || 0)) continue; const d = Math.hypot(x, y); if (d < bd) { bd = d; best = o; } } return best; };
+  const hit = (e) => { let best = null, bd = 1e9; for (const o of all) { if (o.state !== 'here') continue; const x = Math.abs(xOf(e) - o.x), y = yOf(e) - o.y, h = o.view.h / 2; if (x > o.half + 6 || y < -h - 14 || y > h + 34 + (o.tell?.offsetHeight || 0)) continue; const d = Math.hypot(x, y); if (d < bd) { bd = d; best = o; } } return best; };
   el.addEventListener('pointerdown', (e) => {
     if (over || finger || e.isPrimary === false) return; ui.audio?.unlock?.(); const o = hit(e); if (!o) { if (t > 0.8 && !e.target.closest?.('button')) nudge(); return; } if (t - (o.born ?? 0) < WAIT * (one ? 1 : 0.4)) return;
-    o.state = 'held'; finger = { o, id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, at: e.timeStamp, v: 0, far: 0, tx: o.x, ty: o.y - 3 }; try { el.setPointerCapture(e.pointerId); } catch { /* gone */ } ui.buzz(6); ui.sound('ui_tick', { gain: 0.45 }); if (!one) tell(o.t);
+    o.state = 'held'; finger = { o, id: e.pointerId, x: xOf(e), y: yOf(e), lx: xOf(e), ly: yOf(e), at: e.timeStamp, v: 0, far: 0, tx: o.x, ty: o.y - 3 }; try { el.setPointerCapture(e.pointerId); } catch { /* gone */ } ui.buzz(6); ui.sound('ui_tick', { gain: 0.45 }); if (!one) tell(o.t);
   });
-  el.addEventListener('pointermove', (e) => { const f = finger; if (!f || e.pointerId !== f.id) return; const dx = e.clientX - f.x, dy = e.clientY - f.y, ms = Math.max(1, e.timeStamp - f.at); f.v = f.v * 0.4 + ((e.clientY - f.ly) / ms) * 0.6; f.lx = e.clientX; f.ly = e.clientY; f.at = e.timeStamp; f.far = Math.max(f.far, Math.hypot(dx, dy)); f.tx = f.o.x + dx * (dy < 0 ? 0.8 : 0.3); f.ty = f.o.y - 3 + (dy < 0 ? dy : dy * 0.25); });
+  el.addEventListener('pointermove', (e) => { const f = finger; if (!f || e.pointerId !== f.id) return; const dx = xOf(e) - f.x, dy = yOf(e) - f.y, ms = Math.max(1, e.timeStamp - f.at); f.v = f.v * 0.4 + ((yOf(e) - f.ly) / ms) * 0.6; f.lx = xOf(e); f.ly = yOf(e); f.at = e.timeStamp; f.far = Math.max(f.far, Math.hypot(dx, dy)); f.tx = f.o.x + dx * (dy < 0 ? 0.8 : 0.3); f.ty = f.o.y - 3 + (dy < 0 ? dy : dy * 0.25); });
   const lets = (e) => { const f = finger; if (!f || e.pointerId !== f.id) return; finger = null; if (one) c[1].onlit(false); const { o } = f, dy = f.ly - f.y; if (o.state !== 'held') return; if (e.type === 'pointerup' && f.far < TAP) keeps(o); else if (e.type === 'pointerup' && (dy < -FAR || (f.v < -FLICK && dy < -24))) throws(o, f.v); else { o.state = 'here'; } };
   el.addEventListener('pointerup', lets); el.addEventListener('pointercancel', lets);
 

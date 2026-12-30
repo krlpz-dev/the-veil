@@ -1,3 +1,4 @@
+import { shown } from '../core/glass.js';
 import { LIT, pale } from '../data/spells.js';
 import { ACTIVES, CARDS, LUCK, SETS, STEPS } from '../data/cards.js';
 import { DEEDS, RANK, SKILLS, bar, need } from '../data/skills.js';
@@ -173,7 +174,7 @@ export class Growth {
   }
   sooner(s) { for (const q of this.ctx.magic.known) if (q.wait > 0) q.wait = Math.max(0, q.wait - s); }
   chants() { const { hero } = this.ctx; let t; this.steadies(this.stigma('ecran')); const breath = (this.stigma('haleine')?.breath ?? 0) + (this.stigma('poumon_noir')?.puff ?? 0); if (breath) hero.inhale(breath); if ((t = this.stigma('chair_noire'))) this.give(t.gives_back); if (this.stigma('fer_noir')) this.dark = 5; }
-  drops(n, { x, z }) { const { things, ui, stage } = this.ctx, all = Math.max(1, Math.round(n * this.m.coins)); things.earn(all); ui.coins?.(all, stage.toScreen({ x, y: 0.3, z })); }
+  drops(n, { x, z }) { const { things, ui, stage } = this.ctx, all = Math.max(1, Math.round(n * this.m.coins)); things.earn(all); ui.coins?.(all, shown(stage.toScreen({ x, y: 0.3, z }))); }
   // For a few seconds, wounds take less from him: t is the mark that says so, { takes, lasts }.
   steadies(t) { if (!t) return; this.braced = t.lasts; this.stiff = t.takes; this.ctx.relics.apply(); }
   // What a dead one leaves to whoever bears the mark for it.

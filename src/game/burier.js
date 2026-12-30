@@ -1,3 +1,4 @@
+import { shown } from '../core/glass.js';
 import { clamp, smooth, wrapPi } from '../core/mathx.js';
 import { SPADE } from '../anim/beside.js';
 import { frame } from '../anim/limb.js';
@@ -55,7 +56,7 @@ export class Burier extends Someone {
     P[0] += (b.x + x * c + z * s - P[0]) * k; P[1] += (b.y + y - P[1]) * k; P[2] += (b.z + z * c - x * s - P[2]) * k; qnlerp(Q, 0, Q, 0, Q, 4, k); b.carry(b.wmesh, P, Q);
   }
   // Whoever strikes him down has no grave any more, and what he had given for it lies there.
-  dies(c) { super.dies(c); const { run, ctx } = this.me, n = run.boons.owed(); if (n) { ctx.things.earn(n); ctx.ui.coins?.(n, ctx.stage.toScreen?.({ x: c.x, y: 0.4, z: c.z })); } }
+  dies(c) { super.dies(c); const { run, ctx } = this.me, n = run.boons.owed(); if (n) { ctx.things.earn(n); ctx.ui.coins?.(n, shown(ctx.stage.toScreen?.({ x: c.x, y: 0.4, z: c.z }))); } }
   dispose() { this.rod?.remove(); this.rod = null; super.dispose(); }
 }
 const P = new Float32Array(3), Q = new Float32Array(8);

@@ -1,3 +1,4 @@
+import { glass } from '../core/glass.js';
 import { Effigy, carves } from './effigy.js';
 import { grid } from './press.js';
 import { Say } from './say.js';
@@ -18,13 +19,14 @@ export async function sleepers(ui, list) {
 async function lies(ui, el, list, turned, gone) {
   const { clock, texts, flat, safe } = ui, T = texts.SURVIVORS, n = list.length, tight = ui.vh < 700, head = flat ? 52 : tight ? 58 : 84, foot = flat || tight ? 10 : 26, gap = flat ? 18 : tight ? 6 : 14, make = (tag, cls, css) => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; return e; };
   const W = Math.min(ui.vw - Math.max(safe.l, safe.r) * 2 - (flat ? 28 : 20), flat ? 1100 : 470), room = ui.vh - safe.t - safe.b - head - foot, w = flat ? Math.min(330, (W - gap * (n - 1)) / n) : W, h = flat ? Math.min(420, room) : Math.min(290, (room - gap * 2) / 3), high = flat ? h : h * n + gap * (n - 1), x0 = (ui.vw - (flat ? w * n + gap * (n - 1) : w)) / 2, y0 = safe.t + head + Math.max(0, (room - high) / 2);
-  const aw = Math.round((flat ? Math.min(w * 0.46, h * 0.52) : Math.min(w * 0.46, h * 0.86)) / grid.dot), ah = Math.round(h / grid.dot), page = make('div', '', 'position:absolute;inset:0'); el.append(page);
+  const slim = flat && ui.vw < 790 && glass.zoom !== 1;          // the names need more of it than the men
+  const aw = Math.round((flat ? Math.min(w * (slim ? 0.4 : 0.46), h * 0.52) : Math.min(w * 0.46, h * 0.86)) / grid.dot), ah = Math.round(h / grid.dot), page = make('div', '', 'position:absolute;inset:0'); el.append(page);
   const ask = new Word(T.ask, { face: 'small', size: tight ? 27 : 33, seed: 9, width: ui.vw - 30, worn: 0.3 }); if (ask.lines > 1) { ask.o.size *= 0.6; ask.build(); } ask.el.classList.add('at'); ask.el.style.cssText = `left:0;right:0;text-align:center;top:${flat ? safe.t + 12 : y0 - (tight ? 46 : 62)}px;pointer-events:none`; ask.sheet.canvas.style.margin = '0 auto'; page.append(ask.el); ask.set(0);
 
   const cut = []; for (const o of list) { cut.push(await carves(ui, o.at, aw, ah)); if (gone()) return null; }
   const all = list.map((o, i) => {
     const t = T[o.id], b = make('button', 'sleeper', `left:${x0 + (flat ? i * (w + gap) : 0)}px;top:${y0 + (flat ? 0 : i * (h + gap))}px;width:${w}px;height:${h}px`), man = new Effigy(...cut[i], { side: 1, foot: flat ? 0.94 : 0.8, seed: 3 + i }).light(0), left = man.css.w + (flat ? 4 : 10), box = make('div', 'words', `left:${left}px;right:4px`); b.type = 'button'; b.setAttribute('aria-label', [t.name + '.', t.gift, t.lack].filter(Boolean).join(' '));
-    const wide = w - left - 4, big = flat || tight ? 27 : 32, long = list.some((q) => T[q.id].name.length * big * 0.5 > wide), name = new Word(t.name, { face: 'small', left: true, size: long ? big - 6 : big, width: wide, seed: o.id.length + 3, worn: 0.25 }), says = [new Say(t.gift, 'gift'), ...(t.lack ? [new Say(t.lack, 'lack')] : [])]; box.append(name.el, ...says.map((s) => s.el)); b.append(man.el, box); page.append(b);
+    const wide = w - left - 4, big = flat || tight ? 27 : 32, long = slim || list.some((q) => T[q.id].name.length * big * 0.5 > wide), name = new Word(t.name, { face: 'small', left: true, size: long ? big - 6 : big, width: wide, seed: o.id.length + 3, worn: 0.25 }), says = [new Say(t.gift, 'gift'), ...(t.lack ? [new Say(t.lack, 'lack')] : [])]; box.append(name.el, ...says.map((s) => s.el)); b.append(man.el, box); page.append(b);
     return { id: o.id, b, man, name, says, box, k: 0, on: 0, to: 0 };
   });
   const paint = (o, k) => { o.man.light(k * (REST + (LIT - REST) * o.on)); o.name.set(clamp(k * 1.6 - 0.5), 1.05 + 0.45 * o.on); o.says.forEach((s, i) => { const v = clamp(k * 1.9 - 0.8 - i * 0.12); if (v !== s.was) { s.was = v; s.set(v); } }); };
