@@ -8135,7 +8135,7 @@
       "title": "Inventaire",
       "rows": [
         ["Ouvrir le sac", "En haut, au centre"],
-        ["Sac caché", "Même endroit, deux fois"],
+        ["Sac, en combat", "Même endroit, toucher bref"],
         ["Accès rapide", "Coin haut droit"],
         ["Utiliser un objet", "Accès rapide"],
         ["Équiper, ranger, jeter", "Sac, toucher l’objet"],

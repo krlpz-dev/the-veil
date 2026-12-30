@@ -285,19 +285,28 @@ export class UI {
     for (const n of ['contextmenu', 'selectstart', 'dragstart', 'dblclick']) this.root.addEventListener(n, (e) => e.preventDefault());
     for (const n of ['touchstart', 'touchmove']) this.root.addEventListener(n, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   }
-  // His bag hangs at the top of the picture as long as nobody is near. A touch and it opens; what he picks up falls into it. In a fight it is not there: it takes two touches, so that no thumb ever does it by mistake.
+  // His bag hangs at the top of the picture. A touch and it opens; what he picks up falls into it. In a fight it is still there, fainter, and lets the thumbs through: a line that begins on it is a blow, only a short touch opens it (run.js, onInput).
+  //   ui.reaches(x, y)  a short touch of the glass. True when it was for his bag. In the middle of a gesture of his, it opens at the end of it
   //   ui.hangs(true)   a screen that wants it above itself (its own onbag() answers).   ui.bags(k)   something falls into it
   makePeek() {
-    const p = (this.peek = document.createElement('div')), bag = (this.bag = new Bag(this)); p.className = 'peek'; p.style.display = 'none'; p.append(bag.sheet.canvas); this.root.append(p); let seen = -9, v = 0, calm = 0, up = false;
+    const p = (this.peek = document.createElement('div')), bag = (this.bag = new Bag(this)); p.className = 'peek'; p.style.display = 'none'; p.append(bag.sheet.canvas); this.root.append(p); let v = 0, up = false, wish = 0;
     Object.defineProperties(bag, { x: { get: () => this.vw / 2 }, y: { get: () => this.safe.t + (bag.h * grid.dot) * 0.72 } });
     this.hangs = (on) => { up = on; p.style.display = on || (!this.screen && this.started) ? '' : 'none'; }; this.bags = (k = 1) => bag.bump(k);
     p.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); e.stopPropagation(); const t = this.clock.t; if (up) { this.buzz(7); bag.bump(-0.5); this.screen?.onbag?.(); return; }
-      if (v > 0.2 && (calm > 0 || t - seen < 2.4)) { seen = -9; this.buzz(7); bag.bump(-0.5); this.looks(); } else seen = t;
+      e.preventDefault(); e.stopPropagation(); if (up) { this.buzz(7); bag.bump(-0.5); this.screen?.onbag?.(); return; }
+      opens();
     });
+    const opens = () => { wish = 0; this.buzz(7); bag.bump(-0.5); this.looks(); }, there = () => !up && !this.screen && this.started && !!this.who?.here;
+    this.reaches = (x, y) => {
+      if (!there() || Math.abs(x - this.vw / 2) > 46 || y > this.safe.t + 84) return false;
+      if (!this.who.sealed || this.who.near) opens(); else wish = 1.5; return true;
+    };
     this.clock.add((dt) => {
-      const { who } = this, t = this.clock.t; if (up) { v = Math.min(1, v + dt * 6); calm = 1; } else if (this.screen || !this.started) { v = calm = 0; return; }
-      else { calm = who?.here && !who.sealed ? calm + dt : 0; const want = calm > 0.6 || t - seen < 2.4 ? 1 : 0; v += (want - v) * Math.min(1, dt * (want > v ? 7 : 5)); }
+      const { who } = this; if (up) { v = Math.min(1, v + dt * 6); p.style.pointerEvents = ''; } else if (this.screen || !this.started) { v = wish = 0; return; }
+      else {
+        const here = there(), want = !here ? 0 : who.near ? 0.62 : 1; v += (want - v) * Math.min(1, dt * (want > v ? 7 : 5)); p.style.pointerEvents = here && !who.sealed ? '' : 'none';
+        if (wish > 0 && (wish -= dt) > 0 && here && (!who.sealed || who.near)) { opens(); return; }
+      }
       p.style.opacity = v.toFixed(2); p.style.visibility = v > 0.02 ? '' : 'hidden'; if (v > 0.02) bag.step(dt, { news: !up && !!who?.waits, hurt: !up && !!who?.wounds?.length });
     });
   }

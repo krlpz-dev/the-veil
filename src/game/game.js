@@ -75,6 +75,8 @@ export class Game {
       get waits() { return ctx.things.fresh.size > 0; },
       // Only between two gestures of his, and not once he is dead.
       get here() { return g.run.state === 'place' && ctx.hero.alive && !g.run.leaving; },
+      // One of them is after him.
+      get near() { return ctx.director.engaged > 0; },
       // With one of them that close he can look, and that is all.
       get sealed() { return ctx.director.engaged > 0 || !ctx.hero.alive || ctx.hero.phase !== 'free'; },
       // What he uses up, from the places he finds without looking.

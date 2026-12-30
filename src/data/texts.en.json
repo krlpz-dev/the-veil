@@ -8410,7 +8410,7 @@
       "title": "Inventory",
       "rows": [
         ["Open the bag", "Top, in the middle"],
-        ["Hidden bag", "Same place, twice"],
+        ["Bag, in combat", "Same place, brief tap"],
         ["Quick use", "Top right corner"],
         ["Use an item", "Quick use"],
         ["Equip, stow, drop", "Bag, tap the item"],
