@@ -1,5 +1,5 @@
 import { J, POSE } from './skeleton.js';
-import { qmul, qrot } from './flat.js';
+import { qexp, qmul, qrot } from './flat.js';
 import { Dummy, FPS, pack } from './dummy.js';
 
 // How he bears his weapon when nobody is near enough to be struck, and what his wrist does.
@@ -17,15 +17,18 @@ export function wrists(set, asset) {
 }
 
 // He runs. What is short or of a middle length hangs beside him, his arm straight, the point low and a little across. What is long or heavy lies on his shoulder, his elbow down in front of him.
-// at: the palm, from his shoulder, metres; to: where the steel points; both turn with his chest. swing: metres, with his stride.
+// What lies on his shoulder is not clenched: it turns in his fist by SLACK, and his wrist stays straight (body.js, `slack`).
+// at: the palm, from his shoulder, metres; to: where the steel points; both turn with his chest. swing: metres, with his stride. The steel lies this high over the joint of his shoulder: on cloth; on fur or thin iron; on a dome of iron (LAID).
+export const SLACK = 0.56, LAID = { shoulder_r: 'dome', dame_shoulder_r: 'fur', ruff: 'fur', plumage: 'fur' }, HIGH = { high: 0.098, fur: 0.125, dome: 0.172 };
+const lies = (high) => { const to = [0.1, Math.sin(0.5), -Math.cos(0.5)], far = 0.27 / Math.cos(0.5); return { at: [0.015 - to[0] * far, high - to[1] * far, 0.25], to, pole: [-0.35, -1, 0], swing: 0, loose: true }; };
 const BORNE = {
   low: { at: [-0.20, -0.71, 0.03], to: [-0.38, -0.20, 0.90], pole: [-0.35, 0, -1], swing: 0.08 },
-  high: { at: [-0.10, 0.03, 0.16], to: [0.12, 0.65, -0.75], pole: [-0.5, -1, 0], swing: 0.012 },
+  high: lies(HIGH.high), fur: lies(HIGH.fur), dome: lies(HIGH.dome),
 };
 export function bears(set, asset) {
-  const d = new Dummy(asset), rest = d.skel.bindQuat, c4 = J.Spine * 4;
+  const d = new Dummy(asset), rest = d.skel.bindQuat, c4 = J.Spine * 4, fist = d.grip, open = new Float32Array(4); if (!fist?.R) return; qexp(Q, 0, SLACK, 0, 0); qmul(open, 0, Q, 0, Float32Array.from(fist.R.quat), 0);
   for (const how in BORNE) for (const her of ['', '_her']) {
-    const c = set.map.get('jog_free' + her), o = BORNE[how]; if (!c) continue; const n = c.def.frames, out = new Int16Array(n * POSE);
+    const c = set.map.get('jog_free' + her), o = BORNE[how]; if (!c) continue; const n = c.def.frames, out = new Int16Array(n * POSE); d.grip = o.loose ? { ...fist, R: { ...fist.R, quat: open } } : fist;
     for (let f = 0; f < n; f++) {
       d.from(c, f / c.fps); const w = Math.sin(TAU * (f / n - c.strike[0] / c.dur) + 0.5) * o.swing; Q[4] = -rest[c4]; Q[5] = -rest[c4 + 1]; Q[6] = -rest[c4 + 2]; Q[7] = rest[c4 + 3]; qmul(Q, 0, d.quat, c4, Q, 4);
       qrot(V, 0, Q, 0, o.at[0], o.at[1], o.at[2] + w); const p = [0, 1, 2].map((k) => d.pos[S + k] / d.s + V[k]); qrot(V, 0, Q, 0, ...o.to); const to = [V[0], V[1], V[2]]; qrot(V, 0, Q, 0, ...o.pole); d.hold('R', p, to, [V[0], V[1], V[2]]); pack(out, f, d.p);

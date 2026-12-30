@@ -4,6 +4,7 @@ import { glide, qarc, qexp, qimul, qirot, qlog, qmul, qmuli, qnlerp, qnorm, qrot
 import { FlatSkeleton, pieceGeometry, plainBlade, skinned, twin } from '../anim/flesh.js';
 import { broken } from '../anim/broken.js';
 import { Animator } from '../anim/animator.js';
+import { LAID, SLACK } from '../anim/borne.js';
 import { Reactions } from '../anim/react.js';
 import { Feet } from '../anim/feet.js';
 import { SecondHand } from '../anim/hold.js';
@@ -38,6 +39,7 @@ const GLASS = [0.2, 0.21, 0.25], SOOT = [0.05, 0.055, 0.07], COAL = [0.15, 0.15,
 // Everything is flat arrays in world space; three.js only receives the result.
 const PIECES = { ...GEAR.pieces, ...FINE, ...MAWS, ...VISAGE, ...GIRDLES, ...COLLARS };
 const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), C = new Float32Array(3 + NJ * 4), FP = new Float32Array(NJ * 3), FQ = new Float32Array(NJ * 4), HIP = { x: 0, y: 0, z: 0 };
+const FIST = new Float32Array(8);
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3, planche: 1.35, porte: 1.45, banc: 1.5, doree: 0.5, pince: 0.55, burin: 0.4 }, bit = (s) => 1 << s;
 const PLAIN = [1, 1, 1], RISES = { clip: 'rise', from: 0 }, LIES = 0.72;        // how a body gets up when nobody says better; seconds it stays down at least
@@ -54,7 +56,7 @@ export class Body {
     this.root = { x: 0, y: 0, z: 0, yaw: 0, turn: 0, vx: 0, vz: 0 };        // where the body is really shown
     this.dt = 1 / 120; this.ready = false; this.dead = false; this.erased = false; this.missing = 0; this.gore = new Float32Array(NSEG);
     const n = asset.skel.pos.length / 3; this.pos = new Float32Array(n * 3); this.quat = new Float32Array(n * 4); this.prevPos = new Float32Array(n * 3); this.prevQuat = new Float32Array(n * 4); this.lay = new Float32Array(n * 3);          // an animal has more joints than a man
-    this.limbs(asset, (asset.kg || MASS[asset.id] || 70) / 70); this.aimAt = null; this.held = 0;                          // the body our blows are for: `aimAt` if set, otherwise owner.target.body
+    this.limbs(asset, (asset.kg || MASS[asset.id] || 70) / 70); this.aimAt = null; this.held = this.slack = 0;                          // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
     this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
     this.rag = null; this.strings = null; this.still = 0; this.loose = []; this.stuck = []; this.dusk = 0;      // loose: what it left on the ground, stuck: what somebody left in it
@@ -248,7 +250,8 @@ export class Body {
 
   weaponAt(p, pi, q, qi) {
     const h = this.gj; qrot(p, pi, this.quat, h * 4, this.gp[0], this.gp[1], this.gp[2]);
-    p[pi] += this.pos[h * 3]; p[pi + 1] += this.pos[h * 3 + 1]; p[pi + 2] += this.pos[h * 3 + 2]; qmul(q, qi, this.quat, h * 4, this.gq, 0);
+    p[pi] += this.pos[h * 3]; p[pi + 1] += this.pos[h * 3 + 1]; p[pi + 2] += this.pos[h * 3 + 2]; if (!this.slack || this.grown) { qmul(q, qi, this.quat, h * 4, this.gq, 0); return; }
+    qexp(FIST, 0, this.slack, 0, 0); qmul(FIST, 4, FIST, 0, this.gq, 0); qmul(q, qi, this.quat, h * 4, FIST, 4);                 // it lies on his shoulder: it turns in his fist
   }
   // Blood stays on the steel.
   stain(k) { const u = this.steel?.uniforms?.uBlood; if (u && this.wmesh) u.value = Math.min(0.85, u.value + k); }
@@ -331,7 +334,7 @@ export class Body {
     if (!this.ready) this.feet.reset(); const ft = this.feet, dr = anim.act?.drawn ? 1 : 0, wait = dr && anim.held && anim.legs < 0.3 ? 1 : 0; if (wait || ft.plant[0] || ft.plant[1]) { glide(ft.plant, wait, wait ? 20 : 22, this.dt); if (!wait && Math.abs(ft.plant[0]) + Math.abs(ft.plant[1]) < 1e-3) ft.plant.fill(0); } ft.soft = Math.abs(ft.soft - dr) < 0.01 ? dr : damp(ft.soft, dr, 30, this.dt); ft.leap = !!anim.act?.clip.def.leap;
     this.feet.update(p, pos, quat, r, this.down, gait, this.missing, this.dt, this.ready ? this.onStep : null);
     { const c = Math.cos(r.yaw), s = Math.sin(r.yaw), F = anim.stand; for (let i = 0; i < 2; i++) { const k = (i ? J.RightFoot : J.LeftFoot) * 3, x = pos[k] - r.x, z = pos[k + 2] - r.z; F[i * 2] = x * c - z * s; F[i * 2 + 1] = x * s + z * c; } }
-    if (this.weapon) { this.sheath.step(this.dt); if (this.sheath.away || this.laid > 0.4) this.left.w = 0; else { if (!this.grown) this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); } }
+    if (this.weapon) { anim.laden = null; for (const o of this.stuck) if (LAID[o.name] && anim.laden !== 'dome') anim.laden = LAID[o.name]; this.slack = anim.act || anim.borne !== 'high' || !/^jog_/.test(anim.use.run) ? (this.slack < 0.002 ? 0 : damp(this.slack, 0, 30, this.dt)) : damp(this.slack, SLACK * anim.wRun * anim.wMove, 14, this.dt); this.sheath.step(this.dt); if (this.sheath.away || this.laid > 0.4) this.left.w = 0; else { if (!this.grown) this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); } }
   }
   // Steel does not go into the ground: the wrist gives, the point scrapes along.
   ground() {
