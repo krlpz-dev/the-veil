@@ -129,7 +129,7 @@ RAW |= {
        'bete': dict(src='vues/bete_1.png', fix=[(.455, .885, .075, .10)], cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'doigts': dict(src='vues/doigts_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'maudit': dict(src='vues/maudit_1.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
-       'noble_seuil': dict(src='vues/noble_seuil_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'noble_seuil': dict(src='vues/noble_seuil_3.png', crop=(.07, 0, .86, .86), cap=[(ALL, .84)], tone=(.76, .9, .88)),
        'oeil': dict(src='vues/oeil_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'crete': dict(src='vues/crete_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'veille': dict(src='vues/veille_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
