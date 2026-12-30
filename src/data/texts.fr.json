@@ -8090,7 +8090,7 @@
     },
     "needs": "Il faut avoir rempli {n} % du grimoire.",
     "anew": {
-      "says": "Effacer tous les succès, les survivants débloqués et les pages du grimoire ? Le nom, la photo, les stigmates et leurs marques, et les vies passées restent.",
+      "says": "Effacer tous les succès, les survivants débloqués et les pages du grimoire ? Le nom, la photo, les stigmates et les vies passées restent. Les marques des survivants à réveiller de nouveau redeviennent des stigmates.",
       "here": "Sans connexion, seul ce téléphone est remis à zéro.",
       "yes": "Tout effacer",
       "no": "Ne rien effacer",

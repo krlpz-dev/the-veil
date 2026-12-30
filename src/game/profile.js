@@ -60,21 +60,34 @@ export function merge(a, b) {
   return { ...a, id: a.born <= b.born ? a.id : b.id, name: a.name || b.name, face: a.face || b.face, home: a.home || b.home || null, born: Math.min(a.born, b.born), found, fresh: [...a.fresh, ...Object.keys(b.found).filter((k) => !a.found[k] && b.fresh.includes(k))], done: both(a.done, b.done, Math.min), sums, tops: both(a.tops, b.tops, Math.max), past: lives(a.past, b.past), days: roads(a.days, b.days) };
 }
 
+// The marks of one who sleeps again since then (survivors.js) are given back: he is nobody's when he wakes. They are known by the last time he was raised, which is before it.
+// What is given back is written under a name of its own, one for each of them, and not under the one of a phone: two phones that both do it have done it once (merge).
+export function returns(p) {
+  if (!p.anew) return p; const all = {}, sums = { ...p.sums }; for (const o of Object.values(p.sums)) for (const k in o) all[k] = (all[k] || 0) + o[k]; const left = (a, b) => Math.max(0, (all[a] || 0) - (all[b] || 0));
+  for (const id of SLEEPERS) {
+    if (!SURVIVORS[id].opens || (p.tops['up_at.' + id] || 0) >= p.anew) continue; const own = 'anew_' + id, o = { ...sums[own] }, gives = (k, n) => { if (n > 0) { o[k] = (o[k] || 0) + n; sums[own] = o; } };
+    for (const k in all) if (k.startsWith(`up.${id}.`)) gives('dn' + k.slice(2), left(k, 'dn' + k.slice(2))); const n = left('paid.' + id, 'back.' + id); gives('back.' + id, n); gives('glow_back', n);
+  }
+  return { ...p, sums };
+}
+
 function box() { try { return globalThis.localStorage ?? null; } catch { return null; } }
 
 export class Profile {
   constructor(store = box(), clock = () => Date.now()) { this.store = store; this.clock = clock; this.ears = new Set(); this.read(); }
   read() {
     let raw = null; try { raw = JSON.parse(this.store.getItem(KEY)); } catch { /* nothing has been kept */ }
-    this.p = raw ? cleanProfile(raw) : freshProfile(this.clock()); this.adds(); if (!raw) this.before(); this.quiet = true; this.rouses(); this.quiet = false; this.dirty = false;
+    this.p = raw ? cleanProfile(raw) : freshProfile(this.clock()); this.settles(); if (!raw) this.before(); this.quiet = true; this.rouses(); this.quiet = false; this.dirty = false;
   }
+  // What he has bought for those who sleep again comes back to him, and nobody who sleeps has a page.
+  settles() { this.p = returns(this.p); this.adds(); for (const id of SLEEPERS) if (SURVIVORS[id].opens && !wakes(this, id)) { const k = 'survivors.' + id; delete this.p.found[k]; this.p.fresh = this.p.fresh.filter((q) => q !== k); } }
   adds() { this.all = {}; for (const o of Object.values(this.p.sums)) for (const k in o) this.all[k] = (this.all[k] || 0) + o[k]; }
   // Whoever has played before there was a grimoire does not begin at nothing.
   before() { let m; try { m = loadMeta(this.store); } catch { return; } this.quiet = true; for (const [k, v] of [['kills', m.kills], ['deaths', m.deaths], ['lives', m.runs], ['ends', m.victories]]) if (v) this.add(k, v); if (m.runs) this.most('step', m.best); this.quiet = false; }
   // silent: whoever is told that it has been kept is not (cloud.js: he has just done it).
   save(silent = false) { if (!this.dirty) return true; try { this.store.setItem(KEY, JSON.stringify(this.p)); this.dirty = false; } catch { return false; } if (!silent) for (const f of this.ears) f({ what: 'saved' }); return true; }
   // He begins his grimoire again. His other phones do the same as soon as they hear of it (merge).
-  forgets() { this.p = older(this.p, Math.max(this.clock(), this.p.anew + 1)); this.adds(); this.dirty = true; return this.save(); }
+  forgets() { this.p = older(this.p, Math.max(this.clock(), this.p.anew + 1)); this.settles(); this.dirty = true; return this.save(); }
   // Somebody else's account on this phone: what was here is in his own already.
   empties() { this.p = freshProfile(this.clock()); this.adds(); this.dirty = true; this.save(); }
   // fn({ what: 'found' | 'done' | 'saved', id }): something new, or it has been kept. Gives back how not to hear it any more.
@@ -122,7 +135,7 @@ export class Profile {
   rename(s, face = this.p.face) { this.p.name = called(s); this.p.face = face; this.dirty = true; this.save(); }
   houses(id) { this.p.home = word(id); this.dirty = true; this.save(); }
   // Another one of his comes in.
-  joins(raw, silent = false) { this.p = merge(this.p, cleanProfile(raw)); this.adds(); this.dirty = true; for (const id in FEATS) this.weighs([id]); this.save(silent); }
+  joins(raw, silent = false) { this.p = merge(this.p, cleanProfile(raw)); this.adds(); this.dirty = true; for (const id in FEATS) this.weighs([id]); this.settles(); this.save(silent); }
 }
 // Which deeds a figure can bring.
 const BY = { sum: {}, top: {}, all: {}, pages: [] };

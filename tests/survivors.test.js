@@ -20,15 +20,16 @@ test('each of them has his words and his things, one for each part of him, and p
   }
 });
 
-test('at first there are the vagabond and two women, and whoever has been woken can be chosen from then on', () => {
-  const p = new Profile(memory(null)), up = () => ALL.filter((id) => wakes(p, id)); p.add('lives'); p.rouses(); assert.deepEqual(up(), ['vagabond', 'nonne', 'guerisseuse']); assert.ok(p.knows('survivors.vagabond') && !p.knows('survivors.chasseur'));
-  p.add('kill.loup', 5); assert.ok(p.knows('survivors.chasseur')); p.finds('people.dernier_fossoyeur'); p.add('kill.chevalier', 10); assert.deepEqual(up(), ['vagabond', 'nonne', 'guerisseuse', 'chasseur', 'fossoyeur', 'soldat', 'chevalier']); for (const id of ALL) { p.add('who.' + id); p.most('up_at.chasseur', 9); } assert.ok(up().includes('nonne'));
+test('at first there are the vagabond and the nun, and whoever has been woken can be chosen from then on', () => {
+  const p = new Profile(memory(null)), up = () => ALL.filter((id) => wakes(p, id)); p.add('lives'); p.rouses(); assert.deepEqual(up(), ['vagabond', 'nonne']); assert.ok(p.knows('survivors.vagabond') && !p.knows('survivors.chasseur'));
+  p.add('kill.loup', 5); assert.ok(p.knows('survivors.chasseur')); p.finds('people.dernier_fossoyeur'); p.add('kill.chevalier', 10); assert.deepEqual(up(), ['vagabond', 'nonne', 'chasseur', 'fossoyeur', 'soldat', 'chevalier']); p.add('healed', 9); assert.ok(!up().includes('guerisseuse')); p.add('healed'); assert.ok(up().includes('guerisseuse') && p.knows('survivors.guerisseuse'));
+  for (const k of ['who.guerisseuse', 'paid.guerisseuse']) { const q = new Profile(memory(null)); q.add(k); assert.ok(wakes(q, 'guerisseuse'), 'whoever had her keeps her'); }
 });
 
 test('he is asked with all of them in front of him, awake or not; he becomes the one he has chosen, and the next choice begins with that one', async () => {
   const p = new Profile(memory(null)), g = game(p), { run, ctx } = g; p.add('kill.loup', 5); assert.equal(lastOf(p), null); let seen, from; ctx.ui.sleepers = async (l, o) => { seen = l; from = o.last; return { id: 'nonne' }; };
   const night = async () => { run.fell = true; run.tells = true; run.prepare({ seed: 21 }); run.open(); for (let i = 0; i < 3000 && (run.telling || !run.playing); i++) { g.frame(1 / 60); await null; } };
-  await night(); assert.deepEqual(seen.map((o) => o.id), ALL); assert.deepEqual(seen.filter((o) => o.up).map((o) => o.id), ['vagabond', 'nonne', 'guerisseuse', 'chasseur']); assert.ok(seen.every((o) => o.at.who === o.id && o.near.length === 2)); assert.equal(from, null); assert.equal(ctx.growth.who, 'nonne'); assert.ok(ctx.hero.look.her); assert.equal(lastOf(p), 'nonne'); g.dispose();
+  await night(); assert.deepEqual(seen.map((o) => o.id), ALL); assert.deepEqual(seen.filter((o) => o.up).map((o) => o.id), ['vagabond', 'nonne', 'chasseur']); assert.ok(seen.every((o) => o.at.who === o.id && o.near.length === 2)); assert.equal(from, null); assert.equal(ctx.growth.who, 'nonne'); assert.ok(ctx.hero.look.her); assert.equal(lastOf(p), 'nonne'); g.dispose();
 });
 
 test('a woman has bones of her own, and whoever comes after her has his', () => {

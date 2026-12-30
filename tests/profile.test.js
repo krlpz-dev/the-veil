@@ -5,7 +5,10 @@ import fs from 'node:fs';
 import { bus } from '../src/core/bus.js';
 import { makeGame, field } from './harness.js';
 import { memory } from './silent.js';
-import { KEY, Profile, cleanProfile, merge } from '../src/game/profile.js';
+import { KEY, Profile, cleanProfile, merge, older } from '../src/game/profile.js';
+import { raise, ranks, stops, worth } from '../src/game/stigmata.js';
+import { chart } from '../src/data/stigmata.js';
+import { held } from '../src/data/graces.js';
 import { CHAPTERS, PAGES, entry, foePage, pageOf } from '../src/data/book.js';
 import { FEATS, KINS } from '../src/data/feats.js';
 import { JEWELS } from '../src/data/jewels.js';
@@ -96,3 +99,12 @@ test('he begins his grimoire again: no deed comes back, neither from his figures
 });
 
 test('the page of a survivor who still sleeps is black', () => { const p = fresh(), e = { key: 'survivors.chevalier', id: 'chevalier' }; assert.equal(p.state(CHAPTERS.find((c) => c.id === 'survivors').list.find((q) => q.id === 'chevalier')), null); p.add('kill.chevalier', 10); assert.equal(p.state(e), 'found'); });
+test('whoever sleeps again has no mark left when he wakes, what they cost comes back once whatever the phones do, and what is bought later stays', () => {
+  let now = 1000; const store = memory(), a = new Profile(store, () => now), b = fresh(); a.add('glow', 5000); for (const id of ['vagabond', 'soldat', 'noble']) { a.earns('chevalier_1'); for (const k of ['force', 'force']) assert.ok(raise(a, id, chart(id).ids.find((q) => !stops(a, id, q)), now), id + k); } const spent = (id) => worth(a, id), his = spent('vagabond'), had = held(a); assert.ok(spent('soldat') > 0);
+  // as it was kept before: begun again, and the marks still there
+  const old = JSON.parse(JSON.stringify(older(a.p, 2000))), back = had + spent('soldat') + spent('noble'); store.setItem(KEY, JSON.stringify(old)); now = 3000; b.p = JSON.parse(JSON.stringify(old)); b.adds();
+  const c = new Profile(store, () => now); for (const id of ['soldat', 'noble']) assert.deepEqual([ranks(c, id), worth(c, id)], [{}, 0], id); assert.equal(worth(c, 'vagabond'), his); assert.equal(held(c), back); assert.ok(!c.knows('survivors.soldat'));
+  b.settles(); b.joins(c.p); c.joins(b.p); assert.deepEqual([held(b), held(c)], [back, back]); c.dirty = true; c.save(); assert.equal(held(new Profile(store)), back);
+  c.earns('chevalier_1'); assert.ok(raise(c, 'soldat', chart('soldat').ids.find((q) => !stops(c, 'soldat', q)), now)); c.dirty = true; c.save(); const d = new Profile(store); assert.equal(Object.keys(ranks(d, 'soldat')).length, 1); b.joins(d.p); assert.equal(Object.keys(ranks(b, 'soldat')).length, 1); assert.equal(held(b), held(d));
+  now = 4000; d.clock = () => now; d.forgets(); assert.deepEqual(ranks(d, 'soldat'), {}); assert.equal(held(d), back);
+});

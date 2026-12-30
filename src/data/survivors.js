@@ -1,5 +1,6 @@
 // Who gets up out of the dark. Nobody is stronger than another, but for those who come late: whatever one of them has for himself, he pays for it somewhere else. None of it outlives him.
 //   opens   what has to have been done, in any life, for him to be among those who sleep there: { deed } of feats.js, or { page } of the grimoire. Nothing: he has always been there
+//   had   there was a time when she slept there from the beginning: whoever has been her, or has bought her a mark, keeps her
 //   arm, wear, coins, spell   what is in the chest beside which he wakes, and what he knows already. Whoever has nothing of that is dressed by chance (src/game/start.js)
 //   gives   what it changes in him, for as long as he lives (src/game/growth.js)         light   how much more or less life he has
 //   finds   how much further he sees what somebody has hidden (src/game/marks.js)        refuses 'page': he does not look at the black pages         wears   how much of what a blow costs his weapon it really costs
@@ -14,7 +15,7 @@ import { FEATS } from './feats.js';
 export const SURVIVORS = {
   vagabond: {},
   nonne: { her: true, arm: 'masse', wear: ['habit', 'bandes', 'guimpe'], gives: { mind: 0.6, light: 1.4, dmg: 0.9 }, look: { her: true, hair: 'hair_tied', beard: null, dyes: { hair: [0.62, 0.52, 0.44], skin: [1.1, 1.08, 1.06], shirt: [0.8, 0.78, 0.76] } } },
-  guerisseuse: { her: true, arm: 'serpe', wear: ['jupes', 'bandes', 'mantle'], also: ['herbs', 'herbs', 'vial'], gives: { hands: 1.5, heal: 1.25 }, light: -0.1, look: { her: true, hair: 'hair_mane', beard: null, dyes: { hair: [1.1, 0.66, 0.42], skin: [1.05, 1, 0.95], shirt: [0.9, 0.85, 0.75], feet: [0.5, 0.42, 0.36], cape: [0.9, 0.72, 0.56] } } },
+  guerisseuse: { opens: { deed: 'healed_10' }, had: true, her: true, arm: 'serpe', wear: ['jupes', 'bandes', 'mantle'], also: ['herbs', 'herbs', 'vial'], gives: { hands: 1.5, heal: 1.25 }, light: -0.1, look: { her: true, hair: 'hair_mane', beard: null, dyes: { hair: [1.1, 0.66, 0.42], skin: [1.05, 1, 0.95], shirt: [0.9, 0.85, 0.75], feet: [0.5, 0.42, 0.36], cape: [0.9, 0.72, 0.56] } } },
   chasseur: { opens: { deed: 'loup_5' }, arm: 'epieu', wear: ['peau', 'guetres', 'loup'], gives: { seen: 0.7 }, light: -0.15 },
   fossoyeur: { opens: { page: 'people.dernier_fossoyeur' }, arm: 'beche', wear: ['jerkin', 'boots', 'paille'], finds: 1.8 },
   moine: { opens: { deed: 'refused_1' }, arm: 'baton', wear: ['toile', 'bandes', 'hood'], also: ['flask'], gives: { heal: 1.5 }, light: 0.15, refuses: 'page' },
@@ -36,6 +37,7 @@ export const DAILY = ALL.filter((id) => !SURVIVORS[id].late);
 // The face he has on the lid. at: what he has on him, by place (src/game/things.js).
 export const faceOf = (id, at) => { const { under, also } = SURVIVORS[id] || {}; return under && !also.includes(at.brow?.id) ? under : id; };
 // Is he among them? p: the profile. How far along: [so far, how much it takes].
-export const wakes = (p, id) => { const o = SURVIVORS[id].opens; return !o || (o.deed ? p.has(o.deed) : p.knows(o.page)); };
+const kept = (p, id) => p.sum('who.' + id) > 0 || p.sum('paid.' + id) > p.sum('back.' + id);
+export const wakes = (p, id) => { const { opens: o, had } = SURVIVORS[id]; return !o || (o.deed ? p.has(o.deed) : p.knows(o.page)) || (!!had && kept(p, id)); };
 export const lastOf = (p) => ALL.reduce((a, b) => (p && p.top('who_at.' + b) > (a ? p.top('who_at.' + a) : 0) ? b : a), null);          // the one he was last: the choice begins with him
 export const near = (p, id) => { const o = SURVIVORS[id].opens; return !o ? [1, 1] : o.deed ? p.along(o.deed) : [p.knows(o.page) ? 1 : 0, 1]; };

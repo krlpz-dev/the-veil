@@ -8365,7 +8365,7 @@
     },
     "needs": "{n}% of the grimoire must be filled.",
     "anew": {
-      "says": "Erase all achievements, unlocked survivors and grimoire pages? Your name, picture, stigmata and their marks, and past lives stay.",
+      "says": "Erase all achievements, unlocked survivors and grimoire pages? Your name, picture, stigmata and past lives stay. The marks of survivors who must be woken again turn back into stigmata.",
       "here": "Without signing in, only this phone is reset.",
       "yes": "Erase everything",
       "no": "Erase nothing",
