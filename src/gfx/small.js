@@ -35,6 +35,7 @@ function bone(at, r, n = 10, sides = 6, pos = [], col = [], by = null) {
   for (let i = 1; i <= n; i++) { const w = ring(i / n), k = (r((i - 0.5) / n) / thick) ** 6, c = by || COAL.map((v, j) => v + (WORN[j] - v) * k); for (let j = 0; j < sides; j++) { pos.push(...q[j], ...q[j + 1], ...w[j], ...w[j], ...q[j + 1], ...w[j + 1]); for (let m = 0; m < 6; m++) col.push(...c); } q = w; }
   return [pos, col];
 }
+const FACES = 2.34;                                                               // rad, round the grip: from the back of the fist to where the arrow goes
 // Something that has feathers, along z: rings [how thick, how high, how far]. Dark above, pale below. beak: from this ring on it is horn.
 const SLATE = [0.036, 0.036, 0.040], BREAST = [0.46, 0.40, 0.32], HORN = [0.10, 0.085, 0.06];
 function feathers(rings, beak = 99, sides = 8, pos = [], col = []) {
@@ -122,7 +123,8 @@ const MAKE = {
   },
   // An ox horn, with a rim of iron at each end.
   horn: () => { const at = (t) => [0, -0.05 + 0.17 * t - 0.2 * t * t, 0.16 - 0.4 * t], g = bone(at, (t) => 0.043 - 0.034 * t ** 0.7, 12, 8, [], [], STICK); bone((t) => at(t * 0.07), () => 0.047, 2, 8, ...g, TIN); return shape(...g); },
-  bow: () => { const g = bone((t) => { const u = t * 2 - 1; return [0, u * 0.72, 0.03 + 0.2 * (1 - u * u) - 0.16 - (Math.abs(u) > 0.86 ? (Math.abs(u) - 0.86) * -0.5 : 0)]; }, (t) => 0.019 - 0.011 * Math.abs(t * 2 - 1), 16, 6, [], [], STICK); bone((t) => [0, t * 1.42 - 0.71, -0.125], () => 0.0035, 1, 4, ...g, LINEN); return shape(...g); },
+  // The hand that holds it is turned a good quarter from the arrow: so is the wood, or its belly and its string would be on the wrong side. The fist is round the middle of it.
+  bow: () => { const at = (y, z) => [z * Math.sin(FACES), y, z * Math.cos(FACES)], g = bone((t) => { const u = t * 2 - 1, k = Math.abs(u); return at(u * 0.72, -0.2 * u * u + (k > 0.86 ? (k - 0.86) * 0.5 : 0)); }, (t) => 0.019 - 0.011 * Math.abs(t * 2 - 1), 16, 6, [], [], STICK); bone((t) => at(t * 1.42 - 0.71, -0.195), () => 0.0035, 1, 4, ...g, LINEN); return shape(...g); },
   leaf: () => shape(...paper(1)), leaf_b: () => shape(...paper(-1)),
   // tin, with something dark in it
   cup: () => { const g = wheel([[0, 0, TIN], [0.034, 0, TIN], [0.037, 0.006, TIN], [0.036, 0.066, TIN], [0.040, 0.074, SHINE], [0.036, 0.074, SHINE], [0.034, 0.058, TIN], [0, 0.058, BREW]], 10); bone((t) => [0.036 + 0.026 * Math.sin(t * 3.1416), 0.016 + t * 0.044, 0], () => 0.0045, 6, 4, ...g, TIN); return shape(...g); },
