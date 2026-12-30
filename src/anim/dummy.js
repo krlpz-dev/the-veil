@@ -40,13 +40,14 @@ export class Dummy {
   turn(name, x, y, z) { const i = J[name], k = Math.PI / 180; qexp(Q, 0, x * k, y * k, z * k); qmul(this.quat, i * 4, Q, 0, this.quat, i * 4); this.local(i); return this.fk(); }
   back(x, y, z) { for (const [n, k] of [['Spine02', 0.3], ['Spine01', 0.35], ['Spine', 0.35]]) this.turn(n, x * k, y * k, z * k); return this; }
   hips(x, y, z) { this.p[0] += x * this.s; this.p[1] += y * this.s; this.p[2] += z * this.s; return this.fk(); }
-  // The hand (side) holds something at p that goes along d: thumb towards d. The fingers follow the forearm as they do in life.
-  hold(side, p, d, pole) {
-    const [a, f, h] = ARM[side], g = this.grip[side], { K, l1, l2 } = this.K[side], s = this.s, q = this.quat, x = this.pos, l = Math.hypot(...d); d = d.map((v) => v / l); const t = [p[0] * s, p[1] * s, p[2] * s]; let fx = 0, fy = 0, fz = 1;
+  // The hand (side) holds something at p that goes along d: thumb towards d. The fingers follow the forearm as they do in life, or go towards `front`: then the forearm takes half of what the hand has turned.
+  hold(side, p, d, pole, front = null) {
+    const [a, f, h] = ARM[side], g = this.grip[side], { K, l1, l2 } = this.K[side], s = this.s, q = this.quat, x = this.pos, l = Math.hypot(...d); d = d.map((v) => v / l); const t = [p[0] * s, p[1] * s, p[2] * s]; let [fx, fy, fz] = front || [0, 0, 1];
     qrot(V, 0, g.quat, 0, 0, 1, 0); frame(Q, 0, V[0], V[1], V[2], 0, 1, 0);
     for (let i = 0; i < 5; i++) {
-      frame(Q, 4, d[0], d[1], d[2], fx, fy, fz); Q[8] = -Q[0]; Q[9] = -Q[1]; Q[10] = -Q[2]; Q[11] = Q[3]; qmul(q, h * 4, Q, 4, Q, 8); qnorm(q, h * 4); this.put(side, t, pole); const n = this.put.v; fx = n[0]; fy = n[1]; fz = n[2];
+      frame(Q, 4, d[0], d[1], d[2], fx, fy, fz); Q[8] = -Q[0]; Q[9] = -Q[1]; Q[10] = -Q[2]; Q[11] = Q[3]; qmul(q, h * 4, Q, 4, Q, 8); qnorm(q, h * 4); this.put(side, t, pole); const n = this.put.v; if (!front) { fx = n[0]; fy = n[1]; fz = n[2]; }
     }
+    if (front) { const b = this.skel.bindQuat; qimul(Q, 0, q, f * 4, q, h * 4); qimul(Q, 4, b, f * 4, b, h * 4); qimul(Q, 8, Q, 4, Q, 0); const a = Math.atan(Q[9] / (Q[11] || 1e-6)); qexp(Q, 0, 0, a, 0); qmul(q, f * 4, q, f * 4, Q, 0); qnorm(q, f * 4); }
     return this.close(side);
   }
   // The open hand pushes against something at p, towards n, fingers along d.

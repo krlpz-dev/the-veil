@@ -4,9 +4,10 @@ import { glide, qarc, qexp, qimul, qirot, qlog, qmul, qmuli, qnlerp, qnorm, qrot
 import { FlatSkeleton, pieceGeometry, plainBlade, skinned, twin } from '../anim/flesh.js';
 import { broken } from '../anim/broken.js';
 import { Animator } from '../anim/animator.js';
-import { FLAT, LAID, SLACK, VEILS } from '../anim/borne.js';
+import { FLAT, LAID, SLACK, VEILS, eased } from '../anim/borne.js';
 import { Reactions } from '../anim/react.js';
 import { Feet } from '../anim/feet.js';
+import { reach } from '../anim/limb.js';
 import { SecondHand } from '../anim/hold.js';
 import { Sheath, beside, likeOf } from '../anim/sheath.js';
 import { Aim } from '../anim/aim.js';
@@ -39,11 +40,12 @@ const GLASS = [0.2, 0.21, 0.25], SOOT = [0.05, 0.055, 0.07], COAL = [0.15, 0.15,
 // Everything is flat arrays in world space; three.js only receives the result.
 const PIECES = { ...GEAR.pieces, ...FINE, ...MAWS, ...VISAGE, ...GIRDLES, ...COLLARS };
 const Q = new Float32Array(16), V = new Float32Array(12), A = new Float32Array(3 + NJ * 4), B = new Float32Array(3 + NJ * 4), C = new Float32Array(3 + NJ * 4), FP = new Float32Array(NJ * 3), FQ = new Float32Array(NJ * 4), HIP = { x: 0, y: 0, z: 0 };
-const FIST = new Float32Array(8);
+const FIST = new Float32Array(8), W = new Float32Array(6);
 const UNIT = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const HEFT = { epee_rouillee: 1.05, hachette: 0.9, fourche: 1.1, serpe: 0.5, gourdin: 1.35, faux: 1.25, troncon: 0.7, beche: 1.3, planche: 1.35, porte: 1.45, banc: 1.5, doree: 0.5, pince: 0.55, burin: 0.4 }, bit = (s) => 1 << s;
 const PLAIN = [1, 1, 1], RISES = { clip: 'rise', from: 0 }, LIES = 0.72;        // how a body gets up when nobody says better; seconds it stays down at least
 const FINGERS = 0.72;                                                          // of his forearm: from the wrist to the end of the fingers
+const LAME = bit(SEG.armR) | bit(SEG.foreR);
 const LEGLESS = bit(SEG.pelvis) | bit(SEG.thighL) | bit(SEG.shinL) | bit(SEG.thighR) | bit(SEG.shinR);
 // a: where it begins, b: where it ends, p and q: the same one step ago, r: radius
 const edge = () => ({ ax: 0, ay: 0, az: 0, bx: 0, by: 0, bz: 0, px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, r: 0.02, on: false });
@@ -56,7 +58,7 @@ export class Body {
     this.root = { x: 0, y: 0, z: 0, yaw: 0, turn: 0, vx: 0, vz: 0 };        // where the body is really shown
     this.dt = 1 / 120; this.ready = false; this.dead = false; this.erased = false; this.missing = 0; this.gore = new Float32Array(NSEG);
     const n = asset.skel.pos.length / 3; this.pos = new Float32Array(n * 3); this.quat = new Float32Array(n * 4); this.prevPos = new Float32Array(n * 3); this.prevQuat = new Float32Array(n * 4); this.lay = new Float32Array(n * 3);          // an animal has more joints than a man
-    this.limbs(asset, (asset.kg || MASS[asset.id] || 70) / 70); this.aimAt = null; this.held = this.slack = this.slackAt = 0; this.slackOf = null;                          // the body our blows are for: `aimAt` if set, otherwise owner.target.body
+    this.limbs(asset, (asset.kg || MASS[asset.id] || 70) / 70); this.aimAt = null; this.held = this.slack = this.slackAt = this.ease = 0; this.points = new Float32Array(3); this.slackOf = null;                          // the body our blows are for: `aimAt` if set, otherwise owner.target.body
     this.down = [1, 1]; this.onStep = (side, speed) => this.step(side, speed);
     this.crawl = null; this.tumble = null; this.fallT = 0; this.seat = null; this.slip = { x: 0, z: 0, yaw: 0 }; this.agony = 0;
     this.rag = null; this.strings = null; this.still = 0; this.loose = []; this.stuck = []; this.dusk = 0;      // loose: what it left on the ground, stuck: what somebody left in it
@@ -255,10 +257,26 @@ export class Body {
     if (a?.blow) { if (this.slackOf !== a) { this.slackOf = a; this.slackAt = this.slack; } this.slack = this.slackAt * (1 - smooth(clamp(a.t / (a.top * 0.9)))); return; }
     this.slackOf = null; this.slack = on ? damp(this.slack, anim.wRun * anim.wMove, 14, this.dt) : this.slack < 0.004 ? 0 : damp(this.slack, 0, 30, this.dt);
   }
+  // His wrist does not break: the hand turns round the handle it holds, and the arm behind it follows, with the elbow on the side where it was. The steel stays exactly where the blow has put it.
+  wrist() {
+    this.ease = 0; if (!this.asset.arms || this.grown || this.missing & LAME) return; const { pos, quat } = this, u = J.RightArm, f = J.RightForeArm, h = J.RightHand, u3 = u * 3, f3 = f * 3, h3 = h * 3, g = this.gp;
+    const S = pos.subarray(u3, u3 + 3), l1 = Math.hypot(pos[f3] - S[0], pos[f3 + 1] - S[1], pos[f3 + 2] - S[2]), l2 = Math.hypot(pos[h3] - pos[f3], pos[h3 + 1] - pos[f3 + 1], pos[h3 + 2] - pos[f3 + 2]); qrot(W, 0, quat, h * 4, g[0], g[1], g[2]); const px = pos[h3] + W[0], py = pos[h3 + 1] + W[1], pz = pos[h3 + 2] + W[2];
+    // where his elbow points, as his chest sees it. An arm that is nearly straight points nowhere: it goes on as it was
+    const c4 = J.Spine * 4, P = this.points; qirot(W, 3, quat, c4, pos[f3] - (S[0] + pos[h3]) / 2, pos[f3 + 1] - (S[1] + pos[h3 + 1]) / 2, pos[f3 + 2] - (S[2] + pos[h3 + 2]) / 2); const keep = this.ready ? 0.05 : 0; for (let c = 0; c < 3; c++) P[c] = W[3 + c] + P[c] * keep;
+    const lp = Math.hypot(P[0], P[1], P[2]) || 1; for (let c = 0; c < 3; c++) P[c] /= lp; qrot(W, 3, quat, c4, P[0], P[1], P[2]); const ex = W[3], ey = W[4], ez = W[5]; let turn = 0;
+    for (let i = 0; i < 3; i++) {
+      qirot(W, 3, quat, h * 4, pos[h3] - pos[f3], pos[h3 + 1] - pos[f3 + 1], pos[h3 + 2] - pos[f3 + 2]); const a = Math.atan2(W[5], W[4]) + turn, k = eased(a) - turn; if (Math.abs(k) < 1e-3) break; turn += k;
+      qexp(FIST, 0, k, 0, 0); qmul(quat, h * 4, quat, h * 4, FIST, 0); qnorm(quat, h * 4); qrot(W, 0, quat, h * 4, g[0], g[1], g[2]);
+      const r = reach(S[0], S[1], S[2], px - W[0], py - W[1], pz - W[2], l1, l2, ex, ey, ez);          // each bone goes the shortest way: neither the shoulder nor the forearm rolls
+      qarc(FIST, 0, (pos[f3] - S[0]) / l1, (pos[f3 + 1] - S[1]) / l1, (pos[f3 + 2] - S[2]) / l1, r.ux, r.uy, r.uz); qmul(quat, u * 4, FIST, 0, quat, u * 4); qnorm(quat, u * 4); const x = (pos[h3] - pos[f3]) / l2, y = (pos[h3 + 1] - pos[f3 + 1]) / l2, z = (pos[h3 + 2] - pos[f3 + 2]) / l2;
+      qarc(FIST, 0, x, y, z, r.vx, r.vy, r.vz); qmul(quat, f * 4, FIST, 0, quat, f * 4); qnorm(quat, f * 4); pos[f3] = r.ex; pos[f3 + 1] = r.ey; pos[f3 + 2] = r.ez; pos[h3] = px - W[0]; pos[h3 + 1] = py - W[1]; pos[h3 + 2] = pz - W[2];
+    }
+    this.ease = turn;
+  }
   weaponAt(p, pi, q, qi) {
     const h = this.gj; qrot(p, pi, this.quat, h * 4, this.gp[0], this.gp[1], this.gp[2]);
-    p[pi] += this.pos[h * 3]; p[pi + 1] += this.pos[h * 3 + 1]; p[pi + 2] += this.pos[h * 3 + 2]; if (!this.slack || this.grown) { qmul(q, qi, this.quat, h * 4, this.gq, 0); return; }
-    qexp(FIST, 0, this.slack * SLACK, 0, 0); qmul(FIST, 4, FIST, 0, this.gq, 0); qmul(q, qi, this.quat, h * 4, FIST, 4); if (this.anim.kit === 'sword') { qexp(FIST, 0, 0, this.slack * FLAT, 0); qmul(FIST, 4, q, qi, FIST, 0); q.set(FIST.subarray(4), qi); }
+    p[pi] += this.pos[h * 3]; p[pi + 1] += this.pos[h * 3 + 1]; p[pi + 2] += this.pos[h * 3 + 2]; if ((!this.slack && !this.ease) || this.grown) { qmul(q, qi, this.quat, h * 4, this.gq, 0); return; }
+    qexp(FIST, 0, this.slack * SLACK - this.ease, 0, 0); qmul(FIST, 4, FIST, 0, this.gq, 0); qmul(q, qi, this.quat, h * 4, FIST, 4); if (this.anim.kit === 'sword') { qexp(FIST, 0, 0, this.slack * FLAT, 0); qmul(FIST, 4, q, qi, FIST, 0); q.set(FIST.subarray(4), qi); }
   }
   // Blood stays on the steel.
   stain(k) { const u = this.steel?.uniforms?.uBlood; if (u && this.wmesh) u.value = Math.min(0.85, u.value + k); }
@@ -341,7 +359,7 @@ export class Body {
     if (!this.ready) this.feet.reset(); const ft = this.feet, dr = anim.act?.drawn ? 1 : 0, wait = dr && anim.held && anim.legs < 0.3 ? 1 : 0; if (wait || ft.plant[0] || ft.plant[1]) { glide(ft.plant, wait, wait ? 20 : 22, this.dt); if (!wait && Math.abs(ft.plant[0]) + Math.abs(ft.plant[1]) < 1e-3) ft.plant.fill(0); } ft.soft = Math.abs(ft.soft - dr) < 0.01 ? dr : damp(ft.soft, dr, 30, this.dt); ft.leap = !!anim.act?.clip.def.leap;
     this.feet.update(p, pos, quat, r, this.down, gait, this.missing, this.dt, this.ready ? this.onStep : null);
     { const c = Math.cos(r.yaw), s = Math.sin(r.yaw), F = anim.stand; for (let i = 0; i < 2; i++) { const k = (i ? J.RightFoot : J.LeftFoot) * 3, x = pos[k] - r.x, z = pos[k + 2] - r.z; F[i * 2] = x * c - z * s; F[i * 2 + 1] = x * s + z * c; } }
-    if (this.weapon) { this.lays(anim); this.sheath.step(this.dt); if (this.sheath.away || this.laid > 0.4) this.left.w = 0; else { if (!this.grown) this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); } }
+    if (this.weapon) { this.lays(anim); this.sheath.step(this.dt); if (this.sheath.away || this.laid > 0.4) this.left.w = 0; else { this.wrist(); if (!this.grown) this.ground(); this.weaponAt(V, 0, Q, 0); this.left.update(this, V, Q, this.dt); } }
   }
   // Steel does not go into the ground: the wrist gives, the point scrapes along.
   ground() {

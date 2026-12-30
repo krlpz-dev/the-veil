@@ -7,7 +7,7 @@ import { ARMS } from '../src/anim/arms.js';
 import { grown } from '../src/anim/grow.js';
 import { Dummy } from '../src/anim/dummy.js';
 import { Animator } from '../src/anim/animator.js';
-import { HIGH, SLACK } from '../src/anim/borne.js';
+import { HIGH, SLACK, TILT } from '../src/anim/borne.js';
 import { Body } from '../src/actors/body.js';
 import { qexp, qrot } from '../src/anim/flat.js';
 import { J } from '../src/anim/skeleton.js';
@@ -50,7 +50,7 @@ test('no wrist is broken, on his guard or running; beside him the point is low a
     if (/low/.test(n)) assert.ok(q.to[1] < -0.2 && q.h[1] + q.to[1] * 0.95 > 0 && q.h[1] < q.s[1] - 0.5, `${n} ${t.toFixed(2)}: ${q.h[1].toFixed(2)} ${q.to[1].toFixed(2)}`);
     if (/high|fur|dome/.test(n)) {                                      // it is not clenched: it turns in his fist, and lies on his shoulder, neither in it nor above it
       const f = new Float32Array(12), y = HIGH[n.split('_')[1]]; qexp(f, 0, SLACK, 0, 0); qrot(f, 4, f, 0, v[3], v[4], v[5]); qrot(f, 8, d.quat, J.RightHand * 4, f[4], f[5], f[6]); qrot(f, 0, d.quat, J.RightHand * 4, ...g.pos);
-      const c = [0.015, y, -0.02], a = 0.5, to = [0.1, Math.sin(a), -Math.cos(a)], off = (p, u) => { const k = p.reduce((m, x, i) => m + x * u[i], 0) / Math.hypot(...u) ** 2; return Math.hypot(...p.map((x, i) => x - k * u[i])); };
+      const c = [0.015, y, -0.02], a = TILT, to = [0.1, Math.sin(a), -Math.cos(a)], off = (p, u) => { const k = p.reduce((m, x, i) => m + x * u[i], 0) / Math.hypot(...u) ** 2; return Math.hypot(...p.map((x, i) => x - k * u[i])); };
       const p = q.h.map((x, k) => x + f[k] - q.s[k]), u = [...f.slice(8, 11)]; assert.ok(u[2] < -0.45 && u[1] > 0.1 && Math.abs(off(p, u) - off(c, to)) < 0.012, `${n} ${t.toFixed(2)}: ${off(p, u).toFixed(3)} for ${off(c, to).toFixed(3)}, ${u}`);
     }
   }
