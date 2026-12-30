@@ -2340,7 +2340,7 @@
     "dip": {
       "asks": "What do you put in it?",
       "hand": "Left Hand",
-      "bone": "There is a black bone at the bottom, but a part of your mind is lost for good.",
+      "bone": "You cannot see the bottom, and reaching in will cost you a part of your mind for good.",
       "cape": "The Void will see you less, but your mind will suffer as long as you wear it.",
       "does": "Put it in"
     },

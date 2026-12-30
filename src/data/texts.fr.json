@@ -2065,7 +2065,7 @@
     "dip": {
       "asks": "Que voulez-vous y plonger ?",
       "hand": "Main gauche",
-      "bone": "Il y a un os noir au fond, mais vous perdrez une part de votre raison.",
+      "bone": "Vous ne voyez pas le fond, et y plonger la main vous coûtera une part de votre raison.",
       "cape": "Le Vide vous verra moins, mais votre raison s’abîmera tant que vous la porterez.",
       "does": "Plonger"
     },
