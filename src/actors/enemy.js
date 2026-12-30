@@ -321,7 +321,7 @@ export class Enemy {
     m.hands = this.armed && !base.bare ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
     b.name = name; b.t = 0; b.stage = 'wind'; b.wind = wind; b.hit = base.hit; b.end = base.end * (o?.end ?? 1);
     b.tell = Math.min(base.tell || 0.24, wind * 0.62); b.feint = o?.feint ? wind * this.rng.range(0.5, 0.62) : 0;
-    b.locked = false; b.landed = false; b.touched = 0; b.leap = !!base.leap; b.step = o?.step ?? base.step; if (this.body.asset.arms && b.step > 0) b.step = nearer(b.step); b.dist = 0; b.gone = 0; b.lead = o?.lead ?? 0.35; b.spin = o?.spin ?? 1; b.swung = false; b.released = false;
+    b.locked = false; b.landed = false; b.touched = 0; b.leap = !!base.leap; b.step = o?.step ?? base.step; if (this.body.asset?.arms && b.step > 0) b.step = nearer(b.step); b.dist = 0; b.gone = 0; b.lead = o?.lead ?? 0.35; b.spin = o?.spin ?? 1; b.swung = false; b.released = false;
     b.yaw = this.yaw; b.late = 0; b.after = 0; b.creep = Math.min(o?.creep ?? 0, this.top); b.weaponDef = this.weaponDef(); b.serial = ++swings; b.moved = 0;
     m.wild = WILD.has(name) || !!base.wild; m.crush = CRUSH.has(name);
     b.lands = b.hit * (LANDS[name] ?? LAND); b.cued = false; this.due = wind + b.lands;

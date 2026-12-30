@@ -23,7 +23,7 @@ const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet', 'cap', 'skull',
 // Once somebody is close he does not turn his back again: he comes at them, goes round them or backs away with his eyes on them.
 export const PACE = { walk: 1.65, hurt: 1.0, least: 0.9, low: 0.25, sound: 0.62, side: 0.86, back: 0.7 };   // m/s whole, nearly out of light and at the very worst, the light at which the first two begin, and what is left of it sideways and backwards
 // by: times his walk. up: m/s2 beyond the walk, down: when he lets go. turn: rad/s. bend: what is left of it across the way he faces. near: metres from which somebody awake makes him walk. lasts: seconds during which his weight still goes on
-export const RUN = { by: 1.6, up: 2.1, down: 6, turn: 4.4, bend: 0.5, near: 8, lasts: 0.55 };
+export const RUN = { by: 1.76, up: 2.1, down: 6, turn: 4.4, bend: 0.5, near: 8, lasts: 0.55 };
 const TURN = 9, WATCH = 11, AIM = 17;
 const GUARD = { near: 4.6, far: 6, keep: 0.8 };                        // metres: his eyes go to somebody this close, leave them this far; another one must be closer by this much
 const REACH = { sword: 3.4, dagger: 3.2, spear: 4.4, axe: 3.4, hand: 3 };     // how far a blow looks for somebody to aim at

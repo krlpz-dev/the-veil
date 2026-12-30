@@ -1,0 +1,30 @@
+// His arms, and how men and women walk and run with nothing in their hands.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { readChar } from '../src/anim/assets.js';
+import { ARMS } from '../src/anim/arms.js';
+import { grown } from '../src/anim/grow.js';
+import { Dummy } from '../src/anim/dummy.js';
+import { Animator } from '../src/anim/animator.js';
+import { J } from '../src/anim/skeleton.js';
+import { ARM, nearer } from '../src/data/weapons.js';
+
+const C = new URL('../public/assets/chars/', import.meta.url), hero = readChar('hero', (n) => fs.readFileSync(new URL(n, C))), at = (p, n) => p.slice(J[n] * 3, J[n] * 3 + 3), far = (p, a, b) => Math.hypot(...at(p, a).map((v, i) => v - at(p, b)[i]));
+
+test('his arms are those of a man, and hers follow', () => {
+  const { was, now } = hero.arms; for (const k of ['Left', 'Right']) { assert.ok(Math.abs(far(now.bindPos, k + 'Arm', k + 'ForeArm') / far(was.bindPos, k + 'Arm', k + 'ForeArm') - ARMS[J[k + 'Arm']]) < 0.01); assert.ok(far(now.bindPos, k + 'ForeArm', k + 'Hand') > 0.3); }
+  const her = grown(hero, 'femme'); assert.ok(her.arms); assert.ok(far(her.skel.bindPos, 'LeftForeArm', 'LeftHand') > 0.27); assert.equal(grown(hero, 'femme').shape, 'femme');
+});
+
+test('a longer arm, a shorter step: a blow goes as far as it did', () => { assert.equal(nearer(0.9), 0.9 - ARM); assert.equal(nearer(0.03), 0.03); assert.ok(nearer(0.1) > 0); });
+
+test('men and women do not walk alike, and nobody slides', () => {
+  const uses = (her, kit) => { const a = new Animator(hero.clips); a.her = her; a.kit = kit; a.carry(false, false); return [a.use.walk, a.use.run]; };
+  assert.deepEqual(uses(false, 'sword'), ['stroll', 'jog_free']); assert.deepEqual(uses(true, 'sword'), ['stroll_her', 'jog_free_her']); assert.deepEqual(uses(false, 'spear'), ['stroll_spear', 'jog_free_spear']); assert.deepEqual(uses(true, 'spear'), ['stroll_spear_her', 'jog_free_spear_her']);
+  for (const n of ['stroll', 'stroll_her', 'jog_free', 'jog_free_her', 'stroll_spear', 'stroll_spear_her', 'jog_free_spear', 'jog_free_spear_her']) {
+    const c = hero.clips.get(n), d = new Dummy(hero); let worst = 0; assert.ok(/jog/.test(n) ? c.speed > 2.7 && c.speed < 3.1 : c.speed > 1.5 && c.speed < 1.8, `${n}: ${c.speed}`);
+    for (const [k, toe] of [['Left', 'LeftToeBase'], ['Right', 'RightToeBase']]) { const [a, b] = c.def.feet[k], n0 = c.def.frames; let z0 = null; for (let f = a + 2; f <= b - 2; f++) { d.from(c, (f % n0) / c.fps); const z = d.pos[J[toe] * 3 + 2] + (c.speed * (f - a)) / c.fps; z0 ??= z; worst = Math.max(worst, Math.abs(z - z0)); } }
+    assert.ok(worst < 0.05, `${n} slides by ${(worst * 100).toFixed(1)} cm`);
+  }
+});

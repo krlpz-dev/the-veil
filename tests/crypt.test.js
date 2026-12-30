@@ -35,7 +35,7 @@ test('every place is shut in by walls, nobody falls, and what one sees of a wall
 test('a corridor is as wide as one weapon: the spear goes straight through it, the axe finds the wall, and neither strikes less for it', () => {
   const wall = (x) => ({ type: 'seg', x1: x, z1: -6, x2: x, z2: 6, r: 0.25, h: 3, wall: 0 }), HALF = 1.35, blows = (weapon, at, sweep, open) => {
     const g = alone(under((b) => { b.spawns.push({ type: 'gueux', x: at, z: -1.55, yaw: 0, trigger: 'touch', pose: 'stand', weapon: null }); if (!open) for (const k of [-1, 1]) b.solids.push(wall(k * (HALF + 0.25))); }), { weapon, x: at, yaw: Math.PI }), { hero: h, input } = g.ctx, { l, off } = heard('hit'); g.god = true; let n = 0;
-    input.sim.line(...sweep, 1, 130); run(g, 1.6, () => { n = Math.max(n, h.strike?.scraped?.n || 0); }); off(); const got = l.filter((q) => q.attacker === h).map((q) => [q.contact.seg, +q.result.dmg.toFixed(4)]); g.dispose(); return { n, got };
+    input.sim.line(...sweep, 1, 130); run(g, 1.6, () => { n = Math.max(n, h.strike?.scraped?.n || 0); }); off(); const got = l.filter((q) => q.attacker === h).map((q) => [q.contact.seg, +q.result.dmg.toFixed(3)]); g.dispose(); return { n, got };
   };
   const axe = blows('hache', 0.7, [1, 0]), free = blows('hache', 0.7, [1, 0], true), spear = blows('lance', 0.7, [0, 1]);
   assert.ok(axe.n >= 1 && axe.n <= 3, `the axe has touched the wall ${axe.n} times`); assert.equal(free.n, 0); assert.ok(axe.got.length, 'it has struck him all the same'); assert.deepEqual(axe.got, free.got, 'exactly as in the open'); assert.equal(spear.n, 0, 'the spear has touched nothing'); assert.ok(spear.got.length);

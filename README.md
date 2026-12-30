@@ -64,6 +64,7 @@ The body under the clothes comes from [MakeHuman](http://www.makehumancommunity.
 
 Fonts: Jacquard, IM Fell English, the figures of EB Garamond, Google Sans for the button of Google, and Jim Nightshade for the leaves of the old scholar, under the SIL Open Font License (see `public/assets/fonts`).
 The women who sing when a card has burnt away: Fluid R3, by Frank Wen, under the MIT licence (`public/assets/audio/LICENSE-voices.txt`).
+How the men and the women walk and run with free hands comes from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu), cleaned into one cycle each (`src/data/gaits.json`). It may be used in a product, not sold by itself.
 
 ## On Android, without a network
 

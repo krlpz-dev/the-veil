@@ -1,3 +1,4 @@
+import GAITS from '../data/gaits.json' with { type: 'json' };
 import { J, POSE } from './skeleton.js';
 import { qnlerp } from './flat.js';
 import { Dummy, FPS, pack, through } from './dummy.js';
@@ -26,7 +27,20 @@ function jogs(set, asset, from, name, swing) {
   }
   const on = Math.round(STANCE * n); set.add(name, { data: out, frames: n, loop: true, speed: JOG.speed, feet: { Left: [0, on - 1], Right: [n / 2, n / 2 + on - 1] } }, FPS);
 }
+// How they walk and run when nothing is in their hands: recordings (the motion capture database of Carnegie Mellon, free to use), made into one clean cycle each, 60 pictures a second, POSE after POSE as in a clip.
+// The men lean into it, head first. The women (`_her`) are upright and place one foot almost before the other. animator.js chooses.
+const HOLDS = ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((n) => J['Right' + n]);
+function gaits(set) {
+  for (const name in GAITS) { const { data, ...g } = GAITS[name], b = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); set.add(name, { ...g, loop: true, data: new Int16Array(b.buffer) }, FPS); }
+}
+// The same with a long shaft beside him: the arm that carries it does what it did (`from`), whatever the back does under it.
+function shafts(set, asset, name, from, as) {
+  const c = set.map.get(name), h = set.map.get(from); if (!c || !h) return; const d = new Dummy(asset), e = new Dummy(asset), n = c.n, out = new Int16Array(n * POSE);
+  for (let f = 0; f < n; f++) { e.from(h, h.strike[0] + (f / n) * h.dur); d.from(c, (f / n) * c.dur); for (const j of HOLDS) { d.quat.set(e.quat.subarray(j * 4, j * 4 + 4), j * 4); } for (const j of HOLDS) d.local(j); pack(out, f, d.p); }
+  return { data: out, frames: n, loop: true, speed: c.speed, feet: c.def.feet, as };
+}
 // One for each way he has of walking: his hands free, a long shaft beside him, his weapon still out.
 export function runs(set, asset) {
-  jogs(set, asset, 'stroll', 'jog_free', SWING); jogs(set, asset, 'stroll_spear', 'jog_free_spear', 0); jogs(set, asset, 'walk', 'jog', 0); for (const k of ['dagger', 'axe', 'spear', 'hand']) if (set.map.has(`walk_${k}`)) jogs(set, asset, `walk_${k}`, `jog_${k}`, 0);
+  jogs(set, asset, 'stroll_spear', 'jog_free_spear', 0); jogs(set, asset, 'walk', 'jog', 0); for (const k of ['dagger', 'axe', 'spear', 'hand']) if (set.map.has(`walk_${k}`)) jogs(set, asset, `walk_${k}`, `jog_${k}`, 0);
+  if (!set.map.has('stroll')) return; gaits(set); const made = []; for (const w of ['stroll', 'jog_free']) for (const her of ['_her', '']) made.push(shafts(set, asset, w + her, `${w}_spear`, `${w}_spear${her}`)); for (const m of made) if (m) set.add(m.as, m, FPS);
 }

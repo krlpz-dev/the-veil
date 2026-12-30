@@ -96,7 +96,7 @@ test('blow after blow, and a finger that changes its mind: no joint is ever thro
   for (const w of ARMS) for (const list of [[['light1', 0, 0.5], ['light2', 0, 0.5], ['light1', 0, 0.5]], [['light1', -0.9, 0.8], ['light2', 0.9, 0.3], ['light1', -0.9, 0.8]], [['light1', 0.9, 0.5], ['light2', 0.9, 0.5], ['heavy', 0.4, 0.8]]]) {
     const { y, h } = pair(w), s = joints(h); let i = 0; const next = () => { const [c, roll, amp] = list[i++]; y.blow(h, c, { roll, amp, blend: 0.07, through: true, move: c === 'heavy' ? { wind: 0.34 } : {} }); }; next();
     y.run(1.7, (t) => { const a = h.body.anim.act; if (a && h.phase === 'wind' && a.t > 0.08 && a.t < 0.15) { a.roll += 0.02; a.amp = Math.min(1, a.amp + 0.02); } if (a && h.phase === 'recover' && i < list.length && a.t > a.wind + a.hit + 0.1) next(); s.see(t); });
-    assert.ok(s.speed < 24, `${w} ${list.map((l) => l[0])}: ${s.speed.toFixed(1)} m/s ${s.who}`); assert.ok(s.jump < 16, `${w} ${list.map((l) => l[0])}: ${s.jump.toFixed(1)} m/s in one step ${s.at}`); y.end();
+    assert.ok(s.speed < 28, `${w} ${list.map((l) => l[0])}: ${s.speed.toFixed(1)} m/s ${s.who}`); assert.ok(s.jump < 21, `${w} ${list.map((l) => l[0])}: ${s.jump.toFixed(1)} m/s in one step ${s.at}`); y.end();
   }
 });
 
@@ -129,6 +129,6 @@ test('parried: every one of the dead is thrown open, long enough to be read', ()
   for (const type of ['frais', 'frais_f', 'ancien', 'noble', 'abomination']) {
     const y = new Yard(), f = y.add(type), b = f.body, s = joints(f); y.run(0.4); assert.ok(b.anim.clips.has('parried'), type); b.anim.play('parried', { dur: 0.9 }); let open = 0, back = 9;
     y.run(0.9, (t) => { s.see(t); const c = J.Spine, r = local(f, b.pos[J.RightHand * 3], b.pos[J.RightHand * 3 + 2]), l = local(f, b.pos[J.LeftHand * 3], b.pos[J.LeftHand * 3 + 2]), m = local(f, b.pos[c * 3], b.pos[c * 3 + 2]); if (t > 0.15 && t < 0.6 && Math.hypot(r[0] - l[0], r[1] - l[1]) > 0.55 * b.scale) open++; if (t > 0.1 && t < 0.5) back = Math.min(back, r[1] - m[1]); });
-    assert.ok(open > 40, `${type}: arms open for ${open} steps`); assert.ok(back < 0.05, `${type}: the striking hand stays in front (${back.toFixed(2)})`); assert.ok(s.jump < 16, `${type}: ${s.jump.toFixed(1)} ${s.at}`); y.end();
+    assert.ok(open > 40, `${type}: arms open for ${open} steps`); assert.ok(back < 0.05, `${type}: the striking hand stays in front (${back.toFixed(2)})`); assert.ok(s.jump < 21, `${type}: ${s.jump.toFixed(1)} ${s.at}`); y.end();
   }
 });

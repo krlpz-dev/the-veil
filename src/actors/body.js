@@ -76,7 +76,7 @@ export class Body {
 
   // What a man moves with. kg: his weight, 1 for 70. An animal has its own (src/actors/beast.js).
   limbs(asset, kg) {
-    this.anim = new Animator(asset.clips); this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
+    this.anim = new Animator(asset.clips); this.anim.her = asset.shape === 'femme'; this.react = new Reactions(); this.react.give = clamp(1 / Math.sqrt(kg), 0.4, 1.2); this.anim.weight = Math.max(1, Math.sqrt(this.scale) * kg ** 0.25);
     this.feet = new Feet(asset.skel); this.left = new SecondHand(asset.skel); this.sheath = new Sheath(this); this.other = new Sheath(this); this.second = null; // other: the weapon he does not use, asleep on him
     this.aim = new Aim(); this.anim.crossing = (clip) => this.aim.crossing(this, clip);
   }

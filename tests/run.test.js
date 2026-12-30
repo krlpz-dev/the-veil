@@ -30,9 +30,9 @@ test('the thumb: a push past the edge of the stick, and nothing less', () => {
   for (const [x, y] of [[190, 600], [100, 700], [30, 530]]) assert.equal(thumb(slide(80, 600, x, y, 220)).i.runs, Math.hypot(x - 80, y - 600) > 95, `${x} ${y}`);
 });
 
-test('1.6 times his walk, and it takes him a moment', () => {
+test('1.76 times his walk, and it takes him a moment', () => {
   const g = alone(), h = g.ctx.hero, s = g.ctx.input.sim; s.stick(0, -1); run(g, 0.5); assert.ok(Math.abs(h.speed - PACE.walk) < 0.02, 'he walks first'); s.run(); const t = run(g, 2, () => h.speed < PACE.walk * RUN.by - 0.02);
-  assert.ok(t > 0.35 && t < 0.7, 'all of it after ' + t.toFixed(2)); run(g, 0.5); assert.ok(Math.abs(h.speed - PACE.walk * 1.6) < 0.02, h.speed); assert.ok(h.body.anim.wRun > 0.95); assert.match(h.body.anim.use.run, /^jog_free/); assert.equal(h.breath, 1, 'it costs nothing');
+  assert.ok(t > 0.35 && t < 0.7, 'all of it after ' + t.toFixed(2)); run(g, 0.5); assert.ok(Math.abs(h.speed - PACE.walk * 1.76) < 0.02, h.speed); assert.ok(h.body.anim.wRun > 0.95); assert.match(h.body.anim.use.run, /^jog_free/); assert.equal(h.breath, 1, 'it costs nothing');
   const z = h.z; s.stick(0, 0); let left = 0; run(g, 1, () => { if (h.speed > 0.05) left += DT; }); assert.ok(left > 0.3 && left < 0.6, 'stops in ' + left.toFixed(2)); const far = Math.abs(h.z - z); assert.ok(far > 0.35 && far < 0.8, 'over ' + far.toFixed(2)); s.stick(0, -1); run(g, 0.6); assert.ok(h.speed < PACE.walk + 0.02, 'and then he walks'); g.dispose();
 });
 
@@ -47,7 +47,7 @@ test('somebody comes: he walks, and does not set off again by himself', () => {
 });
 
 test('a wounded man runs less, one who drags his leg does not', () => {
-  const g = alone(), h = g.ctx.hero, s = g.ctx.input.sim; h.light = 0.52; goes(g); assert.ok(h.speed > PACE.walk && h.speed < 2.5, h.speed); assert.ok(Math.abs(h.speed - h.pace * RUN.by) < 0.03); h.light = 0.2; run(g, 1); assert.ok(h.lame && h.speed <= h.pace + 0.02); s.run(); run(g, 0.5); assert.ok(h.speed <= h.pace + 0.02); g.dispose();
+  const g = alone(), h = g.ctx.hero, s = g.ctx.input.sim; h.light = 0.52; goes(g); assert.ok(h.speed > PACE.walk && h.speed < 2.75, h.speed); assert.ok(Math.abs(h.speed - h.pace * RUN.by) < 0.03); h.light = 0.2; run(g, 1); assert.ok(h.lame && h.speed <= h.pace + 0.02); s.run(); run(g, 0.5); assert.ok(h.speed <= h.pace + 0.02); g.dispose();
 });
 
 test('with every weapon his feet stay where they come down and his legs do not break', () => {
