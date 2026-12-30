@@ -24,7 +24,7 @@ const PITCH = (42 * Math.PI) / 180, UP = Math.cos(PITCH), IN = Math.sin(PITCH); 
 class Yard {
   constructor() { this.all = []; phys.clear(); }
   add(type, { x = 0, z = 0, yaw = 0, weapon = null, hp = 99 } = {}) {
-    const def = ENEMIES[type], body = new Body(asset(def?.char || type), null, arms); if (weapon) body.equip(weapon);
+    const def = ENEMIES[type], body = new Body(asset(def?.char || type), null, arms); if (weapon) body.equip(weapon); if (weapon && type === 'hero') body.anim.carry(true, false);
     const f = { type, team: type === 'hero' ? 'hero' : 'dead', body, x, z, yaw, vx: 0, vz: 0, radius: def?.radius || 0.32, hp, light: 1, alive: true, phase: 'free', iframe: false, wounds: { total: 0, seg: {} }, weapon, mods: {}, strike: null, did: [], onHit() {}, onFall(px, pz, y) { this.x = px; this.z = pz; this.yaw = y; } };
     body.owner = f; body.x = x; body.z = z; body.yaw = yaw; this.all.push(f); return f;
   }

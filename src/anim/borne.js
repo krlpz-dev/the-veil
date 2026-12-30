@@ -8,7 +8,7 @@ const steel = (d) => { const g = d.grip.R; qrot(V, 0, g.quat, 0, 0, 1, 0); qrot(
 const palm = (d, up = 0) => { const g = d.grip.R.pos; qrot(V, 0, d.quat, J.RightHand * 4, g[0], g[1], g[2]); return [0, 1, 2].map((k) => (d.pos[R + k] + V[k]) / d.s + (k === 1 ? up : 0)); };
 
 // The recorded guards bend his right wrist by some sixty degrees. The steel stays where it is and points where it did: the elbow goes out a little, and the forearm comes in line with the hand.
-const OUT = [-1, -0.22, -0.08], GUARDS = /^(idle|walk|limp)(_dagger|_axe)?(_her)?$/;
+const OUT = [-1, -0.45, -0.1], GUARDS = /^(idle|walk|limp)(_dagger|_axe)?(_her)?$/;
 // A shaft upright beside him: the elbow goes back.
 const BACK = [-0.6, -1, -0.9], BESIDE = /^(stroll|jog_free|rest|limp_free)_spear(_her)?$/;
 export function wrists(set, asset) {
