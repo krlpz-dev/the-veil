@@ -56,8 +56,8 @@ CLOTH = ([[.13, .425], [.30, .40], [.42, .39], [.56, .44], [.70, .475], [.55, .5
 ALL, SHIRT = [[0, 0], [1, 0], [1, 1], [0, 1]], [[0, .40], [.14, .39], [.32, .35], [.36, .345], [.40, .42], [.50, .56], [.58, .46], [.64, .345], [.68, .345], [.84, .39], [1, .42], [1, .72], [.80, .70], [.68, .76], [.56, .80], [.40, .78], [.24, .70], [0, .74]]
 # The jewels that would not be whole on a narrow screen, or would lie behind their own name.
 LESS = {'epingle': (.84, .05, .46), 'camee': (.88, .03, .42), 'fibule': (.86, .06, .46), 'chapelet': (.92, -.045, .42), 'perles': (1, -.07)}
-# nave, crypte, scholars, water, calm, eyering: photographs made before there was a game. calm is water without the dagger
-RAW = {'nave': dict(src='nave.jpg', cap=[(ALL, .72)], tone=(.85, .9, .92)), 'crypte': dict(src='crypt.jpg', gains=[([[.24, .05], [.74, .05], [.74, .44], [.24, .44]], 1.7, 30)], cap=[(ALL, .66)], tone=(.85, .9, .92)), 'water': dict(src='water.jpg', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'calm': dict(src='water_b.png', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'eyering': dict(src='eyering.jpg', cap=[(ALL, .80)], tone=(.9, .9, .90)),
+# crypte, scholars, water, calm, eyering: photographs made before there was a game. calm is water without the dagger
+RAW = {'nave': dict(src='vues/nave_2.png', cap=[(ALL, .84)], tone=(.80, .9, .88)), 'crypte': dict(src='crypt.jpg', gains=[([[.24, .05], [.74, .05], [.74, .44], [.24, .44]], 1.7, 30)], cap=[(ALL, .66)], tone=(.85, .9, .92)), 'water': dict(src='water.jpg', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'calm': dict(src='water_b.png', cap=[(ALL, .62)], tone=(1.0, .9, .90)), 'eyering': dict(src='eyering.jpg', cap=[(ALL, .80)], tone=(.9, .9, .90)),
        'burnt': dict(src='burnt.png', tone=(1.1, 1.0, .92)),                          # him, and the cloth of another painting of him under his knees
        'scholars': dict(src='scholars_bare.png', cap=[(ALL, .90)], tone=(1.0, .9, .94)),
        'scholars_near': dict(src='scholars_near.png', cap=[(ALL, .95)], tone=(1.0, .9, .94)),

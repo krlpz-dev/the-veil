@@ -22,7 +22,7 @@ const CSS = `
 .veil .named{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .veil .named .word{filter:drop-shadow(0 0 1px #0b0b0c) drop-shadow(0 1px 7px #0b0b0c)}
 .veil .named p{margin:10px 0 0;padding:0 24px;text-align:center;text-wrap:balance;font-size:23px;line-height:1.25;color:#f4eedd;text-shadow:0 0 2px #0b0b0c,0 0 3px #0b0b0c,0 0 4px #0b0b0c,0 0 6px #0b0b0c,0 0 8px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}
-.veil .named.under{top:var(--low)}.veil.flat .named.under{top:72%}
+.veil .named.under{top:var(--low)}.veil.flat .named.under{top:72%}.veil.flat .named.over{top:86%}
 .veil .screen:not(.title):not(.tale)~.whisper,.veil .screen:not(.title):not(.tale)~.named,.veil .screen~.gest{visibility:hidden}
 .veil .epitaph{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;pointer-events:none}
 .veil .low{margin:12px 0 0;font-size:14px;line-height:1.2;letter-spacing:.02em;color:#77756c;font-variant-numeric:lining-nums}.veil .low~.low{margin-top:5px}
