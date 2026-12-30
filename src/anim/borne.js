@@ -20,7 +20,7 @@ export function wrists(set, asset) {
 // at: the palm, from his shoulder, metres; to: where the steel points; both turn with his chest. swing: metres, with his stride.
 const BORNE = {
   low: { at: [-0.20, -0.71, 0.03], to: [-0.38, -0.20, 0.90], pole: [-0.35, 0, -1], swing: 0.08 },
-  high: { at: [-0.11, 0.0, 0.16], to: [0.14, 0.66, -0.74], pole: [-0.5, -1, 0], swing: 0.012 },
+  high: { at: [-0.10, 0.03, 0.16], to: [0.12, 0.65, -0.75], pole: [-0.5, -1, 0], swing: 0.012 },
 };
 export function bears(set, asset) {
   const d = new Dummy(asset), rest = d.skel.bindQuat, c4 = J.Spine * 4;
