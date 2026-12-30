@@ -47,7 +47,7 @@ export function camps(asset) {
     d.like(rest); d.p[0] = 0; d.p[1] = y * s; d.p[2] = z * s; d.fk().turn('Hips', tilt, 0, 0).back(bow, twist, lean); nods(head); d.foot('R', [-0.13, 0.02, 0.36 - 0.1 * draw], 0, -8, 0, [-0.16, 0.9, 0.5]).foot('L', [0.13, 0.02, 0.38 - 0.1 * draw], 0, 8, 0, [0.16, 0.9, 0.5]); arms(); return d.key();
   };
   // one forearm on each knee and across to the other one, the left over the right, the hands hanging a little
-  const crossed = () => { const r = knee('R'), l = knee('L'); palm('R', [l[0] - 0.03, l[1] + OVER, l[2] + 0.05], [0.1, -1, -0.15], [1, -0.25, 0.12], [-0.8, -0.35, 0.1]); palm('L', [r[0] + 0.02, r[1] + OVER + 0.06, r[2] + 0.03], [-0.1, -1, -0.15], [-1, -0.3, 0.12], [0.8, -0.3, 0.1]); };
+  const crossed = () => { const r = knee('R'), l = knee('L'); palm('R', [l[0] + 0.01, l[1] + OVER, l[2] + 0.05], [0.1, -1, -0.15], [1, -0.25, 0.12], [-0.8, -0.35, 0.1]); palm('L', [r[0] - 0.02, r[1] + OVER + 0.06, r[2] + 0.03], [-0.1, -1, -0.15], [-1, -0.3, 0.12], [0.8, -0.3, 0.1]); };
   const rests = (k, head = 0, turn = 0) => sat({ bow: 31 - k * 1.8, head: [-12 + head - k, turn, 0], lean: turn * 0.06, draw: 0.2 }, crossed), W = 12;
   set.add('camp_rest', { ...film([[0, rests(0)], [1.9, rests(1)], [3.8, rests(0)], [5.0, rests(0.6, 9)], [7.0, rests(0, 10)], [8.4, rests(1, 0, 13)], [10.2, rests(0.2, 0, 11)], [W, rests(0)]], W), loop: true }, FPS);
   // the other way: one leg lies folded before him, both his arms are crossed on the other knee

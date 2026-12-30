@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { WEAPONS, MOVES } from '../src/data/weapons.js';
+import { WEAPONS, MOVES, nearer, shorter } from '../src/data/weapons.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { wrapPi } from '../src/core/mathx.js';
 import { BLADES, readChar } from '../src/anim/assets.js';
@@ -30,7 +30,7 @@ class Yard {
   }
   // through: the steel passes, nobody is struck, nothing bites
   blow(f, clip, o = {}) {
-    f.target = this.all.find((e) => e !== f && e.alive) || null; const m = (f.move = { ...(MOVES[clip] || MOVES.light1), clip, ...TIMES, ...o.move }); f.phase = 'wind'; f.strike = null;
+    f.target = this.all.find((e) => e !== f && e.alive) || null; const m = (f.move = { ...(MOVES[clip] || MOVES.light1), clip, ...TIMES, ...o.move }); if (f.body.asset.arms && m.step > 0 && o.move?.step === undefined) m.step = nearer(m.step, shorter(WEAPONS[f.weapon], m.clip, o.amp)); f.phase = 'wind'; f.strike = null;
     const p = { wind: m.wind, hit: m.hit, end: m.end, blend: o.blend, hold: o.hold, onPhase: (s) => { f.phase = s === 'end' ? 'free' : s; f.strike = s === 'hit' && !o.through ? new Strike(f.body, m, WEAPONS[f.weapon]) : null; } }; for (const k of ['roll', 'amp', 'step']) if (o[k] !== undefined) p[k] = o[k];
     return f.body.anim.play(clip, p);
   }

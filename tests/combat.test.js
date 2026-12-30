@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { Sphere, Vector3 } from 'three';
 import { bus } from '../src/core/bus.js';
 import { makeRng } from '../src/core/rng.js';
-import { WEAPONS, MOVES, nearer } from '../src/data/weapons.js';
+import { WEAPONS, MOVES, nearer, shorter } from '../src/data/weapons.js';
 import { ENEMIES, LEFT } from '../src/data/enemies.js';
 import { wrapPi } from '../src/core/mathx.js';
 import { BLADES, readChar } from '../src/anim/assets.js';
@@ -34,7 +34,7 @@ class Yard {
   }
   blow(f, name, o = {}) {
     if (f.type === 'hero') { f.target = null; let bd = 3.6; for (const e of this.all) { const d = Math.hypot(e.x - f.x, e.z - f.z); if (e !== f && e.alive && d < bd) { bd = d; f.target = e; } } }
-    const own = ENEMIES[f.type]?.blows?.[name], m = (f.move = { ...(own ? { clip: name, ...own } : MOVES[name] || LEFT[name]), ...o }); if (f.body.asset.arms && m.step > 0 && o.step === undefined) m.step = nearer(m.step); f.phase = 'wind'; f.strike = null; f.did = [];   // as in the game: long arms, a shorter step
+    const own = ENEMIES[f.type]?.blows?.[name], m = (f.move = { ...(own ? { clip: name, ...own } : MOVES[name] || LEFT[name]), ...o }); if (f.body.asset.arms && m.step > 0 && o.step === undefined) m.step = nearer(m.step, WEAPONS[f.weapon] ? shorter(WEAPONS[f.weapon], m.clip || name) : undefined); f.phase = 'wind'; f.strike = null; f.did = [];   // as in the game: long arms, a shorter step
     f.body.anim.play(m.clip || name, { wind: m.wind, hit: m.hit, end: m.end, hold: o.hold, mirror: o.mirror, onPhase: (p) => { f.phase = p === 'end' ? 'free' : p; f.strike = p === 'hit' ? new Strike(f.body, m, WEAPONS[f.weapon] || null) : null; } }); return m;
   }
   step(dt = DT) {

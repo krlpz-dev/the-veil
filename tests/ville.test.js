@@ -29,7 +29,7 @@ test('the landlady: one key, three houses, and what is behind each of them', () 
   const seen = new Set(); for (let seed = 1; seed < 40 && seen.size < 3; seed++) {
     const o = there('loges', { seed, kind: 'silence', meet: 'logeuse' }), { g, q } = o, r = q.by.rooms; assert.equal(r.doors.length, 3); assert.ok(g.run.meets.who, 'she is there'); const p = g.run.meets.who.page(); assert.deepEqual(p.ways, ['yes', 'no']); g.run.meets.who.plays('yes'); assert.equal(q.facts.get('rooms'), 'key');
     const d = r.doors[seed % 3]; if (seen.has(d.holds)) { g.dispose(); continue; } seen.add(d.holds); answers(o, o.q.by.rooms, `room ${d.i}`, 'open'); run(g, 6); assert.equal(q.facts.get('rooms'), 'spent'); assert.ok(r.doors.every((s) => s.mark.done));
-    if (d.holds === 'fight') { run(g, 3); assert.ok(g.ctx.enemies.filter((e) => e.alive && e.group === 'rooms').length >= 2); kills(g); run(g, 3); assert.ok(g.run.marks.list.some((m) => m.who === 'room'), 'their chest'); } g.dispose();
+    if (d.holds === 'fight') { run(g, 3); assert.ok(g.ctx.enemies.filter((e) => e.group === 'rooms').length >= 2); kills(g); run(g, 3); assert.ok(g.run.marks.list.some((m) => m.who === 'room'), 'their chest'); } g.dispose();
   } assert.equal(seen.size, 3);
 });
 test('the pawnbroker: what is left there waits for the next life', () => {

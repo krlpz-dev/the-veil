@@ -48,17 +48,17 @@ export function iron(skel, j) {
 
 // A hand that touches something, the ground, a scabbard, his own mouth or a wound, touches it where it did: the elbow bends more. 
 // A point that goes straight goes as far as the arm lets it, at the height where it was (LEVEL), and so does the great blow that falls. Everywhere else the clips are played as they are, and the arm goes as far as it can.
-const TOUCH = /^(stow_|bare_|wake_|use_)|^(roll|dodge|kneel|hurt|crawl|rise|scratch)$/, LEVEL = /^(light3|thrust|heavy)$/, SIDES = [['R', J.RightArm, J.RightForeArm, J.RightHand], ['L', J.LeftArm, J.LeftForeArm, J.LeftHand]];
+const TOUCH = /^(stow_|bare_|wake_|use_)|^(roll|dodge|kneel|hurt|crawl|rise|scratch)$/, LEVEL = /^(light3|thrust|heavy|stab1)$/, SIDES = [['R', J.RightArm, J.RightForeArm, J.RightHand], ['L', J.LeftArm, J.LeftForeArm, J.LeftHand]];
 export const touches = ({ was, now }, { grip }) => (set) => {
   const p = new Float32Array(POSE), X = new Float32Array(NJ * 3), Q = new Float32Array(NJ * 4), Y = new Float32Array(NJ * 3), R = new Float32Array(NJ * 4), v = new Float32Array(3), t = new Float32Array(4), from = (a, i, b, j) => [0, 1, 2].map((c) => a[i * 3 + c] - b[j * 3 + c]), unit = (d) => { const l = Math.hypot(...d) || 1; return d.map((k) => k / l); };
   for (const [name, c] of set.map) {
-    const level = LEVEL.test(name); if (!level && !TOUCH.test(name)) continue;
+    const level = LEVEL.test(name), short = /^stab/.test(name);              // short: a fist or a dagger, no wider either if (!level && !TOUCH.test(name)) continue;
     for (let f = 0; f < c.n; f++) {
       const at = c.base + f * POSE; for (let i = 0; i < POSE; i++) p[i] = c.data[at + i] / (i < 3 ? 4096 : 32767); for (let j = 0; j < NJ; j++) qnorm(p, 3 + j * 4); fk(was, p, X, Q); fk(now, p, Y, R);
       const s = f / c.fps, m = c.marks, high = !level ? 0 : m ? Math.min(1, s / m.wind) * Math.max(0, Math.min(1, 1 - (s - m.hit1) / 0.3)) : 1; if (level && high <= 0) continue; const B = level ? Y : X, O = level ? R.slice() : Q;                // B, O: the arm one starts from
       for (const [side, a, e, h] of SIDES) {
         const palm = grip?.[side]?.pos || [0, 0.13, 0]; qrot(v, 0, Q, h * 4, 0, palm[1] * (1 - 1 / ARMS[h]), 0);                   // the palm where it was, in a hand a little longer
-        const T = [0, 1, 2].map((k) => (level ? Y[h * 3 + k] + (k === 1 ? high * (X[h * 3 + 1] - v[1] - Y[h * 3 + 1]) : 0) : X[h * 3 + k] - v[k])), pole = [0, 1, 2].map((k) => B[e * 3 + k] - (B[a * 3 + k] + B[h * 3 + k]) / 2), l = (i, j) => Math.hypot(...from(now.bindPos, i, now.bindPos, j)), r = reach(Y[a * 3], Y[a * 3 + 1], Y[a * 3 + 2], ...T, l(e, a), l(h, e), ...pole);
+        const T = [0, 1, 2].map((k) => (level ? Y[h * 3 + k] + (k === 1 || (k === 0 && short) ? high * (X[h * 3 + k] - v[k] - Y[h * 3 + k]) : 0) : X[h * 3 + k] - v[k])), pole = [0, 1, 2].map((k) => B[e * 3 + k] - (B[a * 3 + k] + B[h * 3 + k]) / 2), l = (i, j) => Math.hypot(...from(now.bindPos, i, now.bindPos, j)), r = reach(Y[a * 3], Y[a * 3 + 1], Y[a * 3 + 2], ...T, l(e, a), l(h, e), ...pole);
         qarc(t, 0, ...unit(from(B, e, B, a)), r.ux, r.uy, r.uz); qmul(R, a * 4, t, 0, O, a * 4); qarc(t, 0, ...unit(from(B, h, B, e)), r.vx, r.vy, r.vz); qmul(R, e * 4, t, 0, O, e * 4);
         for (const i of [a, e, h]) { qimul(p, 3 + i * 4, R, PARENT[i] * 4, R, i * 4); qnorm(p, 3 + i * 4); for (let k = 0; k < 4; k++) c.data[at + 3 + i * 4 + k] = Math.round(p[3 + i * 4 + k] * 32767); }
       }

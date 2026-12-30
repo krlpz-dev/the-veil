@@ -360,7 +360,8 @@ export class Body {
   }
   along(s, x0, y0, x1, y1) { qrot(V, 3, Q, 0, x0, y0, 0); qrot(V, 6, Q, 0, x1, y1, 0); move(s, V[0] + V[3], V[1] + V[4], V[2] + V[5], V[0] + V[6], V[1] + V[7], V[2] + V[8]); }
   // From the middle of the forearm to the knuckles.
-  fist(s, e, h, seg, f) { const p = this.pos, a = e * 3, b = h * 3; s.on = !(this.missing & bit(seg)); s.r = f.r; qrot(V, 9, this.quat, h * 4, f.x, f.y, f.z); move(s, (p[a] + p[b]) / 2, (p[a + 1] + p[b + 1]) / 2, (p[a + 2] + p[b + 2]) / 2, p[b] + V[9], p[b + 1] + V[10], p[b + 2] + V[11]); }
+  // From the middle of the forearm to the knuckles. An arm made longer (arms.js) with nothing in its hand passes behind whoever stands breast against breast: there it strikes with all the forearm.
+  fist(s, e, h, seg, f) { const k = this.asset.arms && !this.weapon ? 0.1 : 0.5, i = 1 - k, p = this.pos, a = e * 3, b = h * 3; s.on = !(this.missing & bit(seg)); s.r = f.r; qrot(V, 9, this.quat, h * 4, f.x, f.y, f.z); move(s, p[a] * i + p[b] * k, p[a + 1] * i + p[b + 1] * k, p[a + 2] * i + p[b + 2] * k, p[b] + V[9], p[b + 1] + V[10], p[b + 2] + V[11]); }
 
   show(dt) {
     if (this.bones) this.bones.dirty = true;
