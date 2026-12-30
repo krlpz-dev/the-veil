@@ -34,29 +34,13 @@ function gaits(set) {
   for (const name in GAITS) { const { data, ...g } = GAITS[name], b = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); set.add(name, { ...g, loop: true, data: new Int16Array(b.buffer) }, FPS); }
 }
 // The same with a long shaft beside him: the arm that carries it does what it did (`from`), whatever the back does under it.
-function shafts(set, asset, name, from) {
+function shafts(set, asset, name, from, as) {
   const c = set.map.get(name), h = set.map.get(from); if (!c || !h) return; const d = new Dummy(asset), e = new Dummy(asset), n = c.n, out = new Int16Array(n * POSE);
   for (let f = 0; f < n; f++) { e.from(h, h.strike[0] + (f / n) * h.dur); d.from(c, (f / n) * c.dur); for (const j of HOLDS) { d.quat.set(e.quat.subarray(j * 4, j * 4 + 4), j * 4); } for (const j of HOLDS) d.local(j); pack(out, f, d.p); }
-  return { data: out, frames: n, loop: true, speed: c.speed, feet: c.def.feet };
-}
-// The same with his weapon out. He walks: the legs and the hips are those of `gait`, and from the first of his ribs up he is on his guard as he was (`from`): the steel does not turn away from whoever is in front.
-// He runs: the back runs too, and the arms go with it, holding what they held; an arm that holds nothing swings.
-const UP = ['Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'head_end', 'headfront'].map((n) => J[n]).filter((j) => j !== undefined), BOTH = ['Left', 'Right'].map((k) => ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((n) => J[k + n]));
-function armed(set, asset, gait, from, run, kit) {
-  const c = set.map.get(gait), h = set.map.get(from); if (!c || !h) return null; const d = new Dummy(asset), e = new Dummy(asset), n = c.n, out = new Int16Array(n * POSE), first = J.Spine02;
-  const hold = kit === 'hand' ? [] : kit === 'dagger' ? BOTH[1] : BOTH.flat();
-  for (let f = 0; f < n; f++) {
-    d.from(c, (f / n) * c.dur); e.from(h, (h.strike[0] + ((f / n) * c.dur - c.strike[0]) / c.dur * h.dur + h.dur) % h.dur);
-    if (!run) { for (const j of [...UP, ...BOTH.flat()]) for (let k = 0; k < 4; k++) d.p[3 + j * 4 + k] = e.p[3 + j * 4 + k]; d.fk(); for (let k = 0; k < 4; k++) d.quat[first * 4 + k] = e.quat[first * 4 + k]; d.local(first); d.fk(); }
-    else { for (const j of hold) for (let k = 0; k < 4; k++) d.p[3 + j * 4 + k] = e.p[3 + j * 4 + k]; d.fk(); }
-    pack(out, f, d.p);
-  }
-  return { data: out, frames: n, loop: true, speed: c.speed, feet: c.def.feet };
+  return { data: out, frames: n, loop: true, speed: c.speed, feet: c.def.feet, as };
 }
 // One for each way he has of walking: his hands free, a long shaft beside him, his weapon still out.
 export function runs(set, asset) {
   jogs(set, asset, 'stroll_spear', 'jog_free_spear', 0); jogs(set, asset, 'walk', 'jog', 0); for (const k of ['dagger', 'axe', 'spear', 'hand']) if (set.map.has(`walk_${k}`)) jogs(set, asset, `walk_${k}`, `jog_${k}`, 0);
-  if (!set.map.has('stroll')) return; gaits(set); const made = []; for (const w of ['stroll', 'jog_free']) for (const her of ['_her', '']) made.push([`${w}_spear${her}`, shafts(set, asset, w + her, `${w}_spear`)]);
-  for (const k of ['', '_dagger', '_axe', '_spear', '_hand']) for (const her of ['_her', '']) made.push([`walk${k}${her}`, armed(set, asset, 'stroll' + her, 'walk' + k, false, k.slice(1))], [`jog${k}${her}`, armed(set, asset, 'jog_free' + her, 'walk' + k, true, k.slice(1))]);
-  for (const [name, m] of made) if (m) set.add(name, m, FPS);
+  if (!set.map.has('stroll')) return; gaits(set); const made = []; for (const w of ['stroll', 'jog_free']) for (const her of ['_her', '']) made.push(shafts(set, asset, w + her, `${w}_spear`, `${w}_spear${her}`)); for (const m of made) if (m) set.add(m.as, m, FPS);
 }
