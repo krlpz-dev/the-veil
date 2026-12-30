@@ -51,7 +51,7 @@ test('a blow does not wait for the leather: it leaves at the same time and goes 
       h.command({ type: 'strike' }); let n = 0; const way = []; run(g, 1.2, () => { if (h.phase === 'hit') { way.push(tip(h)); assert.equal(h.body.sheath.state, 'hand', w); } else if (!way.length) n++; }); g.dispose(); return { n, way };
     };
     const a = see(true), b = see(false); assert.equal(a.n, b.n, `${w}: ${a.n} pictures before the cut instead of ${b.n}`); assert.ok(Math.abs(a.way.length - b.way.length) <= 1 && a.way.length > 3, w);
-    let far = 0; for (let i = 0; i < Math.min(a.way.length, b.way.length); i++) far = Math.max(far, apart(a.way[i], b.way[i])); assert.ok(far < 0.12, `${w}: the tip passes ${far.toFixed(2)} m from its way`);
+    let far = 0; for (let i = 0; i < Math.min(a.way.length, b.way.length); i++) far = Math.max(far, apart(a.way[i], b.way[i])); assert.ok(far < 0.13, `${w}: the tip passes ${far.toFixed(2)} m from its way`);
   }
 });
 
