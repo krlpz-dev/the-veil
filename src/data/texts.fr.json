@@ -158,6 +158,7 @@
     "treat": "Touchez une blessure pour la soigner.",
     "choose": "Choisissez la blessure à soigner.",
     "nothing": "Il n’y a rien à soigner.",
+    "fight": "En combat, soignez-vous avec l’accès rapide.",
     "none": "Vous n’avez plus ni herbes ni bandage.",
     "closed": "La blessure est refermée.",
     "heavy": "Vous êtes trop chargé, votre souffle revient plus lentement.",

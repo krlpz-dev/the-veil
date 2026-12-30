@@ -58,3 +58,9 @@ test('dying with it at his lips leaves nothing hanging', () => {
 test('a hand that plays drinks when it is hurt and nobody is near', async () => {
   const g = hurt('flask', { light: 0.35 }), bot = new Bot(g, 'decent', 3), { hero, things } = g.ctx; await play(g, bot, { max: 5, until: () => !things.has('flask') }); assert.ok(!things.has('flask')); assert.ok(hero.alive); g.dispose();
 });
+
+test('his bag in a fight: he changes what he holds, and cares for himself only outside of it; in the middle of a gesture nothing changes hands', () => {
+  const g = hurt('herbs'), { hero, director } = g.ctx, who = g.who(), all = () => [who.near, who.bound, who.sealed]; assert.deepEqual(all(), [false, false, false]);
+  const e = director.add({ type: 'frais', x: 0, z: 4, yaw: Math.PI, group: 1, trigger: 'hunt', weapon: null }); e.brain.step = () => {}; run(g, 1, () => !(director.engaged > 0)); assert.deepEqual(all(), [true, false, true]);
+  assert.ok(who.use('quick0')); run(g, 0.2); assert.equal(hero.phase, 'use'); assert.deepEqual(all(), [true, true, true]); g.dispose();
+});

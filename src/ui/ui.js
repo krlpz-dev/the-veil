@@ -150,7 +150,7 @@ export class UI {
   points(at) { points(this, at); }
   cards() { return this.guard(cards(this), []); }
   // What he carries, if there is somebody to look at. The pause, when the phone is put away in the middle of something.
-  looks() { return this.held ? undefined : this.who?.here ? this.pack(this.who.wounds?.length ? { tab: 1 } : undefined) : this.hold(); }
+  looks() { return this.held ? undefined : this.who?.here ? this.pack(this.who.wounds?.length && !this.who.near ? { tab: 1 } : undefined) : this.hold(); }
   pack(o) { return this.guard(pack(this, o), null); }
   hold() { return this.held ? undefined : hold(this); }
 
@@ -299,13 +299,13 @@ export class UI {
     const opens = () => { wish = 0; this.buzz(7); bag.bump(-0.5); this.looks(); }, there = () => !up && !this.screen && this.started && !!this.who?.here;
     this.reaches = (x, y) => {
       if (!there() || Math.abs(x - this.vw / 2) > 46 || y > this.safe.t + 84) return false;
-      if (!this.who.sealed || this.who.near) opens(); else wish = 1.5; return true;
+      if (!this.who.bound) opens(); else wish = 2.5; return true;
     };
     this.clock.add((dt) => {
       const { who } = this; if (up) { v = Math.min(1, v + dt * 6); p.style.pointerEvents = ''; } else if (this.screen || !this.started) { v = wish = 0; return; }
       else {
         const here = there(), want = !here ? 0 : who.near ? 0.62 : 1; v += (want - v) * Math.min(1, dt * (want > v ? 7 : 5)); p.style.pointerEvents = here && !who.sealed ? '' : 'none';
-        if (wish > 0 && (wish -= dt) > 0 && here && (!who.sealed || who.near)) { opens(); return; }
+        if (wish > 0 && (wish -= dt) > 0 && here && !who.bound) { opens(); return; }
       }
       p.style.opacity = v.toFixed(2); p.style.visibility = v > 0.02 ? '' : 'hidden'; if (v > 0.02) bag.step(dt, { news: !up && !!who?.waits, hurt: !up && !!who?.wounds?.length });
     });

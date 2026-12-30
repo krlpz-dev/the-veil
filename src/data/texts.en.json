@@ -158,6 +158,7 @@
     "treat": "Touch a wound to treat it.",
     "choose": "Choose the wound you want to treat.",
     "nothing": "There is nothing to heal.",
+    "fight": "In a fight, heal with quick use.",
     "none": "You have no herbs and no bandage left.",
     "closed": "The wound is closed.",
     "heavy": "You carry too much, and your breath comes back more slowly.",

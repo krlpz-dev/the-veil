@@ -77,8 +77,10 @@ export class Game {
       get here() { return g.run.state === 'place' && ctx.hero.alive && !g.run.leaving; },
       // One of them is after him.
       get near() { return ctx.director.engaged > 0; },
-      // With one of them that close he can look, and that is all.
-      get sealed() { return ctx.director.engaged > 0 || !ctx.hero.alive || ctx.hero.phase !== 'free'; },
+      // In the middle of a gesture: nothing changes hands.
+      get bound() { return !ctx.hero.alive || ctx.hero.phase !== 'free'; },
+      // With one of them that close he can change what he wears and holds, and drop things; he does not take care of himself in there, nor brew, nor lay a fire.
+      get sealed() { return this.near || this.bound; },
       // What he uses up, from the places he finds without looking.
       get using() { return ctx.hero.using?.thing || (ctx.hero.casting?.bone && ctx.hero.casting.thing) || null; },
       use: (place) => {
