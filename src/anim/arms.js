@@ -1,6 +1,7 @@
 import { BufferAttribute } from 'three';
-import { J, JOINTS, NJ, PARENT, makeSkeleton } from './skeleton.js';
-import { qrot, rigidInv } from './flat.js';
+import { J, JOINTS, NJ, PARENT, POSE, fk, makeSkeleton } from './skeleton.js';
+import { qarc, qimul, qmul, qnorm, qrot, rigidInv } from './flat.js';
+import { reach } from './limb.js';
 
 // The arms of the model the hero, the women and the villagers are all made on stop short of what a man has: from the shoulder to the wrist, 28 % of his height where it should be a third.
 // Each bone is this much longer along itself, no thicker, from the moment the files are read: skeleton, skin, clothes, hit volumes, grips, and the iron over them. The files stay as they were made.
@@ -44,3 +45,21 @@ export function iron(skel, j) {
   f.mesh = (g) => { let o = made.get(g); if (!o) { o = g.clone(); const p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) a.set(f([p.getX(i), p.getY(i), p.getZ(i)]), i * 3); o.setAttribute('position', new BufferAttribute(a, 3)); o.userData = {}; made.set(g, o); } return o; };
   known.set(j, f); return f;
 }
+
+// A hand that touches something, the ground, a scabbard, his own mouth or a wound, touches it where it did: the elbow bends more. Everywhere else the clips are played as they are, and the arm goes as far as it can.
+const TOUCH = /^(stow_|bare_|wake_|use_)|^(roll|dodge|kneel|hurt|crawl|rise|scratch)$/, SIDES = [['R', J.RightArm, J.RightForeArm, J.RightHand], ['L', J.LeftArm, J.LeftForeArm, J.LeftHand]];
+export const touches = ({ was, now }, { grip }) => (set) => {
+  const p = new Float32Array(POSE), X = new Float32Array(NJ * 3), Q = new Float32Array(NJ * 4), Y = new Float32Array(NJ * 3), R = new Float32Array(NJ * 4), v = new Float32Array(3), t = new Float32Array(4), from = (a, i, b, j) => [0, 1, 2].map((c) => a[i * 3 + c] - b[j * 3 + c]), unit = (d) => { const l = Math.hypot(...d) || 1; return d.map((k) => k / l); };
+  for (const [name, c] of set.map) {
+    if (!TOUCH.test(name)) continue;
+    for (let f = 0; f < c.n; f++) {
+      const at = c.base + f * POSE; for (let i = 0; i < POSE; i++) p[i] = c.data[at + i] / (i < 3 ? 4096 : 32767); for (let j = 0; j < NJ; j++) qnorm(p, 3 + j * 4); fk(was, p, X, Q); fk(now, p, Y, R);
+      for (const [side, a, e, h] of SIDES) {
+        const palm = grip?.[side]?.pos || [0, 0.13, 0]; qrot(v, 0, Q, h * 4, 0, palm[1] * (1 - 1 / ARMS[h]), 0);                   // the palm where it was, in a hand a little longer
+        const T = [0, 1, 2].map((k) => X[h * 3 + k] - v[k]), pole = [0, 1, 2].map((k) => X[e * 3 + k] - (X[a * 3 + k] + X[h * 3 + k]) / 2), l = (i, j) => Math.hypot(...from(now.bindPos, i, now.bindPos, j)), r = reach(Y[a * 3], Y[a * 3 + 1], Y[a * 3 + 2], ...T, l(e, a), l(h, e), ...pole);
+        qarc(t, 0, ...unit(from(X, e, X, a)), r.ux, r.uy, r.uz); qmul(R, a * 4, t, 0, Q, a * 4); qarc(t, 0, ...unit(from(X, h, X, e)), r.vx, r.vy, r.vz); qmul(R, e * 4, t, 0, Q, e * 4);
+        for (const i of [a, e, h]) { qimul(p, 3 + i * 4, R, PARENT[i] * 4, R, i * 4); qnorm(p, 3 + i * 4); for (let k = 0; k < 4; k++) c.data[at + 3 + i * 4 + k] = Math.round(p[3 + i * 4 + k] * 32767); }
+      }
+    }
+  }
+};

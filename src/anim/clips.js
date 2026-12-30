@@ -61,7 +61,7 @@ export class Clip {
 
 // All the movements of one character.
 export class ClipSet {
-  constructor(skel, json, bin, capsules = null) {
+  constructor(skel, json, bin, capsules = null, first = null) {      // first: what is done to the clips before anything is measured on them
     this.skel = skel; this.map = new Map();
     const fps = json.fps || 30, src = new Int16Array(bin instanceof ArrayBuffer ? bin : bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
     const order = (json.joints || JOINTS).map((n) => JOINTS.indexOf(n)), same = order.every((v, i) => v === i);
@@ -76,6 +76,7 @@ export class ClipSet {
       const base = json.unit !== 'int16' && Number.isInteger(def.offset / 2) && unit(def.offset / 2) ? def.offset / 2 : def.offset;
       this.map.set(name, new Clip(name, def, data, base, fps));
     }
+    first?.(this);
     for (const c of this.map.values()) { if (capsules && !c.loop && !c.def.deep) surface(c, skel, capsules); contacts(c, skel); }
   }
 
