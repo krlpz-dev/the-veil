@@ -19,6 +19,7 @@ const MASTER = 0.7;
 const VOICES = 24;
 const DECODE_RATE = 44100;
 const TAKE_RATE = 32000;
+const THROAT_RATE = 20000;
 const LOOP_RATE = 24000; // the loops hold nothing above 7 kHz: decoded at their own rate they take half the memory
 const BAR = { combat: 3, boss: 2.5 }; // seconds, first stroke on loopStart
 const EYE_CUT = 4.62; // eye_open ends in exactly nothing
@@ -67,7 +68,7 @@ export class AudioBox {
         const g = name.replace(/_\d+$/, ''); if (!this.groups.has(g)) this.groups.set(g, []);
         this.groups.get(g).push(name);
       }
-      this.table = sfx; this.sprite = buf; this.touches();
+      this.table = sfx; this.sprite = buf; this.touches().then(() => this.mouths());
       return true;
     }).catch((e) => { this.loading = null; this.warn(e); return false; });
     return this.loading;
@@ -81,6 +82,25 @@ export class AudioBox {
       const shift = p / sr - takes._sync[0]; this.takes = { buf, all: takes, shift: Math.abs(shift) > 0.12 ? 0 : shift, was: new Map() }; for (const k of this.kept.keys()) if (answers(k) && !BLOWS.has(k)) this.kept.delete(k); return true;
     }).catch((e) => { this.taking = null; this.bytes.delete('matter.mp3'); this.warn(e); return false; });
   }
+
+  // The voices of the flayed (throats.js). After what he touches, and nothing waits for them.
+  mouths() {
+    return this.opening ||= Promise.all([fetch(this.base + 'throats.json').then((r) => { if (!r.ok) throw new Error('throats.json'); return r.json(); }), this.fetchBytes('throats.mp3')]).then(async ([all, data]) => {
+      const buf = await this.decode(data, THROAT_RATE), ch = buf.getChannelData(0), sr = buf.sampleRate; this.bytes.delete('throats.mp3');
+      let p = 0; for (let i = 0, m = 0, n = Math.min(ch.length, sr * 0.25); i < n; i++) { const v = Math.abs(ch[i]); if (v > m) { m = v; p = i; } }
+      const shift = p / sr - all._sync[0]; this.throats = { buf, all, shift: Math.abs(shift) > 0.12 ? 0 : shift, was: new Map() }; return true;
+    }).catch((e) => { this.opening = null; this.bytes.delete('throats.mp3'); this.warn(e); return false; });
+  }
+  // One of them, from where he is: { until, stop(fade) }, until: when it is over, on the clock of the sound. null when there is nothing to hear (yet).
+  says(family, { gain = 1, rate = 1, x = 0, z = 0, take = null } = {}) {
+    const T = this.throats, c = this.ctx, set = T?.all[family], d = Math.hypot(x, z), level = gain * heard(d); if (!set || !c || this.muted || level < 0.008) return null;
+    try {
+      let k = take ? take(set.length) : Math.floor(Math.random() * set.length); if (!take && k === T.was.get(family)) k = (k + 1) % set.length; T.was.set(family, k);
+      const [at, len, loud] = set[k], s = c.createBufferSource(), g = this.placed(level * loud, x, z, d), speed = rate * (0.98 + Math.random() * 0.04); s.buffer = T.buf; s.playbackRate.value = speed; s.connect(g); s.onended = () => g.disconnect(); s.start(0, at + T.shift, len);
+      const o = { until: c.currentTime + len / speed, stop: (fade = 0.12) => { if (o.until <= c.currentTime) return; o.until = c.currentTime; try { this.ramp(g.gain, 0, fade); s.stop(c.currentTime + fade + 0.05); } catch { /* over */ } } }; return o;
+    } catch (e) { this.warn(e); return null; }
+  }
+  get clock() { return this.ctx ? this.ctx.currentTime : 0; }
 
   // The iron of the first screen, with its echo and the stone round it (tools/title.py). Asked for by the title, and nothing waits for it.
   irons() {

@@ -9,6 +9,7 @@ import * as collide from '../world/collide.js';
 import { Flow } from '../world/flow.js';
 import { Strike } from '../combat/strike.js';
 import { applyHit } from '../combat/apply.js';
+import { throatOf, voices } from '../audio/throats.js';
 
 // Holds every corpse of a place: who sleeps, who hunts, who has the right to strike now, who is still to come.
 // Fair rules live here: nobody strikes from outside the picture, two at a time, never two blows landing together,
@@ -33,7 +34,7 @@ export class Director {
     this.ctx = ctx; ctx.director = this;
     ctx.bus ||= mainBus; ctx.enemies ||= [];
     this.kit = { ...collide, Strike, applyHit, ...(ctx.kit || {}) };
-    this.time = 0; this.frozen = false; this.tempo = 1; this.stealth = 1; this.din = 0; this.threat = 0; this.mercy = 0; this.lastStart = -9;
+    this.talk = []; this.worded = 0; this.time = 0; this.frozen = false; this.tempo = 1; this.stealth = 1; this.din = 0; this.threat = 0; this.mercy = 0; this.lastStart = -9;
     this.noise = 0; this.sound = { x: 0, z: 0, t: -9 };
     this.holders = []; this.later = []; this.arrivals = []; this.rouses = []; this.targets = [];
     this.cleared = true; this.hushed = false; this.grip = null; this.dt = 1 / 120; this.count = 0; this.kills = 0; this.released = -9; this.presence = 4; this.shadow = 0; this.look = 0; this.crowd = 0; this.behind = 0; this.dim = 0; this.early = false; this.hunger = 0; this.crowns = []; this.tall = []; this.shown = [];
@@ -401,10 +402,19 @@ export class Director {
   get reach() { return 1 - 0.75 * this.din; }                                    // din: how much of everything the wind covers (game/wind.js)
   voice(e, what) {
     const v = VOICES[e.def.voice]; if (!v) return;
+    if (e.def.voice === 'flayed' && this.throat(e, what)) return;
     const n = v[what]; if (!n) return;
     if (Array.isArray(n)) { const [kind, dur, gain, rate = 1] = n; this.ctx.audio?.stuff?.(kind, { dur, gain: gain * this.reach, rate: rate * (0.95 + 0.02 * (e.id % 6)), ...this.from(e) }); return; }
     const rate = e.type === 'frais_f' ? 1.12 : e.kin === 'gueux' && what !== 'swing' ? 0.84 + 0.02 * (e.id % 7) : 0;       // they have not all the same throat
     this.play((what === 'swing' && e.armed && e.weaponDef().swing) || n, e, (what === 'idle' ? 0.55 : 1) * (e.weak ? 0.75 : 1), rate ? { rate } : null);
+  }
+
+  // One of the flayed, with the voice he had (audio/throats.js). false: the cry of the sprite is heard instead. He never says two things at once, and no more than TALK of them talk together: one of them with words.
+  throat(e, what) {
+    const { audio, build } = this.ctx, t = e.throat ||= throatOf(build?.seed || 0, e.nid || e.id, { woman: HERS.has(e.def.char) || e.type === 'ramasseuse', frail: e.weak, mass: e.mass }); if (what === 'swing') { t.turned = true; return false; }
+    const now = audio?.clock || 0; if (what === 'idle') { if (!e.hasHead || e.saying?.until > now) return true; this.talk = this.talk.filter((s) => s.until > now); if (this.talk.length >= TALK) return true; } else e.saying?.stop();
+    const s = voices(t, what, e.said = (e.said ?? -1) + 1); if (!s || !audio?.says) return what === 'idle'; if (s.words && what === 'idle') { if (now < this.worded) return true; this.worded = now + WORDED; }
+    const said = audio.says(s.family, { ...this.from(e), gain: this.reach * (e.weak && what !== 'idle' ? 0.75 : 1), rate: s.rate, take: s.take }); if (said) { e.saying = said; if (what === 'idle') this.talk.push(said); } return !!said || what === 'idle';
   }
 
   // ------------------------------------------------------------ once per picture
@@ -443,7 +453,7 @@ export class Director {
     if ((this.presence -= dt) > 0) return;
     this.presence = this.ctx.rng.range(9, 20);
     if (this.ctx.rng.chance(0.5)) { this.shadow = this.ctx.rng.range(4, 8); this.shadowX = this.ctx.rng.sign() * this.ctx.rng.range(3, 5); }
-    else { const h = this.ctx.hero, s = this.ctx.rng.sign(); this.play('flayed_idle', { x: h.x + s * 6, z: h.z - 5 }, 0.3); }
+    else { const h = this.ctx.hero, s = this.ctx.rng.sign(); this.ctx.audio?.says?.(['weep', 'mutter', 'breath'][Math.floor(Math.random() * 3)], { ...this.from({ x: h.x + s * 6, z: h.z - 5 }), gain: 0.3 * this.reach, rate: 0.8 }); }
   }
   onFoot({ who, x, z }) {
     if (who !== this.ctx.hero || !(this.shadow > 0)) return;
@@ -454,8 +464,9 @@ export class Director {
 
 const QP = { x: 0, y: 0, z: 0, set: put };
 function put(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
+const TALK = 2, WORDED = 5, HERS = new Set(['frais_f']);                             // seconds between two who speak with words
 const VOICES = {
-  flayed: { idle: 'flayed_idle', alert: 'flayed_alert', attack: 'flayed_attack', scream: 'flayed_attack', death: 'flayed_death', swing: 'swing_light' },
+  flayed: { alert: 'flayed_alert', attack: 'flayed_attack', scream: 'flayed_attack', death: 'flayed_death', swing: 'swing_light' },
   bone: { idle: 'bone_idle', alert: 'bone_idle', attack: 'bone_attack', death: 'bone_death', swing: 'swing_sword' },
   // The throats of animals (audio/matter.js, or audio/stuff.js until it is there): what, how long, how loud, how fast.
   wolf: { attack: ['snarl', 0.62, 0.85], death: ['whine', 0.5, 0.6, 1.2] },
