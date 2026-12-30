@@ -4,6 +4,7 @@ import { makeRng, hash } from '../core/rng.js';
 import { clamp } from '../core/mathx.js';
 import { BIOMES } from '../data/biomes.js';
 import { stands } from '../world/relief.js';
+import { steps } from './layers.js';
 
 // Walls, arches and the sides of the floating ground: one mesh, one draw call, built once per place.
 const WALL = 0, TOP = 1, CLIFF = 2;
@@ -360,7 +361,8 @@ export class Masonry {
   build(zone, kit) {
     const walls = new Builder(), rock = new Builder(), scale = { ...kit.stoneScale(zone.biome), leaf: BIOMES[zone.biome]?.stones?.[0] === 'hedge' }; this.land = zone.biome;
     if (zone.floor && zone.floor.abyss) buildCliffs(rock, zone.floor.polys, scale, zone.relief, zone.floor.spans);
-    for (const w of zone.walls || []) if (w.path && w.path.length > 1) { if (solid(w)) buildTower(walls, w, scale); else buildWall(walls, w, scale); }
+    const list = (zone.walls || []).filter((w) => w.path && w.path.length > 1), over = scale.leaf ? steps(list) : null;
+    list.forEach((w, i) => { if (solid(w)) buildTower(walls, w, scale); else buildWall(walls, over?.[i] ? { ...w, h: w.h + over[i] * 0.001 } : w, scale); });
     for (const a of zone.arches || []) buildArch(walls, a, scale);
     for (const [m, b] of [[this.mesh, walls], [this.cliffs, rock]]) { m.geometry.dispose(); m.full = b.c > 0; m.geometry = b.geometry(); }
     this.dress(kit);

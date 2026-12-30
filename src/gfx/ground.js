@@ -237,7 +237,7 @@ export class Decals {
     if (!n) return;
     const pos = new Float32Array(n * 12), uv = new Float32Array(n * 8), spin = new Float32Array(n * 12), rect = new Float32Array(n * 16), idx = [];
     list.forEach((d, i) => {
-      const r = kit.decals[d.id], size = (d.size || r.size || 2) / 2, c = Math.cos(d.rot || 0), s = Math.sin(d.rot || 0), y = 0.004 + i * 0.0004;
+      const r = kit.decals[d.id], size = (d.size || r.size || 2) / 2, c = Math.cos(d.rot || 0), s = Math.sin(d.rot || 0), y = 0.004 + i * Math.min(0.0004, 0.007 / n);          // always under the feet of what stands there
       const hw = size, hh = size * (r.h / r.w);
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z], j) => {
         const lx = x * hw, lz = z * hh;
