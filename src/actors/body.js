@@ -23,6 +23,7 @@ import { WEAPONS } from '../data/weapons.js';
 import GEAR from '../data/gear.json' with { type: 'json' };
 import FINE from '../data/harness.json' with { type: 'json' };
 import { strapped } from '../anim/board.js';
+import { iron } from '../anim/arms.js';
 import { MAWS } from '../anim/maw.js';
 import { VISAGE } from '../anim/visage.js';
 import { COLLARS } from '../data/collar.js';
@@ -192,9 +193,9 @@ export class Body {
   has(name) { return this.stuck.some((o) => o.name === name); }
   get worn() { const l = this.stuck.filter((o) => o.name).map((o) => o.name); return l.length ? l : null; }
   fasten(name) {
-    const d = PIECES[name], G = this.weapons?.[d?.fine ? 'fine' : 'gear'], k = (d?.on && !d.her && this.asset.girth?.[J[d.on]]) || 1, at = d?.on ? resting(this.skel, J[d.on], k === 1 ? d.at : d.at.map((v) => v * k)) : d && strapped(this.asset); if (!at || this.has(name)) return;
-    const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : d.soft ? 'cloth' : 'metal', what: 'worn', spheres: k === 1 ? d.balls : d.balls.map((b) => b.map((v) => v * k)) } };
-    if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.coal ? 'coal' : d.fine ? 'plate' : d.black ? 'soot' : d.bare ? 'bony' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.coal) Object.assign(this.coal.uniforms, { uTint: { value: new Vector3(...COAL) }, uRim: { value: 2.4 }, uShine: { value: 0.3 } }); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; if (d.bare) Object.assign(this.bony.uniforms, { uTint: { value: new Vector3(...DRY) }, uShine: { value: 0.15 }, uRim: { value: 0.3 } }); } const m = (o.mesh = new Mesh(cast(d.small ? own.shape(d.small) : G.meshes[d.mesh || name], k), this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
+    const d = PIECES[name], G = this.weapons?.[d?.fine ? 'fine' : 'gear'], k = (d?.on && !d.her && this.asset.girth?.[J[d.on]]) || 1, long = d?.on && this.asset.arms ? iron(this.skel, J[d.on]) : null, balls = !long ? d?.balls : d.balls.map(([x, y, z, r]) => [...long([x, y, z]), r]), at = d?.on ? resting(this.skel, J[d.on], (long ? long(d.at) : d.at).map((v) => v * k)) : d && strapped(this.asset); if (!at || this.has(name)) return;
+    const o = { ...at, hinge: d.hinge, name, seg: d.seg ?? SEG.foreL, p: new Float32Array(3), q: new Float32Array([0, 0, 0, 1]), mesh: null, shape: { mass: d.kg, mat: name === 'wrap' ? 'flesh' : d.soft ? 'cloth' : 'metal', what: 'worn', spheres: k === 1 ? balls : balls.map((b) => b.map((v) => v * k)) } };
+    if (G && this.material) { const own = d.own && this.weapons.small, w = own ? 'horn' : d.coal ? 'coal' : d.fine ? 'plate' : d.black ? 'soot' : d.bare ? 'bony' : 'iron'; if (!this[w]) { this[w] = twin(own ? own.material : G.material); if (d.coal) Object.assign(this.coal.uniforms, { uTint: { value: new Vector3(...COAL) }, uRim: { value: 2.4 }, uShine: { value: 0.3 } }); if (d.black) this.soot.uniforms.uTint = { value: new Vector3(...SOOT) }; if (d.bare) Object.assign(this.bony.uniforms, { uTint: { value: new Vector3(...DRY) }, uShine: { value: 0.15 }, uRim: { value: 0.3 } }); } const m = (o.mesh = new Mesh(cast(long ? long.mesh(d.small ? own.shape(d.small) : G.meshes[d.mesh || name]) : d.small ? own.shape(d.small) : G.meshes[d.mesh || name], k), this[w])); m.matrixAutoUpdate = false; m.frustumCulled = false; m.name = name; this.group.add(m); this.rewash(); }
     for (const [x, y0, y1, z, r] of d.stops || []) { const la = [0, 0, 0], lb = [0, 0, 0]; qrot(la, 0, o.lq, 0, x, y0, z); qrot(lb, 0, o.lq, 0, x, y1, z); for (let i = 0; i < 3; i++) { la[i] += o.lp[i]; lb[i] += o.lp[i]; } this.capsules.push({ ...edge(), seg: o.seg, joint: o.j, la, lb, r, on: true, board: name }); }
     this.stuck.push(o); this.ready = false;
   }

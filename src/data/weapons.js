@@ -297,12 +297,14 @@ export const breathOf = (w, amp, loaded, force = 1) => (loaded ? BREATH.loaded *
 // How much of the effort is strength: 0 for a dagger, 1 for an axe.
 export const heft = (w) => clamp((w.weight * 0.7 + w.size * 0.3 - 0.43) / 0.98);
 
+// His arms were made longer once everything here had been tried (src/anim/arms.js): the steel goes that much further, and the step that carries it is that much shorter. A blow lands from as far as it always did.
+export const ARM = 0.1, nearer = (step) => Math.max(Math.min(step, 0.06), step - ARM);
 // One blow, as this hero does it, now. born: it starts from the end of the last one. same: the same side again, the weapon has to come back. loaded: it was already up.
 export function blowOf(w, clip, amp, { born = false, same = false, loaded = false, force = 1, dexterite = 1 } = {}) {
   const b = MOVES[clip], h = MOVES.heavy, f = heft(w), ease = 1 / (Math.pow(force, f) * Math.pow(dexterite, 1 - f)), fall = clip === 'chop' || clip === 'heavy', on = clip === w.ahead && !fall;
   const rest = by(...w.rest, amp) * ease * (loaded ? 1.55 : fall ? 1.3 : on || clip === 'rise' ? 1.15 : 1), far = clip === 'rise' ? 1.15 : clip === 'light2' && !born && !loaded ? 1.1 : 1;      // from the wrong side, the steel must first cross in front of him
   return {
     clip, wind: w.wind * Math.pow(ease, 0.6) * (loaded ? 0.75 : (born ? 0.7 : same ? 1.25 : 1) * (fall && w.ahead !== clip ? 1.2 : 1) * (same ? 1 : far)), hit: b.hit * (w.class === 'dagger' ? 0.8 : w.class === 'axe' ? 1.12 : 1), rest, end: rest * 1.9 + 0.04,
-    step: b.step * by(0.35, 1, 1.9, amp), dmg: (loaded ? h.dmg : b.dmg) * by(0.75, 1, 1.25, amp), sever: (loaded ? h.sever : b.sever) * by(0.8, 1, 1.3, amp), stop: (loaded ? h.stop : b.stop) * by(0.85, 1, 1.15, amp), heavy: loaded, wide: amp,
+    step: nearer(b.step * by(0.35, 1, 1.9, amp)), dmg: (loaded ? h.dmg : b.dmg) * by(0.75, 1, 1.25, amp), sever: (loaded ? h.sever : b.sever) * by(0.8, 1, 1.3, amp), stop: (loaded ? h.stop : b.stop) * by(0.85, 1, 1.15, amp), heavy: loaded, wide: amp,
   };
 }

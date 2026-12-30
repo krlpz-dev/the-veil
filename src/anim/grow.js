@@ -3,6 +3,7 @@ import { J, JOINTS, NJ, PARENT, POSE, fk, makeSkeleton } from './skeleton.js';
 import { rigidInv, qrot } from './flat.js';
 import { ClipSet } from './clips.js';
 import { seats } from './seat.js';
+import { ARMS } from './arms.js';
 
 // Somebody one has been, and what is left of him. His eyes give back the light, as theirs do.
 const EYES = { bone: 'Head', l: [0.0298, 0.1305, 0.1056], r: [-0.0307, 0.1285, 0.1077] };
@@ -78,7 +79,8 @@ SHAPES.femme = {
   long: both({ Shoulder: 0.75 }), wide: both({ Spine: 0.93, neck: 0.8, Head: 0.93, Shoulder: 0.86, Arm: 0.8, ForeArm: 0.8, Hand: 0.86, UpLeg: 0.96, Leg: 0.88, Foot: 0.9 }),
 };
 const V = new Float32Array(6), P = new Float32Array(POSE), X = new Float32Array(NJ * 3), R = new Float32Array(NJ * 4), frames = new Map(Object.keys(SHAPES).map((k) => [k, new WeakMap()]));
-for (const o of Object.values(SHAPES)) { o.along = JOINTS.map((n) => o.size * (o.long[n] || 1)); o.across = JOINTS.map((n) => o.size * (o.wide?.[n] ?? (o.long[n] > 1.2 ? o.thin : 1))); }
+// What the void has pulled on has the arms it gave him: `long` is counted from the model as it was made, not from what his arms are now (arms.js).
+for (const o of Object.values(SHAPES)) { o.along = JOINTS.map((n, j) => (o.size * (o.long[n] || 1)) / (o.same ? 1 : ARMS[j])); o.across = JOINTS.map((n) => o.size * (o.wide?.[n] ?? (o.long[n] > 1.2 ? o.thin : 1))); }
 
 // The same one, stretched: a skin, a skeleton, movements and hit volumes of his own.
 export function grown(asset, how, other = null) {
@@ -93,7 +95,7 @@ function frame(asset, how, other) {
   const { order } = asset, n = order.length, ibm = new Float32Array(n * 16); for (let k = 0; k < n; k++) rigidInv(ibm, k * 16, skel.bindPos, order[k] * 3, skel.bindQuat, order[k] * 4);
   const own = (j, p) => [p[0] * across[j], p[1] * along[j], p[2] * across[j]], hand = (side) => J[side === 'R' ? 'RightHand' : 'LeftHand'], sides = (f) => ({ R: f('R'), L: f('L') }), leg = LONG.LeftUpLeg * SIZE, top = J.head_end * 3 + 1;
   const out = {
-    skel, ibm, height: asset.height * (skel.bindPos[top] / old.bindPos[top]), rest: null, void: true, shape: how, girth: SHAPES[how].fits ? across : null, ...(SHAPES[how].flesh && { flesh: SHAPES[how].flesh }), ...(kg && { kg }), ...(SHAPES[how].hang && { hang: SHAPES[how].hang }),
+    skel, ibm, height: asset.height * (skel.bindPos[top] / old.bindPos[top]), rest: null, void: true, arms: SHAPES[how].same ? asset.arms : null, shape: how, girth: SHAPES[how].fits ? across : null, ...(SHAPES[how].flesh && { flesh: SHAPES[how].flesh }), ...(kg && { kg }), ...(SHAPES[how].hang && { hang: SHAPES[how].hang }),
     capsules: asset.capsules.map((c) => ({ ...c, a: own(c.joint, c.a), b: own(c.joint, c.b), r: c.r * across[c.joint] })),
     grip: sides((s) => ({ ...asset.grip[s], pos: own(hand(s), asset.grip[s].pos) })), fists: sides((s) => { const f = asset.fists[s], [x, y, z] = own(hand(s), [f.x, f.y, f.z]); return { x, y, z, r: f.r * across[hand(s)] }; }),
     eyes: asset.eyes && { ...asset.eyes, l: own(J[asset.eyes.bone], asset.eyes.l), r: own(J[asset.eyes.bone], asset.eyes.r) },

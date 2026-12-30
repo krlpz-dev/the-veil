@@ -1,0 +1,46 @@
+import { BufferAttribute } from 'three';
+import { J, JOINTS, NJ, PARENT, makeSkeleton } from './skeleton.js';
+import { qrot, rigidInv } from './flat.js';
+
+// The arms of the model the hero, the women and the villagers are all made on stop short of what a man has: from the shoulder to the wrist, 28 % of his height where it should be a third.
+// Each bone is this much longer along itself, no thicker, from the moment the files are read: skeleton, skin, clothes, hit volumes, grips, and the iron over them. The files stay as they were made.
+const BONES = { Arm: 1.28, ForeArm: 1.2, Hand: 1.05 }, MODEL = 'hero';
+export const ARMS = JOINTS.map((n) => BONES[n.replace(/^(Left|Right)/, '')] || 1);
+export const lengthens = (id) => id === MODEL;
+
+// Where a point that goes with these bones is now. at: from how the model was made (asset.was).
+function mover(was, now) {
+  const Y = new Float32Array(NJ * 3); for (let j = 0; j < NJ; j++) qrot(Y, j * 3, was.bindQuat, j * 4, 0, 1, 0); const a = was.bindPos, b = now.bindPos;
+  return (j, x, y, z, w, o) => { const i = j * 3, k = (ARMS[j] - 1) * ((x - a[i]) * Y[i] + (y - a[i + 1]) * Y[i + 1] + (z - a[i + 2]) * Y[i + 2]); for (let c = 0; c < 3; c++) o[c] += w * (b[i + c] - a[i + c] + Y[i + c] * k); };
+}
+const longer = (pos) => { const o = Float32Array.from(pos); for (let i = 1; i < NJ; i++) for (let c = 0; c < 3; c++) o[i * 3 + c] *= ARMS[PARENT[i]]; return o; };
+const own = (j, p) => [p[0], p[1] * ARMS[j], p[2]], HANDS = { R: J.RightHand, L: J.LeftHand };
+
+// What is read of him, before anything is made of it: { pos, quat, info, mesh }.
+export function reachOut(pos, quat, info, mesh) {
+  const was = makeSkeleton(pos, quat), out = longer(pos), now = makeSkeleton(out, quat), order = mesh.order, ibm = new Float32Array(order.length * 16), geo = mesh.geometry || mesh.skin;
+  for (let k = 0; k < order.length; k++) rigidInv(ibm, k * 16, now.bindPos, order[k] * 3, now.bindQuat, order[k] * 4);
+  const p = geo.attributes.position, idx = geo.attributes.skinIndex, w = geo.attributes.skinWeight, on = new Float32Array(p.count * 3), move = mover(was, now), o = [0, 0, 0], G = ['getX', 'getY', 'getZ', 'getW'];
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let all = 0; o.fill(0); for (const g of G) { const s = w[g](i); if (s > 0) { move(order[idx[g](i)], x, y, z, s, o); all += s; } } on[i * 3] = x + o[0] / (all || 1); on[i * 3 + 1] = y + o[1] / (all || 1); on[i * 3 + 2] = z + o[2] / (all || 1); }
+  geo.attributes.position = new BufferAttribute(on, 3);
+  return {
+    pos: out, info: { ...info, capsules: info.capsules?.map((c) => ({ ...c, a: own(J[c.bone], c.a), b: own(J[c.bone], c.b) })), grip: info.grip && Object.fromEntries(Object.entries(info.grip).map(([s, g]) => [s, { ...g, pos: own(HANDS[s], g.pos) }])) },
+    mesh: { ...mesh, ibm }, arms: { was, now, order },
+  };
+}
+// One mesh of a garment (src/gfx/wardrobe.js), which was cut on the model as it was made.
+export function sleeves(m, { was, now, order }) {
+  const move = mover(was, now), o = [0, 0, 0], { joints, weights } = m, pos = Float32Array.from(m.pos), moved = Array.from(order, (j) => ARMS[j] !== 1 || [0, 1, 2].some((c) => now.bindPos[j * 3 + c] !== was.bindPos[j * 3 + c]));
+  for (let i = 0; i < m.count; i++) {
+    if (![0, 1, 2, 3].some((c) => weights[i * 4 + c] && moved[joints[i * 4 + c]])) continue; let all = 0; o.fill(0); for (let c = 0; c < 4; c++) { const s = weights[i * 4 + c]; if (s) { move(order[joints[i * 4 + c]], m.pos[i * 3], m.pos[i * 3 + 1], m.pos[i * 3 + 2], s, o); all += s; } } for (let c = 0; c < 3; c++) pos[i * 3 + c] += o[c] / all;
+  }
+  return { ...m, pos };
+}
+// The iron over them was made on the short ones too. It goes as far as the forearm does; over the shoulder only half as much, so that a dome stays a dome. Gives back how a point of it moves, from the joint, in the pose the model was made in.
+const known = new Map();
+export function iron(skel, j) {
+  const k = j === J.LeftArm || j === J.RightArm ? (ARMS[j] + 1) / 2 : ARMS[j]; if (k === 1) return null; if (known.has(j)) return known.get(j); const Y = new Float32Array(3); qrot(Y, 0, skel.bindQuat, j * 4, 0, 1, 0);
+  const f = ([x, y, z]) => { const s = (k - 1) * (x * Y[0] + y * Y[1] + z * Y[2]); return [x + Y[0] * s, y + Y[1] * s, z + Y[2] * s]; }, made = new WeakMap();
+  f.mesh = (g) => { let o = made.get(g); if (!o) { o = g.clone(); const p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) a.set(f([p.getX(i), p.getY(i), p.getZ(i)]), i * 3); o.setAttribute('position', new BufferAttribute(a, 3)); o.userData = {}; made.set(g, o); } return o; };
+  known.set(j, f); return f;
+}

@@ -3,6 +3,7 @@ import { layersOf } from '../data/wear.js';
 import { decode, Sheet } from './assets.js';
 import { coarse } from './shadows.js';
 import { segmentsAt } from './materials.js';
+import { sleeves } from '../anim/arms.js';
 
 // Clothes. Every garment is a small file: a few meshes on the skeleton of the hero and three pages (colour, relief, roughness).
 // The pages lie in arrays shared by everybody, so that a dressed body is one mesh, one material, one draw call, however many things he has on.
@@ -73,7 +74,7 @@ export class Wardrobe {
   file(id) {
     let p = this.waiting.get(id);
     if (!p) {
-      p = this.fetch(id).then(async (g) => { if (this.stage.renderer) await this.paint(id, g.pages); this.garments.set(id, g); return g; });
+      p = Promise.all([this.fetch(id), this.model?.()]).then(async ([g, arms]) => { if (arms) for (const k in g.meshes) g.meshes[k] = sleeves(g.meshes[k], arms); if (this.stage.renderer) await this.paint(id, g.pages); this.garments.set(id, g); return g; });
       this.waiting.set(id, p); p.catch(() => this.waiting.delete(id));
     }
     return p;

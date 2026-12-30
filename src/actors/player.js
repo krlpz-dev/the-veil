@@ -1,5 +1,5 @@
 import { COVER, marked } from '../data/forged.js';
-import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf, lastsOf, makeOf } from '../data/weapons.js';
+import { BREATH, MOVES, ampOf, armOf, blowOf, breathOf, lastsOf, makeOf, nearer } from '../data/weapons.js';
 import { clamp, lerp, smooth, turnTowards, wrapPi, yawOf } from '../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../anim/steps.js';
 import { UP, gets } from '../anim/floor.js';
@@ -314,7 +314,7 @@ export class Player {
   load() {
     if (this.snapped) this.letGo(); const w = this.weaponDef, a = this.act, h = heavyOf(w.heavy, w.class);
     this.aimYaw = null; this.target = this.aim(0, 0); this.body.aimAt = null;
-    a.id = w.heavy; a.def = h; a.move = { ...h, wind: Math.min(h.wind, 0.2 + w.wind * 0.6) * (this.ctx.growth?.load ?? 1), rest: h.end * 0.8 }; a.heavy = true; a.charged = false; a.t = a.pt = 0; a.advance = 0; a.hits = 0; a.swung = false; a.line = 0; a.amp = 0.5; a.roll = 0;
+    a.id = w.heavy; a.def = h; a.move = { ...h, step: nearer(h.step), wind: Math.min(h.wind, 0.2 + w.wind * 0.6) * (this.ctx.growth?.load ?? 1), rest: h.end * 0.8 }; a.heavy = true; a.charged = false; a.t = a.pt = 0; a.advance = 0; a.hits = 0; a.swung = false; a.line = 0; a.amp = 0.5; a.roll = 0;
     this.loading = true; this.auto = null; this.still = 0; this.side = 0; this.open = 0;
     this.start(a.move, 0, 0.5, 0.12, true);
     if (!this.held) this.lower();

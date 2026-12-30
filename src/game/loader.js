@@ -20,7 +20,7 @@ const geared = (s) => !!(s.wears || ironOf(s.look).length || ENEMIES[s.type].wea
 export class Loader {
   constructor(stage, audio, base = 'assets/') {
     this.stage = stage; this.audio = audio; this.base = base; this.chars = {}; this.weapons = null; this.waiting = new Map(); this.done = new Set();
-    this.wardrobe = new Wardrobe(stage, base); stage.again?.push(() => this.wardrobe.restore());
+    this.wardrobe = new Wardrobe(stage, base); this.wardrobe.model = () => this.char('hero').then((a) => a.arms); stage.again?.push(() => this.wardrobe.restore());
   }
 
   // What the first place needs. onProgress(0..1)

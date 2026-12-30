@@ -2,6 +2,7 @@ import { J, JOINTS, SEG_JOINT, makeSkeleton } from './skeleton.js';
 import { qirot } from './flat.js';
 import { ClipSet } from './clips.js';
 import { handmade } from './made.js';
+import { lengthens, reachOut } from './arms.js';
 import GEAR from '../data/gear.json' with { type: 'json' };
 import FINE from '../data/harness.json' with { type: 'json' };
 
@@ -32,9 +33,10 @@ export async function loadChar(base, id, body = (k) => loadChar(base, k)) {
 }
 
 export function makeAsset(id, localPos, localQuat, info, animJson, animBin, mesh = null) {
+  let arms = null; if (lengthens(id) && mesh) ({ pos: localPos, info, mesh, arms } = reachOut(localPos, localQuat, info || {}, mesh));
   const skel = makeSkeleton(localPos, localQuat), i = info || {}, capsules = (i.capsules || guess(skel)).map((c) => ({ ...c, joint: J[c.bone] }));
   const asset = {
-    id, skel, names: JOINTS, clips: new ClipSet(skel, animJson, animBin, capsules), height: i.height || skel.bindPos[J.head_end * 3 + 1], flesh: i.flesh || 'red', eyes: i.eyes || null, stow: animJson?.stow || null,
+    id, skel, arms, names: JOINTS, clips: new ClipSet(skel, animJson, animBin, capsules), height: i.height || skel.bindPos[J.head_end * 3 + 1], flesh: i.flesh || 'red', eyes: i.eyes || null, stow: animJson?.stow || null,
     capsules,
     grip: { R: i.grip?.R || GRIP.R, L: i.grip?.L || GRIP.L }, fists: fists(skel, mesh?.geometry || mesh?.skin, mesh?.order, i.height || 1.8),
     geometry: mesh?.geometry || null, maps: mesh?.maps || {}, order: mesh?.order || Int8Array.from(JOINTS, (_, k) => k), ibm: mesh?.ibm || skel.ibm, pieces: new Map(),
