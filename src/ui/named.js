@@ -12,7 +12,7 @@ const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 export class Named {
   constructor(ui, name, line, { low = 0 } = {}) {
-    this.ui = ui; this.el = document.createElement('div'); this.el.className = 'named' + (low ? ' under' : '') + (low && low < 0.5 ? ' over' : ''); if (low) this.el.style.setProperty('--low', `${low * 100}%`); this.el.setAttribute('role', 'status'); this.el.setAttribute('aria-label', `${name}. ${line}`);
+    this.ui = ui; this.el = document.createElement('div'); this.el.className = 'named' + (low ? ' under' : '') + (low && (low < 0.5 || low > 0.7) ? ' over' : ''); if (low) this.el.style.setProperty('--low', `${low * 100}%`); this.el.setAttribute('role', 'status'); this.el.setAttribute('aria-label', `${name}. ${line}`);
     this.word = new Word(name, { face: 'big', size: SIZE, seed: name.length, width: ui.vw - 28, worn: 0.42, pal: GORE, lead: 8 }); this.line = new Say(line); this.el.append(this.word.el, this.line.el); this.at(0);
   }
   // t: seconds since it began.

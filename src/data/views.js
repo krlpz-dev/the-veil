@@ -32,7 +32,6 @@ export const VIEWS = {
   loup_oeil: { when: 'meets', who: ['loup'], art: ['loup_oeil'], pace: 'glance' },
   sanglier: { when: 'meets', who: ['sanglier'], art: ['sanglier'], pace: 'glance' },
   garde: { when: 'meets', who: ['garde'], art: ['garde'], pace: 'glance' },
-  bete: { when: 'meets', who: ['abomination', 'geant'], art: ['bete'], pace: 'glance' },
   doigts: { when: 'meets', who: ['longues'], lands: ['village', 'ruines', 'cour'], art: ['doigts'], pace: 'glance' },
   maudit: { when: 'meets', who: ['maudit'], lands: ['ruines', 'cour'], art: ['maudit'], pace: 'glance' },
   // What happens
@@ -58,9 +57,10 @@ export const REACHES = {
 };
 
 // Painted, and no longer shown by itself: they wait for a scene of their own. Those of the White Lady belong to her lake, the belfry to its bell (src/game/bell.js).
+// The beast on its rock looks like her who keeps Malthaus: it is not shown on the road any more, one took it for her long before her time (Karl, 30/12/2026).
 // Those that come one step further: how deep one has to go for it (node.deep).
 export const BEHIND = { dormeurs: 1 };
-export const RESTS = ['clocher', 'seul', 'fuite', 'cercle', 'duel', 'braises', 'dame_pre', 'dame_lueur', 'dame_geante', 'dame_seuil', 'dame_crete', 'dame_escalier'];
+export const RESTS = ['clocher', 'seul', 'fuite', 'cercle', 'duel', 'braises', 'bete', 'dame_pre', 'dame_lueur', 'dame_geante', 'dame_seuil', 'dame_crete', 'dame_escalier'];
 
 // Only those that have been painted.
 export const painted = (id, scenes = SCENES) => VIEWS[id].art.every((a) => Object.hasOwn(scenes, a));
