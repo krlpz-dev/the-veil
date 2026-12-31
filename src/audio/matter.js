@@ -20,7 +20,7 @@ const NAMES = {
 // What he walks on: names of the sprite (sfx.mp3) that have recordings too.
 export const STEPS = new Set(['step_grass', 'step_stone', 'abom_step']);
 // What is made on the spot for the names that only a recording knows.
-export const STANDS = { rust: 'hinge', lock: 'tin', iron: 'tin', drop: 'links', jewel: 'coin', glass: 'coin', burst: 'snap', winch: 'rope', hide: 'cloth', linen: 'tear', page: 'cloth', book: 'cloth', touch: 'nail' };
+export const STANDS = { rust: 'hinge', lock: 'tin', iron: 'tin', drop: 'links', jewel: 'coin', glass: 'coin', burst: 'snap', winch: 'rope', hide: 'cloth', linen: 'tear', page: 'cloth', book: 'cloth', touch: 'nail', thud: 'knock', crumbs: 'earth', grind: 'drag' };
 const GOES_ON = new Set(['drag', 'rope', 'winch', 'gulp', 'chew', 'strain', 'nail', 'growl']);          // as long as it is asked to: one take after the other, and it stops there
 const JOIN = 0.06, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
