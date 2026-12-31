@@ -46,7 +46,8 @@ test('in every closed place he is on the picture from the way in to the way out'
   assert.ok(n > 40, `${n}`);
 });
 
-test('a cave is dim, a crypt is dark: the rock shows between two flames, and nothing else has changed', () => {
-  const of = (id) => Stage.prototype.moodOf(id), sum = (m) => m.sky[0] + m.sky[1] + m.sky[2], [cave, crypt, wood] = ['cavernes', 'crypte', 'foret'].map(of);
-  assert.ok(sum(cave) > sum(crypt) * 5, 'one walks there by the rock itself'); assert.ok(sum(cave) < sum(wood), 'it is still darker than a night in the forest'); assert.ok(cave.edges < 1 && cave.near < 1); assert.equal(crypt.edges, 1);
+test('caves and crypts are dim, not black: the stone shows between two flames, and it is still darker there than in the forest', () => {
+  const of = (id) => Stage.prototype.moodOf(id), sum = (m) => m.sky[0] + m.sky[1] + m.sky[2], wood = of('foret');
+  for (const id of ['cavernes', 'crypte']) { const m = of(id); assert.ok(sum(m) > 0.2 && sum(m) < sum(wood), `${id} ${sum(m)}`); assert.ok(m.edges > 0 && m.edges < 1 && m.near < 1, id); }
+  assert.equal(of('cour').edges, 1);
 });
