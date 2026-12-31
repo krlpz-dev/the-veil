@@ -36,14 +36,14 @@ export class Blaze {
     if (!(draft > 0)) this.licks(t);
     this.evens();
     const k = Math.exp(-SLOWS * dt); this.goes('u', dt, Math.exp(-(draft > 0 ? SLOWS : SIDE) * dt)); this.goes('v', dt, k); [this.u, this.b] = [this.b, this.u]; [this.v, this.c] = [this.c, this.v];
-    this.blown('heat', dt, Math.exp(-COLD * dt), (draft > 0 ? 0.10 : EATEN * 1.7) * dt); this.blown('soot', dt, Math.exp(-THIN * dt), (draft > 0 ? 0.16 : EATEN) * dt); this.blown('front', dt, Math.exp(-1.4 * dt), 5 * dt);
+    this.blown('heat', dt, Math.exp(-COLD * dt), (draft > 0 ? 0.10 : EATEN * 1.7) * dt); this.blown('soot', dt, Math.exp(-THIN * dt), (draft > 0 ? 0.16 : EATEN) * dt); this.blown('front', dt, Math.exp(-1.4 * dt), 6.5 * dt);
   }
   // What is wrapped in it stays so: its body never opens, only its edge moves. And here and there a tongue starts from under it, which will pass in front.
   holds(from, feed, t) {
     const { w, wraps, licked, soot, front, seed: s } = this, mid = w / 2; for (let i = 0; i < wraps.length; i++) {
       const m = wraps[i], l = licked[i]; if (m < 0.02 && l < 0.02) continue; const x = i % w, y = (i / w) | 0; if (Math.abs(x - mid) / mid > from * 1.15) continue;
       const n = noise(x / 9, y / 10 + t * 2, s + 61) * 0.72 + noise(x / 3.5, y / 5 + t * 4, s + 67) * 0.28, k = clamp((m - 0.25 - clamp((n - 0.25) * 1.7, 0, 0.78)) * 3) * 0.7; if (k > soot[i]) soot[i] += (k - soot[i]) * 0.5;
-      if (l > 0.02) { const g = noise(x / 2.6, t * 1.7 + y, s + 71); if (g > 0.69) front[i] = Math.max(front[i], Math.min(1, (g - 0.69) * 8) * l * Math.min(1, feed)); }
+      if (l > 0.02) { const g = noise(x / 2.6, t * 1.7 + y, s + 71); if (g > 0.73) front[i] = Math.max(front[i], Math.min(1, (g - 0.73) * 9) * l * Math.min(1, feed)); }
     }
   }
   // What catches all at once throws the air away from it, up most of all.

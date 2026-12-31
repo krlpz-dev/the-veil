@@ -365,8 +365,9 @@ export class Scene {
     this.tall = tall; this.x = this.mid - w / 2; this.y = 0; this.beside = w < W - 2 ? 1 : 0; air.canvas.style.display = ''; air.canvas.style.opacity = 1; return this;
   }
   // A phone that lies on its side sees a part of it, and goes over it while one looks: from its far end to where its light is. k: 0..1, how far; near: 1, all the way. Gives back what puts it there.
-  pans(k, near = 1) {
-    const room = this.vh - this.ui.vh; if (!(room > 1)) return ''; const to = clamp((this.d.lamp[1] * this.vh - this.ui.vh / 2) / room), from = to + ((to < 0.5 ? 1 : 0) - to) * 0.85 * near; return `translateY(${(-room * (from + (to - from) * soft(clamp(k)))).toFixed(1)}px)`;
+  // face: how high on the screen the face of whoever is on it comes to rest (data: face, how far down the painting it is, or where from and where to when the eye travels), because something is written lower down; it comes up from a little under that.
+  pans(k, near = 1, face = 0) {
+    const room = this.vh - this.ui.vh; if (!(room > 1)) return ''; const up = face && this.d.face, [a, b] = [].concat(up || 0, up || 0), to = clamp(up ? ((a + (b - a) * clamp(this.goes || 0)) * this.vh - this.ui.vh * face) / room : (this.d.lamp[1] * this.vh - this.ui.vh / 2) / room), from = up ? clamp(to - 0.3) : to + ((to < 0.5 ? 1 : 0) - to) * 0.85 * near; return `translateY(${(-room * (from + (to - from) * soft(clamp(k)))).toFixed(1)}px)`;
   }
   // How much nearer one has come, and what that does to a point of it.
   get zoom() { return this.trip[2] * (1 + NEARER * soft(clamp(this.t0 / SLOW))) * (1 + BENDS * this.nears) * (1 + 0.012 * this.shock); }
