@@ -64,3 +64,14 @@ test('his bag in a fight: he changes what he holds, and cares for himself only o
   const e = director.add({ type: 'frais', x: 0, z: 4, yaw: Math.PI, group: 1, trigger: 'hunt', weapon: null }); e.brain.step = () => {}; run(g, 1, () => !(director.engaged > 0)); assert.deepEqual(all(), [true, false, true]);
   assert.ok(who.use('quick0')); run(g, 0.2); assert.equal(hero.phase, 'use'); assert.deepEqual(all(), [true, true, true]); g.dispose();
 });
+
+test('a remedy gives the same each time, taken on the road or while he looks at himself', () => {
+  const state = (g) => ({ light: g.ctx.hero.light, eased: g.ctx.hero.eased > 0, mind: g.ctx.mind.value });
+  for (const [id, it] of Object.entries(ITEMS)) for (const cup of [false, true]) {
+    const got = ['road', 'himself'].map((where) => {
+      const g = hurt(id, { light: 0.1 }), { things, wounds, input, mind } = g.ctx; if (cup) things.accept({ kind: 'trinket', id: 'hanap' }); mind.value = 0.2;
+      if (where === 'road') { input.sim.use(0); run(g, it.time + it.last + 1); } else { assert.ok(wounds.treats(things.get('quick0')), id); run(g, it.time + it.last + 1); } const s = state(g); g.dispose(); return s;
+    });
+    assert.ok(Math.abs(got[0].light - got[1].light) < 0.02, `${id}: ${got.map((s) => s.light.toFixed(2))}`); assert.equal(got[0].eased, got[1].eased, id); assert.ok(Math.abs(got[0].mind - got[1].mind) < 0.03, `${id}: ${got.map((s) => s.mind.toFixed(2))}`);
+  }
+});

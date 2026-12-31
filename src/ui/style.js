@@ -91,7 +91,6 @@ const CSS = `
 .veil .gauges em{font-style:normal;color:#8ba497}
 .veil .gauges p{margin-top:5px;font-size:16px;text-align:center;color:#8ba497}
 .veil .cure5 span{width:66px}
-.veil .cure5 b{margin-left:-2px}
 .veil .gauges .shuts{margin-top:7px;font-size:18px;color:#fff7e9}
 .veil .recipe5{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;font-size:20px;line-height:1;color:#8ba497}
 .veil .recipe5 i{display:flex;align-items:center;justify-content:center;width:42px;height:42px;box-sizing:border-box;border:1px solid #26332f;background:#0b0d0d}

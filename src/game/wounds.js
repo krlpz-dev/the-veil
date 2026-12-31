@@ -40,7 +40,7 @@ export class Wounds {
   heals(t) { return !!ITEMS[t.id]?.closes; }
   treats(t, o = null) {
     const { things, hero, growth, bus } = this.ctx, item = ITEMS[t.id]; if (!item || !hero.alive || (o && !(item.closes && this.list.includes(o))) || !things.lose(t)) return false;
-    if (item.breath) hero.inhale(item.breath); if (o) this.closes(o, t); growth.give(item.light * growth.heal); bus.emit('use', { hero, thing: t, item, what: 'done', rate: 1, chosen: true }); return true;
+    const gives = hero.swallows(item); if (o) this.closes(o, t); growth.give(gives); bus.emit('use', { hero, thing: t, item, what: 'done', rate: 1, chosen: true }); return true;
   }
 
   // It does not dry.

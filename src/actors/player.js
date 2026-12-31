@@ -174,10 +174,15 @@ export class Player {
     this.using = { thing: t, item, name, m, t: 0, rate: (m.done / item.time) * (this.ctx.growth?.hands ?? 1), has: false, done: false, gone: false };
     this.setPhase('use'); anim.pose(name, { from: 0, rate: this.using.rate, blend: 0.12, loop: false }); bus.emit('use', { hero: this, thing: t, item, what: 'begin', rate: this.using.rate }); return true;
   }
+  // What a remedy does for him at once, and how much life it gives back in all: the same wherever he takes it from (src/game/wounds.js).
+  swallows(item) {
+    const { growth, mind, things } = this.ctx; if (item.breath) this.inhale(item.breath); if (item.eases) this.eased = item.eases; if (item.clears) mind?.clears(item.clears);
+    return item.light * (growth?.heal ?? 1) * (item.how === 'drink' && things.has('hanap') ? CUP : 1);
+  }
   consume(dt) {
     const u = this.using, { m, item, thing } = u, { bus, things } = this.ctx, b = this.body, tell = (what) => bus.emit('use', { hero: this, thing, item, what, rate: u.rate }); u.t += dt * u.rate;
     if (!u.has && u.t >= m.take) { u.has = true; b.bring?.(thing.id); tell('take'); }
-    if (!u.done && u.t >= m.done) { u.done = true; things.lose(thing); if (item.breath) this.inhale(item.breath); if (item.eases) this.eased = item.eases; if (item.clears) this.ctx.mind?.clears(item.clears); this.cures.push({ left: item.last, rate: (item.light / item.last) * (this.ctx.growth?.heal ?? 1) * (item.how === 'drink' && things.has('hanap') ? CUP : 1) }); tell('done'); }
+    if (!u.done && u.t >= m.done) { u.done = true; things.lose(thing); this.cures.push({ left: item.last, rate: this.swallows(item) / item.last }); tell('done'); }
     if (!u.gone && u.t >= m.gone) { u.gone = true; b.bring?.(null); }
     if (this.phase === 'use' && u.done && u.gone) this.setPhase('free');                                      // his hands are his own again. What is left of the movement goes on if he has nothing better to do
     const his = b.anim.still?.name === u.name; if (u.t < m.end && (this.phase === 'use' || his)) return; if (his) b.anim.pose(null, { blend: 0.2 }); this.using = null;
