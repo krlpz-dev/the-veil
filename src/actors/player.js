@@ -14,7 +14,7 @@ import { lip } from '../world/brink.js';
 import { SUBTREE } from '../anim/skeleton.js';
 
 const CUP = 1.5;                             // what he drinks gives back so much more out of the gold cup (game/maze.js)
-const ONHEAD = new Set(['helm', 'helm_black', 'hoop', 'basinet', 'cap', 'skull', 'barbute', 'salade', 'armet', 'mask', 'mask_black']);
+const ONHEAD = new Set(['kettle', 'helm', 'helm_black', 'hoop', 'basinet', 'cap', 'skull', 'barbute', 'salade', 'armet', 'mask', 'mask_black']);
 
 // The hero. Heavy but obedient: a line drawn on the glass is answered in the very step it is read, the weight comes after.
 // The distance is never corrected for the player: the tip of the sword kills, the middle does not.

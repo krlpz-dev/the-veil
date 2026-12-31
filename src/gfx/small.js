@@ -200,8 +200,8 @@ const MAKE = {
     }
     return shape(pos, col);
   },
-  // the same in iron, as those who stand on walls have it: a comb from front to back, and a brim that goes down all round. On its foot; and on his head
-  kettle: () => kettle(), kettle_on: () => kettle([0, 1.678, 0.022], -5),
+  // the same in iron, as those who stand on walls have it: a comb from front to back, and a brim that goes down all round. On its foot; on his head; and there too, said from its own middle (gear.json)
+  kettle: () => kettle(), kettle_on: () => kettle([0, 1.678, 0.022], -5), kettle_worn: () => kettle([0, -0.08, -0.004], -5),
   // a letter he holds by both its sides, folded twice. Between his hands: y goes from one to the other, x down, and what is written is on his side
   letter: () => {
     const pos = [], col = [], W = 4, H = 6, at = (i, j) => { const u = i / W - 0.5, v = j / H - 0.5; return [v * 0.19, u * 0.216, v * 0.035 + (i === W / 2 ? 0.013 : 0) + (j === H / 2 ? 0.007 : 0)]; };
