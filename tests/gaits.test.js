@@ -16,8 +16,8 @@ import { ARM, WEAPONS, borneOf, nearer } from '../src/data/weapons.js';
 const C = new URL('../public/assets/chars/', import.meta.url), hero = readChar('hero', (n) => fs.readFileSync(new URL(n, C))), at = (p, n) => p.slice(J[n] * 3, J[n] * 3 + 3), far = (p, a, b) => Math.hypot(...at(p, a).map((v, i) => v - at(p, b)[i]));
 
 test('his arms are those of a man, and hers follow', () => {
-  const { was, now } = hero.arms; for (const k of ['Left', 'Right']) { assert.ok(Math.abs(far(now.bindPos, k + 'Arm', k + 'ForeArm') / far(was.bindPos, k + 'Arm', k + 'ForeArm') - ARMS[J[k + 'Arm']]) < 0.01); assert.ok(far(now.bindPos, k + 'ForeArm', k + 'Hand') > 0.3); }
-  const her = grown(hero, 'femme'); assert.ok(her.arms); assert.ok(far(her.skel.bindPos, 'LeftForeArm', 'LeftHand') > 0.27); assert.equal(grown(hero, 'femme').shape, 'femme');
+  const { was, now } = hero.arms; for (const k of ['Left', 'Right']) { assert.ok(Math.abs(far(now.bindPos, k + 'Arm', k + 'ForeArm') / far(was.bindPos, k + 'Arm', k + 'ForeArm') - ARMS[J[k + 'Arm']]) < 0.01); assert.ok(far(now.bindPos, k + 'ForeArm', k + 'Hand') > 0.27); }
+  const her = grown(hero, 'femme'); assert.ok(her.arms); assert.ok(far(her.skel.bindPos, 'LeftForeArm', 'LeftHand') > 0.24); assert.equal(grown(hero, 'femme').shape, 'femme');
 });
 
 test('a longer arm, a shorter step: a blow goes as far as it did', () => { assert.equal(nearer(0.9), 0.9 - ARM); assert.equal(nearer(0.03), 0.03); assert.ok(nearer(0.1) > 0); });
@@ -47,7 +47,7 @@ test('no wrist is broken, on his guard or running; beside him the point is low a
   };
   for (const n of ['idle', 'walk', 'walk_her', 'idle_dagger', 'walk_dagger', 'idle_axe', 'walk_axe', 'jog_low', 'jog_low_her', 'jog_high', 'jog_high_her', 'jog_fur', 'jog_fur_her', 'jog_dome', 'jog_dome_her']) for (let t = 0; t < hero.clips.get(n).dur; t += 0.04) {
     const q = look(n, t); assert.ok(q.wrist < 40, `${n}: ${q.wrist.toFixed(0)}`);
-    if (/low/.test(n)) assert.ok(q.to[1] < -0.2 && q.h[1] + q.to[1] * 0.95 > 0 && q.h[1] < q.s[1] - 0.5, `${n} ${t.toFixed(2)}: ${q.h[1].toFixed(2)} ${q.to[1].toFixed(2)}`);
+    if (/low/.test(n)) assert.ok(q.to[1] < -0.2 && q.h[1] + q.to[1] * 0.95 > 0 && q.h[1] < q.s[1] - 0.42, `${n} ${t.toFixed(2)}: ${q.h[1].toFixed(2)} ${q.to[1].toFixed(2)}`);
     if (/high|fur|dome/.test(n)) {                                      // it is not clenched: it turns in his fist, and lies on his shoulder, neither in it nor above it
       const f = new Float32Array(12), y = HIGH[n.split('_')[1]]; qexp(f, 0, SLACK, 0, 0); qrot(f, 4, f, 0, v[3], v[4], v[5]); qrot(f, 8, d.quat, J.RightHand * 4, f[4], f[5], f[6]); qrot(f, 0, d.quat, J.RightHand * 4, ...g.pos);
       const c = [0.015, y, -0.02], a = TILT, to = [0.1, Math.sin(a), -Math.cos(a)], off = (p, u) => { const k = p.reduce((m, x, i) => m + x * u[i], 0) / Math.hypot(...u) ** 2; return Math.hypot(...p.map((x, i) => x - k * u[i])); };

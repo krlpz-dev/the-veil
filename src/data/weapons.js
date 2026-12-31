@@ -299,8 +299,8 @@ export const breathOf = (w, amp, loaded, force = 1) => (loaded ? BREATH.loaded *
 export const heft = (w) => clamp((w.weight * 0.7 + w.size * 0.3 - 0.43) / 0.98);
 
 // His arms were made longer once everything here had been tried (src/anim/arms.js): the steel goes that much further, and the step that carries it is that much shorter. A blow lands from as far as it always did.
-export const ARM = 0.1, nearer = (step, by = ARM) => Math.max(Math.min(step, 0.06), step - by); const LESS = { hand: 0.02, dagger: 0.04 };   // short blows go round him: a longer arm takes them hardly further, except straight ahead
-export const shorter = (w, clip, amp = 0.5) => (LESS[w.class] === undefined ? ARM : clip === w.ahead ? by(0.08, 0.13, 0.22, amp) : LESS[w.class]);
+export const ARM = 0.04, nearer = (step, by = ARM) => Math.max(Math.min(step, 0.06), step - by); const LESS = { hand: 0.01, dagger: -0.02 };   // short blows go round him: a longer arm takes them hardly further, except straight ahead
+export const shorter = (w, clip, amp = 0.5) => (LESS[w.class] === undefined ? ARM : clip === w.ahead ? by(0.03, 0.05, 0.09, amp) : LESS[w.class]);
 // Where it is while he runs with it: beside him, the point low; on his shoulder; or, a spear, in both hands. (src/anim/borne.js)
 export const borneOf = (w) => (!w || w.class === 'spear' || w.class === 'hand' ? null : w.class === 'dagger' || w.size < (w.class === 'axe' ? 0.8 : 1.15) ? 'low' : 'high');
 // One blow, as this hero does it, now. born: it starts from the end of the last one. same: the same side again, the weapon has to come back. loaded: it was already up.
