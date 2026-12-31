@@ -10,7 +10,7 @@ const known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.ma
 // The end again, by somebody who has seen it before. read: how many of the leaves he has read.
 async function ends(read, before = 1) {
   const g = makeGame({ meta: { ...known, victories: before, leaves: { n: read, at: 0 } } }), { hero } = g.ctx; g.ctx.kit.clothes = async () => {}; await g.run.prepare({ seed: 8, step: 9, kind: 'fin', weapon: 'epee' }); g.run.open(); g.god = true;
-  const bot = new Bot(g, 'expert', 4); await play(g, bot, { max: 25, until: () => g.ctx.director.engaged > 0 }); for (const e of g.ctx.enemies) e.hp = 0.05; await play(g, bot, { max: 60, until: () => g.run.state === 'over' }); return { g, bot, hero, ui: g.ctx.ui };
+  const bot = new Bot(g, 'expert', 4); await play(g, bot, { max: 25, until: () => g.ctx.director.engaged > 0 }); for (const e of g.ctx.enemies) e.hp = 0.05; await play(g, bot, { max: 60, until: () => g.run.state === 'over' }); g.ctx.input.sim.stick(0, 0); return { g, bot, hero, ui: g.ctx.ui };
 }
 const said = (ui, l) => ui.log.some((q) => q.startsWith(l));
 
