@@ -10,7 +10,7 @@ export const VERSION = 1, EVERY = 3;                                            
 const KEY = 'veil.life', LEFT = 0.35;                                           // how much light he comes back with, when he was lying on the ground and the others are still there
 const HIS = {
   boons: ['guard', 'warm', 'luck', 'sewn', 'paid', 'covered', 'crossed', 'wake', 'roped', 'wrong', 'next', 'name'], views: ['shown', 'met', 'land', 'came', 'since'], threshold: ['been'], oaths: ['sworn'], graces: ['had', 'slain', 'rose', 'weight'], casket: ['found'], crown: ['owes', 'gives'], hound: ['with', 'seat'], ledge: ['seen', 'done'], lake: ['due', 'skips', 'art'],
-  tally: ['walked', 'time', 'parries'], '': ['kills', 'looked', 'eyeDone', 'offered', 'curse'],
+  tally: ['walked', 'time', 'parries', 'unseen'], '': ['kills', 'looked', 'eyeDone', 'offered', 'curse'],
 };
 const THEIRS = {
   regard: ['value'], trader: ['met', 'gone', 'seen'], dealer: ['met', 'went'], pack: ['tame'], digger: ['far'], meets: ['mercy', 'keys'], strokes: ['on'], behind: ['asked', 'state', 'left', 'touched', 'gap', 'due'], rift: ['lack'], volley: ['known'], quests: ['facts'], 'quests.by.company': ['n', 'by', 'land', 'sort'],

@@ -5218,6 +5218,10 @@
       "name": "L’ombre",
       "line": "Tuer {n} ennemis qui ne vous ont pas vu."
     },
+    "unseen_end": {
+      "name": "Sans témoin",
+      "line": "Finir une partie après avoir tué {n} ennemis qui ne vous ont pas vu."
+    },
     "trap_1": {
       "name": "Piège à loup",
       "line": "Attirer un écorché dans un piège."

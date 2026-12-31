@@ -14,7 +14,7 @@ kin('combat', {
   parry_10: s('cross', 'parries', 10), parry_100: s('cross', 'parries', 100), parry_500: s('cross', 'parries', 500), parry_life_20: t('cross', 'parries', 20), stop_10: s('anvil', 'stops', 10),
   aside_10: s('foot', 'asides', 10), aside_100: s('foot', 'asides', 100),
   clean_1: s('shield', 'clean', 1), clean_25: s('shield', 'clean', 25), clean_row_5: t('shield', 'clean', 5),
-  brink_1: s('candle', 'brink', 1), brink_25: s('candle', 'brink', 25), unseen_1: s('eye', 'unseen', 1), unseen_25: s('eye', 'unseen', 25), unseen_100: s('eye', 'unseen', 100), trap_1: s('foot', 'trap', 1),
+  brink_1: s('candle', 'brink', 1), brink_25: s('candle', 'brink', 25), unseen_1: s('eye', 'unseen', 1), unseen_25: s('eye', 'unseen', 25), unseen_100: s('eye', 'unseen', 100), unseen_end: t('eye', 'shadow', 10), trap_1: s('foot', 'trap', 1),
 });
 kin('blows', {
   damage_100: s('drop', 'damage', 100), damage_1000: s('drop', 'damage', 1000), damage_10000: s('drop', 'damage', 10000), blow_5: t('hammer', 'blow', 5), blow_10: t('hammer', 'blow', 10),
