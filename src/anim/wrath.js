@@ -1,50 +1,54 @@
-import { J } from './skeleton.js';
-import { Dummy, FPS, film } from './dummy.js';
+import { NJ, POSE } from './skeleton.js';
+import { qnlerp } from './flat.js';
+import { clamp, smooth } from '../core/mathx.js';
+import { Dummy, FPS, pack, through } from './dummy.js';
 
-// What the great ones do with all of their weight (game/ai/chevalier.js, game/wrath.js). Four gestures, made for whoever carries a sword that needs both hands and has the knees of the noble.
-//   dread_wakes     on his knees, he looks up; his hands find the sword; he stands; it goes up above him, point down, and into the ground
-//   dread_falls     he gathers himself, he leaves the ground, he comes down on his point
-//   dread_rends     the sword as high as it goes, then flat on the ground in front of him
-//   dread_turns     the sword behind him, then at the end of his arms: the body turns by itself, whoever plays it does that
-// STRIKES: seconds, when the iron is in the ground, or when the arms are out. LEAPS: when his feet leave the ground. ENDS: how long each lasts.
-export const STRIKES = { wakes: 4.7, falls: 1.62, rends: 1.42, turns: 0.95 }, LEAPS = 0.86, ENDS = { wakes: 6.3, falls: 3.0, rends: 2.75 };
-export const TURNS = (n, each) => STRIKES.turns + n * each;                       // seconds: when his arms come down again
+// What the great ones do with all of their weight (game/ai/greats.js, game/wrath.js). Nothing here is posed by hand: it is what somebody has really done with a sword, played at another pace, one after the other, with the back, the hips and the feet of a heavier man. A wrist never goes where it could not.
+//   dread_wakes     on his knees, he looks up; he stands on his sword, looks, lifts it, and the ground takes it
+//   dread_falls     he gathers himself, he leaves the ground, he comes down with it
+//   dread_rends     the sword as high as it goes, then the ground
+//   dread_storms    from one side, from the other, then from above, and each of them reaches the ground
+//   dread_rushes    the point behind him, then where you were
+// STRIKES: seconds, when the iron arrives, or when he leaves. LEAPS: when his feet leave the ground. CROSS: how long he takes to go through. ENDS: how long each lasts. LINKS: when he can go on with something else.
+export const STRIKES = { wakes: 4.7, falls: 1.2, rends: 0.95, storms: [0.78, 1.32, 2.02], rushes: 0.66 }, LEAPS = 0.46, CROSS = 0.4;
+export const ENDS = { wakes: 6.2, falls: 2.3, rends: 2, storms: 3.2, rushes: 2 }, LINKS = { falls: 1.62, rends: 1.35, storms: 2.5, rushes: 1.3 };
 
-const DOWN = [0, -1, 0.05];
+const FADE = 0.16, A = new Float32Array(POSE), B = new Float32Array(POSE);
 export function dreads(asset) {
-  const set = asset.clips; if (set.has('dread_wakes') || !set.has('kneel') || !set.has('guard')) return;
-  const d = new Dummy(asset), s = d.s, knelt = d.from(set.get('kneel'), 0).key(), rest = d.from(set.get('guard'), 0).stand().key(), feet = { R: d.sole.R.ball.map((v) => v / s), L: d.sole.L.ball.map((v) => v / s) };
-  const fore = d.pos[J.LeftUpLeg * 3 + 2] / s, l1 = d.M.L.l1 / s, l2 = d.M.L.l2 / s, hip = d.pos[J.LeftUpLeg * 3 + 1] / s, low = l1 + 0.08 - hip;
-  // y, z: how much lower, how much further; bow, twist: his back; head: up when it is less than nothing. at, to: where his fist is, which way the iron goes. kneels: the knees that are on the ground. L, R: where the feet are, [x, z, how high]
-  const pose = ({ y = 0, z = 0, bow = 0, twist = 0, lean = 0, head = 0, at, to, one = null, wide = 0.2, kneels = '', L = null, R = null, out = 1 }) => {
-    d.like(rest).hips(0, y, z).back(bow, twist, lean); d.turn('neck', head * 0.5, -twist * 0.3, 0).turn('Head', head * 0.5, -twist * 0.3, 0);
-    for (const [f, k, p] of [['L', 1, L], ['R', -1, R]]) {
-      if (kneels.includes(f)) d.foot(f, [k * (wide + 0.02), 0.035, fore + z - l2 * 0.93], 62, k * -6, 0, [k * 0.22, -0.9, 0.7], 0.25);
-      else { const q = p || [k * wide, k > 0 ? 0.16 : -0.14, 0]; d.foot(f, [q[0], feet[f][1] + q[2], q[1]], q[2] > 0.05 ? 34 : 0, k * 12, 0, [k * 0.32, 0.1, 1]); }
+  const set = asset.clips, one = (...l) => l.find((n) => set.has(n)) || null, OVER = one('judgment', 'chop', 'heavy'), RIGHT = one('slash1', 'light1'), LEFT = one('slash2', 'light2'), POINT = one('lunge', 'thrust');
+  if (set.has('dread_falls') || !OVER || !RIGHT || !LEFT || !POINT) return;
+  const d = new Dummy(asset), of = (name) => { const c = set.get(name), m = c.marks || c.def?.marks || {}; return { c, w: m.wind ?? 0.3, h: m.hit1 ?? 0.5, e: (c.n - 1) / c.fps }; }, over = of(OVER), right = of(RIGHT), left = of(LEFT), point = of(POINT);
+  // parts: [{ c, at: [[seconds, seconds of the clip], ...] }], each from its first time on. more: what the body adds, [[seconds, how much], ...]: y (of his height) lower or higher, z further, bow, twist, head (degrees), L and R: his feet, [[seconds, x, up, z]]
+  const made = (name, end, parts, more = {}) => {
+    const n = Math.round(end * FPS) + 1, data = new Int16Array(n * POSE), v = (k, t) => (more[k] ? through(more[k], t) : 0), foot = (k, t, i) => (more[k] ? through(more[k].map((q) => [q[0], q[i]]), t) : 0);
+    for (let f = 0; f < n; f++) {
+      const t = f / FPS; let i = 0; while (i < parts.length - 1 && t >= parts[i + 1].at[0][0]) i++; parts[i].c.sample(through(parts[i].at, t), A);
+      const x = i ? (t - parts[i].at[0][0]) / (parts[i].fade || FADE) : 1; if (x < 1) { parts[i - 1].c.sample(through(parts[i - 1].at, t), B); const u = smooth(clamp(x)); for (let c = 0; c < 3; c++) A[c] = B[c] + (A[c] - B[c]) * u; for (let j = 0; j < NJ; j++) qnlerp(A, 3 + j * 4, B, 3 + j * 4, A, 3 + j * 4, u); }
+      d.like(A).stand(); const { s } = d, y = v('y', t), z = v('z', t), bow = v('bow', t), twist = v('twist', t), head = v('head', t), sole = { L: [...d.sole.L.ball], R: [...d.sole.R.ball] };
+      if (y || z) d.hips(0, y, z); if (bow || twist) d.back(bow, twist, 0); if (head) d.turn('neck', head * 0.5, 0, 0).turn('Head', head * 0.5, 0, 0);
+      if (y || z || more.L) for (const k of ['L', 'R']) { const up = foot(k, t, 2); d.foot(k, [sole[k][0] / s + foot(k, t, 1), sole[k][1] / s + up, sole[k][2] / s + foot(k, t, 3)], up > 0.04 ? 30 * Math.min(1, up * 5) : 0, 0, 0, [k === 'L' ? 0.3 : -0.3, 0.1, 1]); }
+      pack(data, f, d.p);
     }
-    const l = Math.hypot(...to), n = to.map((v) => v / l), o = one ?? 0.17; d.hold('R', at, to, [-0.9 * out, -0.35, -0.2]); d.hold('L', at.map((v, i) => v - n[i] * o), to, [0.9 * out, -0.35, -0.2]); return d.key();
+    set.add(name, { data, frames: n, marks: { end } }, FPS);
   };
+  const back = (o, end) => [end, o.e];
   // ---- he wakes
-  const looks = d.like(knelt).turn('neck', -14, 0, 0).turn('Head', -20, 0, 0).key(), PLANT = [0, 0.93, 0.5];
-  const finds = pose({ y: low, z: -0.05, bow: 22, head: -26, at: PLANT, to: DOWN, kneels: 'LR' }), heaves = pose({ y: low * 0.72, z: 0.02, bow: 34, head: -8, at: PLANT, to: DOWN, kneels: 'R', L: [0.22, 0.34, 0] });
-  const half = pose({ y: -0.2, z: 0.02, bow: 30, head: 14, at: PLANT, to: DOWN, L: [0.24, 0.24, 0], R: [-0.22, -0.18, 0] }), stands = pose({ y: -0.02, bow: 4, head: 12, at: [0, 0.98, 0.42], to: DOWN }), sees = pose({ y: 0, bow: -3, head: -10, at: [0, 1.0, 0.42], to: DOWN });
-  const lifts = pose({ y: 0.02, bow: -17, head: -14, at: [0, 1.93, 0.2], to: [0, -1, 0.12], out: 1.2 }), higher = pose({ y: 0.05, z: -0.03, bow: -23, head: -20, at: [0, 2.02, 0.14], to: [0, -1, 0.2], out: 1.2 });
-  const drives = pose({ y: -0.34, z: 0.06, bow: 38, head: 10, at: [0, 0.72, 0.62], to: DOWN, wide: 0.3 }), bears = pose({ y: -0.37, z: 0.05, bow: 42, head: 22, at: [0, 0.7, 0.62], to: DOWN, wide: 0.3 }), glares = pose({ y: -0.3, z: 0.02, bow: 24, head: -36, at: [0, 0.74, 0.6], to: DOWN, wide: 0.3 }), draws = pose({ y: -0.12, bow: 14, twist: -14, head: -8, at: [-0.26, 1.02, 0.36], to: [0.1, -0.4, 1], wide: 0.25 });
-  set.add('dread_wakes', { ...film([[0, knelt], [0.45, knelt], [1.05, looks], [1.7, finds], [2.2, heaves], [2.7, half], [3.2, stands], [3.55, sees], [4.1, lifts], [4.52, higher], [STRIKES.wakes, drives, 'hit'], [5.0, bears], [5.6, glares], [5.95, draws], [ENDS.wakes, rest]], ENDS.wakes), marks: { end: ENDS.wakes } }, FPS);
-  // ---- he falls
-  const gathers = pose({ y: -0.36, z: -0.08, bow: 34, twist: -26, head: -22, at: [-0.34, 0.86, -0.02], to: [-0.25, -0.1, -1], wide: 0.3 }), springs = pose({ y: 0.05, z: 0.08, bow: 0, twist: -8, head: -6, at: [-0.16, 1.6, 0.3], to: [0, 0.8, -0.6], L: [0.18, -0.2, 0.05], R: [-0.18, -0.38, 0.12] });
-  const hangs = pose({ y: 0.12, bow: -20, head: 16, at: [0, 2.0, 0.12], to: [0, -0.9, 0.4], L: [0.2, 0.02, 0.42], R: [-0.2, -0.34, 0.34], out: 1.2 }), dives = pose({ y: 0.04, z: 0.05, bow: 6, head: 26, at: [0, 1.8, 0.34], to: DOWN, L: [0.22, 0.12, 0.2], R: [-0.24, -0.2, 0.22], out: 1.2 });
-  set.add('dread_falls', { ...film([[0, rest], [0.5, gathers], [0.76, gathers], [LEAPS + 0.05, springs], [1.18, hangs], [1.48, dives], [STRIKES.falls, drives, 'hit'], [1.95, bears], [2.4, glares], [2.7, draws], [ENDS.falls, rest]], ENDS.falls), marks: { end: ENDS.falls } }, FPS);
-  // ---- he rends
-  const raises = pose({ y: 0.0, z: -0.05, bow: -12, head: -8, at: [-0.02, 1.86, 0.12], to: [0, 0.96, -0.3], out: 1.2 }), aloft = pose({ y: 0.05, z: -0.09, bow: -23, head: -4, at: [-0.02, 1.96, -0.02], to: [0, 0.72, -0.7], out: 1.2, R: [-0.22, -0.34, 0], L: [0.22, 0.12, 0] });
-  const cleaves = pose({ y: -0.36, z: 0.16, bow: 46, head: -20, at: [0, 0.5, 0.72], to: [0, -0.3, 1], L: [0.26, 0.52, 0], R: [-0.24, -0.34, 0] }), leans = pose({ y: -0.4, z: 0.16, bow: 50, head: -10, at: [0, 0.46, 0.72], to: [0, -0.3, 1], L: [0.26, 0.52, 0], R: [-0.24, -0.34, 0] });
-  set.add('dread_rends', { ...film([[0, rest], [0.55, raises], [0.95, aloft], [1.3, aloft], [STRIKES.rends, cleaves, 'hit'], [1.9, leans], [2.35, draws], [ENDS.rends, rest]], ENDS.rends), marks: { end: ENDS.rends } }, FPS);
-  // ---- he turns. Two arms and all the iron, on the side, and the feet under him find the ground as they can
-  const winds = pose({ y: -0.24, bow: 16, twist: -52, head: 4, at: [-0.46, 0.98, 0.0], to: [-0.55, 0.05, -1], wide: 0.32 }), spins = (k) => pose({ y: -0.2 + 0.03 * k, bow: 16, twist: -24, lean: 9, head: 4, at: [-0.4, 0.98 + 0.06 * k, 0.36], to: [-1, -0.05 + 0.08 * k, 0.22], L: [0.3, 0.16 * k, k > 0 ? 0.04 : 0], R: [-0.3, -0.16 * k, k > 0 ? 0 : 0.04] });
-  const reels = pose({ y: -0.3, z: 0.05, bow: 44, head: 20, at: [-0.05, 0.72, 0.6], to: [-0.1, -1, 0.1], wide: 0.32 });
-  for (const n of [2, 3]) {
-    const e = TURNS(n, SPIN), keys = [[0, rest], [0.45, winds], [0.82, winds], [STRIKES.turns, spins(1), 'hit']]; for (let i = 1; i < n * 2; i++) keys.push([STRIKES.turns + (i * SPIN) / 2, spins(i % 2 ? -1 : 1)]);
-    keys.push([e, spins(1)], [e + 0.22, reels, 'hit'], [e + 1.15, reels], [e + 1.6, rest]); set.add(`dread_turns_${n}`, { ...film(keys, e + 1.6), marks: { end: e + 1.6 } }, FPS);
+  if (set.has('kneel') && set.has('rise')) {
+    const T = STRIKES.wakes, up = set.get('rise'), long = (up.n - 1) / up.fps;
+    if (long > 2) made('dread_wakes', ENDS.wakes, [{ c: set.get('kneel'), at: [[0, 0], [9, 0]] }, { c: up, at: [[1.35, 0.52], [2.1, 0.95], [2.9, 1.5], [3.3, 1.62]] }, { c: over.c, fade: 0.4, at: [[3.25, 0.1], [3.95, 0.72], [4.3, over.w * 0.95], [T - 0.16, over.w], [T, over.h], [T + 0.7, over.h + 0.35], back(over, ENDS.wakes)] }],
+      { head: [[0, 0], [0.45, 0], [1, -34], [1.7, -26], [2.3, 0], [3.1, -8], [T - 0.2, -14], [T, 0], [T + 0.35, -8], [T + 0.75, -34], [ENDS.wakes, 0]], bow: [[0, 0], [1.4, 0], [2, 14], [2.6, 5], [3.2, -4], [T - 0.2, -15], [T, 8], [T + 0.5, 10], [ENDS.wakes, 0]], y: [[0, 0], [3.2, 0], [T - 0.2, 0.015], [T, -0.05], [T + 0.6, -0.06], [ENDS.wakes, 0]] });
   }
+  // ---- he falls
+  { const T = STRIKES.falls, E = ENDS.falls; made('dread_falls', E, [{ c: over.c, at: [[0, 0], [0.32, over.w * 0.62], [LEAPS, over.w * 0.86], [T - 0.18, over.w], [T, over.h], [T + 0.4, over.h + 0.25], back(over, E)] }],
+    { y: [[0, 0], [0.3, -0.25], [LEAPS - 0.04, -0.2], [LEAPS + 0.08, 0.03], [T - 0.1, 0.02], [T, -0.09], [T + 0.25, -0.12], [E, 0]], bow: [[0, 0], [0.3, 26], [LEAPS + 0.08, -6], [T - 0.2, -20], [T, 12], [T + 0.3, 12], [E, 0]], head: [[0, 0], [0.3, -24], [T - 0.2, 14], [T, 0], [T + 0.45, -26], [E, 0]],
+      L: [[0, 0, 0, 0], [LEAPS, 0, 0, 0], [LEAPS + 0.2, 0.02, 0.34, 0.24], [T - 0.2, 0.03, 0.3, 0.3], [T, 0, 0, 0], [E, 0, 0, 0]], R: [[0, 0, 0, 0], [LEAPS, 0, 0, 0], [LEAPS + 0.2, -0.02, 0.22, -0.26], [T - 0.2, -0.03, 0.26, -0.16], [T, 0, 0, 0], [E, 0, 0, 0]] }); }
+  // ---- he rends
+  { const T = STRIKES.rends, E = ENDS.rends; made('dread_rends', E, [{ c: over.c, at: [[0, 0], [0.42, over.w * 0.8], [T - 0.18, over.w], [T, over.h], [T + 0.4, over.h + 0.25], back(over, E)] }],
+    { y: [[0, 0], [0.5, 0.015], [T - 0.16, 0.02], [T, -0.08], [T + 0.3, -0.1], [E, 0]], bow: [[0, 0], [T - 0.2, -18], [T, 14], [T + 0.3, 12], [E, 0]], head: [[0, 0], [T - 0.2, 4], [T, -6], [T + 0.4, -24], [E, 0]] }); }
+  // ---- three in a row
+  { const [T, U, V] = STRIKES.storms, E = ENDS.storms; made('dread_storms', E, [{ c: right.c, at: [[0, 0], [T - 0.2, right.w], [T, right.h], [T + 0.25, right.h + 0.12]] }, { c: left.c, at: [[T + 0.12, 0], [U - 0.17, left.w], [U, left.h], [U + 0.25, left.h + 0.12]] }, { c: over.c, fade: 0.24, at: [[U + 0.14, over.w * 0.35], [V - 0.2, over.w], [V, over.h], [V + 0.45, over.h + 0.25], back(over, E)] }],
+    { y: [[0, 0], [T - 0.2, -0.05], [T, -0.12], [T + 0.2, -0.08], [U, -0.13], [U + 0.25, -0.03], [V - 0.2, 0.02], [V, -0.09], [V + 0.35, -0.1], [E, 0]], bow: [[0, 0], [T - 0.2, 2], [T, 18], [T + 0.25, 8], [U, 18], [U + 0.3, -4], [V - 0.2, -18], [V, 14], [V + 0.35, 12], [E, 0]], twist: [[0, 0], [T - 0.2, -14], [T, 10], [U - 0.2, 14], [U, -10], [U + 0.3, 0], [E, 0]], head: [[0, 0], [T, -12], [U, -12], [V - 0.2, 4], [V + 0.4, -24], [E, 0]] }); }
+  // ---- he goes through
+  { const T = STRIKES.rushes, E = ENDS.rushes; made('dread_rushes', E, [{ c: point.c, at: [[0, 0], [0.34, point.w * 0.85], [T - 0.06, point.w], [T + 0.12, point.h * 0.92], [T + CROSS, point.h + 0.08], [T + CROSS + 0.3, point.h + 0.25], back(point, E)] }],
+    { y: [[0, 0], [0.36, -0.1], [T, -0.12], [T + CROSS, -0.07], [E, 0]], bow: [[0, 0], [0.36, 16], [T, 20], [T + CROSS, 10], [E, 0]], head: [[0, 0], [0.36, -18], [T + CROSS, -8], [E, 0]] }); }
 }
-export const SPIN = 0.84, REELS = 1.6;                                              // seconds: one turn; from the last one to where he can do something else
