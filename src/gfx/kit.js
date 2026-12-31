@@ -14,6 +14,9 @@ const RELIEF = { grass: 0.25, dirt: 0.75, leaves: 0.45, flags: 1, cobbles: 1, mu
 // How much of the water of the strand each of them holds (src/gfx/ground.js, only where a land has a tide).
 const SOAK = { sand: 0.62, silt: 1, wrack: 0.12, fish: 0.62, shingle: 0.3 };
 const STONES = ['wall', 'walltop', 'cliff', 'daub', 'basalt', 'niches', 'cave', 'hedge', 'hedgetop', 'colombage', 'suie'], USUAL = ['wall', 'walltop', 'cliff'], SIZE = 1024;     // a land may be built of something else (data/biomes.js): faces, tops, rock under the floor. SIZE: pixels of one tile; its relief is kept at half that: a phone shows 65 pixels per metre, a tile has 128
+// The desktop version: the same paintings, larger (pc/tools, public/assets/env/hd). A sheet of things is twice as wide and still counts its places in the small one's pixels; a tile of ground or masonry is BIG.
+const HD = new Set(typeof __HD__ === 'undefined' ? [] : __HD__), BIG = 1536, TILES = new Set([...GROUNDS.map((g) => 'ground_' + g), ...STONES]), scale = (name) => (HD.has(name) && !TILES.has(name) ? 2 : 1);
+const large = async (im) => { if (im.width === BIG) return im; const b = await createImageBitmap(im, { resizeWidth: BIG, resizeHeight: BIG, resizeQuality: 'high' }); letGo(im); return b; };
 const FIRST = ['grass', 'dirt', 'leaves'];                                 // what the first place always shows, the rest comes when asked for
 
 export class Kit {
@@ -33,7 +36,7 @@ export class Kit {
   // A phone loses its network now and then: a few tries, further and further apart.
   async fetch(name, tries) {
     for (let n = 1; ; n++) {
-      try { return await fetchImage(this.base + name + '.webp'); } catch (e) { if (n >= tries) { console.warn('[gfx] missing', name, e.message); return null; } }
+      try { const im = await fetchImage(this.base + (HD.has(name) ? 'hd/' : '') + name + '.webp'); return TILES.has(name) ? await large(im) : im; } catch (e) { if (n >= tries) { console.warn('[gfx] missing', name, e.message); return null; } }
       await new Promise((r) => setTimeout(r, 300 * n));
     }
   }
@@ -51,8 +54,8 @@ export class Kit {
   // Several lands may show the same thing, each from its own picture: this is the one that is being walked through.
   enters(id) { Object.assign(this.props, this.lands[id]); }
   async sheet(kind, file) {
-    const [c, n] = await Promise.all([this.image(file), this.image(file + '_n')]), W = c ? c.width : 1, H = c ? c.height : 1, rects = c ? propRects(this.env, W, H, kind + 's') : {};
-    if (c && kind === 'prop') await trim(c, rects);                            // while the picture is still in our hands
+    const [c, n] = await Promise.all([this.image(file), this.image(file + '_n')]), W = c ? c.width / scale(file) : 1, H = c ? c.height / scale(file) : 1, rects = c ? propRects(this.env, W, H, kind + 's') : {};
+    if (c && kind === 'prop') await trim(c, rects, W, H);                            // while the picture is still in our hands
     for (const [k, im, name, alpha] of [['C', c, file, true], ['N', n, file + '_n', false]]) {
       if (!im) { this[kind + k] = dataTexture(new Uint8Array(alpha ? [0, 0, 0, 0] : [128, 128, 128, 0]), 1, 1); continue; }
       const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { alpha, srgb: alpha, pack: alpha, repeat: false })); this[kind + k] = s.texture;
@@ -66,8 +69,8 @@ export class Kit {
     const l = this.env.lands?.[id]; if (!l) return null;
     return this.once('land ' + id, async () => {
       const [c, n] = await Promise.all([this.image(id), this.image(id + '_n')]); if (!c || !n) return [false];
-      await trim(c, this.lands[id]);
-      const page = { texel: [1 / c.width, 1 / c.height] };
+      const W = c.width / scale(id), H = c.height / scale(id); await trim(c, this.lands[id], W, H);
+      const page = { texel: [1 / W, 1 / H] };
       for (const [k, im, name, alpha] of [['C', c, id, true], ['N', n, id + '_n', false]]) {
         const s = this.own(new Sheet(this.renderer, this.packer, im.width, im.height, { alpha, srgb: alpha, pack: alpha, repeat: false })); page[k] = s.texture;
         await s.put(im); this.shown.push({ name, put: (v) => s.put(v) });
@@ -94,14 +97,14 @@ export class Kit {
   own(s) { this.sheets.push(s); return s; }
   // The arrays exist from the start, layers fill when their pictures arrive.
   stack(key, size, layers, srgb) {
-    if (!this[key]) this[key] = this.own(new Sheet(this.renderer, this.packer, size, size, { layers, srgb, pack: srgb, drop: srgb ? 0 : 1 }));
+    if (!this[key]) this[key] = this.own(new Sheet(this.renderer, this.packer, size, size, { layers, srgb, pack: srgb }));
     return this[key];
   }
   async layer(key, i, name, srgb, layers) {
     const im = await this.image(name);
     if (!im) return false;
     if (srgb) { const n = name.replace('ground_', ''); this.gain[n] = Math.min(2.6, Math.max(0.5, LEVEL[n] / luminance(im))); }
-    const s = this.stack(key, SIZE, layers, srgb);
+    const s = this.stack(key, srgb ? BIG : SIZE, layers, srgb);
     await s.put(im, i); this.shown.push({ name, put: (v) => s.put(v, i) });
     return true;
   }
@@ -153,7 +156,7 @@ export class Kit {
   stoneScale(id) { const [wall, top, cliff] = this.built(id).map((n) => this.env.walls?.[n]?.metres || 4); return { wall, top, cliff }; }
   // Placeholders for what could not be loaded, so that nothing is ever null in a shader.
   fill() {
-    for (const [k, n, s] of [['groundC', GROUNDS.length, true], ['groundN', GROUNDS.length, false], ['stoneC', STONES.length, true], ['stoneN', STONES.length, false]]) this.stack(k, SIZE, n, s);
+    for (const [k, n, s] of [['groundC', GROUNDS.length, true], ['groundN', GROUNDS.length, false], ['stoneC', STONES.length, true], ['stoneN', STONES.length, false]]) this.stack(k, s ? BIG : SIZE, n, s);
   }
   // After a lost context: the pictures were let go, the browser still has the files.
   restore() {

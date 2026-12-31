@@ -150,7 +150,7 @@ export class Game {
       // While time is slowed by a perfect dodge, he is a little less slow than the others.
       this.haste = hero.alive && hero.reply > 0.5 && kit.feel.k < 0.97 ? lerp(1, 1.7, clamp((1 - kit.feel.k) / 0.7)) : 1;
       this.shuffle();
-      const n = Math.max(1, Math.ceil(sim / STEP - 1e-6)), h = sim / n;
+      const n = Math.max(1, Math.ceil(sim / STEP - 0.05)), h = sim / n;
       for (let i = 0; i < n; i++) this.fixed(h);
     }
     this.run.update(real, sim); this.ctx.net?.frame(real);

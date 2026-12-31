@@ -53,7 +53,7 @@ export class Fx {
     this.motes = new Float32Array(64 * 5); for (let i = 0; i < this.motes.length; i++) this.motes[i] = R();
     const s = stage?.scene; if (s) s.add(this.shades.mesh, this.mist.mesh, this.smoke.mesh, this.drift.mesh, this.beams.mesh, this.flames.mesh, this.trails.mesh, this.cleaves.mesh, this.batch.mesh, this.crows.mesh, this.rats.mesh, this.moths.mesh, this.ribbons.mesh, this.flock.mesh);
   }
-  resize(w, h) { this.batch.uniforms.uRes.value.set(w, h); }
+  resize(w, h, dot = 1) { this.batch.uniforms.uRes.value.set(w / dot, h / dot); }          // a point of light is a dot
   build(zone) {
     this.clear(); this.ambient(zone?.biome ?? 'foret', zone?.snow); this.flames.clear();
     this._light(zone); this.moths.settle(zone, this.flames.list); this.ribbons.settle(zone);

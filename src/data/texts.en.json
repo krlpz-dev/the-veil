@@ -8363,6 +8363,16 @@
     "right": "Right-handed",
     "left": "Left-handed",
     "tongue": "Language",
+    "screen": {
+      "picture": "Picture",
+      "auto": "Auto",
+      "light": "Light",
+      "full": "Native",
+      "fine": "Maximum",
+      "rate": "Frames per second",
+      "sixty": "60",
+      "free": "Unlimited"
+    },
     "me": "Name and profile picture",
     "leave": "Quit the game",
     "closed": "You can close the game.",

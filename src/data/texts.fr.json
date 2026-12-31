@@ -8088,6 +8088,16 @@
     "right": "Droitier",
     "left": "Gaucher",
     "tongue": "Langue",
+    "screen": {
+      "picture": "Image",
+      "auto": "Auto",
+      "light": "Légère",
+      "full": "Native",
+      "fine": "Maximum",
+      "rate": "Images par seconde",
+      "sixty": "60",
+      "free": "Libre"
+    },
     "me": "Nom et image de profil",
     "leave": "Quitter le jeu",
     "closed": "Vous pouvez fermer le jeu.",

@@ -1,0 +1,29 @@
+{
+  "name": "the-veil",
+  "productName": "The Veil",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Veil, on a computer.",
+  "author": "The Veil",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.krlpzdev.theveil.desktop",
+    "productName": "The Veil",
+    "artifactName": "The-Veil-${os}-${arch}.${ext}",
+    "files": ["main.cjs", "preload.cjs", "game/**"],
+    "asar": true,
+    "directories": { "output": "out" },
+    "electronLanguages": ["en", "fr"],
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "category": "public.app-category.role-playing-games", "identity": "-", "hardenedRuntime": false, "gatekeeperAssess": false, "icon": "icon.png", "darkModeSupport": true },
+    "win": { "target": [{ "target": "zip", "arch": ["x64"] }], "icon": "icon.png" },
+    "linux": { "target": [{ "target": "dir", "arch": ["x64"] }], "icon": "icon.png" }
+  }
+}

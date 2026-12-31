@@ -105,7 +105,7 @@ export class Packer {
     } catch { this.program = null; }
   }
   // Does this phone really show what we squeeze? Asked once, when the first painting is there (the shader has had time to compile).
-  ask() { if (this.asked) return this.on; this.asked = true; try { this.on = this.proof(); } catch { this.on = false; } this.renderer.resetState(); return this.on; }
+  ask() { return false; }          // the desktop version has room for the paintings as they are
   // A small known picture goes through the whole way and back.
   proof() {
     const gl = this.gl; if (!this.program) return false;

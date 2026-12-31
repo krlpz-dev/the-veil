@@ -9,6 +9,7 @@ import { UI } from './ui/ui.js';
 import { readies } from './ui/title.js';
 import { patient } from './game/net.js';
 import { Beat, remember, remembered } from './gfx/pace.js';
+import { RATES, choices } from './pc/screen.js';
 import { GEAR } from './data/wear.js';
 import { Shelf } from './game/kept.js';
 import { turns } from './turns.js';
@@ -53,15 +54,15 @@ async function load(ui, audio) {
 // ?wear=hood,coat,boots for whoever wants to see him in something.
 const dressed = (l) => Object.fromEntries(l.split(',').filter((id) => GEAR[id]).map((id) => [GEAR[id].on, id]));
 
-// Sixty pictures a second whatever the screen (see gfx/pace.js); nothing at all while nobody looks.
+// As many pictures as the screen can show (see gfx/pace.js); nothing at all while nobody looks.
 function loop(game) {
-  const stage = game.ctx.stage, beat = new Beat(), meter = flag('perf') ? perf(stage, beat) : null;
+  const stage = game.ctx.stage, beat = (window.BEAT = new Beat(RATES[choices().rate])), gauge = perf(stage, beat); let meter = flag('perf') ? gauge() : null; addEventListener('keydown', (e) => { if (e.code !== 'F3' || e.repeat) return; e.preventDefault(); meter = meter ? meter.goes() : gauge(); });
   let last = performance.now(), id = 0, broken = 0, saved = 0, kept = stage.pace.level, held = 0;
   // An error that comes back forty pictures in a row will not go away by itself: another night, three times at most.
   const frame = (dt) => { try { game.frame(dt); broken = 0; } catch (e) { if (!broken++) console.error(e); if (broken > 40 && saved < 3) { broken = 0; saved++; game.run.rescue(); } } };
   const tick = (now) => {
     id = requestAnimationFrame(tick);
-    if (!beat.due(now) || now - last < 4) return;
+    if (!beat.due(now) || now - last < 1) return; stage.pace.period = beat.step;
     const ms = now - last; last = now; if (/idle|waiting|ready/.test(game.run.state)) stage.pace.rest(600); else stage.follow(ms);     // before a life the title and the words have the screen: how long they take says nothing about this picture
     if (stage.pace.level === kept || stage.pace.trial) held = 0; else if ((held += ms) > 8000) remember(kept = stage.pace.level);     // for the next visit
     const from = meter ? performance.now() : 0; frame(ms / 1000); if (meter) meter(ms, performance.now() - from);
@@ -70,17 +71,17 @@ function loop(game) {
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(id); if (!document.hidden) { last = performance.now(); stage.pace.rest(1000); id = requestAnimationFrame(tick); } });
 }
 
-// What a phone says about itself, twice a second.
-function perf(stage, beat) {
+// What a machine says about itself, twice a second (F3).
+const perf = (stage, beat) => () => {
   const el = document.createElement('div'), gl = stage.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).replace(/ANGLE \(|\)$/g, '').slice(0, 34);
   el.style.cssText = 'position:fixed;left:4px;top:calc(env(safe-area-inset-top, 0px) + 3px);z-index:99;padding:1px 4px;font:10px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#d8d0ba;background:rgba(0,0,0,.72);pointer-events:none;white-space:pre'; document.body.append(el);
   let n = 0, sum = 0, work = 0, worst = 0;
-  return (ms, cpu) => {
+  return Object.assign((ms, cpu) => {
     n++; sum += ms; work += cpu; worst = Math.max(worst, ms); if (sum < 500) return;
-    el.textContent = `${(sum / n).toFixed(1)} ms  js ${(work / n).toFixed(1)}  max ${worst.toFixed(0)}  ${Math.round(beat.hz || 60)} Hz  level ${stage.pace.level}  ${stage.w}>${stage.canvas.width}\n${stage.count.calls} calls  ${Math.round(stage.count.tris / 1000)}k tri  ${(stage.ledger.textures / 1048576).toFixed(0)} MB${stage.packer.on ? ' etc2' : ''}  ${gpu}`;
+    el.textContent = `${(sum / n).toFixed(1)} ms  js ${(work / n).toFixed(1)}  max ${worst.toFixed(0)}  ${Math.round(beat.hz || 60)} Hz  level ${stage.pace.level}  ${stage.w}x${stage.h}>${stage.canvas.width} dot ${stage.dot}\n${stage.count.calls} calls  ${Math.round(stage.count.tris / 1000)}k tri  ${(stage.ledger.textures / 1048576).toFixed(0)} MB${stage.packer.on ? ' etc2' : ''}  ${gpu}`;
     n = sum = work = worst = 0;
-  };
-}
+  }, { goes: () => { el.remove(); return null; } });
+};
 
 // On a slow network the Lady comes first: the ten megabytes of the game wait until she is there (three seconds at most). The stone stays as long as something is on its way, LONG at most: what has not come then comes behind her.
 const LONG = 30000, after = (ms) => new Promise((ok) => setTimeout(ok, ms)), her = (ui) => { ui.here = readies(ui).catch(() => {}); return Promise.race([ui.here, after(3000)]); };

@@ -1,21 +1,15 @@
 // How much paint this phone can carry. Fed with the time between two pictures, answers with a level.
 // Down fast (two seconds at most), up slowly, only while the picture is black between two places, and never twice into the same wall. A step down that brings nothing is given back:
 // the brake is then elsewhere (battery saver, a frame that is only allowed 30 pictures a second), and paint is not the price of it.
-export const LEVELS = [
-  { width: 1, out: 2, cast: 1, mist: true },            // as it was painted
-  { width: 1, out: 1.5, cast: 1, mist: true },          // the same painting, laid on fewer pixels of the screen
-  { width: 0.9, out: 1.4, cast: 1, mist: true },
-  { width: 0.8, out: 1.25, cast: 1, mist: true },
-  { width: 0.7, out: 1.1, cast: 2, mist: false },         // cast: the moving shadows are drawn one picture in two, and tremble a little under those who walk
-  { width: 0.6, out: 1, cast: 2, mist: false },
-];
-const WINDOW = 500, SLOW = 18.4, FAST = 17.4, KEY = 'the-veil.pace';        // milliseconds
+import { LEVELS } from '../pc/screen.js';
+export { LEVELS };
+const WINDOW = 500, SIXTY = 1000 / 60, SLOW = 1.104, FAST = 1.044, KEY = 'the-veil.pace';        // milliseconds; parts of the time a picture should take
 
 export class Pace {
   constructor(level = 0, last = LEVELS.length - 1) {
     this.level = Math.min(Math.max(level | 0, 0), last); this.last = last;
     this.ring = new Float64Array(90); this.n = 0; this.sum = 0; this.hold = 1500; this.mean = 0;
-    this.bad = 0; this.good = 0; this.wait = 20000; this.trial = null; this.given = 0; this.deaf = 0; this.long = 0; this.ready = false;
+    this.bad = 0; this.good = 0; this.wait = 20000; this.trial = null; this.given = 0; this.deaf = 0; this.long = 0; this.ready = false; this.period = SIXTY; this.vain = 0;
   }
   // What comes right after a new place, a return to the page or a new size says nothing about the phone.
   rest(ms = 700) { this.hold = Math.max(this.hold, ms); this.n = 0; this.sum = 0; }
@@ -34,9 +28,12 @@ export class Pace {
     const mean = this.mean = s / m, span = this.sum; this.n = 0; this.sum = 0;
     return this.judge(mean, span);
   }
+  // What a picture may last at this level: what the glass asks for, as long as there is paint to give for it (LEVELS, chase). Below that only sixty pictures a second are worth less paint.
+  asked(level) { return LEVELS[level]?.chase ? Math.min(this.period, SIXTY) : SIXTY; }
   judge(mean, span) {
-    const t = this.trial;
-    if (mean > SLOW) { this.bad++; this.good = 0; } else if (mean < FAST) { this.good += span; this.bad = 0; } else { this.bad = 0; this.good = 0; }
+    const t = this.trial, slow = this.asked(this.level + 1) * SLOW, fast = this.asked(this.level) * FAST;
+    if (t && !t.up && this.level < this.last && this.asked(this.level) < SIXTY && !LEVELS[this.level + 1].chase && mean > this.period * SLOW && mean > t.mean * 0.93) { if (++this.vain >= 2) { this.vain = 0; return this.back(t); } } else this.vain = 0;      // everything the glass could get was given, for nothing
+    if (mean > slow) { this.bad++; this.good = 0; } else if (mean < fast) { this.good += span; this.bad = 0; } else { this.bad = 0; this.good = 0; }
     if (this.deaf > 0) { this.deaf -= span; if (this.deaf > 0) { this.bad = 0; return false; } }
     if (t && t.up) {                                                       // a step up: it holds, or it is taken back and waits three times longer
       if (this.bad >= 1) { this.trial = null; this.wait = Math.min(this.wait * 3, 600000); return this.go(this.level + 1); }
@@ -53,16 +50,18 @@ export class Pace {
   go(level) { this.level = Math.min(Math.max(level, 0), this.last); this.bad = 0; this.good = 0; this.n = 0; this.sum = 0; this.hold = 250; return true; }
 }
 
-// The screens that refresh 90, 120, 144 times a second would only heat the phone: 60 pictures a second, 75 at most, as regularly as the screen allows.
+// Beyond this many pictures a second the fight would go by steps so short that a blow would not reach quite as far (tests/desktop.test.js): one picture in two there, 120 on a glass of 240.
+const FASTEST = 185;
+// Every picture the glass can show, or sixty a second when he asks for that: then as regularly as the glass allows.
 export class Beat {
-  constructor() { this.ring = new Float64Array(24); this.n = 0; this.period = 16.7; this.ratio = 1; this.acc = 1; this.last = 0; this.seen = 0; }
+  constructor(most = Infinity) { this.most = most; this.ring = new Float64Array(24); this.n = 0; this.period = SIXTY; this.hz = 60; this.ratio = 1; this.acc = 1; this.last = 0; }
+  limit(most) { this.most = most; this.set(); }
+  set() { this.ratio = this.hz < this.most * 1.3 ? 1 / Math.ceil(this.hz / FASTEST) : this.most / [90, 100, 120, 144, 165, 180, 200, 240, 280, 300, 360, 480].reduce((a, b) => (Math.abs(b - this.hz) < Math.abs(a - this.hz) ? b : a)); }
+  get step() { return this.period / this.ratio; }                          // milliseconds between two pictures, when the machine keeps up
   // now: time given by the browser. Returns true when a picture is due.
   due(now) {
     const d = now - this.last; this.last = now;
-    if (d > 1 && d < 60) {
-      this.ring[this.n++] = d;
-      if (this.n === 24) { this.n = 0; this.ring.sort(); this.period = this.ring[5]; const hz = 1000 / this.period; this.hz = hz; this.ratio = hz < 80 ? 1 : 60 / [90, 120, 144, 165, 240].reduce((a, b) => (Math.abs(b - hz) < Math.abs(a - hz) ? b : a)); }
-    }
+    if (d > 1 && d < 60) { this.ring[this.n++] = d; if (this.n === 24) { this.n = 0; this.ring.sort(); this.period = this.ring[5]; this.hz = 1000 / this.period; this.set(); } }
     this.acc += this.ratio;
     if (this.acc < 0.999) return false;
     this.acc = Math.min(this.acc - 1, 0.999); return true;

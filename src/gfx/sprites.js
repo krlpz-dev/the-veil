@@ -137,14 +137,14 @@ for (let b = 0; b < UP + LOW; b++) {
 const FULL = new Float32Array(UP + LOW).fill(255);
 
 // Reads the paper once, before it is let go: rects[id].cut for a thing that stands, .hung for a thing on a wall.
-export async function trim(img, rects) {
-  const W = img.width, H = img.height, S = 256, c = document.createElement('canvas'), list = Object.values(rects).flatMap((r) => r.strips || [r]); c.width = W; c.height = S;
+export async function trim(img, rects, W = img.width, H = img.height) {          // W, H: the size its rects are counted in
+  const S = 256, c = document.createElement('canvas'), list = Object.values(rects).flatMap((r) => r.strips || [r]); c.width = W; c.height = S;
   const g = c.getContext('2d', { willReadFrequently: true });
   for (const r of list) { r.x0 = Math.floor(r.u0 * W); r.y0 = Math.floor(r.v0 * H); const foot = (r.up / (r.up + r.down)) * r.h; r.foot = foot; r.lim = [new Int32Array(UP + LOW), new Int32Array(UP + LOW)].map((a) => new Int32Array(a.length * 2).map((_, i) => (i & 1 ? -1 : 1e6))); }
   // which band the row y of the picture belongs to, for a thing that stands and for a thing that hangs
   const standing = (r, y) => (y < r.foot ? Math.min(UP - 1, Math.floor((1 - y / r.foot) * UP)) : UP + Math.min(LOW - 1, Math.floor((1 - (y - r.foot) / Math.max(r.h - r.foot, 1)) * LOW))), hung = (r, y) => Math.min(UP - 1, Math.floor((1 - y / r.h) * UP));
   for (let top = 0; top < H; top += S) {
-    g.clearRect(0, 0, W, S); g.drawImage(img, 0, -top);
+    g.clearRect(0, 0, W, S); g.drawImage(img, 0, -top, W, H);
     const d = g.getImageData(0, 0, W, S).data;
     for (const r of list) for (let y = Math.max(top, r.y0), end = Math.min(top + S, r.y0 + r.h, H); y < end; y++) {
       const o = ((y - top) * W + r.x0) * 4 + 3; let a = 0, b = r.w - 1;

@@ -32,9 +32,6 @@ export async function decode(blob) {
 // Once a picture is on the graphics card its decoded copy goes: a phone has better things to do with 100 MB.
 export function letGo(img) { if (img?.close) img.close(); else if (img?.getContext) img.width = img.height = 0; }
 
-// Phones that cannot read squeezed pictures get smaller ones: the page must live.
-const phone = () => typeof navigator !== 'undefined' && (navigator.maxTouchPoints > 0 || /Mobi|Android|iP(hone|ad)/.test(navigator.userAgent));
-
 // A painting, or several of the same size in one array (one sampler for all the grounds, one for all the masonry), owned by us and not by three:
 // the picture goes up, the blocks (or the levels that will be seen) stay, everything else leaves. three only binds `texture`.
 //   pack: squeezed (colour only). drop: how many of the largest levels are thrown away, for what nobody can see at 65 pixels per metre.
@@ -47,13 +44,13 @@ export class Sheet {
   get target() { const g = this.renderer.getContext(); return this.layers ? g.TEXTURE_2D_ARRAY : g.TEXTURE_2D; }
   // Reserves the room. Again after a lost context.
   make() {
-    const { pack = true, drop = 0, repeat = true, aniso = 2 } = this.o, [w, h] = this.full; this.packed = pack && this.srgb && this.packer.ask(); const less = pack && !this.packed && !this.packer.soft && phone() ? Math.max(drop, 1) : drop;
+    const { pack = true, drop = 0, repeat = true, aniso = 2 } = this.o, [w, h] = this.full; this.packed = pack && this.srgb && this.packer.ask(); const less = pack ? 0 : drop;
     this.w = w >> less; this.h = h >> less; this.levels = Math.floor(Math.log2(Math.max(this.w, this.h))) + 1;
     const g = this.renderer.getContext(), t = g.createTexture(), at = this.target, wrap = repeat ? g.REPEAT : g.CLAMP_TO_EDGE; this.handle = this.texture.sourceTexture = t;
     g.activeTexture(g.TEXTURE0); g.bindTexture(at, t);
     if (this.layers) g.texStorage3D(at, this.levels, this.format, this.w, this.h, this.layers); else g.texStorage2D(at, this.levels, this.format, this.w, this.h);
     g.texParameteri(at, g.TEXTURE_WRAP_S, wrap); g.texParameteri(at, g.TEXTURE_WRAP_T, wrap); g.texParameteri(at, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); g.texParameteri(at, g.TEXTURE_MAG_FILTER, g.LINEAR);
-    const e = aniso > 1 && g.getExtension('EXT_texture_filter_anisotropic'); if (e) g.texParameterf(at, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(aniso, g.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    const e = aniso > 1 && g.getExtension('EXT_texture_filter_anisotropic'); if (e) g.texParameterf(at, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(aniso > 1 ? 8 : 1, g.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     this.renderer.resetState();
   }
   // Resolves when the picture is there. The page goes on meanwhile; img is let go.

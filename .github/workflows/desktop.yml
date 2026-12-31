@@ -1,0 +1,45 @@
+# The desktop version, on its own branch: nothing here touches the game of the phones (pages.yml, branch main).
+name: Desktop
+
+on:
+  push:
+    branches: [pc]
+    paths-ignore: ['**.md', 'pc/tools/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop
+  cancel-in-progress: true
+
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      VEIL_APP: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run build -- --outDir pc/app/game --emptyOutDir
+      - run: npm install --no-audit --no-fund
+        working-directory: pc/app
+      - run: npm run pack
+        working-directory: pc/app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: the-veil-${{ matrix.os }}
+          path: |
+            pc/app/out/*.dmg
+            pc/app/out/*.zip
+          compression-level: 0
+          retention-days: 14

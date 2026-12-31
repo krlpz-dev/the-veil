@@ -45,6 +45,7 @@ export const lightUniforms = {
   uDark: { value: 0 },                               // 1: only the gaze exists
   uExposure: { value: 1 },
   uTime: { value: 0 },
+  uDot: { value: 1 },                                // painted points in the width of one dot of what is drawn dot by dot (src/pc/screen.js)
   uFocus: { value: new Vector3() },                  // what the camera follows, on the ground
   uView: { value: new Vector3(0, Math.sin(42 * Math.PI / 180), Math.cos(42 * Math.PI / 180)) },   // towards the camera
   uPolar: { value: NO_POLAR },                       // gaze: per angle, near distance and slope of a tall and of a low occluder
@@ -122,9 +123,11 @@ vec4 gFires = vec4(-1.0); // and in uFireMap, once for all the fires
 #endif
 
 // Ordered 8x8 pattern, 0..1.
+uniform float uDot;
 float bayer2(vec2 a) { a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75); }
-float bayer4(vec2 a) { return bayer2(a * 0.5) * 0.25 + bayer2(a); }
-float bayer8(vec2 a) { return bayer4(a * 0.5) * 0.25 + bayer2(a); }
+float fine4(vec2 a) { return bayer2(a * 0.5) * 0.25 + bayer2(a); }             // a: dots
+float bayer4(vec2 a) { return fine4(floor(a / uDot)); }                        // a: painted points
+float bayer8(vec2 a) { a = floor(a / uDot); return fine4(a * 0.5) * 0.25 + bayer2(a); }
 
 // l: from the point to the gaze.
 float gazeFall(vec3 l) {
@@ -149,12 +152,12 @@ float polarVis(highp sampler2D map, int row, vec3 l, vec3 p) {
   float r = length(q), d = max(r - max(gBias, abs(q.x) / max(r, 0.01) * (q.x > 0.0 ? gSpan.x : gSpan.y)), 0.0);
   int n = textureSize(map, 0).x;
   float u = (atan(q.y, q.x) * 0.15915494 + 0.5) * float(n);
-  float w = float(n) * 0.0032, j = bayer4(gl_FragCoord.xy) - 0.5, s = 0.0;
-  for (int i = 0; i < 4; i++) {
-    int k = int(floor(u + (float(i) - 1.5 + j) * w)) & (n - 1);
+  float w = float(n) * 0.0016, j = fine4(gl_FragCoord.xy) - 0.5, s = 0.0;
+  for (int i = 0; i < 8; i++) {
+    int k = int(floor(u + (float(i) - 3.5 + j) * w)) & (n - 1);
     s += behind(texelFetch(map, ivec2(k, row), 0), d, p.y, l.y);
   }
-  return 1.0 - s * 0.25;
+  return 1.0 - s * 0.125;
 }
 // Shadow of the bodies, thrown by a light at l raised to CAST_H, read on the ground where the ray through p lands.
 vec2 castUv(vec3 l, vec3 p, vec4 map) {

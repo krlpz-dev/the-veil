@@ -6,7 +6,8 @@ import { Kit } from './kit.js';
 import { Packer } from './pack.js';
 import { Sheet } from './assets.js';
 import { watch } from './ledger.js';
-import { Pace, LEVELS } from './pace.js';
+import { Pace } from './pace.js';
+import { LEVELS, QUALITIES, choices, sizes } from '../pc/screen.js';
 import { Ground, Decals as FlatPaint, Abyss } from './ground.js';
 import { Masonry } from './masonry.js';
 import { Crag } from './crag.js';
@@ -37,7 +38,7 @@ export class Stage {
     this.ledger = watch(r.getContext()); this.packer = new Packer(r, pack); this.again = [];                 // again: what others have to bring back after a lost context
     this.scene = new Scene(); this.scene.matrixWorldAutoUpdate = false;
     this.cam = new Cam(); this.camera = this.cam.camera;
-    this.paper = width; this.adaptive = adaptive; this.pace = new Pace(adaptive ? level : 0); this.plan = LEVELS[this.pace.level]; this.quality = width * this.plan.width;
+    this.adaptive = adaptive; this.pace = new Pace(adaptive ? level : 0); this.wants(choices().quality, false);
     this.css = { w: canvas.clientWidth || 432, h: canvas.clientHeight || 936, dpr: 1 };
     this.target = new WebGLRenderTarget(4, 4, { format: RGBAFormat, type: UnsignedByteType, colorSpace: NoColorSpace, depthBuffer: true, stencilBuffer: false, generateMipmaps: false, minFilter: LinearFilter, magFilter: LinearFilter });
     this.lights = { gaze: null, fires: [], dark: 0, fog: 1, exposure: 1 };
@@ -103,7 +104,7 @@ export class Stage {
     // A house of stone: the picture stops at its walls, it is darker towards its edges, and one does not see what is behind its doors.
     const I = zone.inside; this.cam.room = I ? { x0: I.x0, x1: I.x1, v0: I.z0 * SIN - I.top * COS, v1: I.z1 * SIN } : null; this.post.room = I ? 1 : 0; this.abyss.uniforms.uWalls.value.set(I?.x0 ?? 0, I?.x1 ?? 0, I ? 1 : 0);
     lightUniforms.uDoor.value.forEach((d, i) => { const o = I && zone.exits?.[i]; if (o) d.set(o.x, o.z, o.out?.[0] ?? 0, o.out?.[1] ?? -1); else d.set(0, 0, 0, 0); });
-    this.cam.cut(); this.fresh = true; if (this.adaptive && this.pace.turn()) this.level(this.pace.level); this.pace.rest();
+    this.cam.cut(); this.fresh = true; if (this.adaptive && !this.fixed && this.pace.turn()) this.level(this.pace.level); this.pace.rest();
     if (this.decals.build) this.decals.build(zone);
     if (this.eye.build) this.eye.build(zone);
     if (this.fx.build) this.fx.build(zone);
@@ -162,20 +163,17 @@ export class Stage {
   // ---- size
   resize(cssW, cssH, dpr = 1) {
     this.css = { w: Math.max(1, cssW), h: Math.max(1, cssH), dpr };
-    this.cam.screen(this.css.w, this.css.h); const aspect = this.css.w / this.css.h, span = Math.max(this.cam.height, this.cam.width / aspect), ppm = this.quality / this.cam.width;
-    let h = span * ppm, w = h * aspect;
-    const k = Math.min(1, Math.sqrt(1000000 / (w * h)));
-    w = Math.max(2, Math.round((w * k) / 2) * 2); h = Math.max(2, Math.round((h * k) / 2) * 2);
-    this.w = w; this.h = h;
-    this.target.setSize(w, h);
-    const up = clamp((this.css.w * dpr) / w, 1, this.plan.out);
-    this.renderer.setSize(Math.round(w * up), Math.round(h * up), false);
-    if (this.fx && this.fx.resize) this.fx.resize(w, h);
+    this.cam.screen(this.css.w, this.css.h); const { w, h, dot, out } = sizes(this.css, this.plan);
+    this.w = w; this.h = h; this.dot = lightUniforms.uDot.value = dot;
+    this.target.setSize(w, h); this.renderer.setSize(out[0], out[1], false);
+    if (this.fx && this.fx.resize) this.fx.resize(w, h, dot);
     this.canvas.style.width = this.css.w + 'px'; this.canvas.style.height = this.css.h + 'px';
   }
   // Follows the phone: ms between two pictures, as the browser counts them.
-  follow(ms) { if (this.adaptive && this.pace.tick(ms)) this.level(this.pace.level); }
-  level(n) { this.plan = LEVELS[n]; this.quality = this.paper * this.plan.width; this.resize(this.css.w, this.css.h, this.css.dpr); }
+  follow(ms) { if (this.adaptive && !this.fixed && this.pace.tick(ms)) this.level(this.pace.level); }
+  level(n) { this.plan = this.fixed || LEVELS[n]; this.resize(this.css.w, this.css.h, this.css.dpr); }
+  // What he has asked for (src/pc/screen.js): the machine is followed only when he leaves it to the game.
+  wants(quality, now = true) { this.fixed = QUALITIES[quality]; this.plan = this.fixed || LEVELS[this.pace.level]; if (now) this.resize(this.css.w, this.css.h, this.css.dpr); }
 
   // Every shader before the first picture, on the threads of the driver where it has some. One silent twin of each kind of body stays for ever:
   // without it their shaders would go with the last body of a place, and be learnt again in the next one.

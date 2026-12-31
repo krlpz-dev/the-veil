@@ -49,7 +49,7 @@ void main() {
     q = d < 0. || y < -.05 ? -1. : .34 + d * 42. - y * .25;
   }
   if (first > .5) { float y = p.y / H, x = p.x / W; q -= .62 * smoothstep(.30, -.02, y + .34 * (texture2D(uNoise, vec2(x * .5 + s, t * .3)).g - .5)) + .18 * x * x * (1. - smoothstep(.1, .5, y)); }      // it has no bed: it comes out of the ground
-  q += (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) - .5) * .07;            // the edge of each tone is worn, not drawn
+  q += (fract(sin(dot(floor(gl_FragCoord.xy / uDot), vec2(12.9898, 78.233))) * 43758.5453) - .5) * .07;            // the edge of each tone is worn, not drawn
   if (q < .05) discard;
   vec3 c = q < .13 ? vec3(.30, .055, .02) : q < .25 ? vec3(.58, .15, .035) : q < .40 ? vec3(.86, .33, .07) : q < .57 ? vec3(.98, .55, .15) : q < .76 ? vec3(1., .77, .34) : vec3(1., .95, .74);
   float a = q < .13 ? .35 : q < .25 ? .62 : q < .40 ? .85 : 1., k = 1. - uDark;
@@ -65,7 +65,7 @@ export class Flames {
     g.setAttribute('corner', new BufferAttribute(new Float32Array([-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
     this.a = new InstancedBufferAttribute(this.A, 4); this.b = new InstancedBufferAttribute(this.B, 4); this.a.setUsage(DynamicDrawUsage); this.b.setUsage(DynamicDrawUsage);
     g.setAttribute('iA', this.a); g.setAttribute('iB', this.b); g.instanceCount = 0;
-    this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uTime: lightUniforms.uTime, uDark: lightUniforms.uDark, uNoise: { value: noiseTexture() } }, transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
+    this.material = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { uTime: lightUniforms.uTime, uDot: lightUniforms.uDot, uDark: lightUniforms.uDark, uNoise: { value: noiseTexture() } }, transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: AddEquation, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor });
     this.mesh = new Mesh(g, this.material); this.mesh.frustumCulled = false; this.mesh.renderOrder = 45; this.mesh.name = 'flames';
   }
   add(x, y, z, size = 1, kind = 'camp', index = this.list.length) {
