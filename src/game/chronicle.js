@@ -46,7 +46,7 @@ export class Chronicle {
   kill({ target, attacker, result: r, other }) {
     const { p, ctx } = this, { hero } = ctx; if (target.team === 'hero' || other || !(attacker === hero || attacker?.echoOf === hero || r?.burn)) return; const w = WEAPONS[hero.weapon];
     this.sees(target); p.add('kills'); p.add('kill.' + target.type); if (target.spawn?.feigns) p.add('kill.assise'); p.most('kills', ++this.kills); if (this.here) this.here.kills++;
-    if (r?.burn) { if (r.kind === 'burn') p.add('by.burn'); } else if (r?.spell) p.add('by.spell'); else { p.add('by.' + (w ? w.class : 'hand')); if (w) p.add('arm.' + hero.weapon); if (w?.poor) p.add('by.tool'); if (voidOf(hero.weapon)) p.add('by.void'); if (hero.act?.sly) p.add('unseen'); }
+    if (r?.burn) { if (r.kind === 'burn') p.add('by.burn'); } else if (r?.spell) p.add('by.spell'); else { p.add('by.' + (w ? w.class : 'hand')); if (w) p.add('arm.' + hero.weapon); if (w?.poor) p.add('by.tool'); if (voidOf(hero.weapon)) p.add('by.void'); if (hero.act?.sly) { p.add('unseen'); if (ctx.run?.tally) ctx.run.tally.unseen++; } }
     if (hero.light < BRINK && hero.alive) p.add('brink');
     this.row = [...this.row.filter((t) => ctx.time - t < CHAIN), ctx.time]; p.most('chain', this.row.length);
   }
@@ -88,7 +88,7 @@ export class Chronicle {
     const { ctx, p } = this, { run, build, growth, things } = ctx, own = (k) => things?.get(k)?.id, on = Object.fromEntries(['held', 'top', 'legs', 'cape'].filter(own).map((k) => [k, own(k)])); if (run?.tried) return;
     p.buries({ t: t || p.clock(), who: growth?.who || 'vagabond', land: build ? (build.camp ? 'feu_' + build.camp : `${build.biome}_${build.scene}`) : null, by: won ? null : this.by, m: run?.tally?.walked, s: run?.tally?.time, n: run?.kills, on, won, vows: run?.oaths?.sworn });
   }
-  ending() { const { p, ctx } = this, sworn = ctx.run?.oaths?.sworn || []; this.gone(0, true); for (const id of sworn) { p.finds('oaths.' + id); p.add('oath.' + id); } p.most('oaths', sworn.length); p.most('deep', ctx.meta.depth); if (ctx.net?.busy) p.add('endwith'); this.ends('ends'); }
+  ending() { const { p, ctx } = this, sworn = ctx.run?.oaths?.sworn || []; this.gone(0, true); for (const id of sworn) { p.finds('oaths.' + id); p.add('oath.' + id); } p.most('oaths', sworn.length); p.most('deep', ctx.meta.depth); p.most('shadow', ctx.run?.tally?.unseen); if (ctx.net?.busy) p.add('endwith'); this.ends('ends'); }
 
   // Every picture: what one only has to walk up to.
   look(real) {

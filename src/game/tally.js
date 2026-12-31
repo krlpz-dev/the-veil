@@ -3,7 +3,8 @@ import { tongue } from '../data/texts.js';
 export class Tally {
   constructor(ctx) { this.ctx = ctx; this.off = [ctx.bus.on('parry', ({ hero } = {}) => { if (!hero || hero === ctx.hero) this.parries++; })]; this.reset(); }
   dispose() { for (const f of this.off) f(); }
-  reset() { this.walked = this.time = this.parries = 0; this.x = null; }
+  reset() { this.walked = this.time = this.parries = this.unseen = 0; this.x = null; }
+  // unseen: how many had not seen him when he killed them (chronicle.js).
   // Another place: what lies between the two is not counted twice.
   moved() { this.x = null; }
   // Every simulated step of his life.

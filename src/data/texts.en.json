@@ -5493,6 +5493,10 @@
       "name": "The Shadow",
       "line": "Kill {n} enemies who have not seen you."
     },
+    "unseen_end": {
+      "name": "No Witness",
+      "line": "Finish a run after killing {n} enemies that had not seen you."
+    },
     "trap_1": {
       "name": "Wolf Trap",
       "line": "Draw one of the flayed into a trap."

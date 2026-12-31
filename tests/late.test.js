@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { field, makeGame } from './harness.js';
 import { memory } from './silent.js';
 import { HINT_KEYS } from '../src/game/meta.js';
+import { Chronicle } from '../src/game/chronicle.js';
 import { Profile } from '../src/game/profile.js';
 import { whoOf } from '../src/data/daily.js';
 import { FIRES, SPELLS, pale } from '../src/data/spells.js';
@@ -26,8 +27,14 @@ const cast = (g, id, s) => { g.ctx.input.sim.cast(FIRES.indexOf(id) + 1); run(g,
 
 test('they sleep until a great deed is done, and the road of the day never belongs to them', () => {
   assert.deepEqual(LATE, ['chevalier', 'revenant', 'masque', 'assassine', 'maitre']); const p = new Profile(memory(null)), open = () => LATE.filter((id) => wakes(p, id)); p.add('kill.chevalier'); p.add('kill.noble'); assert.deepEqual(open(), []);
-  p.add('kill.chevalier', 9); p.add('kill.noble', 2); p.add('ends'); assert.deepEqual(open(), ['chevalier', 'revenant', 'masque']); p.add('unseen', 25); assert.ok(open().includes('assassine')); for (const id of LATE) assert.ok(!DAILY.includes(id));
+  p.add('kill.chevalier', 9); p.add('kill.noble', 2); p.add('ends'); assert.deepEqual(open(), ['chevalier', 'revenant', 'masque']); p.add('unseen', 99); p.most('shadow', 9); assert.ok(!open().includes('assassine') || Date.now() < SURVIVORS.assassine.was.until); p.most('shadow', 10); assert.ok(open().includes('assassine')); for (const id of LATE) assert.ok(!DAILY.includes(id));
   for (let d = 1; d < 28; d++) assert.ok(!SURVIVORS[whoOf(`2027-01-${String(d).padStart(2, '0')}`)].late);
+});
+
+test('the noble assassin: whoever had her by the old deed keeps her, nobody gets her by it any more', () => {
+  const { until } = SURVIVORS.assassine.was, had = (at) => { const p = new Profile(memory(null), () => at); p.add('unseen', 25); return p; }; assert.ok(wakes(had(until - 1), 'assassine')); assert.ok(!wakes(had(until + 1), 'assassine')); const p = had(until - 1); p.forgets(); assert.ok(!wakes(p, 'assassine'));
+  const g = makeGame({ meta: known }), q = new Profile(memory(null), () => until + 1), c = new Chronicle(g.ctx, q), { hero } = g.ctx, falls = (n, sly) => { hero.act = { ...hero.act, sly }; for (let i = 0; i < n; i++) c.kill({ target: { type: 'frais', x: hero.x, z: hero.z }, attacker: hero }); };
+  falls(9, 'seen'); falls(5, false); c.ending(); assert.ok(!wakes(q, 'assassine')); falls(1, 'seen'); assert.ok(!wakes(q, 'assassine')); c.ending(); assert.ok(wakes(q, 'assassine')); c.dispose(); g.dispose();
 });
 
 test('what they have is whole, and what they look like is theirs in any life', () => {
