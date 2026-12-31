@@ -1,9 +1,10 @@
 import { Sheet, blackened, hash, image, level, noise, tones, COLD, BLOOD } from './press.js';
-import { GEAR, cutOf } from '../data/wear.js';
+import { SURVIVORS } from '../data/survivors.js';
+import { GEAR, covered, cutOf } from '../data/wear.js';
 import { load as sheets } from './prints.js';
 
 // The tomb, printed. On its lid, the man as they carved him, in what he really has on, with what he carries in the niches round him. Under the lid the same man, with nothing but a cloth.
-// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py, tools/ui_hundred.py (on a second sheet). Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
+// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py, tools/ui_hundred.py (on a second sheet), tools/ui_helms.py (what is on his head, on a third). Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
 //
 //   fit(W, w)              cuts everything for a paper W dots wide and a slab of w
 //   lay(at, away)          puts each thing in its place, except those that are in the air. What he wears is on him
@@ -24,7 +25,7 @@ const LEFT = new Set([3, 4, 7, 8]), cutsOf = (o) => CUTS[o.part === 'arm' || o.p
 
 let kept = null;
 const load = (base) => kept || (kept = (async () => {
-  const [d, tomb, cloth, more, s, heads, f] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), image(base + 'dress_b.webp'), sheets(base), image(base + 'faces.webp'), fetch(base + 'faces.json').then((r) => r.json())]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, heads, faces: f, cloth: [cloth, more], ...s, sheet: s.d, d };
+  const [d, tomb, cloth, more, helms, s, heads, f] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), image(base + 'dress_b.webp'), image(base + 'helms.webp'), sheets(base), image(base + 'faces.webp'), fetch(base + 'faces.json').then((r) => r.json())]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, heads, faces: f, cloth: [cloth, more, helms], ...s, sheet: s.d, d };
 })().catch((e) => { kept = null; throw e; }));
 
 export class Slab {
@@ -43,13 +44,13 @@ export class Slab {
   // What is drawn on an empty lid, as a shape.
   shape(draw) { const [w, h] = this.d.size, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; draw(g); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); return tones(c, this.w, this.h, 0, 0, w, h); }
 
-  // His stone, then his clothes, one over the other. A cape that has been in a breach is black on him too, and so is the sheet of a mirror.
+  // His stone, then his clothes, one over the other, and what is on his head, unless a hood hides it or his face has it already (faceOf). A cape that has been in a breach is black on him too, and so is the sheet of a mirror.
   dress(at, away = new Set()) {
-    const id = (p) => { const t = at[p]; return t && !away.has(t) ? t.id : SKIN[p]; }, top = id('top'), legs = id('legs'), cape = id('cape'), dark = !!cape && !!at.cape?.black, key = [top, legs, cape, dark, this.face].join(); if (key === this.worn) return; this.worn = key; this.on = { top: this.cut(top), legs: this.cut(legs), cape: this.cut(cape) };
+    const id = (p) => { const t = at[p]; return t && !away.has(t) ? t.id : SKIN[p]; }, top = id('top'), legs = id('legs'), cape = id('cape'), dark = !!cape && !!at.cape?.black, brow = covered({ cape }) || SURVIVORS[this.face]?.also?.includes(id('brow')) ? null : id('brow'), key = [top, legs, cape, dark, brow, this.face].join(); if (key === this.worn) return; this.worn = key; this.on = { top: this.cut(top), legs: this.cut(legs), cape: this.cut(cape) };
     const [w, h] = this.d.size, c = (this.man ||= document.createElement('canvas')), g = c.getContext('2d', { willReadFrequently: true }); c.width = w; c.height = h; g.drawImage(this.tomb, 0, 0, w, h, 0, 0, w, h);
     const n = this.faces.who.indexOf(this.face); if (n >= 0 && this.heads) { const [x, y, a, b] = this.faces.at; g.drawImage(this.heads, n * a, 0, a, b, x, y, a, b); }
     const { on } = this, own = `${on.cape}_fall`, night = (i, p) => (i === cape && dark) || (on[p] !== i && (!!GEAR[i]?.void || NIGHT(i))); this.fall = this.d.dress[own] ? own : FALLS[on.cape] || null; this.over = OVER[on.cape] || on.cape;
-    for (const [name, i, p] of [[this.fall, cape, 'cape'], [on.legs, legs, 'legs'], [on.top, top, 'top'], [this.over, cape, 'cape']]) this.put(g, name, night(i, p)); this.lid0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
+    for (const [name, i, p] of [[this.fall, cape, 'cape'], [on.legs, legs, 'legs'], [on.top, top, 'top'], [this.over, cape, 'cape']]) this.put(g, name, night(i, p)); if (brow) this.put(g, brow); this.lid0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
   }
   // Its own engraving, or that of what is cut like it.
   cut(id) { return this.d.dress[id] ? id : ALIKE[id] || cutOf(id); }

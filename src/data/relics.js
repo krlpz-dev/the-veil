@@ -19,7 +19,7 @@ export const RELICS = {
   meche: { on: 'brow', weight: 0 },
   corde: { on: 'hand', weight: 1 },
   aiguille: { on: 'hand', weight: 0 },
-  chapel: { on: 'brow', weight: 2, guard: { head: 0.3 }, lasts: 48 },
+  chapel: { on: 'brow', weight: 2, guard: { head: 0.3 }, lasts: 48, iron: ['kettle'] },
   diademe: { on: 'brow', weight: 0, gives: { mind: 0.7 }, iron: ['hoop'] },
   noces: { on: 'hand', weight: 0, gives: { bite: 0.88, back: 1.35, heal: 1.35 }, alone: true, worth: 90 },     // what he was going to put in the ground with her (src/game/digger.js)
   cercle_or: { on: 'brow', weight: 1, gives: { bite: 0.82 }, iron: ['hoop'], alone: true, worth: 90 },     // what a whole court would have died for (src/game/crown.js)
