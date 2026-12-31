@@ -4,7 +4,7 @@ import { WEAPONS } from '../data/weapons.js';
 import { DARK, FOUND, GEAR } from '../data/wear.js';
 import { BONES, SPELLS } from '../data/spells.js';
 import { TRINKETS, VESSELS } from '../data/items.js';
-import { offer } from './loot.js';
+import { cloths, offer, sewn } from './loot.js';
 import { draw, remedy } from './start.js';
 import { piece, whole } from './nooks.js';
 import { fits, thing } from './things.js';
@@ -92,7 +92,7 @@ export function given(run, of, most = true, black = true) {
 export function dealt(run, of, draws) { const was = run.rng, rng = (run.rng = run.dice(of)); try { return draws(rng); } finally { run.rng = was; } }
 // What lies in the snow beside the tracks (tracks.js): something to put on, then something nobody leaves behind.
 export function found(run, deep) {
-  const { things } = run.ctx, l = FOUND.filter((id) => !run.offered.has(id) && (run.shared || !things.has(id))); if (deep > 1 || !l.length) return offer(run, 1, { weapon: 0.6, dark: 0 }); const id = run.rng.pick(l); run.offered.add(id); return [thing(id)];
+  const l = cloths(run, FOUND); if (deep > 1 || !l.length) return offer(run, 1, { weapon: 0.6, dark: 0 }); return [sewn(run, run.rng.pick(l))];
 }
 
 // What a whole village had put under the ground (sleepers.js): all their gold, two of their jewels, and a weapon that one of them had brought back from somewhere.
@@ -107,13 +107,13 @@ export function pocket(run, who, dug = null) {
   if (!magic || Object.keys(SPELLS).every((id) => magic.knows(id))) delete w.page;                   // there is nothing left to be taught
   if (dug !== null) thins(w, HAS[who] ? who : 'frais', dug, things); if (luck) { w.none *= LUCKY.none ** luck; w.good = (w.good + 2) * (1 + LUCKY.good * luck); }
   if (sure) return free(thing(sure)) ? thing(sure) : { coins: 1 + Math.floor(rng.next() * 3) };
-  const dark = who === 'abomination' ? THEIRS : 1, left = (l) => l.filter((id) => !run.offered.has(id) && !things.has(id)), clothes = () => { const black = rng.chance(BLACK * dark * rarity(run.step)) ? left(DARK) : []; return black.length ? black : left(FOUND); };
+  const dark = who === 'abomination' ? THEIRS : 1, left = (l) => l.filter((id) => !run.offered.has(id) && !things.has(id)), clothes = () => { const black = rng.chance(BLACK * dark * rarity(run.step)) ? left(DARK) : []; return black.length ? black : cloths(run, FOUND, false); };
   const what = draw(rng, w); let t = null;
   if (what === 'none') return null; if (what === 'page') return { page: true };
   if (what === 'trinket') { const his = run.meets?.wants(); if (his && rng.chance(HERS)) t = thing(his); else { const l = things.has('vial') || !rng.chance(VIAL) ? trifle(run.ctx.build?.biome, who, Object.fromEntries(any(TRINKETS).map((id) => [id, TRINKETS[id]])), rng) : Object.keys(VESSELS); t = l.length ? thing(rng.pick(l)) : null; } }
   else if (what === 'item') t = remedy(rng); else if (what === 'dry') t = run.shared || (!whole(run.ctx) && SMALL.some((id) => !things.has(id))) ? piece(run, rng, SMALL) : null; else if (what === 'bone') t = bone(magic, rng);
-  else if (what === 'good') { const l = clothes(); if (l.length && rng.chance(0.5)) t = thing(rng.pick(l)); else [t = null] = offer(run, 1, { weapon: 0.45, dark }); }
-  else if (what === 'cloth') { const l = clothes(); t = l.length ? thing(rng.pick(l)) : null; }
+  else if (what === 'good') { const l = clothes(); if (l.length && rng.chance(0.5)) t = sewn(run, rng.pick(l), false); else [t = null] = offer(run, 1, { weapon: 0.45, dark }); }
+  else if (what === 'cloth') { const l = clothes(); t = l.length ? sewn(run, rng.pick(l), false) : null; }
   else if (what === 'jewel') { const l = JEWELS.filter((id) => !run.offered.has(id) && !things.has(id)); t = l.length ? thing(rng.pick(l)) : null; }
   if (t && (what === 'good' || what === 'jewel' || what === 'cloth' || free(t))) { if (t.kind !== 'item' && t.kind !== 'bone' && t.kind !== 'piece' && t.kind !== 'vessel') run.offered.add(t.id); return t; }
   return { coins: Math.round((1 + least + LUCKY.coins * luck + Math.floor(rng.next() ** 1.6 * (most - least))) * (run.ctx.growth?.m?.coins ?? 1)) };
@@ -121,5 +121,5 @@ export function pocket(run, who, dug = null) {
 
 // A piece of real armour, of those one seldom sees: mail, plates. What he has already does not come again.
 export function mail(run) {
-  const { things } = run.ctx, l = Object.keys(GEAR).filter((id) => GEAR[id].worth >= 2 && GEAR[id].weight >= 3 && !voidOf(id) && !run.offered.has(id) && (run.shared || !things.has(id))), all = l.length ? l : FOUND.filter((id) => !run.offered.has(id)); if (!all.length) return []; const id = run.rng.pick(all); run.offered.add(id); return [thing(id)];
+  const l = cloths(run, Object.keys(GEAR).filter((id) => GEAR[id].worth >= 2 && GEAR[id].weight >= 3 && !voidOf(id))), all = l.length ? l : FOUND.filter((id) => !run.offered.has(id)); if (!all.length) return []; return [sewn(run, run.rng.pick(all))];
 }

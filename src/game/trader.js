@@ -2,7 +2,7 @@ import { segSeg } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { price, SOLD, worth } from '../data/prices.js';
 import { voidOf } from '../data/taint.js';
-import { makeOf, ownOf } from '../data/weapons.js';
+import { makeOf, ownOf, varies } from '../data/weapons.js';
 import { TRADER } from '../data/texts.js';
 import { GEAR } from '../data/wear.js';
 import { BEHIND } from '../anim/seat.js';
@@ -27,12 +27,12 @@ const SHELF = 4, SPARE = 7, STANDS = [0, 0.5, -0.5, 0.9, -0.9], FRONT = 0.92, RO
 // What is of legend he never has: that belongs to those who find it.
 const GOODS = [[0.6, 0.35, 0.05], [0.25, 0.55, 0.2], [0.05, 0.45, 0.5], [0, 0.2, 0.8], [0, 0, 1]], SURE = [1, 2, 3, 3, 3], CARE = { herbs: 20, bandage: 30, flask: 34, salve: 16 };
 const GROWN = 6;                                                                // whoever meets him for the first time that far (`step`) is not shown what he would have had at the beginning
-const by = (f, l) => [1, 2, 3].map((r) => l.filter((id) => f(id) === r)), OF = { wear: by((id) => rankOf({ kind: 'wear', id }), SOLD.wear), relic: by((id) => rankOf({ kind: 'relic', id }), SOLD.relic), weapon: [1, 2, 3].map((r) => SOLD.weapon.filter((id) => Math.abs(ownOf(id) - r) < 2)) };      // a weapon is seldom far from what its kind usually is
+const by = (f, l) => [1, 2, 3].map((r) => l.filter((id) => f(id) === r)), near = (l) => [1, 2, 3].map((r) => l.filter((id) => (varies(id) ? Math.abs(ownOf(id) - r) < 2 : ownOf(id) === r))), OF = { wear: near(SOLD.wear), relic: by((id) => rankOf({ kind: 'relic', id }), SOLD.relic), weapon: near(SOLD.weapon) };      // a weapon or a garment is seldom far from what its kind usually is
 
 // What he has with him: something for the wounds, something to wear, something to hold, and what nobody understands. The same for all of them who are there. Never a black bone: only the burnt knight has those (dealer.js).
 export function stock(seed, step = 5, nth = 1) {
   const rng = makeRng(hash(seed, 911)), out = [], k = Math.min(GOODS.length, Math.max(nth, step >= GROWN ? 2 : 1)) - 1, add = (t) => { if (t && !out.some((q) => q.id === t.id)) out.push(t); };
-  const rank = (least) => { let r = rng.next(); const i = GOODS[k].findIndex((w) => (r -= w) < 0); return Math.max(least, i < 0 ? 3 : i + 1); }, good = (kind, least = 1) => { const r = rank(least), id = rng.pick(OF[kind][r - 1]); return thing(id, 0, kind === 'weapon' ? r : undefined); };
+  const rank = (least) => { let r = rng.next(); const i = GOODS[k].findIndex((w) => (r -= w) < 0); return Math.max(least, i < 0 ? 3 : i + 1); }, good = (kind, least = 1) => { const r = rank(least), id = rng.pick(OF[kind][r - 1]); return thing(id, 0, r); };
   const care = () => (k > 1 ? remedy(rng, CARE) : remedy(rng));
   add(care()); add(good(rng.chance(0.62) ? 'wear' : 'weapon', SURE[k])); add(good('relic')); add(rng.chance(0.5) ? care() : good('weapon'));
   const wood = makeRng(hash(seed, 913)); if (wood.chance(WOOD)) out.splice(SHELF - 1, 0, wood.chance(WHOLE) ? thing('campfire') : thing(wood.pick(SOLD.piece)));
@@ -95,9 +95,9 @@ export class Trader {
   }
 
   // ---- what is bought and sold ------------------------------------------------------------------------------------------
-  // What still lies there for him. What he already has is not laid down, unless it is something one uses up or a weapon that is better made than his; what was sold leaves an empty place.
+  // What still lies there for him. What he already has is not laid down, unless it is something one uses up or something better made than his; what was sold leaves an empty place.
   get wares() {
-    const { things } = this.ctx, wanted = (t) => t.kind === 'item' || t.kind === 'bone' || !things.has(t.id) || (t.kind === 'weapon' && makeOf(t) > makeOf(things.of(t.id))); this.laid ||= this.shelf.map((t, i) => i).filter((i) => !this.sold.has(i) && wanted(this.shelf[i])).slice(0, SHELF);
+    const { things } = this.ctx, wanted = (t) => t.kind === 'item' || t.kind === 'bone' || !things.has(t.id) || (varies(t.id) && makeOf(t) > makeOf(things.of(t.id))); this.laid ||= this.shelf.map((t, i) => i).filter((i) => !this.sold.has(i) && wanted(this.shelf[i])).slice(0, SHELF);
     return this.laid.filter((i) => !this.sold.has(i)).map((i) => ({ t: this.shelf[i], i, cost: this.asks(this.shelf[i]) }));
   }
   // What he wants for it. He gives way a little before a ring that has a seal on it.

@@ -75,8 +75,9 @@ export class Player {
   // The weapon he carries and does not use.
   bear(id) { this.second = id; this.body?.bear?.(id); }
   // Who he is and what he has on: src/data/wear.js.
-  wear(on = null) {
-    const look = { ...this.look, ...on }, same = this.look && sameWear(look, this.look); this.look = look; if (!same || !this.keeps) { this.keeps = guardOf(look); if (this.ctx?.relics?.marks?.[look.top] === 'cover') for (let i = 0; i < this.keeps.length; i++) this.keeps[i] *= COVER; }
+  // guards: what they keep away, when it is known better than by their names: how well each is made (things.js).
+  wear(on = null, guards = null) {
+    const look = { ...this.look, ...on }, same = this.look && sameWear(look, this.look); this.look = look; if (!same || guards || !this.keeps) { this.keeps = guards || guardOf(look); if (this.ctx?.relics?.marks?.[look.top] === 'cover') for (let i = 0; i < this.keeps.length; i++) this.keeps[i] *= COVER; }
     if (!same) this.dons();
   }
   // The iron he has on, over his clothes. Under a hood nobody sees what is on his head.

@@ -66,8 +66,8 @@ function leans(a, w, h) {
   if (a.width < a.height * 1.6) return copy(a, w, h); let best = 0, turn = 0; for (let t = 0; t < 1.5; t += 0.06) { const c = Math.cos(t), s = Math.sin(t), k = Math.min(w / (a.width * c + a.height * s * 0.7), h / (a.width * s + a.height * c * 0.7)); if (k > best) { best = k; turn = t; } }
   const o = make('canvas', '', `width:${w}px;height:${h}px`), k = best * 2, g = o.getContext('2d'); o.width = w * 2; o.height = h * 2; g.imageSmoothingQuality = 'high'; g.translate(w, h); g.rotate(-turn); g.scale(k, k); g.drawImage(a, -a.width / 2, -a.height / 2); return o;
 }
-// One kind of weapon is not always as rare: its page says nothing of it, the thing itself does.
-const rankless = (of, e) => { const t = thingOf(of, e); return t?.kind === 'weapon' && varies(t.id) ? null : t; };
+// One kind of weapon or garment is not always as rare: its page says nothing of it, the thing itself does.
+const rankless = (of, e) => { const t = thingOf(of, e); return t && varies(t.id) ? null : t; };
 const seedOf = (key) => [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
 // The picture of a page, as it is looked at: a canvas.
 export const pictureOf = (ui, e, of) => (of === 'survivor' ? engravedMan(ui, e.id, wearing(e.id)) : of === 'card' ? engraving(ui, e.art) : e.art && of !== 'thing' ? engraved(ui, e.art) : picture(ui, thing(e.id)));

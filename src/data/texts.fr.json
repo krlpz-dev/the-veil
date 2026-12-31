@@ -2982,7 +2982,10 @@
     "boots": {
       "name": "Bottes usées",
       "line": "",
-      "effect": "Elles protègent bien les jambes."
+      "effect": "Elles protègent bien les jambes.",
+      "made": {
+        "name": "Bottes de cuir"
+      }
     },
     "mantle": {
       "name": "Mantelet",
@@ -3107,7 +3110,10 @@
     "peau": {
       "name": "Gilet de peau brute",
       "line": "Une peau mal tannée, cousue avec du tendon.",
-      "effect": "Il protège un peu la poitrine."
+      "effect": "Il protège un peu la poitrine.",
+      "made": {
+        "line": "Une peau épaisse, cousue avec du tendon."
+      }
     },
     "tablier": {
       "name": "Tablier de forgeron",
@@ -3127,7 +3133,11 @@
     "haubert": {
       "name": "Haubert rouillé",
       "line": "Ses mailles laissent de la rouille sur les mains.",
-      "effect": "Il protège bien la poitrine et un peu les bras, mais il est lourd."
+      "effect": "Il protège bien la poitrine et un peu les bras, mais il est lourd.",
+      "made": {
+        "name": "Haubert",
+        "line": "Ses mailles sont serrées et bien huilées."
+      }
     },
     "plastron": {
       "name": "Plastron d’acier",

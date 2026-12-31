@@ -66,7 +66,7 @@ export const COVERS = { torso: [0, 1], head: [2], arms: [3, 4, 5, 6], legs: [7, 
 export function guardOf(look) {
   return covers(ON.map((p) => GEAR[look[p]]?.guard));
 }
-// The same for any list of guards. However much iron there is on him, a part of the blow goes through: MOST.
+// The same for any list of guards: a garment well or badly made has its own (defOf, weapons.js). However much iron there is on him, a part of the blow goes through: MOST.
 export const MOST = 0.75, WEARY = 0.04;
 export function covers(guards) {
   const out = new Float32Array(12);

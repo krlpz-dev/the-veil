@@ -64,7 +64,7 @@ export function cleanMeta(raw) {
 }
 
 const carried = (a, most = 9) => (Array.isArray(a) ? a.filter((x) => typeof x === 'string' && kindOf(x)).slice(0, most) : []);
-const crafted = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => isWeapon(id) && varies(id) && [1, 2, 3].includes(n)));
+const crafted = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => varies(id) && [1, 2, 3].includes(n)));
 const lasting = (o, made) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, n]) => int(n) > 0 && kindOf(id) && int(n) < lastsOf({ kind: kindOf(id), id, make: made[id] })).map(([id, n]) => [id, int(n)]));
 const FIGHTS = ['solitude', 'meute', 'embuscade'];
 function cleanLast(l, deaths = 0) {

@@ -1,7 +1,7 @@
 import { RELICS } from '../data/relics.js';
 import { marked } from '../data/forged.js';
 import { WEAPONS, defOf, lastsOf, makeOf, varies } from '../data/weapons.js';
-import { BARE, COVERS, GEAR, ON } from '../data/wear.js';
+import { BARE, COVERS, GEAR, ON, covers } from '../data/wear.js';
 import { BREWS, ITEMS, LAID, PIECES, TRINKETS, VESSELS } from '../data/items.js';
 import { BONES, SPELLS } from '../data/spells.js';
 import { voidOf } from '../data/taint.js';
@@ -17,7 +17,7 @@ import { inherit } from './keep.js';
 //   bag0 .. bag5                  what is in the bag does nothing. It only weighs
 //   coins                         a number, not a thing
 // What makes a fire lies in the bag piece by piece. With the last one it is a campfire, and that goes where his fingers find it.
-// A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the blows it can still give, or take when it covers him; nothing there: it is whole (soundOf, src/data/weapons.js). A weapon has `make`, how well it is made (defOf, there too).
+// A thing is { kind, id }. It is the same object wherever it goes: that is how the screen follows it. What does not last has `left`, the blows it can still give, or take when it covers him; nothing there: it is whole (soundOf, src/data/weapons.js). A weapon or a garment has `make`, how well it is made (defOf, there too).
 // A cape that has been in a breach is `black` (rift.js, VEILED in src/data/wear.js).
 const row = (name, n) => Array.from({ length: n }, (_, i) => name + i);
 export const ARMS = ['held', 'rest'], WORN = ['brow', 'throat', 'hand', 'belt'], SPELL = row('spell', 3), QUICK = row('quick', 3), BAG = row('bag', 6);
@@ -118,13 +118,13 @@ export class Things {
     this.at = next; this.act(); this.ctx.bus.emit('things', { thing: t, place: b }); return true;
   }
 
-  // Where something would go if he took it: { place, out }. A garment that is better than the one he has on goes over him, and the other one into his bag. He carries two weapons: out is the one he lets go of
+  // Where something would go if he took it: { place, out }. A garment that is better than the one he has on, or the same better made, goes over him, and the other one into his bag. He carries two weapons: out is the one he lets go of
   // for a third: the same one less well made, or a tool nobody made for this if he has one, else the one on his back. A black cape stays on him until he takes it off himself, and never goes on him by itself. Nothing that comes out of the Void takes the place of what he has on. null: he has no room left.
   finds(t) {
     const all = this.whole(t); if (all) return { place: QUICK.find((p) => !this.at[p]) || this.where(all.of[0]), out: null, all };
     if (t.kind === 'weapon' && this.forbids?.(t)) return null;
     if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor, less = [rest, held].find((q) => q && q.id === t.id && makeOf(q) < makeOf(t)); return { place: 'held', out: held && rest ? less || (tool(rest) || !tool(held) ? rest : held) : null }; }
-    const place = this.fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && !this.forbids?.(t) && this.at[on]; return { place: his && !his.black && !voidOf(t.id) && GEAR[t.id].worth > GEAR[his.id].worth ? on : place, out: null };
+    const place = this.fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && !this.forbids?.(t) && this.at[on]; return { place: his && !his.black && !voidOf(t.id) && (GEAR[t.id].worth > GEAR[his.id].worth || (t.id === his.id && makeOf(t) > makeOf(his))) ? on : place, out: null };
   }
   // What he has now where this one would go, to compare the two. null: nothing like it.
   beside(t) { const p = t.kind === 'weapon' ? 'held' : t.kind === 'wear' ? GEAR[t.id].on : this.fits(t).find((q) => this.at[q] && !/^(bag|quick)/.test(q)), o = p && this.at[p]; return o && o !== t && o.kind === t.kind ? o : null; }
@@ -170,6 +170,6 @@ export class Things {
     this.dressed = [...ON, ...WORN].reduce((n, p) => n + (this.at[p] ? weightOf(this.at[p]) : 0), 0);
     relics.wear(WORN.map((p) => this.at[p]?.id).filter(Boolean), ['held', ...ON].map((p) => this.at[p]?.id).filter(Boolean));
     const def = marked(defOf(this.at.held), this.ctx.relics?.marks?.[id]); if (hero.weapon !== id || !hero.weaponDef || (def && hero.weaponDef !== def)) { if (hero.body) hero.equip(id, def); else hero.weapon = id; } if (hero.second !== rest) hero.bear(rest);
-    hero.wear?.({ ...Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])), black: this.black }); hero.straps?.();
+    hero.wear?.({ ...Object.fromEntries(ON.map((p) => [p, this.at[p]?.id || BARE[p]])), black: this.black }, covers(ON.map((p) => defOf(this.at[p])?.guard))); hero.straps?.();
   }
 }

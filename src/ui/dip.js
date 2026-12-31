@@ -46,7 +46,7 @@ export async function dip(ui, page) {
   async function looks(w) {
     if (over || near || given || turn || t < 0.8) return; const token = (near = { w }), o = w === 'cape' ? cape : page.hand; if (w === 'cape') handled(ui, cape.t, 0.8); else ui.sound('ui_tick', { gain: 0.4 });
     const picture_ = await art(w); if (over || near !== token) return; if (all[w]) all[w].away = true;
-    token.c = await closer(ui, el, { art: picture_, from: box(w), name: name(w), lines: [[o.line, 'effect']], ways: [{ how: w, text: o.does, fn: () => gives(w) }], back: () => { near = null; if (all[w]) all[w].away = false; } }); if (over) token.c.el.remove();
+    token.c = await closer(ui, el, { art: picture_, from: box(w), name: name(w), rare: w === 'cape' ? cape.t : null, lines: [[o.line, 'effect']], ways: [{ how: w, text: o.does, fn: () => gives(w) }], back: () => { near = null; if (all[w]) all[w].away = false; } }); if (over) token.c.el.remove();
   }
 
   // ---- it goes in

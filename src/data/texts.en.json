@@ -3257,7 +3257,10 @@
     "boots": {
       "name": "Worn Boots",
       "line": "",
-      "effect": "They protect the legs well."
+      "effect": "They protect the legs well.",
+      "made": {
+        "name": "Leather Boots"
+      }
     },
     "mantle": {
       "name": "Short Mantle",
@@ -3382,7 +3385,10 @@
     "peau": {
       "name": "Rawhide Vest",
       "line": "A badly tanned hide sewn with sinew.",
-      "effect": "It protects the chest a little."
+      "effect": "It protects the chest a little.",
+      "made": {
+        "line": "A thick hide sewn with sinew."
+      }
     },
     "tablier": {
       "name": "Blacksmith’s Apron",
@@ -3402,7 +3408,11 @@
     "haubert": {
       "name": "Rusted Hauberk",
       "line": "Its rings leave rust on the hands.",
-      "effect": "It protects the chest well and the arms a little, but it is heavy."
+      "effect": "It protects the chest well and the arms a little, but it is heavy.",
+      "made": {
+        "name": "Hauberk",
+        "line": "Its rings are tight and well oiled."
+      }
     },
     "plastron": {
       "name": "Steel Breastplate",

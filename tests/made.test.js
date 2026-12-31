@@ -15,6 +15,9 @@ import { plain } from '../src/game/kept.js';
 import { offer, take } from '../src/game/loot.js';
 import { HINT_KEYS, cleanMeta } from '../src/game/meta.js';
 import { better, outfit } from '../src/game/start.js';
+import { mail, pocket } from '../src/game/pockets.js';
+import { FOUND, GEAR } from '../src/data/wear.js';
+import { SEG } from '../src/anim/skeleton.js';
 import { again, named, thing } from '../src/game/things.js';
 import { stock } from '../src/game/trader.js';
 import { wordsOf } from '../src/ui/stuff.js';
@@ -58,3 +61,39 @@ test('it stays what it is: on the ground, in what is kept, on who he was, in a w
 });
 
 test('a name that says how bad it is changes when it is not', () => { for (const id of ['epee', 'dague']) { const [a, , c] = [1, 2, 3].map((m) => wordsOf(texts, arm(id, m)).name); assert.notEqual(a, c); } });
+
+// ---- what covers him ------------------------------------------------------------------------------------------------
+const SEWN = FOUND.filter(varies), all = (g) => Object.values(g.guard).reduce((a, b) => a + b, 0);
+test('a standard garment has three ranks too: it keeps more away, lasts longer and costs more, and weighs what it did', () => {
+  assert.deepEqual(SEWN, FOUND, 'whatever is found is one of them'); assert.ok(SEWN.length > 40);
+  for (const id of SEWN) {
+    const l = [1, 2, 3].map((m) => arm(id, m)), d = l.map(defOf); assert.deepEqual(l.map(rankOf), [1, 2, 3], id); assert.equal(defOf(arm(id, ownOf(id))), GEAR[id]); assert.equal(rankOf(arm(id)), ownOf(id));
+    for (const i of [1, 2]) { assert.ok(all(d[i]) > all(d[i - 1]) && lastsOf(l[i]) > lastsOf(l[i - 1]) && price(l[i]) > price(l[i - 1]), id); const [a, b] = [l[i - 1], l[i]].map(statsOf); assert.ok(b[0].n >= a[0].n && b[2].n >= a[2].n, id); assert.equal(a[1].n, b[1].n); }
+    const [a, , c] = l.map(statsOf); assert.ok(c[0].n + c[2].n > a[0].n + a[2].n, `${id}: one sees it`);
+    for (const k in GEAR[id]) if (k !== 'guard' && k !== 'lasts') assert.equal(d[0][k], d[2][k], `${id} ${k}`);
+  }
+  for (const id in GEAR) if (!SEWN.includes(id)) { assert.equal(arm(id, 3).make, undefined, id); assert.equal(defOf({ kind: 'wear', id, make: 1 }), GEAR[id], id); if (GEAR[id].void) assert.equal(rankOf(arm(id)), 4, id); }
+});
+
+test('it is found in all three, the blow feels it, and it wears out later', () => {
+  const rng = makeRng(8), seen = (n, f) => [...new Set(Array.from({ length: n }, (_, i) => f(i)).flat().filter((t) => t?.kind === 'wear' && varies(t.id)).map(rankOf))].sort().join('');
+  assert.equal(seen(200, () => outfit(rng)), '123'); assert.equal(seen(200, () => better(rng, [])), '23'); assert.equal(seen(200, (i) => stock(i + 1, 7)), '123');
+  const g = armed('epee', 1), { things, hero } = g.ctx, { run } = g; assert.equal(seen(300, () => { run.offered.clear(); return mail(run); }), '123'); assert.equal(seen(2500, () => { run.offered.clear(); return pocket(run, 'garde'); }), '123');
+  const kept = [1, 2, 3].map((m) => { things.at.top = arm('cuirass', m); things.act(); return hero.cloth(SEG.torso); }); assert.ok(kept[0] < kept[1] && kept[1] < kept[2] && Math.abs(kept[2] - GEAR.cuirass.guard.torso) < 1e-6, `${kept}`); g.dispose();
+});
+
+test('the same garment better made may come once more, and goes over him; the other one goes into his bag', () => {
+  const g = armed('epee', 1), { things } = g.ctx, { run } = g, was = (things.at.top = arm('mail', 2)); things.act(); let n = 0; for (let i = 0; i < 300; i++) { for (const id of FOUND) if (id !== 'mail') run.offered.add(id); const [t] = mail(run); if (t?.id === 'mail') { n++; assert.equal(rankOf(t), 3); } } assert.equal(n, 1);
+  assert.equal(take(run, arm('mail', 1)) === 'top', false); things.lose(things.at.bag0); assert.equal(take(run, arm('mail', 3)), 'top'); assert.equal(things.at.top.make, 3); assert.ok(things.inBag.includes(was)); g.dispose();
+});
+
+test('a cape keeps its rank in the black of a breach, and everywhere it goes after that', () => {
+  for (const make of [1, 2, 3]) {
+    const g = armed('epee', 1), { things, hero } = g.ctx, t = (things.at.cape = arm('hood', make)); things.act(); const before = hero.cloth(SEG.head); t.black = true; things.act();
+    assert.equal(rankOf(t), make); assert.equal(hero.cloth(SEG.head), before); assert.deepEqual(plain(t), { kind: 'wear', id: 'hood', make, black: true });
+    const last = cleanMeta({ v: 1, last: { step: 3, ...JSON.parse(JSON.stringify(bequeath(g.ctx))) } }).last; assert.deepEqual(again('hood', last), t); assert.deepEqual(again(named(t), { black: ['hood'] }), t); g.dispose();
+  }
+  assert.equal(rankOf({ kind: 'wear', id: 'hood', black: true }), ownOf('hood'));
+});
+
+test('boots that are worn out in name are not when they are better made', () => { for (const id of ['boots', 'haubert']) assert.notEqual(wordsOf(texts, arm(id, 1)).name, wordsOf(texts, arm(id, 3)).name); assert.equal(wordsOf(texts, arm('peau', 3)).name, wordsOf(texts, arm('peau')).name); });

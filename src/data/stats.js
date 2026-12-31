@@ -4,7 +4,6 @@ import { MEETS } from './meets.js';
 import { worth } from './prices.js';
 import { RELICS } from './relics.js';
 import { MOVES, defOf, lastsOf } from './weapons.js';
-import { GEAR } from './wear.js';
 
 // What a thing is worth, in ten notches, so that two of them can be told apart at a glance. More is better, except for the weight.
 // Nothing is written by hand here: it is read from the numbers the game fights with, and follows them.
@@ -19,7 +18,7 @@ const blow = (w) => w.dmg * mean(w.light.map((m) => MOVES[m].dmg)), pace = (w) =
 export function statsOf(t) {
   const w = t?.kind === 'weapon' && defOf(t);
   if (w) return [{ key: 'dmg', n: ten(blow(w), 0.42, 1.1) }, { key: 'speed', n: ten(Math.log(pace(w)), Math.log(1.6), Math.log(5.4)) }, { key: 'reach', n: ten(BLADES[t.id].blade[1], 0.3, 1.32) }, lasts(t, 160)];
-  const r = t?.kind === 'relic' && RELICS[t.id], g = t?.kind === 'wear' ? GEAR[t.id] : r?.guard ? r : null, more = r ? SAID.filter((k) => r.gives?.[k]).map((k) => ({ key: k, by: Math.round((r.gives[k] - 1) * 100) })) : [];
+  const r = t?.kind === 'relic' && RELICS[t.id], g = t?.kind === 'wear' ? defOf(t) : r?.guard ? r : null, more = r ? SAID.filter((k) => r.gives?.[k]).map((k) => ({ key: k, by: Math.round((r.gives[k] - 1) * 100) })) : [];
   return g ? [{ key: 'guard', n: Math.min(10, Math.ceil(sum(g.guard) * 11.9 - 1e-6)) }, { key: 'weight', n: g.weight * 2, bad: true }, ...(t.kind === 'wear' && !g.worth ? [] : [lasts(t, 60)]), ...more] : more;
 }
 

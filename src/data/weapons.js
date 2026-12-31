@@ -248,7 +248,7 @@ export const COINS = { dague: 11, epee: 16, hache: 15, lance: 15, or: 30, courte
 export const POOR = Object.keys(WEAPONS).filter((id) => WEAPONS[id].poor);
 // How much is left in one of his things { kind, id, left }: 1 whole, or it is not of those that wear out.
 // What covers him wears out too: one for every blow it has taken part of (game/things.js).
-export const lastsOf = (t) => (t?.kind === 'weapon' ? defOf(t) : { wear: GEAR, relic: RELICS }[t?.kind]?.[t.id])?.lasts || 0;
+export const lastsOf = (t) => (t?.kind === 'relic' ? RELICS[t.id] : defOf(t))?.lasts || 0;
 export const soundOf = (t) => { const n = lastsOf(t); return n ? (t.left ?? n) / n : 1; };
 // Nothing in them: what he wakes with. It breaks a jaw, it cuts nothing, and it has no truth.
 export const HANDS = {
@@ -256,17 +256,18 @@ export const HANDS = {
   light: ['stab1', 'stab2'], heavy: 'thrust', swing: 'swing_light',
   size: 0.3, wind: 0.11, rest: [0.1, 0.14, 0.22], breath: 0.7, ahead: 'stab1',
 };
-// One kind of weapon is not always as well made. A thing says it with `make`: 1 makeshift, 2 crafted, 3 masterwork (rank.js). Without it, it is as its kind usually is (ownOf), with the numbers written above; for each rank more or less it hits and lasts a little more or less, and nothing else of it changes.
+// One kind of weapon is not always as well made, and neither is what covers him (wear.js): a garment keeps more away and lasts longer, and weighs what it always did. A thing says it with `make`: 1 makeshift, 2 crafted, 3 masterwork (rank.js). Without it, it is as its kind usually is (ownOf), with the numbers written above; for each rank more or less it hits and lasts a little more or less, and nothing else of it changes.
 // A tool, whatever has a story, what comes out of the Void and what is made in the forge (`forged`, the fifth rank) are always the same.
-const COST = [11, 21], PLAIN = ['epee', 'dague'], HARDER = 1.12, LONGER = 1.35;     // in coins: under the first it is makeshift, from the second on it is a master's; the blunt sword and the rusted dagger of the start, whose names say it
-export const varies = (id) => { const w = WEAPONS[id]; return !!w && !w.poor && !w.alone && !w.void && !w.forged && !w.own; };
+const COST = [11, 21], PLAIN = ['epee', 'dague'], HARDER = 1.12, LONGER = 1.35, THICKER = 1.15, GUARD = 0.4;     // in coins: under the first it is makeshift, from the second on it is a master's; the blunt sword and the rusted dagger of the start, whose names say it; GUARD: the guard, all parts of him together, that only a master can give
+const kept = (g) => Object.values(g.guard || {}).reduce((a, b) => a + b, 0), any = (id) => WEAPONS[id] || GEAR[id];
+export const varies = (id) => { const w = any(id); return !!w && (!!WEAPONS[id] || w.worth > 0) && !w.poor && !w.alone && !w.void && !w.forged && !w.own; };
 export const rankAt = (n) => (n < COST[0] ? 1 : n < COST[1] ? 2 : 3);
-export const ownOf = (id) => { const w = WEAPONS[id]; return w.forged ? 5 : w.void || w.alone ? 4 : w.poor || PLAIN.includes(id) ? 1 : rankAt(COINS[id] ?? w.worth ?? 0); };
+export const ownOf = (id) => { const w = any(id); if (!WEAPONS[id]) return w.void || w.alone ? 4 : (w.worth || 1) < 2 ? 1 : kept(w) >= GUARD || (w.gives && !w.weight) ? 3 : 2; return w.forged ? 5 : w.void || w.alone ? 4 : w.poor || PLAIN.includes(id) ? 1 : rankAt(COINS[id] ?? w.worth ?? 0); };
 export const makeOf = (t) => (t.make && varies(t.id) ? t.make : ownOf(t.id));
-export const offOf = (t) => (WEAPONS[t.id] ? makeOf(t) - ownOf(t.id) : 0);
+export const offOf = (t) => (any(t.id) ? makeOf(t) - ownOf(t.id) : 0);
 const made = new Map();
 export function defOf(t) {
-  const w = WEAPONS[t?.id], n = w ? offOf(t) : 0; if (!n) return w; const k = `${t.id} ${n}`; if (!made.has(k)) made.set(k, { ...w, dmg: w.dmg * Math.pow(HARDER, n), ...(w.lasts && { lasts: Math.round(w.lasts * Math.pow(LONGER, n)) }) }); return made.get(k);
+  const w = any(t?.id), n = w ? offOf(t) : 0; if (!n) return w; const k = `${t.id} ${n}`; if (!made.has(k)) made.set(k, { ...w, ...(w.dmg && { dmg: w.dmg * Math.pow(HARDER, n) }), ...(w.guard && { guard: Object.fromEntries(Object.entries(w.guard).map(([k, v]) => [k, v * Math.pow(THICKER, n)])) }), ...(w.lasts && { lasts: Math.round(w.lasts * Math.pow(LONGER, n)) }) }); return made.get(k);
 }
 export const armOf = (id) => WEAPONS[id] || HANDS;
 
