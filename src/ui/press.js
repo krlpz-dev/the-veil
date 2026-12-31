@@ -2,6 +2,7 @@
 // A dot is a whole number of screen pixels, about 1.3 css px, so the print is crisp on every phone.
 
 import { glass } from '../core/glass.js';
+import { held } from '../packed.js';
 
 const rgb = (r, g, b) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0; // little endian, as ImageData wants it
 export const COLD = Uint32Array.of(0, rgb(31, 52, 51), rgb(97, 124, 113), rgb(207, 198, 174)); // paper, deep teal, oxidised teal, bone
@@ -123,7 +124,7 @@ export const level = (x, y, t) => LEVEL[(B4[((y & 3) << 2) | (x & 3)] << 8) | t]
 const cache = new Map(), TRIES = 3;
 export function image(url) {
   if (!cache.has(url)) cache.set(url, new Promise((ok) => {
-    const go = (n) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => { if (n < TRIES) setTimeout(go, 500 * n * n, n + 1); else { cache.delete(url); ok(null); } }; i.src = url; };
+    const go = (n) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => { if (n < TRIES) setTimeout(go, 500 * n * n, n + 1); else { cache.delete(url); ok(null); } }; held(url).then((to) => { i.src = to; }, i.onerror); };
     go(1);
   }));
   return cache.get(url);

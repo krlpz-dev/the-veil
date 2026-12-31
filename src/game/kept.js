@@ -51,9 +51,12 @@ export function kept(run) {
 }
 export const lightOf = (k, together) => (together ? (k.now.light > 0 ? k.now.light : LEFT) : k.now.light > 0 ? Math.min(k.now.light, k.door.his.light) : LEFT);
 
+// A browser that refuses its memory to a page inside another page throws as soon as it is named.
+function box() { try { return globalThis.localStorage ?? null; } catch { return null; } }
+
 // Where it is written. of: another name for it, when two pages of one phone play together (tests).
 export class Shelf {
-  constructor(of = '', store = globalThis.localStorage) { this.key = KEY + (of ? '.' + of : ''); this.store = store; }
+  constructor(of = '', store = box()) { this.key = KEY + (of ? '.' + of : ''); this.store = store; }
   read() { try { const k = JSON.parse(this.store.getItem(this.key)); return k?.v === VERSION && k.party?.code && k.door?.node?.biome && k.door.his && k.door.theirs && k.now ? k : null; } catch { return null; } }
   write(k) { if (!k) return; try { this.store.setItem(this.key, JSON.stringify(k)); } catch { /* nothing is remembered */ } }
   clear() { try { this.store.removeItem(this.key); } catch { /* there was nothing */ } }
