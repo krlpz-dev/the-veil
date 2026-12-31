@@ -48,3 +48,22 @@ test('no hand goes further round than a wrist does', async () => {
   const C = allChars(), P = new Float32Array(POSE), x = new Float32Array(NJ * 3), q = new Float32Array(NJ * 4), a = new Float32Array(4), b = new Float32Array(4), o = new Float32Array(4);
   for (const who of [shaped(C.gueux, 'chevalier', C), C.noble, C.hero]) { dreads(who); for (const n of ['wakes', 'falls', 'rends', 'storms', 'rushes']) { if (!who.clips.has('dread_' + n)) continue; const c = who.clips.get('dread_' + n); for (let t = 0; t < ENDS[n]; t += 1 / 30) { c.sample(t, P); fk(who.skel, P, x, q); for (const s of ['Left', 'Right']) { const f = J[s + 'ForeArm'] * 4, h = J[s + 'Hand'] * 4; qimul(a, 0, q, f, q, h); qimul(b, 0, who.skel.bindQuat, f, who.skel.bindQuat, h); qimul(o, 0, b, 0, a, 0); const deg = (2 * Math.acos(Math.min(1, Math.abs(o[3]))) * 180) / Math.PI; assert.ok(deg < 115, `${n} ${s} ${t.toFixed(2)} s: ${deg.toFixed(0)}`); } } } }
 });
+
+// ---- the others --------------------------------------------------------------------------------------------------------
+const bare = (type, z, more = {}) => {
+  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {} }, real: { generateZone: field(26) } }); g.run.prepare({ seed: 5, step: 5, kind: 'silence', biome: 'ruines', weapon: 'epee' }); g.run.rift.clear(); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true; g.run.state = 'place'; g.run.playing = true; g.run.hunt.left = Infinity;
+  const h = g.ctx.hero; h.auto = null; h.place(0, z, Math.PI); const e = g.ctx.director.add({ type, x: 0, z: 0, yaw: 0, group: 1, trigger: 'sight', weapon: type === 'noble' ? undefined : 'serment', ...more }), hurts = []; g.ctx.bus.on('hurt', (q) => { if (q.hero === h) hurts.push(q); }); return { g, h, e, w: g.run.wrath, hurts };
+};
+for (const type of ['noble', 'gardienne', 'dueliste', 'precedent']) test(`${type}: the picture goes to who gets up, and all of it is given back`, () => {
+  const { g, h, e, w } = bare(type, 5); if (!e.aware) e.notice(); assert.ok(w.scene, 'seen'); let zoom = 1; e.attack = () => false; step(g, 6, () => { h.place(0, 5, Math.PI); zoom = Math.max(zoom, g.run.zoom); }); assert.ok(zoom > 1.1); assert.ok(!w.scene); assert.equal(g.run.zoom, 1); assert.ok(!g.run.focus); assert.equal(g.ctx.stage.lights.dark, 0); g.dispose();
+});
+for (const type of ['noble', 'dueliste', 'precedent']) test(`${type}: goes through whoever stays, and past whoever steps aside`, () => {
+  for (const stays of [true, false]) {
+    const { g, h, e, w, hurts } = bare(type, 4); e.aware = true; e.noticedAt = -9; e.ward = false; w.scene = null; e.brain.go(e.brain.home); const G = e.brain.greats; assert.ok(G, 'he has it'); G.tick = () => false; G.goesOn = () => false; e.attack = () => false; step(g, 0.3, () => { h.place(0, 4, Math.PI); }); e.yaw = 0; hurts.length = 0; G.rushes(); let seen = false;
+    step(g, 1.5, () => { if (w.due(h)) seen = true; h.place(!stays && seen ? 1.7 : 0, 4, Math.PI); }); assert.ok(seen); assert.equal(hurts.length > 0, stays); g.dispose();
+  }
+});
+test('where the sword of the guardian has struck, the ground opens, and more of it when she is worse', () => {
+  const { g, e, w } = bare('gardienne', 6), b = e.brain; for (const [mood, n] of [[1, 1], [3, 3]]) { w.clear(); b.mood = mood; b.spent({ name: 'fell' }); assert.equal(w.list.filter((o) => o.kind === 'rend').length, n); } w.clear(); b.spent({ name: 'crush' }); assert.equal(w.list[0].kind, 'ring'); w.clear(); b.spent({ name: 'mow' }); assert.equal(w.list.length, 0); g.dispose();
+});
+test('one\'s own shade, or who fights somebody else, does not make a scene of it', () => { const { g, e, w } = bare('precedent', 5, { own: true }); w.scene = null; if (!e.aware) e.notice(); assert.ok(!w.scene); assert.ok(!e.brain.greats); g.dispose(); });

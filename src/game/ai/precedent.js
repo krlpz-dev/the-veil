@@ -5,6 +5,7 @@ import { RISES } from '../../anim/seat.js';
 import { clamp, lerp, wrapPi } from '../../core/mathx.js';
 import { STEP, pace, takeStep, wayOf } from '../../anim/steps.js';
 import { Brain } from './brain.js';
+import { Greats } from './greats.js';
 
 // Somebody one has been. He sits on what he had, he looks at you, and he holds the one thing he has left. He lets you pass, unless you take it or strike him (game/former.js). Then he walks when you walk and waits when you wait, and he does not make a sound.
 // He knows what you know, and he fights the way his hands were used to: which way his blows go, how often he draws one all the way back, whether he steps aside or puts steel in the way, whether he waits (game/manner.js).
@@ -18,6 +19,12 @@ const SEAT = { looks: 11, side: 1.9, long: 7.5 };                              /
 const SPENT = 0.9;                                                             // how deep his blows go, of what they would be in the hands of somebody else
 const GUARD = { up: 0.42, open: 0.3 };                                         // seconds the steel is there, seconds he is late after it
 const ROLL = { ...STEP, safe0: 0, safe1: 0.2 };
+
+// Once in a while he goes through where you are (greats.js). She does it better, and twice.
+const BOOKS = {
+  precedent: { home: 'mirror', likes: { rushes: [2.4, 6.5, [1, 1, 1]] }, between: [[5, 8], [5, 8], [5, 8]], links: [0, 0, 0], most: [1, 1, 1], bite: 0.6 },
+  dueliste: { home: 'mirror', likes: { rushes: [2, 7, [1, 1, 1]] }, again: ['rushes'], between: [[3.8, 6], [3.8, 6], [3.8, 6]], links: [0.5, 0.5, 0.5], most: [2, 2, 2], bite: 0.7 },
+};
 
 export class Precedent extends Brain {
   constructor(e) {
@@ -34,6 +41,7 @@ export class Precedent extends Brain {
     const a = e.body.anim; a.kit = def.class; a.carry?.(true, false);
     this.still = 0; this.chain = 0; this.last = ''; this.want = ''; this.rollIn = this.guardIn = 0; this.rx = this.rz = 0; this.seen = ''; this.metAt = 0; this.met = false; this.patience = 2; this.told = false;
     if (e.spawn.pose === 'seat' && !e.aware) { this.state = 'seated'; e.baits = true; }
+    this.greats = BOOKS[e.type] && !e.spawn.own && !this.fists ? new Greats(this, BOOKS[e.type]) : null; if (this.greats) this.greats.next = 4;
   }
 
   // Whom he fights: you, or somebody else (Enemy.rival).
@@ -68,6 +76,7 @@ export class Precedent extends Brain {
   mirror(dt) {
     const e = this.e, h = this.foe, I = this.hand.ideal, { rush } = this.how; this.cool(dt);
     if (!this.whole) { this.bare(dt); return; }
+    if (this.greats && !e.against && this.greats.tick(dt)) return;
     e.watch();
     const ux = e.dx / e.d, uz = e.dz / e.d, along = h.vx * ux + h.vz * uz, ax = h.vx - along * ux, az = h.vz - along * uz;
     const err = clamp((e.d - I) * 1.1, -1, 1);

@@ -13,6 +13,7 @@ const SAYS = [                                                                  
   { at: [['mow', 'back', 'mow', 'fell'], ['back', 'fell', 'mow'], ['fell', 'mow', 'back'], ['mow', 'mow', 'back']], far: [['run', 'mow', 'fell'], ['run', 'back', 'mow']], near: [['rake', 'palm', 'rake'], ['palm', 'back', 'fell']] },
 ];
 const KEEPS = 0.75, OPENS = 1.5, NEXT = [0.84, 0.76, 0.7], HOLDS = 0.3, REACH = 5.2;        // what her skin keeps of a blow; seconds she is open; how much sooner the next blow of a phrase comes; how often the last one waits a little; metres after which nobody is there any more to hear the end of it
+const SIDE = 0.5, BITES = 0.6, STAR = [0, 0, 6, 8];                              // radians between two of the lines that open; how hard, of what the knight does; how many of them when her mood changes
 export class Gardienne extends Brain {
   constructor(e) { super(e); this.home = 'stalk'; this.mood = 1; this.patience = 1; this.said = []; this.runs = 3; this.falls = 0; this.close = 0; this.last = ''; this.lies(1); }
   lies(k) { const c = this.e.body.crawl; if (c) c.rest = k; }
@@ -59,6 +60,11 @@ export class Gardienne extends Brain {
     const { e } = this; e.watch(); e.faceHero(1.2); const d = this.goTo(this.to.x, this.to.z, LEAVES, dt); if (this.wanted !== this.mood) { this.go('change'); return; } if (this.t < 1 && d > 0.4 && e.d < 3.9) return;
     this.go('stalk'); if (e.d > 1.8 && Math.abs(e.off) < 0.9) this.blow(e.d > 3.4 && this.mood > 1 && e.d < e.blows.run.far && e.d > e.blows.run.near ? 'run' : this.rng.chance(0.5) ? 'mow' : 'fell', { lead: 0.5 });
   }
+  // What she has struck does not stop where her sword does: the ground goes on (game/wrath.js).
+  spent(b) {
+    const e = this.e, { wrath } = this.ctx.run || {}, m = this.mood; if (!wrath || !e.alive) return;
+    if (b.name === 'fell') for (const o of m > 2 ? [-SIDE, 0, SIDE] : [0]) wrath.rends(e, e.x, e.z, e.yaw + o, BITES); else if (b.name === 'crush') wrath.ring({ e, x: e.x + Math.sin(e.yaw) * 1.6, z: e.z + Math.cos(e.yaw) * 1.6, bite: BITES });
+  }
   after() { if (this.goesOn()) return; this.said = []; this.go('stalk'); }
   hurt() { if (this.wanted !== this.mood) { this.e.wrest(); this.go('change'); } }
   shrugs() { return true; }
@@ -66,7 +72,7 @@ export class Gardienne extends Brain {
   // She throws her head back and one hears her. Whoever stands near is thrown away, and until she has finished nothing opens.
   on_change() {
     const e = this.e; this.mood = this.wanted; this.said = []; e.poiseLeft = e.poise; e.steady = 2.4; e.taken.n = 0; e.ward = true; this.falls = 1; this.runs = 1.5;
-    if (e.d < 4) e.repel(26 * (1.2 - e.d / 6)); this.ctx.bus.emit('mood', { who: e, mood: this.mood }); e.director.voice(e, 'attack'); e.gesture('roar', 1.9, { then: 'stalk', armour: true, at: 1.6, fn: () => { e.ward = false; } });
+    if (e.d < 4) e.repel(26 * (1.2 - e.d / 6)); this.ctx.bus.emit('mood', { who: e, mood: this.mood }); e.director.voice(e, 'attack'); e.gesture('roar', 1.9, { then: 'stalk', armour: true, at: 1.6, fn: () => { e.ward = false; } }); const { wrath } = this.ctx.run || {}; if (wrath) { wrath.opens(e); wrath.star(e, STAR[this.mood], BITES); }
   }
   change() { const e = this.e; e.stop(); if (this.t > 2.2) { e.ward = false; this.go('stalk'); } }
   // Nothing comes off her while she lives.

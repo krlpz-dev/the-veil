@@ -5,7 +5,7 @@ import { DARTS, LOCKS, RUSH, WARNS } from '../wrath.js';
 
 // What a great one does with all of his weight (game/wrath.js), and what he does after it: he goes on, before one has got one's breath back. None of it turns round.
 //   book   likes: { name: [from, to (metres), [how much, for each mood]] }     between: seconds from the end of a phrase to the next one, by mood     links: the chance that something else comes after it, most: how many in a row, by mood     fan: the mood from which the ground opens in three places
-//          home: what he goes back to     bite: how hard, of what the knight does     high: metres
+//          again: what he may do twice in a row     home: what he goes back to     bite: how hard, of what the knight does     high: metres
 // A phrase ends with his sword in the ground, and that is when one can answer.
 const FAN = 0.42, AHEAD = 1.45, HIGH = 2.7, CLOSE = 2;
 const ease = (x) => 1 - (1 - x) ** 1.7;
@@ -19,7 +19,7 @@ export class Greats {
   soon(t = 0.2) { this.next = Math.min(this.next, t); }
   // One of them, if there is one for this distance: never the same twice, unless there is no other.
   pick() {
-    const { e, mood: m } = this, { likes } = this.book, can = Object.keys(likes).filter((k) => e.d >= likes[k][0] && e.d <= likes[k][1] && likes[k][2][m] > 0), l = can.length > 1 ? can.filter((k) => k !== this.last) : can;
+    const { e, mood: m } = this, { likes } = this.book, can = Object.keys(likes).filter((k) => e.d >= likes[k][0] && e.d <= likes[k][1] && likes[k][2][m] > 0), l = can.length > 1 ? can.filter((k) => k !== this.last || this.book.again?.includes(k)) : can;
     let n = 0, name = l[0] || null; for (const k of l) { const w = likes[k][2][m]; n += w; if (this.rng.next() * n < w) name = k; } return name;
   }
   tick(dt) {

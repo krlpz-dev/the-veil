@@ -1,13 +1,18 @@
 import { SEG } from '../../anim/skeleton.js';
+import { ENDS } from '../../anim/wrath.js';
 import { Brain } from './brain.js';
+import { Greats } from './greats.js';
 
 // It kneels where the eye looks. It does not hurry. Under the veil, nobody.
 // Mood 1: one perfect blow, sometimes its return. 2: two or three, and it comes from far. 3: the light goes low, the blade goes very high, and now it runs.
 const REST = [[0.3, 0.85], [0.1, 0.35], [0.1, 0.35]];
 const TURNS = [0.68, 0.34, 0], DUE = [3, 2, 2];           // what is left of it when a mood ends, and how many blows it lets you have each time its chest is open
 
+// What it does with all of its weight (greats.js): it goes through you, and through you again.
+const BOOK = { home: 'duel', likes: { rushes: [2.4, 8.5, [4, 4, 4]], storms: [0.8, 5, [1, 3, 4]], falls: [2, 8, [0, 3, 3]], rends: [1.5, 7, [2, 0, 1]] }, again: ['rushes'], between: [[4.6, 7], [4, 6], [3.2, 5]], links: [0.3, 0.55, 0.75], most: [2, 2, 3], fan: 2, bite: 0.6 };
+
 export class Noble extends Brain {
-  constructor(e) { super(e); this.home = 'duel'; this.mood = 1; this.patience = 1; this.left = 0; this.seen = ''; this.lungeIn = 1.2; this.close = 0; }
+  constructor(e) { super(e); this.home = 'duel'; this.mood = 1; this.patience = 1; this.left = 0; this.seen = ''; this.lungeIn = 1.2; this.close = 0; this.greats = new Greats(this, BOOK); }
   stance(anim, on) { anim.style({ idle: on ? 'guard' : 'idle', walk: on ? 'advance' : 'walk' }); }
   dormant() {
     const e = this.e;
@@ -15,13 +20,14 @@ export class Noble extends Brain {
     if (e.d < (this.ctx.build?.irisR ?? 3.0)) e.notice();
   }
   // Until it stands, whatever you strike with meets the blade. It does not turn round.
-  noticed() { const e = this.e; e.ward = true; e.gesture('rise', 2.4, { then: 'stand', armour: true }); }
+  noticed() { const e = this.e; e.ward = true; e.gesture('dread_draws', ENDS.draws, { then: 'stand', armour: true }); }
   stand() {
     const e = this.e;
-    e.stop(); if (this.t > 0.5) e.faceHero(0.5);
-    if (this.t > 1 && Math.abs(e.off) < 0.4) { e.ward = false; this.go('duel'); this.patience = 0.25; }
+    e.stop(); e.faceHero(0.8);
+    if (this.t > 0.3 && Math.abs(e.off) < 0.4) { e.ward = false; this.go('duel'); this.patience = 0.25; }
   }
 
+  get fury() { return this.mood - 1; }
   get wanted() { const k = this.e.hp / this.e.maxHp - 1e-4; return k > TURNS[0] ? 1 : k > TURNS[1] ? 2 : 3; }
   // No blow goes through two moods. What was too much for this one is lost.
   get least() { return this.e.maxHp * TURNS[this.mood - 1]; }
@@ -29,6 +35,7 @@ export class Noble extends Brain {
   duel(dt) {
     const e = this.e, h = this.ctx.hero, B = e.blows, R = 2.7;
     if (this.wanted !== this.mood) { this.go('change'); return; }
+    if (this.greats.tick(dt)) return;
     e.guard = true; e.watch(); this.lungeIn -= dt;
     if (this.keep(R, 1.1, 0.6, dt)) this.chase(this.mood === 3 && e.d > 3.3 ? 3.2 : e.def.walk, 0, dt);
     e.faceHero();
@@ -94,7 +101,7 @@ export class Noble extends Brain {
   // Something has changed under the veil. It sends you away, and until it has finished your blade finds nothing.
   on_change() {
     const e = this.e; this.mood = this.wanted; this.left = 0; e.poiseLeft = e.poise; e.steady = 1.8; e.taken.n = 0; e.ward = true;
-    if (e.d < 3) e.repel(20 * (1.2 - e.d / 5)); this.ctx.bus.emit('mood', { who: e, mood: this.mood });
+    if (e.d < 3) e.repel(20 * (1.2 - e.d / 5)); this.ctx.bus.emit('mood', { who: e, mood: this.mood }); this.ctx.run?.wrath?.opens(e); this.greats.soon();
   }
   change(dt) {
     const e = this.e;

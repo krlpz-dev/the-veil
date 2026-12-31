@@ -5,13 +5,14 @@ import { Dummy, FPS, pack, through } from './dummy.js';
 
 // What the great ones do with all of their weight (game/ai/greats.js, game/wrath.js). Nothing here is posed by hand: it is what somebody has really done with a sword, played at another pace, one after the other, with the back, the hips and the feet of a heavier man. A wrist never goes where it could not.
 //   dread_wakes     on his knees, he looks up; he stands on his sword, looks, lifts it, and the ground takes it
+//   dread_draws     the same for somebody who has never been tired: he is up at once, cuts the air on one side, then from above
 //   dread_falls     he gathers himself, he leaves the ground, he comes down with it
 //   dread_rends     the sword as high as it goes, then the ground
 //   dread_storms    from one side, from the other, then from above, and each of them reaches the ground
 //   dread_rushes    the point behind him, then where you were
 // STRIKES: seconds, when the iron arrives, or when he leaves. LEAPS: when his feet leave the ground. CROSS: how long he takes to go through. ENDS: how long each lasts. LINKS: when he can go on with something else.
-export const STRIKES = { wakes: 4.7, falls: 1.2, rends: 0.95, storms: [0.78, 1.32, 2.02], rushes: 0.66 }, LEAPS = 0.46, CROSS = 0.4;
-export const ENDS = { wakes: 6.2, falls: 2.3, rends: 2, storms: 3.2, rushes: 2 }, LINKS = { falls: 1.62, rends: 1.35, storms: 2.5, rushes: 1.3 };
+export const STRIKES = { wakes: 4.7, draws: 3.4, falls: 1.2, rends: 0.95, storms: [0.78, 1.32, 2.02], rushes: 0.66 }, LEAPS = 0.46, CROSS = 0.4;
+export const ENDS = { wakes: 6.2, draws: 4.5, falls: 2.3, rends: 2, storms: 3.2, rushes: 2 }, LINKS = { falls: 1.62, rends: 1.35, storms: 2.5, rushes: 1.3 };
 
 const FADE = 0.16, A = new Float32Array(POSE), B = new Float32Array(POSE);
 export function dreads(asset) {
@@ -37,6 +38,9 @@ export function dreads(asset) {
     const T = STRIKES.wakes, up = set.get('rise'), long = (up.n - 1) / up.fps;
     if (long > 2) made('dread_wakes', ENDS.wakes, [{ c: set.get('kneel'), at: [[0, 0], [9, 0]] }, { c: up, at: [[1.35, 0.52], [2.1, 0.95], [2.9, 1.5], [3.3, 1.62]] }, { c: over.c, fade: 0.4, at: [[3.25, 0.1], [3.95, 0.72], [4.3, over.w * 0.95], [T - 0.16, over.w], [T, over.h], [T + 0.7, over.h + 0.35], back(over, ENDS.wakes)] }],
       { head: [[0, 0], [0.45, 0], [1, -34], [1.7, -26], [2.3, 0], [3.1, -8], [T - 0.2, -14], [T, 0], [T + 0.35, -8], [T + 0.75, -34], [ENDS.wakes, 0]], bow: [[0, 0], [1.4, 0], [2, 14], [2.6, 5], [3.2, -4], [T - 0.2, -15], [T, 8], [T + 0.5, 10], [ENDS.wakes, 0]], y: [[0, 0], [3.2, 0], [T - 0.2, 0.015], [T, -0.05], [T + 0.6, -0.06], [ENDS.wakes, 0]] });
+    const U = STRIKES.draws, E = ENDS.draws;
+    if (long > 2) made('dread_draws', E, [{ c: set.get('kneel'), at: [[0, 0], [9, 0]] }, { c: up, at: [[0.55, 0.52], [1.2, 1], [1.7, 1.5], [2, 1.62]] }, { c: right.c, fade: 0.25, at: [[1.85, 0], [2.3, right.w], [2.5, right.h], [2.7, right.h + 0.1]] }, { c: over.c, fade: 0.24, at: [[2.62, over.w * 0.35], [U - 0.28, over.w * 0.95], [U - 0.15, over.w], [U, over.h], [U + 0.45, over.h + 0.25], back(over, E)] }],
+      { head: [[0, 0], [0.55, -22], [1.2, 0], [2, -6], [U - 0.15, -10], [U, 0], [U + 0.45, -26], [E, 0]], bow: [[0, 0], [2.3, 0], [2.5, 12], [2.8, -4], [U - 0.15, -16], [U, 12], [U + 0.3, 10], [E, 0]], y: [[0, 0], [2.3, 0], [2.5, -0.08], [U - 0.15, 0.015], [U, -0.08], [U + 0.3, -0.09], [E, 0]] });
   }
   // ---- he falls
   { const T = STRIKES.falls, E = ENDS.falls; made('dread_falls', E, [{ c: over.c, at: [[0, 0], [0.32, over.w * 0.62], [LEAPS, over.w * 0.86], [T - 0.18, over.w], [T, over.h], [T + 0.4, over.h + 0.25], back(over, E)] }],

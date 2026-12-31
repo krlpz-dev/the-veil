@@ -10,13 +10,17 @@ import { CROSS, ENDS, LEAPS, STRIKES } from '../anim/wrath.js';
 export const LOCKS = 0.42, WARNS = 0.38, DARTS = 0.32;                             // seconds: before he comes down, he has chosen where; before the ground opens, one sees where it will; before he goes through, which way
 export const BLAST = 1.7, RING = { from: 0.9, to: 5.4, v: 8.2, thick: 0.16 }, REND = { from: 0.9, to: 9, v: 15, wide: 0.5, tail: 1 }, RUSH = { least: 3.6, most: 8.6, wide: 0.75, tip: 1.1 };      // metres, and metres a second
 const BITE = { blast: 0.68, ring: 0.3, rend: 0.44, rush: 0.52 }, DEAD = 3;          // of his light; what it takes from the dead who are in the way
-const WAKES = { near: 9, zoom: 2.2, dark: 0.5, out: STRIKES.wakes, end: ENDS.wakes, push: 24 };        // how near one has to be for the picture to go to him; how close it comes, how much of the light goes away; when it is given back
+// How each of them gets up.  near: how near one has to be for the picture to go to him     zoom, dark: how close it comes, how much of the light goes away     out: when it is given back, and what he does then: push, and what the ground does     end: when it is over     quiet: nothing is heard before that
+const WAKES = {
+  chevalier: { near: 9, zoom: 2.2, dark: 0.5, out: STRIKES.wakes, end: ENDS.wakes, push: 24, fire: 0.16 }, noble: { near: 9, zoom: 2.1, dark: 0.55, out: STRIKES.draws, end: ENDS.draws, push: 22, fire: 0.12, quiet: true },
+  gardienne: { near: 12, zoom: 1.25, dark: 0.45, out: 1.25, end: 2.6, push: 26, fire: 0.1, ahead: 0 }, precedent: { near: 7, zoom: 1.7, dark: 0.4, out: 1.5, end: 2, fire: 0 }, dueliste: { near: 9, zoom: 1.8, dark: 0.35, out: 1.05, end: 1.5, fire: 0 },
+};
 const EVERY = 0.36, SINKS = 0.75, STAYS = { rend: 0.8, blast: 0.6 };               // metres between two flames; seconds they take to go back into the ground
 const h1 = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 4375.85; return v - Math.floor(v); };
 const P = new Vector3();
 
 export class Wrath {
-  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.fires = []; this.lit = new Map(); this.scene = null; this.dim = 0; this.off = this.ctx.bus.on('notice', ({ who }) => { if (who.type === 'chevalier') this.wakes(who); }); }
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.fires = []; this.lit = new Map(); this.scene = null; this.dim = 0; this.off = this.ctx.bus.on('notice', ({ who }) => { if (WAKES[who.type] && !who.spawn?.own && !who.against) this.wakes(who); }); }
   dispose() { this.off?.(); this.clear(); }
   reset() { this.clear(); }
   enter() { this.clear(); }
@@ -34,7 +38,7 @@ export class Wrath {
     fx?.black?.add?.(s.burn); fx?.black?.add?.(s.edge); this.lit.set(e, s); return s;
   }
   // The blade burns for t seconds.
-  arms(e, t) { const s = this.fire(e); s.left = Math.max(s.left, t); }
+  arms(e, t) { if (e.def?.living) return; const s = this.fire(e); s.left = Math.max(s.left, t); }
   burns(dt) {
     for (const [e, s] of this.lit) {
       if (!e.alive) { s.burn.over = s.edge.over = true; this.lit.delete(e); continue; } s.left -= dt; s.blade = damp(s.blade, s.left > 0 ? 1 : 0, s.left > 0 ? 6 : 4, dt); s.edge.k = 0.01 + 1.05 * s.blade; s.burn.k = damp(s.burn.k, 0.01 + s.body, 3, dt);
@@ -51,31 +55,44 @@ export class Wrath {
   // ---- he gets up --------------------------------------------------------------------------------------------------------
   // Nothing is held: whoever wants to go away can do it. The picture goes to him, the light sinks, and what he drives into the ground gives all of it back at once.
   wakes(e) {
-    const { audio, hero } = this.ctx; this.fire(e); if (Math.hypot(e.x - hero.x, e.z - hero.z) > WAKES.near) { this.scene = null; return; }
-    this.scene = { e, t: 0, focus: null, hit: false }; audio.duck?.(0.9, 3.6, 0.5);
+    const { audio, hero } = this.ctx, w = WAKES[e.type]; if (w.fire) this.fire(e); if (Math.hypot(e.x - hero.x, e.z - hero.z) > w.near) { this.scene = null; return; }
+    this.scene = { e, w, t: 0, focus: null }; audio.duck?.(0.9, Math.max(0.8, w.out - 1.1), 0.5);
   }
   // Once, when the time comes.
   beat(s, was, at, f) { if (was < at && s.t >= at) f(); }
   rises(dt) {
-    const s = this.scene; if (!s) return; const { e } = s, { stage, audio, hero, feel } = this.ctx, { fx } = stage, was = s.t, o = this.at(e.x, e.z), { run } = this; if (!e.alive || !hero.alive) { this.gives(); return; } s.t += dt; const { t } = s;
-    if (t < WAKES.out) {
+    const s = this.scene; if (!s) return; const { e, w } = s, { stage, audio, hero, feel } = this.ctx, { fx } = stage, was = s.t, o = this.at(e.x, e.z), { run } = this; if (!e.alive || !hero.alive) { this.gives(); return; } s.t += dt; const { t } = s;
+    if (t < w.out) {
       if (!run.focus && run.playing) { run.look(e.x, e.z, 0.6, 1); s.focus = run.focus; }
-      if (run.focus === s.focus && s.focus) { const k = clamp((t - 0.15) / (WAKES.out - 0.5)); run.zoom = 1 + (WAKES.zoom - 1) * k * k * (3 - 2 * k); s.focus.w = 0.45 + 0.4 * clamp(t / 1.6); }
-      this.dims(WAKES.dark * clamp(t / 1.6), dt);
+      if (run.focus === s.focus && s.focus) { const k = clamp((t - 0.15) / Math.max(0.6, w.out - 0.5)); run.zoom = 1 + (w.zoom - 1) * k * k * (3 - 2 * k); s.focus.w = 0.45 + 0.4 * clamp(t / Math.min(1.6, w.out * 0.6)); }
+      this.dims(w.dark * clamp(t / Math.min(1.6, w.out * 0.6)), dt);
       s.light ||= stage.pale?.(e.x + 0.5, 2.6, e.z + 1.1, { radius: 3.6, intensity: 0.01, color: [0.62, 0.72, 0.78] }); if (s.light) s.light.intensity = 0.01 + 2.6 * clamp((t - 0.3) / 2.4);
     }
-    const st = this.lit.get(e); if (st) st.body = t < 1.6 ? 0 : t < WAKES.out ? 0.28 * clamp((t - 1.6) / 2.4) : damp(st.body, 0.16, 1.4, dt);
+    const st = this.lit.get(e); if (st) st.body = t < 1.6 ? 0 : t < w.out ? 1.75 * w.fire * clamp((t - 1.6) / 2.4) : damp(st.body, w.fire, 1.4, dt);
+    if (e.type === 'chevalier') this.knight(s, was, o); else if (e.type === 'noble') this.veiled(s, was, o);
+    this.beat(s, was, w.out, () => {
+      if (!w.push) { this.gives(true); return; } const f = w.ahead ?? 1.5, x = e.x + Math.sin(e.yaw) * f, z = e.z + Math.cos(e.yaw) * f, dx = hero.x - e.x, dz = hero.z - e.z, d = Math.hypot(dx, dz) || 1; this.gives(true); feel?.stop?.(0.13); feel?.slow?.(0.28, 0.55); this.breaks(x, z, 1.25); this.ring({ e, x, z, bite: 0 });
+      if (d < 7 && !hero.iframe) { const v = w.push * clamp(1.25 - d / 8); hero.kx = (hero.kx || 0) + (dx / d) * v; hero.kz = (hero.kz || 0) + (dz / d) * v; } this.run.g.juice?.buzz?.([60, 40, 110]);
+    });
+    if (w.push && !w.quiet) this.beat(s, was, w.out + 0.65, () => this.roars(e, 0.9)); if (t > w.end) this.scene = null;
+  }
+  // What is heard of the knight: stone that has grown on him, iron that has not moved for years, and his breath.
+  knight(s, was, o) {
+    const { e } = s, { stage, audio } = this.ctx, { fx } = stage;
     this.beat(s, was, 0.5, () => { audio.stuff?.('strain', { dur: 1.1, gain: 0.3, rate: 0.6, ...o }); fx?.dust?.({ x: e.x, y: 1.2, z: e.z }, 0.4, 5); });
     this.beat(s, was, 1.5, () => { audio.stuff?.('iron', { dur: 0.5, gain: 0.6, rate: 0.75, ...o }); fx?.dust?.({ x: e.x, y: 0.05, z: e.z }, 0.6, 3); });
     this.beat(s, was, 2.15, () => { audio.stuff?.('plate', { dur: 0.7, gain: 0.7, rate: 0.7, ...o }); audio.stuff?.('crumbs', { dur: 0.8, gain: 0.55, rate: 0.9, delay: 0.15, ...o }); fx?.chips?.({ x: e.x, y: 1.3, z: e.z }, { x: 0, y: 0, z: 0 }, 9, 'stone'); fx?.dust?.({ x: e.x, y: 0.9, z: e.z }, 0.6, 4); stage.cam?.shake?.(0.03, 0.5); });
     this.beat(s, was, 2.95, () => { audio.play?.('abom_step', { gain: 0.8, rate: 0.7, ...o }); audio.stuff?.('links', { dur: 0.6, gain: 0.45, rate: 0.8, ...o }); fx?.dust?.({ x: e.x, y: 0.03, z: e.z }, 0.7, 3); stage.cam?.shake?.(0.05, 0.25); });
     this.beat(s, was, 3.55, () => { this.arms(e, 2.2); audio.stuff?.('strain', { dur: 1, gain: 0.45, rate: 0.5, ...o }); audio.stuff?.('growl', { dur: 1.1, gain: 0.5, rate: 0.6, ...o }); });
     this.beat(s, was, 4.2, () => { if (e.body.tip) e.body.tip(P); else { P.x = e.x; P.y = 1.6; P.z = e.z; } fx?.glint?.(P, 1.5, 'load'); });
-    this.beat(s, was, STRIKES.wakes, () => {
-      const x = e.x + Math.sin(e.yaw) * 1.5, z = e.z + Math.cos(e.yaw) * 1.5, dx = hero.x - e.x, dz = hero.z - e.z, d = Math.hypot(dx, dz) || 1; this.gives(true); feel?.stop?.(0.13); feel?.slow?.(0.28, 0.55); this.breaks(x, z, 1.25); this.ring({ e, x, z, bite: 0 });
-      if (d < 7 && !hero.iframe) { const v = WAKES.push * clamp(1.25 - d / 8); hero.kx = (hero.kx || 0) + (dx / d) * v; hero.kz = (hero.kz || 0) + (dz / d) * v; } this.run.g.juice?.buzz?.([60, 40, 110]);
-    });
-    this.beat(s, was, 5.35, () => this.roars(e, 0.9)); if (t > WAKES.end) this.scene = null;
+  }
+  // Nothing is heard of him but the blade.
+  veiled(s, was, o) {
+    const { e } = s, { stage, audio } = this.ctx, { fx } = stage;
+    this.beat(s, was, 0.9, () => { audio.stuff?.('hide', { dur: 0.9, gain: 0.4, rate: 0.7, ...o }); fx?.dust?.({ x: e.x, y: 0.05, z: e.z }, 0.6, 5); });
+    this.beat(s, was, 2.05, () => { this.arms(e, 1.6); audio.stuff?.('plate', { dur: 0.6, gain: 0.4, rate: 0.6, ...o }); });
+    this.beat(s, was, 2.42, () => { audio.play?.('swing_heavy', { gain: 0.9, rate: 0.7, ...o }); fx?.dust?.({ x: e.x, y: 0.03, z: e.z }, 1.1, 9); stage.cam?.shake?.(0.05, 0.25); });
+    this.beat(s, was, 2.95, () => { if (e.body.tip) e.body.tip(P); else { P.x = e.x; P.y = 1.6; P.z = e.z; } fx?.glint?.(P, 1.5, 'load'); audio.stuff?.('strain', { dur: 0.5, gain: 0.4, rate: 0.5, ...o }); });
   }
   // The picture is his again.
   gives(more = false) { const s = this.scene; if (s?.focus && this.run.focus === s.focus) this.run.look(null); s?.light?.remove?.(); if (s) s.focus = s.light = null; if (!more) this.scene = null; }
@@ -84,7 +101,7 @@ export class Wrath {
 
   // Some of his iron has come off, and what was under it burns.
   opens(e, told = false) {
-    const s = this.fire(e); s.body = Math.min(0.62, s.body + 0.22); this.arms(e, 1.3); this.roars(e); this.ring({ e, x: e.x, z: e.z, bite: 0 }); this.ctx.stage.cam?.shake?.(0.14 * this.heard(e.x, e.z), 0.5); if (!told) this.say({ w: 'opens', n: e.nid || 0 });
+    const s = this.fire(e); s.body = Math.min(0.62, s.body + 0.22); this.arms(e, 1.3); if (!WAKES[e.type]?.quiet) this.roars(e); this.ring({ e, x: e.x, z: e.z, bite: 0 }); this.ctx.stage.cam?.shake?.(0.14 * this.heard(e.x, e.z), 0.5); if (!told) this.say({ w: 'opens', n: e.nid || 0 });
   }
 
   // ---- what he does ------------------------------------------------------------------------------------------------------
@@ -103,6 +120,8 @@ export class Wrath {
     const s = Math.sin(a), c = Math.cos(a), to = this.free(x, z, s, c, REND.from, REND.to, 0.12);
     this.add({ kind: 'rend', e, x, z, a, s, c, bite, to, front: REND.from, lit: REND.from, seed: h1(x * 3 + z + a) * 40 }); if (!told) this.say({ w: 'rends', n: e.nid || 0, x: +x.toFixed(2), z: +z.toFixed(2), a: +a.toFixed(3), m: +bite.toFixed(2) });
   }
+  // All round, for whoever is too large to be walked round.
+  star(e, n, bite) { const a = e.yaw; for (let i = 0; i < n; i++) this.rends(e, e.x, e.z, a + ((i + 0.5) / n) * Math.PI * 2, bite); }
   // He is about to be over there. Gives how far.
   rushes(e, x, z, a, far, bite = 1, told = false) {
     const s = Math.sin(a), c = Math.cos(a), to = this.free(x, z, s, c, 0, far, 0.4); this.add({ kind: 'rush', e, x, z, a, s, c, to, bite, front: 0, lit: 0.5, seed: h1(x + z * 3 + a) * 40 }); if (!told) this.say({ w: 'rushes', n: e.nid || 0, x: +x.toFixed(2), z: +z.toFixed(2), a: +a.toFixed(3), f: +far.toFixed(2), m: +bite.toFixed(2) }); return to;
@@ -141,12 +160,12 @@ export class Wrath {
   }
   _rush(o, dt) {
     const { e } = o, { hero, stage, audio } = this.ctx; if (!e.alive || (o.t < DARTS && !e.act && !e.strings)) return false; const h = this.heard(o.x + o.s * o.front, o.z + o.c * o.front);
-    if (o.t < DARTS) { if (!o.sign) { o.sign = { id: 'seam', x: o.x, z: o.z, s: o.s, c: o.c, from: 0.7, to: Math.max(1, o.to), k: 0, wide: 0, front: 0, over: false }; stage.fx?.black?.add?.(o.sign); } o.sign.k = clamp(o.t / (DARTS * 0.6)); return true; }
+    if (o.t < DARTS) { if (!o.sign && !e.def?.living) { o.sign = { id: 'seam', x: o.x, z: o.z, s: o.s, c: o.c, from: 0.7, to: Math.max(1, o.to), k: 0, wide: 0, front: 0, over: false }; stage.fx?.black?.add?.(o.sign); } if (o.sign) o.sign.k = clamp(o.t / (DARTS * 0.6)); return true; }
     if (!o.on) { o.on = true; const at = this.at(o.x, o.z); audio.play?.('swing_heavy', { gain: h, rate: 0.62, ...at }); audio.play?.('abom_step', { gain: 0.7 * h, rate: 0.8, ...at }); stage.fx?.dust?.({ x: o.x, y: 0.03, z: o.z }, 1.3, 12); stage.cam?.shake?.(0.1 * h, 0.25); }
     const k = clamp((o.t - DARTS) / CROSS), b = e.body?.blade; o.front = o.to * (1 - (1 - k) ** 1.7); if (b?.on && k < 1) stage.fx?.trail?.(o, { x: b.ax, y: b.ay, z: b.az }, { x: b.bx, y: b.by, z: b.bz }, 1);
-    while (o.lit < o.front) { const i = o.lit * 9 + o.seed, off = (h1(i) - 0.5) * 0.5; this.flame(o.x + o.s * o.lit + o.c * off, o.z + o.c * o.lit - o.s * off, 0.6 + 0.6 * h1(i * 1.7), 0.18); if (h1(i * 3.1) < 0.4) stage.fx?.dust?.({ x: o.x + o.s * o.lit, y: 0.03, z: o.z + o.c * o.lit }, 0.6, 3); o.lit += EVERY * 0.8; }
+    while (o.lit < o.front) { const i = o.lit * 9 + o.seed, off = (h1(i) - 0.5) * 0.5; if (!e.def?.living) this.flame(o.x + o.s * o.lit + o.c * off, o.z + o.c * o.lit - o.s * off, 0.6 + 0.6 * h1(i * 1.7), 0.18); if (h1(i * 3.1) < 0.4) stage.fx?.dust?.({ x: o.x + o.s * o.lit, y: 0.03, z: o.z + o.c * o.lit }, 0.6, 3); o.lit += EVERY * 0.8; }
     const dx = hero.x - o.x, dz = hero.z - o.z, along = dx * o.s + dz * o.c, side = Math.abs(dx * o.c - dz * o.s); if (!o.done && k < 1 && side < RUSH.wide && along > o.front - 1.1 && along < o.front + RUSH.tip) { o.done = true; this.hits(o, 'rush', true); stage.cam?.shake?.(0.16 * h, 0.3); }
-    this.mows(o, (q) => { const x = q.x - o.x, z = q.z - o.z, a = x * o.s + z * o.c; return Math.abs(x * o.c - z * o.s) < RUSH.wide && a > 0 && a < o.front + 0.8; }); if (k >= 1 && o.sign) { o.gone = (o.gone || 0) + dt; o.sign.k = clamp(1 - o.gone / 0.4); } return k < 1 || o.gone < 0.4;
+    this.mows(o, (q) => { const x = q.x - o.x, z = q.z - o.z, a = x * o.s + z * o.c; return Math.abs(x * o.c - z * o.s) < RUSH.wide && a > 0 && a < o.front + 0.8; }); if (k >= 1) { o.gone = (o.gone || 0) + dt; if (o.sign) o.sign.k = clamp(1 - o.gone / 0.4); } return k < 1 || o.gone < 0.4;
   }
 
   // ---- whom it touches ---------------------------------------------------------------------------------------------------
