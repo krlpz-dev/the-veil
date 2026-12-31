@@ -10,7 +10,13 @@ const HAND = 0.9, STEP = 0.25;                                                  
 const PULL = 2.4, FALLS = 3, SETTLES = 1.6;                                      // m/s; seconds: a weapon is drawn off a way out while it falls, and not for ever if something is in the way; from when on a corpse lies where it lies
 
 const sq = (x, z) => x * x + z * z;
-export const clear = (build, x, z, m = ROOM) => (build.exits || []).every((e) => sq(e.x - x, e.z - z) >= (e.r + m) * (e.r + m));
+// A way out is its ring, and all that is straight behind it: whoever comes round the ring has left the place as well, and does not stand there among the trees with nowhere to go. A way down (trail) is only its ring.
+//   m    metres more, all round
+export function out(e, x, z, m = 0) {
+  const u = x - e.x, v = z - e.z, r = e.r + m; if (sq(u, v) < r * r) return true; if (e.trail) return false;
+  const [a, b] = e.out || [0, -1], l = Math.sqrt(sq(a, b)); return u * a + v * b > 0 && Math.abs(u * b - v * a) < r * l;
+}
+export const clear = (build, x, z, m = ROOM) => !(build.exits || []).some((e) => out(e, x, z, m));
 
 const known = new WeakMap();                                                     // world -> the cells of its near side
 function side({ flow, build, world, run }) {
