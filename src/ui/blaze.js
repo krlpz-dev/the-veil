@@ -2,8 +2,9 @@ import { Sheet, grid, level, noise } from './press.js';
 
 // A black fire: thick masses of it, which roll, tear and go out. It is a small fluid of its own (its speed, its heat, its soot), lit by whatever is given to it to burn, and printed in the same dots as everything else.
 //   new Blaze(w, h, { seed })          w, h: its cells        .burns: how much of each cell feeds it, 0..1 (Float32Array w * h)
+//   .wraps: how much of each cell is never without it, 0..1, as .burns: the thing itself is hidden in the fire        .licked: where tongues begin that pass in front of it, 0..1
 //   .step(dt, { feed, from, draft })   feed: how strongly it burns now. from: how far from the middle it has caught, 0..1, as much on both sides. draft: how hard it blows outwards
-//   new Fire(cell)                     the same, on a sheet: .fits(w, h, burns), .draw({ hot, halo })      halo: a cold light behind it, without which nobody would see black on the night
+//   new Fire(cell)                     the same, on a sheet (.el), and what passes in front on another (.over): .fits(w, h, { burns, wraps, licked }), .draw({ hot, halo })      halo: a cold light behind it, without which nobody would see black on the night
 const STEP = 1 / 30, TURNS = 7, OVER = 1.6;                                    // seconds; how many times the air is evened out for each of them, and how boldly
 const RISES = 360, SPINS = 26, SLOWS = 0.55, COLD = 2.1, THIN = 1.9, SIDE = 2.6, PLUME = 0.78, LICKS = 40, BENDS = 26, PULLS = 6, EATEN = 0.85;             // cells/s2 for what is hot; what keeps the curls alive; what is left out of the speed, the heat and the soot (per second); the same for what is blown sideways, and how much of the wide warm air does not lift: without both, all of it would lean together into one plume. Then the draught of a fire that lasts: cells/s up, cells/s to the sides, how fast it takes hold (per second); and how much its edges lose, which leaves it in points
 const EDGE = 0.2, SOFT = 0.1;                                                     // how thick it has to be before it hides what is behind, and how sharp its edge is
@@ -13,7 +14,7 @@ const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 export class Blaze {
   constructor(w, h, { seed = 1 } = {}) {
     this.w = w; this.h = h; this.seed = seed; this.t = 0; this.late = 0; const n = w * h, f = () => new Float32Array(n);
-    this.u = f(); this.v = f(); this.heat = f(); this.soot = f(); this.burns = f(); this.p = f(); this.a = f(); this.b = f(); this.c = f();
+    this.u = f(); this.v = f(); this.heat = f(); this.soot = f(); this.burns = f(); this.wraps = f(); this.licked = f(); this.front = f(); this.p = f(); this.a = f(); this.b = f(); this.c = f();
   }
   // As many whole steps as fit in dt: a slow phone sees fewer pictures of the same fire. Three at most, so that it never runs after itself.
   step(dt, o = {}) { this.late = Math.min(this.late + dt, STEP * 3); let n = 0; while (this.late >= STEP * 0.98) { this.late -= STEP; this.once(o); n++; } return n; }
@@ -26,6 +27,7 @@ export class Blaze {
       const g = noise(x / 7, y / 7 + t * 2.6, s) * 0.62 + noise(x / 3, y / 3 + t * 5, s + 5) * 0.38, k = m * on * feed * clamp((g - 0.27) * 3.2, 0, 1.5) * dt, j = i + x;
       heat[j] += k * 13; soot[j] += k * 9; u[j] += ((noise(x / 9, y / 9 - t * 3, s + 9) - 0.5) * 210 + Math.sign(x - mid) * draft * (0.4 + far)) * k * 6; v[j] -= draft * (0.35 + g) * k * 4;
     }
+    if (feed > 0) this.holds(from, feed, t);
     // it rises, and its curls are kept from dying
     const { u: U, v: V } = this; for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) curl[i] = (V[i + 1] - V[i - 1] - U[i + w] + U[i - w]) * 0.5;
     const wide = this.around(9, heat); for (let y = 2; y < h - 2; y++) for (let x = 2, i = y * w + 2; x < w - 2; x++, i++) {
@@ -34,7 +36,15 @@ export class Blaze {
     if (!(draft > 0)) this.licks(t);
     this.evens();
     const k = Math.exp(-SLOWS * dt); this.goes('u', dt, Math.exp(-(draft > 0 ? SLOWS : SIDE) * dt)); this.goes('v', dt, k); [this.u, this.b] = [this.b, this.u]; [this.v, this.c] = [this.c, this.v];
-    this.blown('heat', dt, Math.exp(-COLD * dt), (draft > 0 ? 0.10 : EATEN * 1.7) * dt); this.blown('soot', dt, Math.exp(-THIN * dt), (draft > 0 ? 0.16 : EATEN) * dt);
+    this.blown('heat', dt, Math.exp(-COLD * dt), (draft > 0 ? 0.10 : EATEN * 1.7) * dt); this.blown('soot', dt, Math.exp(-THIN * dt), (draft > 0 ? 0.16 : EATEN) * dt); this.blown('front', dt, Math.exp(-1.4 * dt), 5 * dt);
+  }
+  // What is wrapped in it stays so: its body never opens, only its edge moves. And here and there a tongue starts from under it, which will pass in front.
+  holds(from, feed, t) {
+    const { w, wraps, licked, soot, front, seed: s } = this, mid = w / 2; for (let i = 0; i < wraps.length; i++) {
+      const m = wraps[i], l = licked[i]; if (m < 0.02 && l < 0.02) continue; const x = i % w, y = (i / w) | 0; if (Math.abs(x - mid) / mid > from * 1.15) continue;
+      const n = noise(x / 9, y / 10 + t * 2, s + 61) * 0.72 + noise(x / 3.5, y / 5 + t * 4, s + 67) * 0.28, k = clamp((m - 0.25 - clamp((n - 0.25) * 1.7, 0, 0.78)) * 3) * 0.7; if (k > soot[i]) soot[i] += (k - soot[i]) * 0.5;
+      if (l > 0.02) { const g = noise(x / 2.6, t * 1.7 + y, s + 71); if (g > 0.69) front[i] = Math.max(front[i], Math.min(1, (g - 0.69) * 8) * l * Math.min(1, feed)); }
+    }
   }
   // What catches all at once throws the air away from it, up most of all.
   bursts(draft, from) {
@@ -83,10 +93,10 @@ function light(f, j, W, gx, gy, x, y, w, h, halo) {
 
 // It, printed. cell: css px of one of its cells.
 export class Fire {
-  constructor(cell = 4.2, seed = 1) { this.cell = cell; this.seed = seed; this.sheet = new Sheet(1, 1); this.el = this.sheet.canvas; this.el.classList.add('blaze'); }
-  // w, h: css px. burns(x, y) -> 0..1: what there is to burn there (css px).
-  fits(w, h, burns) {
-    const b = new Blaze(Math.ceil(w / this.cell) + 1, Math.ceil(h / this.cell) + 1, { seed: this.seed }); this.blaze = b; this.sheet.resize(Math.ceil(w / grid.dot), Math.ceil(h / grid.dot)); for (let y = 0, i = 0; y < b.h; y++) for (let x = 0; x < b.w; x++, i++) b.burns[i] = burns(x * this.cell, y * this.cell);
+  constructor(cell = 4.2, seed = 1) { this.cell = cell; this.seed = seed; this.sheet = new Sheet(1, 1); this.el = this.sheet.canvas; this.el.classList.add('blaze'); this.over = new Sheet(1, 1); this.over.canvas.classList.add('blaze'); }
+  // w, h: css px. Each of the three: (x, y) -> 0..1, what there is of it there (css px).
+  fits(w, h, of) {
+    const b = new Blaze(Math.ceil(w / this.cell) + 1, Math.ceil(h / this.cell) + 1, { seed: this.seed }); this.blaze = b; for (const q of [this.sheet, this.over]) q.resize(Math.ceil(w / grid.dot), Math.ceil(h / grid.dot)); for (let y = 0, i = 0; y < b.h; y++) for (let x = 0; x < b.w; x++, i++) for (const k in of) b[k][i] = of[k](x * this.cell, y * this.cell);
   }
   // hot: how much of it glows, 0..1. fades: 0..1, how much of it is let go.
   draw({ hot = 0.5, fades = 0, halo = 0 } = {}) {
@@ -100,6 +110,12 @@ export class Fire {
         const r = q / (d + 0.12), z = clamp((r - glow) / 0.2), n = level(x, y, (z * 255) | 0); px[i] = n ? INK[n + 1 + (n === 3 ? 1 : 0)] : INK[a < 1.6 || (r > glow - 0.14) ? 1 : 0];
       }
     }
+    s.put();
+  }
+  // y0, y1: css px, between which there is something to pass in front of.
+  passes(y0, y1, fades = 0) {
+    const { over: s, blaze: b } = this, { px, w, h } = s, f = b.front, k = grid.dot / this.cell, W = b.w, from = Math.max(0, Math.floor(y0 / grid.dot)), to = Math.min(h, Math.ceil(y1 / grid.dot)), edge = 0.16 + fades;
+    for (let y = from, i = from * w; y < to; y++) { const fy = y * k, Y = fy | 0, gy = fy - Y; for (let x = 0; x < w; x++, i++) { const fx = x * k, X = fx | 0, gx = fx - X, j = Y * W + X, a = ((f[j] * (1 - gx) + f[j + 1] * gx) * (1 - gy) + (f[j + W] * (1 - gx) + f[j + W + 1] * gx) * gy - edge) / 0.07; px[i] = a > 0 && level(x, y, a >= 1 ? 85 : (a * 85) | 0) ? INK[0] : 0; } }
     s.put();
   }
 }
