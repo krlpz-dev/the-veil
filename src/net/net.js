@@ -1,3 +1,4 @@
+import { out } from '../game/edges.js';
 import { DEAD_ARMS } from '../actors/enemy.js';
 import { lostTo } from '../actors/slip.js';
 import { ALONE } from '../data/crowd.js';
@@ -245,7 +246,7 @@ export class Net {
   // The place lets them go when they are all at the same edge of it. Those who lie on the ground are carried.
   leave(dt, build) {
     if (this.ctx.run.duel?.on || this.ctx.run.portcullis?.shut) return;                                                  // nobody goes while two of them are fighting
-    const { hero, run, ui } = this.ctx, up = [...(hero.alive ? [hero] : []), ...this.allies.filter((a) => !a.away && (a.alive || a.epoch !== this.epoch))], at = (p, x, r) => Math.hypot(p.x - x.x, p.z - x.z) < x.r + r; this.wait = Math.max(0, this.wait - dt);
+    const { hero, run, ui } = this.ctx, up = [...(hero.alive ? [hero] : []), ...this.allies.filter((a) => !a.away && (a.alive || a.epoch !== this.epoch))], at = (p, x, r) => out(x, p.x, p.z, r); this.wait = Math.max(0, this.wait - dt);
     for (let i = 0; i < build.exits.length; i++) {
       const x = build.exits[i], here = hero.alive && at(hero, x, 0), all = up.every((p) => (p === hero || p.here) && at(p, x, WAITS)); if (here && !all && this.wait <= 0) { this.wait = 7; ui.whisper(PARTY.wait, { dur: 2.6 }); }
       if (!this.leads || !all || !up.some((p) => at(p, x, 0)) || run.leaving) continue; const sent = run.onward(x), m = { i, t: this.epoch + 1, ...sent }; this.say('pass', m); this.on_pass(m); return;

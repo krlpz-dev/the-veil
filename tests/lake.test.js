@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateZone } from '../src/world/generate.js';
 import { makeWorld } from '../src/world/collide.js';
+import { Flow } from '../src/world/flow.js';
+import { nearSide } from '../src/game/edges.js';
 import { shore } from '../src/world/shore.js';
 import { Lake } from '../src/game/lake.js';
 import { ENCOUNTERS } from '../src/data/texts.js';
@@ -44,6 +46,20 @@ test('he sees her from far away, once, and goes on if he likes', async () => {
 test('whoever leaves his hand in the water is given the dagger; whoever pulls it back sees her go', async () => {
   const o = there(['stays']); o.g.ctx.mind.top = 0.5; o.g.ctx.mind.value = 0.3; puts(o, 3.4); await settle(o, 4); puts(o, 0.8); await settle(o, 14); assert.deepEqual(o.pages.slice(1), ['lac', 'dame_dague']); assert.ok(o.g.ctx.mind.top > 0.7, 'her light gives back some of his mind'); assert.ok(o.deeds.includes('dame_eau')); assert.ok(o.g.ctx.ui.log.some((l) => /dame/.test(l)) || o.g.ctx.things.has?.('dame'), 'the dagger'); assert.equal(o.g.run.lake.her.k, 0); assert.ok(o.g.run.playing && o.h.phase === 'free'); o.g.dispose();
   const p = there(['pulls']); puts(p, 3.4); await settle(p, 4); puts(p, 0.8); await settle(p, 7); assert.deepEqual(p.pages.slice(1), ['lac']); assert.equal(p.g.run.lake.her.k, 0); assert.ok(p.g.run.playing && p.h.phase === 'free'); puts(p, 4); await settle(p, 0.5); puts(p, 0.8); await settle(p, 3); assert.equal(p.pages.length, 2, 'nobody is there any more'); p.g.dispose();
+});
+
+// Straight up the way, in the middle of it, as a thumb that does not let go: with two ways out he used to walk between them, and stood among the trees for good.
+test('whoever walks on past the water leaves, whatever he has done there, and nobody comes round the way out', async () => {
+  const bad = []; let k = 0; const seen = new Set(); for (const seed of [2, 3, 5, 11]) for (const answers of [null, ['no'], ['pulls'], ['stays']]) {
+    const o = there(answers ? [...answers] : [], seed), { g, h } = o, { run } = g, b = g.ctx.build, n = b.exits.length; seen.add(n);
+    if (answers) { puts(o, 3.4); await settle(o, 4); puts(o, 0.8); await settle(o, answers[0] === 'stays' ? 14 : 7); } assert.ok(run.playing && !run.leaving, `${seed} ${answers} ${n}: his hands are free`);
+    const z = Math.min(...b.exits.map((e) => e.z)), x = b.exits.reduce((a, e) => a + e.x, 0) / n + [0, 0.9, -0.9][k++ % 3]; h.place(x, z + 3, Math.PI); for (let t = 0; t < 12 && !run.leaving; t += DT) { if (run.playing) h.place(x, h.z - 1.5 * DT, Math.PI); g.frame(DT); if (Math.round(t / DT) % 5 === 0) await null; } if (!run.leaving) bad.push(`${seed} ${answers} ${n}`); g.dispose();
+  }
+  assert.deepEqual(bad, []); assert.equal(seen.size, 2, 'one way out, and two');
+});
+
+test('no way past the ways out: the wood behind them cannot be reached', () => {
+  for (let s = 1; s <= 40; s++) { const z = generateZone(node(s * 977 + 3, 1 + (s % 2))), world = makeWorld(z), flow = new Flow(world), on = nearSide({ flow, build: z, world }), far = z.exits[0].z - 2.5; for (let i = 0; i < on.length; i++) if (on[i]) assert.ok(flow.pz[i] > far, `${s}: ${flow.px[i].toFixed(1)} ${flow.pz[i].toFixed(1)}`); }
 });
 
 test('her dagger is found nowhere else', () => {

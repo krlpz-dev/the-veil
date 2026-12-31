@@ -7,7 +7,7 @@ import { DEATH, ENDING, PARTY, LEAVES, BOOK } from '../data/texts.js';
 import { Co, tween } from './co.js';
 import { Lines } from './lines.js';
 import { Marks } from './marks.js';
-import { Edges } from './edges.js';
+import { Edges, out } from './edges.js';
 import { First } from './first.js';
 import { mayOpen, openEye } from './eye.js';
 import { bequeath, inherit } from './keep.js';
@@ -356,7 +356,7 @@ export class Run {
     this.edges.update(sim);
     if (this.playing && sim > 0) {
       this.marks.update(sim); this.lines.look(hero, director.engaged === 0); if (!this.node.rare) this.ctx.mind.haunts(sim);
-      if (this.playing && !this.ctx.net?.busy && !this.duel.on && !this.portcullis.shut) for (const x of build.exits) if (Math.hypot(hero.x - x.x, hero.z - x.z) < x.r) { this.leave(x); break; }
+      if (this.playing && !this.ctx.net?.busy && !this.duel.on && !this.portcullis.shut) for (const x of build.exits) if (out(x, hero.x, hero.z)) { this.leave(x); break; }
       if (this.t > this.eyeAt && !this.eyeDone && mayOpen(this)) { if (this.eyeRoll < 0.35) this.script(openEye(this)); else this.eyeAt = 1e9; }
     }
     if (build.kind === 'boss' && !this.node.end && !this.met && director.engaged > 0 && this.lines.busy <= 0) { this.met = true; this.lines.say(ENDING.kneel, 2.8, 'low', 4); }

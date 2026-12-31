@@ -19,7 +19,8 @@ export function lac(node, meta) {
   d.lane([[x0, b.maxZ + 1.5, 1.7], [x0, zi, 1.8], [x0 - k * 0.7, zi - 4, 1.8], [S.x, S.z + 2.4, 2.3], [S.x - k * 2.6, S.z + 1.3, 1.9], [west + k * 0.9, S.z - 1.8, 1.7], [west, W.z + 1, 1.6], [west + k * 0.3, W.z - 4.5, 1.7], [west + k * 1.4, zo, 1.8], [west + k * 1.6, b.minZ - 1, 1.7]]);
   d.entry = { x: x0, z: zi, yaw: Math.PI }; const q = d.at(d.uAt(zo)), e = node.exits;
   // As many ways out as the place it stands for: a second one leaves beside the first.
-  e.forEach((o, i) => d.exits.push({ x: q.x + (e.length > 1 ? (i ? 1.9 : -1.9) : 0), z: zo, r: e.length > 1 ? 1.2 : 1.5, side: e.length > 1 ? ['left', 'right'][i] : 'only', next: o.next, to: o.to }));
+  // The two touch each other: nobody walks between them into the wood (Karl, 31/12/2026).
+  e.forEach((o, i) => d.exits.push({ x: q.x + (e.length > 1 ? (i ? 1.55 : -1.55) : 0), z: zo, r: e.length > 1 ? 1.6 : 1.9, side: e.length > 1 ? ['left', 'right'][i] : 'only', next: o.next, to: o.to }));
   const F = d.field(); F.ribbon(d.lanes[0]); F.add(disc(S.x, S.z + 0.9, 2.5), 1); if (e.length > 1) F.add(disc(q.x, zo + 0.4, 3.3), 0.8); F.rough(d.noise, 0.35, 3).rough(d.noise, 0.1, 0.9, 1);
   const edge = (x, z) => wet(x, z) - 0.12; edge.box = [W.x - W.rx - 2, W.z - W.rz - 2, W.x + W.rx + 2, W.z + W.rz + 2]; F.cut(edge, 0.12);
   d.land(F); d.reserve(x0, zi, 1.7); d.open(); d.clearings.push({ x: S.x, z: S.z + 0.9, r: 2.5 }); d.reserve(S.x, S.z + 0.7, 1.9);
