@@ -19,7 +19,7 @@ export function wrists(set, asset) {
 
 // The thrust. As it was recorded his elbow is up behind him before it leaves, his wrist bent backwards, and both turn over in a twentieth of a second. Now his hand waits at his hip with the elbow behind it, and they go out together, in line.
 // From the moment the arc begins the palm and the steel are where they were, so it goes as far and touches at the same time. at: the palm, from his shoulder, before it leaves. behind, under: where the elbow is, before and after. thumb: which way his knuckles are, so that it is on top. back: degrees, his chest stays a little behind, and the arm is straight at the end.
-const LUNGE = { clip: 'light3', at: [-0.13, -0.27, 0.06], from: 0.1, goes: 0.245, there: 0.38, behind: [-0.45, -0.5, -1], under: [-1, -0.1, -0.1], thumb: [-0.35, -1, 0], back: -24 };
+const LUNGE = { clip: 'light3', at: [-0.12, -0.245, 0.055], from: 0.1, goes: 0.245, there: 0.38, behind: [-0.45, -0.5, -1], under: [-1, -0.1, -0.1], thumb: [-0.35, -1, 0], back: -24 };
 export function lunges(set, asset) {
   const c = set.map.get(LUNGE.clip), o = LUNGE; if (!c) return; const d = new Dummy(asset), b = new Int16Array(POSE), from = () => { const p = palm(d); return p.map((v, k) => v - d.pos[S + k] / d.s); }; d.from(c, o.there); const far = from();
   for (let f = 0; f < c.n; f++) {
@@ -36,10 +36,10 @@ export const eased = (a) => (a <= EASE.from ? 0 : EASE.most * Math.tanh((a - EAS
 // What lies on his shoulder is not clenched: it turns in his fist by SLACK, and his wrist stays straight (body.js, `slack`). TILT: radians, how steep it lies; AHEAD: metres, how far in front of his shoulder his hand is, and his elbow with it. A sword turns there round itself too, by FLAT: it lies on its flat, not on its edge.
 // Under a veil that falls from the head (VEILS) there is no way to the shoulder: it hangs beside him like the others.
 // at: the palm, from his shoulder, metres; to: where the steel points; both turn with his chest. swing: metres, with his stride. The steel lies this high over the joint of his shoulder: on cloth; on fur or thin iron; on a dome of iron (LAID).
-export const SLACK = 0.75, TILT = 0.35, AHEAD = 0.42, FLAT = Math.PI / 2, LAID = { shoulder_r: 'dome', dame_shoulder_r: 'fur', ruff: 'fur', plumage: 'fur' }, HIGH = { high: 0.088, fur: 0.115, dome: 0.162 }, VEILS = /^(crepe|guimpe)$/;
+export const SLACK = 0.75, TILT = 0.35, AHEAD = 0.38, FLAT = Math.PI / 2, LAID = { shoulder_r: 'dome', dame_shoulder_r: 'fur', ruff: 'fur', plumage: 'fur' }, HIGH = { high: 0.088, fur: 0.115, dome: 0.162 }, VEILS = /^(crepe|guimpe)$/;
 const lies = (high) => { const to = [0.1, Math.sin(TILT), -Math.cos(TILT)], far = (AHEAD + 0.02) / Math.cos(TILT); return { at: [0.015 - to[0] * far, high - to[1] * far, AHEAD], to, pole: [-0.35, -1, 0], swing: 0, loose: true }; };
 const BORNE = {
-  low: { at: [-0.20, -0.71, 0.03], to: [-0.38, -0.20, 0.90], pole: [-0.35, 0, -1], swing: 0.08 },
+  low: { at: [-0.18, -0.64, 0.03], to: [-0.38, -0.20, 0.90], pole: [-0.35, 0, -1], swing: 0.08 },
   high: lies(HIGH.high), fur: lies(HIGH.fur), dome: lies(HIGH.dome),
 };
 export function bears(set, asset) {

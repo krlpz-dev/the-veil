@@ -30,9 +30,20 @@ function jogs(set, asset, from, name, swing) {
 }
 // How they walk and run when nothing is in their hands: recordings (the motion capture database of Carnegie Mellon, free to use), made into one clean cycle each, 60 pictures a second, POSE after POSE as in a clip.
 // The men lean into it, head first. The women (`_her`) are upright and place one foot almost before the other. animator.js chooses.
+// SWINGS: how much of the recorded swing of the arms is left when they walk; the middle of it stays where it was.
+const SWINGS = 0.85;
 const HOLDS = ['Shoulder', 'Arm', 'ForeArm', 'Hand'].map((n) => J['Right' + n]);
 function gaits(set) {
-  for (const name in GAITS) { const { data, ...g } = GAITS[name], b = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); set.add(name, { ...g, loop: true, data: new Int16Array(b.buffer) }, FPS); }
+  for (const name in GAITS) { const { data, ...g } = GAITS[name], b = Uint8Array.from(atob(data), (c) => c.charCodeAt(0)); set.add(name, { ...g, loop: true, data: calm(new Int16Array(b.buffer), g.frames, name.startsWith('stroll') ? SWINGS : 1) }, FPS); }
+}
+function calm(data, n, k) {
+  if (k === 1) return data; const q = new Float32Array(4), m = new Float32Array(4);
+  for (const j of ARMS.flat()) {
+    const at = (f) => f * POSE + 3 + j * 4, side = (f, r) => (r[0] * data[at(f)] + r[1] * data[at(f) + 1] + r[2] * data[at(f) + 2] + r[3] * data[at(f) + 3] < 0 ? -1 : 1), first = data.slice(at(0), at(0) + 4); m.fill(0);
+    for (let f = 0; f < n; f++) { const s = side(f, first); for (let c = 0; c < 4; c++) m[c] += s * data[at(f) + c]; } const l = Math.hypot(...m); for (let c = 0; c < 4; c++) m[c] /= l;
+    for (let f = 0; f < n; f++) { for (let c = 0; c < 4; c++) q[c] = data[at(f) + c] / 32767; qnlerp(q, 0, m, 0, q, 0, k); for (let c = 0; c < 4; c++) data[at(f) + c] = Math.round(q[c] * 32767); }
+  }
+  return data;
 }
 // The same with a long shaft beside him: the arm that carries it does what it did (`from`), whatever the back does under it.
 function shafts(set, asset, name, from) {

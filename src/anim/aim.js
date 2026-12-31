@@ -43,7 +43,7 @@ export class Aim {
     this.left *= b.anim.stride; this.L = clamp(best - Math.max(far - this.left, 0.5), 0, haft); if (this.L) b.choke(this.L); this.path(b, a.clip, Math.max(far - this.left, 0.75)); b.choke(this.slide);
   }
   // Where to stop for this blow. On somebody who crawls a short blade has to come closer (the steps of a blow without a line stay what they were).
-  near(b) { return MARK.low ? Math.max(b.anim.act?.drawn ? Math.min(this.best, this.full - 0.32) : this.best, b.anim.act?.drawn ? Math.min(1.28 * b.scale, this.full - 0.32) : 1.28 * b.scale) : this.best; }
+  near(b) { return MARK.low ? Math.max(b.anim.act?.drawn ? Math.min(this.best, this.full - 0.32) : this.best, b.anim.act?.drawn ? Math.min(1.2 * b.scale, this.full - 0.32) : 1.2 * b.scale) : this.best; }
   // The finger is still drawing: a longer line, a longer step.
   again(b, a) {
     if (this.mark ? !find(this.mark) : !ahead(b)) return; const L = this.L, to = 1 - b.anim.advance; this.wide = a.amp; this.go = a.step ?? this.go; b.choke(0); this.path(b, a.clip, 1.3);

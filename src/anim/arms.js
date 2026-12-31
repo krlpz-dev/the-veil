@@ -3,9 +3,9 @@ import { J, JOINTS, NJ, PARENT, POSE, fk, makeSkeleton } from './skeleton.js';
 import { qarc, qimul, qmul, qnorm, qrot, rigidInv } from './flat.js';
 import { reach } from './limb.js';
 
-// The arms of the model the hero, the women and the villagers are all made on stop short of what a man has: from the shoulder to the wrist, 28 % of his height where it should be a third.
+// The arms of the model the hero, the women and the villagers are all made on stop short of what a man has: from the shoulder to the wrist, 28 % of his height where it should be nearly a third.
 // Each bone is this much longer along itself, from the moment the files are read: skeleton, skin, clothes, hit volumes, grips, and the iron over them. The files stay as they were made.
-const BONES = { Arm: 1.28, ForeArm: 1.2, Hand: 1.05 }, MODEL = 'hero';
+const BONES = { Arm: 1.14, ForeArm: 1.065, Hand: 1 }, MODEL = 'hero';
 export const ARMS = JOINTS.map((n) => BONES[n.replace(/^(Left|Right)/, '')] || 1);
 // A forearm made longer and no thicker is skin on bones: it has its flesh again, most of it under the elbow, hardly any at the wrist. y: metres from the elbow, len: from there to the wrist, both as the model was made.
 const FLESH = 0.4, LEAST = 0.1, isFore = (j) => j === J.LeftForeArm || j === J.RightForeArm;
