@@ -72,4 +72,4 @@ Two of the recordings are licensed under Creative Commons Attribution. They were
   "woman crying" by FreyaMaluk, https://freesound.org/people/FreyaMaluk/sounds/319537/, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
 
 All the others were released under CC0 (public domain) on OpenGameArt and Freesound. Thanks to artisticdude, thebardofblasphemy, AntumDeluge, Darsycho, Exewin,
-eugeneloza, Nocturnal_Vanguard, rubenwardy, Osiruswaltz, Dinsfire and Grez1. The whole list: tools/throats.sources.tsv.
+eugeneloza, Nocturnal_Vanguard, rubenwardy, Osiruswaltz, Dinsfire, Grez1 and nick121087. The whole list: tools/throats.sources.tsv.

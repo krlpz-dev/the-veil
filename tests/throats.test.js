@@ -9,7 +9,8 @@ const many = (o) => { const n = {}; for (let i = 1; i <= 4000; i++) { const { ki
 
 test('the takes follow one another in the file', () => { let end = 0; for (const [k, l] of Object.entries(book)) if (k !== '_sync') { assert.ok(l.length >= 4, k); for (const [at, len, loud] of l) { assert.ok(at >= end && len > 0.2 && loud > 0 && loud < 2.6, k); end = at + len; } } });
 test('there is somebody of each kind, and the great ones only moan', () => {
-  const all = many(), frail = many({ frail: true }); for (const k of ['weep', 'mutter', 'moan', 'help', 'beg', 'mad', 'breath']) assert.ok(all[k] > 200 && frail[k] > 120, k + ' ' + all[k]);
+  const all = many(), frail = many({ frail: true }); for (const k of ['growl', 'cry', 'moan', 'mutter', 'breath', 'weep', 'help', 'beg', 'mad']) assert.ok(all[k] > 100 && frail[k] > 120, k + ' ' + all[k]);
+  assert.ok(all.growl + all.cry > 1600); assert.ok(all.weep + all.help + all.beg < 720);          // growls and cries first (Karl, 31/12)
   assert.ok(frail.weep > all.weep); assert.deepEqual(Object.keys(many({ mass: 2.6 })), ['moan']);
 });
 test('it is the same one on every phone', () => { for (let i = 0; i < 50; i++) { assert.deepEqual(throatOf(99, i), throatOf(99, i)); const v = lot(99, i); assert.ok(v >= 0 && v < 1); } });
@@ -24,6 +25,11 @@ test('he weeps until he has struck', () => {
   const e = { id, nid: id, def: { voice: 'flayed', char: 'frais' }, x: 1, z: 1, mass: 1, hasHead: true };
   d.throat(e, 'idle'); d.throat(e, 'idle'); assert.deepEqual(said, ['weep']);          // not two things at once
   audio.clock = 5; d.throat(e, 'attack'); assert.deepEqual(said, ['weep', 'attack']); assert.deepEqual(stopped, ['weep']);
-  audio.clock = 9; d.throat(e, 'swing'); d.throat(e, 'idle'); assert.equal(said[2], 'moan');
+  audio.clock = 9; d.throat(e, 'swing'); d.throat(e, 'idle'); assert.equal(said[2], 'growl');
   audio.clock = 15; e.hasHead = false; d.throat(e, 'idle'); assert.equal(said.length, 3);
+});
+test('nobody is heard behind the title and the choice of who he is', () => {
+  const said = [], run = { state: 'ready' }, audio = { clock: 0, says: (f) => { said.push(f); return { until: 0, stop() {} }; } }, d = Object.assign(Object.create(Director.prototype), { ctx: { audio, run, build: { seed: 0 }, hero: { x: 0, z: 0 } }, talk: [], worded: 0, din: 0 });
+  const e = { id: 3, nid: 3, def: { voice: 'flayed', char: 'frais' }, x: 1, z: 1, mass: 1, hasHead: true };
+  for (const s of ['idle', 'ready', 'left', 'over']) { run.state = s; d.voice(e, 'idle'); d.voice(e, 'alert'); } assert.equal(said.length, 0); run.state = 'place'; d.voice(e, 'idle'); assert.equal(said.length, 1);
 });

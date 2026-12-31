@@ -90,7 +90,7 @@ export class Director {
     const e = this.add({ ...spec, x: out.x, z: out.z, yaw: Math.atan2(c.hero.x - out.x, c.hero.z - out.z), trigger: 'hunt', group: 'hunt', hunter: true }); return e;
   }
   leave() {
-    for (const e of this.ctx.enemies) e.dispose();
+    for (const e of this.ctx.enemies) { e.saying?.stop?.(0.4); e.dispose(); }
     this.ctx.enemies.length = 0; this.holders.length = 0; this.later.length = 0; this.arrivals.length = 0; this.rouses.length = 0; this.shown.length = 0; this.cleared = true; this.hushed = false;
   }
   // Those who were after you when you left. Ask before leave().
@@ -400,8 +400,10 @@ export class Director {
   from(e) { const t = this.ctx.stage?.cam?.target || this.ctx.hero; return { x: e.x - t.x, z: e.z - t.z }; }
   play(name, e, gain = 1, o = null) { this.ctx.audio?.play?.(name, { ...this.from(e), gain: gain * this.reach, ...(o || {}) }); }
   get reach() { return 1 - 0.75 * this.din; }                                    // din: how much of everything the wind covers (game/wind.js)
+  // Before he has got up there is only a picture behind the pages: the title, the choice of who he is, the graces. Nobody is heard in it.
+  get unheard() { const s = this.ctx.run?.state; return !!s && s !== 'place' && s !== 'dead'; }
   voice(e, what) {
-    const v = VOICES[e.def.voice]; if (!v) return;
+    const v = VOICES[e.def.voice]; if (!v || this.unheard) return;
     if (e.def.voice === 'flayed' && this.throat(e, what)) return;
     const n = v[what]; if (!n) return;
     if (Array.isArray(n)) { const [kind, dur, gain, rate = 1] = n; this.ctx.audio?.stuff?.(kind, { dur, gain: gain * this.reach, rate: rate * (0.95 + 0.02 * (e.id % 6)), ...this.from(e) }); return; }
@@ -414,7 +416,7 @@ export class Director {
     const { audio, build } = this.ctx, t = e.throat ||= throatOf(build?.seed || 0, e.nid || e.id, { woman: HERS.has(e.def.char) || e.type === 'ramasseuse', frail: e.weak, mass: e.mass }); if (what === 'swing') { t.turned = true; return false; }
     const now = audio?.clock || 0; if (what === 'idle') { if (!e.hasHead || e.saying?.until > now) return true; this.talk = this.talk.filter((s) => s.until > now); if (this.talk.length >= TALK) return true; } else e.saying?.stop();
     const s = voices(t, what, e.said = (e.said ?? -1) + 1); if (!s || !audio?.says) return what === 'idle'; if (s.words && what === 'idle') { if (now < this.worded) return true; this.worded = now + WORDED; }
-    const said = audio.says(s.family, { ...this.from(e), gain: this.reach * (e.weak && what !== 'idle' ? 0.75 : 1), rate: s.rate, take: s.take }); if (said) { e.saying = said; if (what === 'idle') this.talk.push(said); } return !!said || what === 'idle';
+    const said = audio.says(s.family, { ...this.from(e), gain: this.reach * (e.weak && what !== 'idle' ? 0.9 : 1), rate: s.rate, take: s.take }); if (said) { e.saying = said; if (what === 'idle') this.talk.push(said); } return !!said || what === 'idle';
   }
 
   // ------------------------------------------------------------ once per picture
@@ -448,12 +450,12 @@ export class Director {
   }
   // Nobody is there. Somebody walks at your pace, a little late, and stops when you stop.
   haunt(dt) {
-    if (this.engaged > 0 || this.frozen || !this.build || this.build.kind === 'feu' || this.build.kind === 'boss') { this.shadow = 0; return; }
+    if (this.engaged > 0 || this.frozen || this.unheard || !this.build || this.build.kind === 'feu' || this.build.kind === 'boss') { this.shadow = 0; return; }
     if (this.shadow > 0) { this.shadow -= dt; return; }
     if ((this.presence -= dt) > 0) return;
     this.presence = this.ctx.rng.range(9, 20);
     if (this.ctx.rng.chance(0.5)) { this.shadow = this.ctx.rng.range(4, 8); this.shadowX = this.ctx.rng.sign() * this.ctx.rng.range(3, 5); }
-    else { const h = this.ctx.hero, s = this.ctx.rng.sign(); this.ctx.audio?.says?.(['weep', 'mutter', 'breath'][Math.floor(Math.random() * 3)], { ...this.from({ x: h.x + s * 6, z: h.z - 5 }), gain: 0.3 * this.reach, rate: 0.8 }); }
+    else { const h = this.ctx.hero, s = this.ctx.rng.sign(); this.ctx.audio?.says?.(['growl', 'moan', 'breath'][Math.floor(Math.random() * 3)], { ...this.from({ x: h.x + s * 6, z: h.z - 5 }), gain: 0.3 * this.reach, rate: 0.8 }); }
   }
   onFoot({ who, x, z }) {
     if (who !== this.ctx.hero || !(this.shadow > 0)) return;
@@ -464,7 +466,7 @@ export class Director {
 
 const QP = { x: 0, y: 0, z: 0, set: put };
 function put(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
-const TALK = 2, WORDED = 5, HERS = new Set(['frais_f']);                             // seconds between two who speak with words
+const TALK = 2, WORDED = 14, HERS = new Set(['frais_f']);                             // seconds between two who speak with words
 const VOICES = {
   flayed: { alert: 'flayed_alert', attack: 'flayed_attack', scream: 'flayed_attack', death: 'flayed_death', swing: 'swing_light' },
   bone: { idle: 'bone_idle', alert: 'bone_idle', attack: 'bone_attack', death: 'bone_death', swing: 'swing_sword' },
