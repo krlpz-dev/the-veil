@@ -15,7 +15,7 @@ function rest(ms) {
 // One try: the answer and every byte of it, or an error. What the phone keeps from yesterday is used only if the server says that it is still true:
 // after an update, an old painting must not meet its new description.
 async function whole(ask, what, how, dead) {
-  const stop = new AbortController(), born = now(), id = setInterval(() => { if (now() - Math.max(heard, born) > dead) stop.abort(); }, dead / 8);
+  const stop = new AbortController(), given = () => stop.abort(); if (how?.signal?.aborted) stop.abort(); how?.signal?.addEventListener('abort', given); const born = now(), id = setInterval(() => { if (now() - Math.max(heard, born) > dead) stop.abort(); }, dead / 8);
   try {
     const r = await ask(what, { cache: 'no-cache', ...how, signal: stop.signal }); heard = now();
     if (!r.ok) { if (r.status >= 500) throw new Error('server ' + r.status); return r; }
@@ -23,7 +23,7 @@ async function whole(ask, what, how, dead) {
     const parts = [], from = r.body.getReader();
     for (;;) { const { done, value } = await from.read(); if (done) break; heard = now(); parts.push(value); }
     return new Response(new Blob(parts, { type: r.headers.get('content-type') || '' }), { status: r.status, headers: r.headers });
-  } finally { clearInterval(id); }
+  } finally { clearInterval(id); how?.signal?.removeEventListener('abort', given); }
 }
 
 // The same thing as fetch, for the files of the game only.

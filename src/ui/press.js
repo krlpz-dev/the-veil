@@ -120,11 +120,14 @@ export const level = (x, y, t) => LEVEL[(B4[((y & 3) << 2) | (x & 3)] << 8) | t]
 // ---- pictures
 
 // A picture, fetched once, or null. A phone loses its network now and then: a few tries, further and further apart.
-const cache = new Map(), TRIES = 3;
+// A line that has died says nothing, and neither does a phone that is too busy to prepare a picture: nobody waits for them without end. no-store: else the second one would queue behind the first.
+const cache = new Map(), TRIES = 3, SILENT = 12000, LATE = 2000;
+const again = async (url) => { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(url); const at = URL.createObjectURL(await r.blob()), i = new Image(); try { await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = at; }); } finally { URL.revokeObjectURL(at); } return i; };
 export function image(url) {
-  if (!cache.has(url)) cache.set(url, new Promise((ok) => {
-    const go = (n) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => { if (n < TRIES) setTimeout(go, 500 * n * n, n + 1); else { cache.delete(url); ok(null); } }; i.src = url; };
-    go(1);
+  if (!cache.has(url)) cache.set(url, new Promise((yes) => {
+    let here = false; const ok = (i) => { here = true; yes(i); };
+    const go = (n) => { const i = new Image(); i.decoding = 'async'; i.onload = () => { if (!i.decode) { ok(i); return; } i.decode().then(() => ok(i), () => ok(i)); setTimeout(ok, LATE, i); }; i.onerror = () => { if (n < TRIES) setTimeout(go, 500 * n * n, n + 1); else { cache.delete(url); ok(null); } }; i.src = url; };
+    go(1); setTimeout(() => { if (cache.has(url) && !here) again(url).then(ok, () => {}); }, SILENT);
   }));
   return cache.get(url);
 }

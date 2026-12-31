@@ -20,8 +20,10 @@ const near = (x, y) => { for (const l of LINES) for (let i = 1; i < l.length; i+
 
 // One after the other: they all lie on the same stone.
 export function carves(ui, at, w, h, o = {}) { const next = busy.then(() => cut(ui, at, w, h, o)); busy = next.catch(() => {}); return next; }
+// The stone itself, ahead of time: whoever begins a life finds the survivors there already.
+export async function stones(ui) { slab ||= new Slab(ui.base + 'ui/'); if (!slab.d) { await slab.load(); slab.d = { ...slab.d, grips: Object.fromEntries(Object.entries(slab.d.grips).map(([id, [x, y]]) => [id, [x, Math.max(y, CHIN)]])) }; } return slab; }
 async function cut(ui, at, w, h, { stands = false }) {
-  slab ||= new Slab(ui.base + 'ui/'); if (!slab.d) { await slab.load(); slab.d = { ...slab.d, grips: Object.fromEntries(Object.entries(slab.d.grips).map(([id, [x, y]]) => [id, [x, Math.max(y, CHIN)]])) }; } const tall = Math.min(LONG - TOP, (WIDE * h) / w), f = h / tall, W = Math.round(slab.d.size[0] * f); if (slab.w !== W) slab.fit(W, W, false);
+  await stones(ui); const tall = Math.min(LONG - TOP, (WIDE * h) / w), f = h / tall, W = Math.round(slab.d.size[0] * f); if (slab.w !== W) slab.fit(W, W, false);
   slab.face = at.who; slab.lay({ held: at.held || null, top: at.top || null, legs: at.legs || null, cape: at.cape || null }); const { lid } = slab, man = ['top', 'legs', 'cape', 'held'].map((p) => slab.mask(p)), out = new Uint8Array(w * h), x0 = Math.round(AXIS * f - w / 2), y0 = Math.round(TOP * f), H = slab.h;
   const his = (i) => man.some((m) => m[i] > 60), hood = !!GEAR[at.cape?.id]?.hides;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {

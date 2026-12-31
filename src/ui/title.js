@@ -6,6 +6,7 @@ import { dayOf, whoOf } from '../data/daily.js';
 import { homeOf } from '../data/homes.js';
 import { binds } from './book.js';
 import { daily } from './daily.js';
+import { stones } from './effigy.js';
 import { Vapour } from './vapour.js';
 import { guard, noble, scholar } from './moonlit.js';
 import { CALM, MUSIC as TUNE, ends } from '../data/film.js';
@@ -89,7 +90,9 @@ export async function title(ui, { ready = null, kept: life = null } = {}) {
     if (at) clock.run(FLIES[1], (k) => { if (here9() && !away) flies(1 - ease.smooth(k)); }, { delay: FLIES[0] }); else if (stopped) clock.run(0.8, (k) => { if (!here9() || away) return; air.canvas.style.opacity = gone * (1 - k); flies(was * (1 - ease.smooth(k))); });
     clock.wait(wait).then(() => { if (!here9() || away) return; here = 0; el.covered = false; }); clock.run(0.6, (k) => { if (others && here9()) others.style.opacity = k; }, { delay: wait + 1.7 }).then(() => { if (!here9()) return; box.style.pointerEvents = ''; if (others) others.style.pointerEvents = ''; });
   };
-  const rests = (dt) => { const free = !el.covered && !deaf && kept && here >= 0 && now - born > 2.6 && !document.hidden && after !== '0' && (after || !(ui.still || clock.manual)) && (ui.party?.party?.state || 'alone') === 'alone'; if (!free) { calm = 0; return; } calm += dt; const most = +after || CALM; if (calm < Math.min(SOON, most)) return; const r = reel(ui); if (calm >= most && r.ready && !r.bad) makesRoom(); }, stirs = () => { calm = 0; };
+  // Once the game is here: the stone the survivors are carved in, then the film. The line of a phone is narrow, and he may begin before there is any film.
+  let carved = false; if (ready) Promise.resolve(ready).catch(() => {}).then(() => ui.screen === el && stones(ui)).catch(() => {}).then(() => { carved = true; }); else carved = true;
+  const rests = (dt) => { const free = !el.covered && !deaf && kept && here >= 0 && now - born > 2.6 && !document.hidden && after !== '0' && (after || !(ui.still || clock.manual)) && (ui.party?.party?.state || 'alone') === 'alone'; if (!free) { calm = 0; return; } calm += dt; const most = +after || CALM; if (calm < Math.min(SOON, most) || !carved) return; const r = reel(ui); if (calm >= most && r.ready && !r.bad) makesRoom(); }, stirs = () => { calm = 0; };
   for (const n of ['pointerdown', 'pointermove', 'pointerup']) el.addEventListener(n, stirs); window.addEventListener('keydown', stirs); el.addEventListener('pointerdown', () => halt?.());
   lay(); el.keys = { ok: () => (deaf ? hears() : (life ? line.back : line.new).click()) }; ui.party?.mount?.(el, { lines: line, at: () => top }); el.refit = () => { lay(); acc = 1; ui.party?.refresh?.(true); };
 

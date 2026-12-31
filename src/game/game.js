@@ -44,7 +44,7 @@ export class Game {
       scorch: (e, dmg, kind) => this.scorch(e, dmg, kind),
     };
     if (!ctx.meta.road) ctx.meta = { ...ctx.meta, road: roadOf(Object.keys(MEETS).filter((key) => ctx.profile.knows?.('people.' + key)), ctx.meta.views, ctx.meta.views.length / Object.keys(VIEWS).length, ctx.meta.runs) };
-    this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.owedSim = this.owedReal = 0;
+    this.time = 0; this.haste = 1; this.paused = 0; this.speed = 1; this.god = false; this.duel = 1; this.blow = null; this.idle = 0; this.film = false; this.owedSim = this.owedReal = 0;
     ctx.stage.hero = { x: 0, y: 0, z: 0 };
     ctx.hero = new Player(ctx);
     ctx.relics = new Relics(ctx); ctx.growth = new Growth(ctx); ctx.things = new Things(ctx); ctx.magic = new Magic(ctx); ctx.mind = new Mind(ctx); ctx.wounds = new Wounds(ctx);
@@ -142,6 +142,8 @@ export class Game {
     const real = Math.min(Math.max(elapsed, 0), 1 / 20) * this.speed, { kit, stage, ui, director, hero } = this.ctx;
     if (ui.pause && !this.ctx.net?.busy) { if (++this.idle % 6 === 0) stage.render(0, this.time, real); return; }        // somebody holds the game: nothing moves, almost nothing is drawn
     if (stage.away || stage.renderer?.getContext?.().isContextLost?.()) { this.ctx.input.poll(); return; }        // the phone took the paintings away, they are coming back: nobody fights blind
+    // The film of the first screen has the phone for itself.
+    const film = !!ui.showing && this.run.state === 'ready' && !this.ctx.net?.busy; if (film !== this.film) { this.film = film; if (stage.canvas?.style) stage.canvas.style.visibility = film ? 'hidden' : ''; } if (film) { this.ctx.input.poll(); return; }
     this.time += real;
     this.read();
     let sim = 0;

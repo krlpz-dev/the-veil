@@ -15,7 +15,7 @@ test('it fills a tablet and an unfolded phone too, held either way', () => {
 test('its title is whole and in the middle, also for the instant when the phone has just been turned', () => {
   for (const [w, h] of SCREENS) for (const k of ['tall', 'wide']) { const e = ends(w, h, k); assert.ok(e.x >= -0.01 && e.x + 138 * e.dot <= w + 0.01, `${w}x${h} ${k}`); assert.ok(e.y > 0 && e.y + 48 * e.dot < h); assert.ok(Math.abs(e.x + 69 * e.dot - w / 2) < 0.01); }
 });
-test('the films and their music are there, and begin before all of them has come', () => {
+test('the films and their music are there, and the phone that is turned need not wait for all of it', () => {
   for (const { file } of Object.values(FILMS)) { const d = fs.readFileSync('public/assets/' + file), at = d.indexOf('moov'); assert.ok(d.length < 14e6 && at > 0 && at < d.indexOf('mdat'), 'tools/film.sh'); } assert.ok(fs.existsSync('public/assets/audio/' + MUSIC));
 });
 test('its music is held to the picture, and never comes to its own end under it', () => {
