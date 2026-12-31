@@ -53,7 +53,7 @@ export class Enemy {
     this.wounds = { total: 0, seg: {} }; this.taken = { n: 0, at: -9, by: null };
     this.weapon = spawn.weapon ?? (def.weapons ? this.rng.pick(def.weapons) : null);
     this.blows = { ...LEFT, ...def.blows };
-    this.blow = null; this.act = null; this.hold = 0; this.fright = 0; this.nailed = 0; this.doom = 0; this.frozen = false; this.borne = 0;
+    this.blow = null; this.act = null; this.aloft = null; this.hold = 0; this.fright = 0; this.nailed = 0; this.doom = 0; this.frozen = false; this.borne = 0;
     this._b = { name: '', move: null, spin: 1, t: 0, stage: '', strike: null };
     // senses
     this.d = 99; this.dx = 0; this.dz = 1; this.yawTo = 0; this.off = 0; this.closing = 0; this.blind = false; this.burst = 1; this.los = true; this.losT = this.rng.next() * 0.1;
@@ -110,7 +110,7 @@ export class Enemy {
     if (this.mud < 1) { dt *= this.mud; this.mud = 1; }                   // what it stands in holds all of it back: its legs, its arm, its thoughts
     if (this.settles) this.settle();
     this.sense(dt);
-    this.think(dt);
+    this.think(dt); if (this.aloft && this.act !== this.aloft) this.lands();
     if (!this.alive) { this.body.update(dt); return; }
     this.advance(dt);
     this.move(dt);
@@ -234,6 +234,7 @@ export class Enemy {
       const a = this.act; a.t += dt; this.stop();
       if (a.face) this.faceHero(a.face);
       if (a.at >= 0 && a.t >= a.at) { a.at = -1; a.fn?.(); }
+      if (this.act === a) a.run?.(a.t, dt);
       if (this.act === a && a.t >= a.dur) { this.act = null; if (a.then && !this.brain.special()) this.brain.go(a.then); else if (!a.then) this.goOn(); }
       return;
     }
@@ -265,12 +266,16 @@ export class Enemy {
     this.aware = false; this.suspicion = 0.5; this.eyesTo = 0; this.goOn();
   }
   // A thing it does with its whole body and that can be interrupted: scream, roar, get up, scratch.
-  gesture(clip, dur, { at = -1, fn = null, then = null, face = 0, armour = false, from = 0, blend } = {}) {
+  gesture(clip, dur, { at = -1, fn = null, then = null, face = 0, armour = false, from = 0, blend, run = null } = {}) {
     this.cancel();
-    this.act = { clip, t: 0, dur, at, fn, then, face, armour };
+    this.act = { clip, t: 0, dur, at, fn, then, face, armour, run };
     this.body.anim.play(clip, { dur, from, blend });
     this.stop();
   }
+
+  // Off the ground, for as long as what it does now lasts (game/ai/chevalier.js): y metres. Nothing reaches it there.
+  soars(y) { this.aloft = this.act; this.y = y; this.iframe = true; }
+  lands() { this.aloft = null; this.y = 0; this.iframe = false; }
 
   // It has seen this one before (game/hunt.js): an arm is there before the blade. Not while it strikes itself, and not without something to put in the way.
   brace(way) {

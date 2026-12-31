@@ -1,0 +1,171 @@
+import { Vector3 } from 'three';
+import { SEG } from '../anim/skeleton.js';
+import { clamp, damp, wrapPi } from '../core/mathx.js';
+import { ENDS, LEAPS, SPIN, STRIKES } from '../anim/wrath.js';
+
+// What the great ones do that is more than a blow (game/ai/chevalier.js), and how one of them gets up. It comes from the ground, or from above, or from all sides at once: a blade does not stop it, one has to be somewhere else, or to go through it at the right moment.
+//   blast   he comes down there       ring   what the ground gives back, further and further out       rend   the ground opens along a line       turns   the sword at the end of his arms, and he with it
+// The body says it first, then the ground: whatever can be touched by it has been shown for as long as a hand needs.
+// Several of them: whoever moves him says what he does, and each phone looks after its own hero.
+export const LOCKS = 0.42, WARNS = 0.44;                                           // seconds: before he comes down, he has chosen where; before the ground opens, one sees where it will
+export const BLAST = 1.7, RING = { from: 0.9, to: 5.4, v: 8.2, thick: 0.16 }, REND = { from: 0.9, to: 9, v: 12.5, wide: 0.5, tail: 1 }, REACH = 0.3;      // metres, and metres a second. REACH: what the wind of the blade adds to it
+const BITE = { blast: 0.72, ring: 0.34, rend: 0.58, turns: 0.44 }, DEAD = 3;          // of his light; what it takes from the dead who are in the way
+const WAKES = { near: 9, zoom: 2.2, dark: 0.5, out: STRIKES.wakes, end: ENDS.wakes, push: 24 };        // how near one has to be for the picture to go to him; how close it comes, how much of the light goes away; when it is given back
+const EVERY = 0.36, SINKS = 0.75, STAYS = { rend: 0.8, blast: 0.6 };               // metres between two flames; seconds they take to go back into the ground
+const h1 = (n) => { const v = Math.sin(n * 127.1 + 3.7) * 4375.85; return v - Math.floor(v); };
+const P = new Vector3();
+
+export class Wrath {
+  constructor(run) { this.run = run; this.ctx = run.ctx; this.list = []; this.fires = []; this.lit = new Map(); this.scene = null; this.dim = 0; this.off = this.ctx.bus.on('notice', ({ who }) => { if (who.type === 'chevalier') this.wakes(who); }); }
+  dispose() { this.off?.(); this.clear(); }
+  reset() { this.clear(); }
+  enter() { this.clear(); }
+  clear() {
+    for (const o of this.list) this.drops(o); for (const f of this.fires) f.remove?.(); for (const s of this.lit.values()) s.burn.over = s.edge.over = true; this.list = []; this.fires = []; this.lit.clear(); if (this.scene) this.gives(); if (this.dim) { this.dim = 0; this.ctx.stage.lights.dark = 0; }
+  }
+  drops(o) { o.shade?.remove?.(); o.light?.remove?.(); if (o.hoop) o.hoop.over = true; if (o.sign) o.sign.over = true; if (o.kind === 'turns') this.ctx.stage.fx?.trail?.(o, P, P, 0); }
+  say(m) { const { net } = this.ctx; if (net?.busy) net.say('wrath', m); }
+  at(x, z) { const { hero } = this.ctx; return { x: x - hero.x, z: z - hero.z }; }
+  heard(x, z) { const { hero } = this.ctx; return clamp(1.15 - Math.hypot(x - hero.x, z - hero.z) / 16); }
+
+  // ---- what burns on him: nothing, or some of it, and all of the sword when he is about to do one of these
+  fire(e) {
+    let s = this.lit.get(e); if (s) return s; const { fx } = this.ctx.stage; s = { body: 0, blade: 0, left: 0, burn: { id: 'burning', target: e, k: 0.01, big: true, over: false }, edge: { id: 'flame', who: e, k: 0.01, over: false } };
+    fx?.black?.add?.(s.burn); fx?.black?.add?.(s.edge); this.lit.set(e, s); return s;
+  }
+  // The blade burns for t seconds.
+  arms(e, t) { const s = this.fire(e); s.left = Math.max(s.left, t); }
+  burns(dt) {
+    for (const [e, s] of this.lit) {
+      if (!e.alive) { s.burn.over = s.edge.over = true; this.lit.delete(e); continue; } s.left -= dt; s.blade = damp(s.blade, s.left > 0 ? 1 : 0, s.left > 0 ? 6 : 4, dt); s.edge.k = 0.01 + 1.05 * s.blade; s.burn.k = damp(s.burn.k, 0.01 + s.body, 3, dt);
+    }
+  }
+  // A flame that comes out of the ground, and goes back into it.
+  flame(x, z, size, stays = 0.3, v = null) { const { fx } = this.ctx.stage; if (this.fires.length > 64) { this.fires.shift().remove?.(); } const f = fx?.flames?.add?.(x, 0, z, 0.01, 'black', 3 + ((x * 13 + z * 7) | 0)); if (f) { this.fires.push(f); f.wrath = { t: 0, size, stays, v }; } }
+  flames(dt) {
+    for (let i = this.fires.length - 1; i >= 0; i--) {
+      const f = this.fires[i], o = f.wrath; o.t += dt; if (o.v) { f.x += o.v.x * dt; f.z += o.v.z * dt; } const k = clamp(o.t / 0.09) * clamp(1 - (o.t - o.stays) / SINKS); f.size = Math.max(0.01, o.size * k * (o.t < o.stays ? 1 : k)); if (o.t > o.stays && k <= 0) { f.remove?.(); this.fires.splice(i, 1); }
+    }
+  }
+
+  // ---- he gets up --------------------------------------------------------------------------------------------------------
+  // Nothing is held: whoever wants to go away can do it. The picture goes to him, the light sinks, and what he drives into the ground gives all of it back at once.
+  wakes(e) {
+    const { audio, hero } = this.ctx; this.fire(e); if (Math.hypot(e.x - hero.x, e.z - hero.z) > WAKES.near) { this.scene = null; return; }
+    this.scene = { e, t: 0, focus: null, hit: false }; audio.duck?.(0.9, 3.6, 0.5);
+  }
+  // Once, when the time comes.
+  beat(s, was, at, f) { if (was < at && s.t >= at) f(); }
+  rises(dt) {
+    const s = this.scene; if (!s) return; const { e } = s, { stage, audio, hero, feel } = this.ctx, { fx } = stage, was = s.t, o = this.at(e.x, e.z), { run } = this; if (!e.alive || !hero.alive) { this.gives(); return; } s.t += dt; const { t } = s;
+    if (t < WAKES.out) {
+      if (!run.focus && run.playing) { run.look(e.x, e.z, 0.6, 1); s.focus = run.focus; }
+      if (run.focus === s.focus && s.focus) { const k = clamp((t - 0.15) / (WAKES.out - 0.5)); run.zoom = 1 + (WAKES.zoom - 1) * k * k * (3 - 2 * k); s.focus.w = 0.45 + 0.4 * clamp(t / 1.6); }
+      this.dims(WAKES.dark * clamp(t / 1.6), dt);
+      s.light ||= stage.pale?.(e.x + 0.5, 2.6, e.z + 1.1, { radius: 3.6, intensity: 0.01, color: [0.62, 0.72, 0.78] }); if (s.light) s.light.intensity = 0.01 + 2.6 * clamp((t - 0.3) / 2.4);
+    }
+    const st = this.lit.get(e); if (st) st.body = t < 1.6 ? 0 : t < WAKES.out ? 0.28 * clamp((t - 1.6) / 2.4) : damp(st.body, 0.16, 1.4, dt);
+    this.beat(s, was, 0.5, () => { audio.stuff?.('strain', { dur: 1.1, gain: 0.3, rate: 0.6, ...o }); fx?.dust?.({ x: e.x, y: 1.2, z: e.z }, 0.4, 5); });
+    this.beat(s, was, 1.5, () => { audio.stuff?.('iron', { dur: 0.5, gain: 0.6, rate: 0.75, ...o }); fx?.dust?.({ x: e.x, y: 0.05, z: e.z }, 0.6, 3); });
+    this.beat(s, was, 2.15, () => { audio.stuff?.('plate', { dur: 0.7, gain: 0.7, rate: 0.7, ...o }); audio.stuff?.('crumbs', { dur: 0.8, gain: 0.55, rate: 0.9, delay: 0.15, ...o }); fx?.chips?.({ x: e.x, y: 1.3, z: e.z }, { x: 0, y: 0, z: 0 }, 9, 'stone'); fx?.dust?.({ x: e.x, y: 0.9, z: e.z }, 0.6, 4); stage.cam?.shake?.(0.03, 0.5); });
+    this.beat(s, was, 2.95, () => { audio.play?.('abom_step', { gain: 0.8, rate: 0.7, ...o }); audio.stuff?.('links', { dur: 0.6, gain: 0.45, rate: 0.8, ...o }); fx?.dust?.({ x: e.x, y: 0.03, z: e.z }, 0.7, 3); stage.cam?.shake?.(0.05, 0.25); });
+    this.beat(s, was, 3.55, () => { this.arms(e, 2.2); audio.stuff?.('strain', { dur: 1, gain: 0.45, rate: 0.5, ...o }); audio.stuff?.('growl', { dur: 1.1, gain: 0.5, rate: 0.6, ...o }); });
+    this.beat(s, was, 4.2, () => { if (e.body.tip) e.body.tip(P); else { P.x = e.x; P.y = 1.6; P.z = e.z; } fx?.glint?.(P, 1.5, 'load'); });
+    this.beat(s, was, STRIKES.wakes, () => {
+      const x = e.x + Math.sin(e.yaw) * 0.75, z = e.z + Math.cos(e.yaw) * 0.75, dx = hero.x - e.x, dz = hero.z - e.z, d = Math.hypot(dx, dz) || 1; this.gives(true); feel?.stop?.(0.13); feel?.slow?.(0.28, 0.55); this.breaks(x, z, 1.25); this.ring({ e, x, z, bite: 0 });
+      if (d < 7 && !hero.iframe) { const v = WAKES.push * clamp(1.25 - d / 8); hero.kx = (hero.kx || 0) + (dx / d) * v; hero.kz = (hero.kz || 0) + (dz / d) * v; } this.run.g.juice?.buzz?.([60, 40, 110]);
+    });
+    this.beat(s, was, 5.35, () => this.roars(e, 0.9)); if (t > WAKES.end) this.scene = null;
+  }
+  // The picture is his again.
+  gives(more = false) { const s = this.scene; if (s?.focus && this.run.focus === s.focus) this.run.look(null); s?.light?.remove?.(); if (s) s.focus = s.light = null; if (!more) this.scene = null; }
+  dims(to, dt) { const { stage } = this.ctx; if (this.run.state !== 'place' || stage.lights.dark > this.dim + 0.02) return; this.dim = to > this.dim ? Math.min(to, this.dim + dt * 0.5) : Math.max(to, this.dim - dt * 1.6); stage.lights.dark = this.dim; }
+  roars(e, k = 1) { const { audio } = this.ctx, o = this.at(e.x, e.z), g = k * this.heard(e.x, e.z); audio.stuff?.('snarl', { dur: 1.5, gain: 0.95 * g, rate: 0.4, ...o }); }
+
+  // Some of his iron has come off, and what was under it burns.
+  opens(e, told = false) {
+    const s = this.fire(e); s.body = Math.min(0.62, s.body + 0.22); this.arms(e, 1.3); this.roars(e); this.ring({ e, x: e.x, z: e.z, bite: 0 }); this.ctx.stage.cam?.shake?.(0.14 * this.heard(e.x, e.z), 0.5); if (!told) this.say({ w: 'opens', n: e.nid || 0 });
+  }
+
+  // ---- what he does ------------------------------------------------------------------------------------------------------
+  hard(e) { const b = e.blows?.chop?.bite, a = e.def?.blows?.chop?.bite; return a && b ? b / a : 1; }                // further on he is worse, and so is this
+  add(o) { o.t = 0; this.list.push(o); return o; }
+  // He is in the air. Under him there is his shadow, and it stops where he will come down.
+  leaps(e, told = false) {
+    const { stage, audio } = this.ctx, k = this.heard(e.x, e.z), o = this.at(e.x, e.z); this.add({ kind: 'leap', e, last: STRIKES.falls - LEAPS, shade: stage.fx?.shades?.cast(e.x, e.z, BLAST * 0.8) || null }); this.arms(e, 1.5);
+    stage.fx?.dust?.({ x: e.x, y: 0.03, z: e.z }, 1, 12); audio.stuff?.('thud', { dur: 0.3, gain: 0.8 * k, rate: 0.7, ...o }); audio.play?.('swing_heavy', { gain: 0.8 * k, rate: 0.55, ...o }); if (!told) this.say({ w: 'leaps', n: e.nid || 0 });
+  }
+  falls(e, x, z, told = false) { this.add({ kind: 'blast', e, x, z, last: LOCKS, shade: this.ctx.stage.fx?.shades?.cast(x, z, BLAST * 1.1) || null, hoop: this.hoop(x, z, BLAST * 1.7, 0) }); if (!told) this.say({ w: 'falls', n: e.nid || 0, x: +x.toFixed(2), z: +z.toFixed(2) }); }
+  // From his feet, that way. It stops at the first wall.
+  rends(e, x, z, a, told = false) {
+    const { kit, world } = this.ctx, s = Math.sin(a), c = Math.cos(a); let to = REND.from; while (to < REND.to) { const px = x + s * to, pz = z + c * to, m = kit.moveCircle(px, pz, 0.12, s * 0.3, c * 0.3, world); if (Math.hypot(m.x - px, m.z - pz) < 0.24) break; to += 0.3; }
+    this.add({ kind: 'rend', e, x, z, a, s, c, to, front: REND.from, lit: REND.from, seed: h1(x * 3 + z + a) * 40 }); if (!told) this.say({ w: 'rends', n: e.nid || 0, x: +x.toFixed(2), z: +z.toFixed(2), a: +a.toFixed(3) });
+  }
+  turns(e, n, told = false) { this.add({ kind: 'turns', e, last: n * SPIN, was: null, rest: 0, blew: 0, dead: new Set() }); this.arms(e, n * SPIN + 0.2); if (!told) this.say({ w: 'turns', n: e.nid || 0, m: n }); }
+  ring({ e, x, z, bite = BITE.ring }) { this.add({ kind: 'ring', e, x, z, r: RING.from, bite }) .hoop = this.hoop(x, z, RING.from); }
+  hoop(x, z, r, k = 1) { const w = { id: 'hoop', x, z, r, k, tall: 0, wide: 0.03, over: false }; this.ctx.stage.fx?.black?.add?.(w); return w; }
+  // The ground takes all of it.
+  breaks(x, z, k = 1) {
+    const { stage, audio, hero } = this.ctx, { fx } = stage, h = this.heard(x, z), o = this.at(x, z), p = { x, y: 0.05, z }; fx?.wave?.({ x, y: 0.02, z }, 3.4 * k, 0.6); fx?.dust?.(p, 1.6 * k, 22); fx?.chips?.(p, { x: 0, y: 1, z: 0 }, 16, 'stone'); stage.decals?.cracks?.(x, z, 1.5 * k); if (Math.hypot(o.x, o.z) < 9) stage.post?.heaves?.(x, z); void hero;
+    stage.cam?.shake?.(0.27 * h * k, 0.6); stage.cam?.punch?.(0.05 * h); audio.play?.('abom_slam', { gain: h, rate: 0.62, ...o }); audio.stuff?.('breach', { dur: 0.9, gain: 0.9 * h, rate: 0.75, delay: 0.02, ...o }); audio.stuff?.('thud', { dur: 0.4, gain: h, rate: 0.5, ...o }); audio.stuff?.('crumbs', { dur: 1.1, gain: 0.5 * h, rate: 0.8, delay: 0.35, ...o });
+  }
+
+  // ---- every step --------------------------------------------------------------------------------------------------------
+  update(dt) {
+    if (!(dt > 0)) return; if (this.run.state !== 'place') { if (this.list.length || this.fires.length || this.scene) this.clear(); return; }
+    this.rises(dt); if (this.dim > 0 && !this.scene?.focus) this.dims(0, dt); this.burns(dt); this.flames(dt); for (const o of [...this.list]) { o.t += dt; if (this[`_${o.kind}`](o, dt) === false) { this.drops(o); this.list.splice(this.list.indexOf(o), 1); } }
+  }
+  _leap(o) { if (o.t > o.last || !o.e.alive) return false; o.shade?.move?.(o.e.x, o.e.z); o.shade?.set(0.5, clamp(o.t / o.last)); return true; }
+  _blast(o) {
+    if (!o.e.alive && o.t < o.last - 0.1) return false; const k = clamp(o.t / o.last); o.shade?.set(0.45 + 0.5 * k, k); o.hoop.k = clamp(k * 3); o.hoop.r = BLAST * (1.7 - 0.7 * clamp(k * 1.4)); if (o.t < o.last) return true; const { hero } = this.ctx; this.breaks(o.x, o.z); this.ring(o.e.alive ? { e: o.e, x: o.x, z: o.z } : { x: o.x, z: o.z });
+    for (let i = 0; i < 7; i++) { const a = i * 0.9 + h1(i + o.x), r = 0.25 + 0.9 * h1(i * 2.3); this.flame(o.x + Math.sin(a) * r, o.z + Math.cos(a) * r, 0.7 + 0.6 * h1(i * 5), STAYS.blast * 0.5); }
+    if (Math.hypot(hero.x - o.x, hero.z - o.z) < BLAST + 0.1) this.hits(o, 'blast', true); this.mows(o, (e) => Math.hypot(e.x - o.x, e.z - o.z) < BLAST); return false;
+  }
+  _ring(o, dt) {
+    const { hero } = this.ctx, d = Math.hypot(hero.x - o.x, hero.z - o.z), was = o.r; o.r += RING.v * dt; if (o.bite && !o.done && d > was - RING.thick - 0.1 && d < o.r + RING.thick && o.r < RING.to) { o.done = true; this.hits(o, 'ring', false, o.bite); } const k = clamp((o.r - RING.from) / (RING.to - RING.from)), h = o.hoop; h.r = o.r; h.tall = 0.95 * Math.sin(Math.PI * Math.min(1, 0.22 + 0.78 * k)); h.wide = 0.03 + 0.13 * (1 - k); return o.r < RING.to;
+  }
+  _rend(o, dt) {
+    const { hero, stage, audio } = this.ctx; if (!o.e.alive && o.t < WARNS) return false; const h = this.heard(o.x + o.s * o.front, o.z + o.c * o.front);
+    if (o.t < WARNS) { if (!o.sign) { o.sign = { id: 'seam', x: o.x, z: o.z, s: o.s, c: o.c, from: REND.from, to: o.to, k: 0, wide: 0, front: 0, over: false }; stage.fx?.black?.add?.(o.sign); audio.stuff?.('crack', { dur: 0.4, gain: 0.45 * h, rate: 0.7, ...this.at(o.x, o.z) }); } o.sign.k = clamp(o.t / (WARNS * 0.75)); return true; }
+    if (!o.on) { o.on = true; this.breaks(o.x + o.s * 1.2, o.z + o.c * 1.2, 0.7); audio.stuff?.('split', { dur: 0.9, gain: 0.8 * h, rate: 0.7, ...this.at(o.x + o.s * 3, o.z + o.c * 3) }); if (o.sign) { o.sign.k = 1; o.sign.wide = 1; } }
+    o.front = Math.min(o.to + REND.tail, o.front + REND.v * dt); const lit = Math.min(o.front, o.to); if (o.sign && !o.gone) o.sign.front = o.front;
+    while (o.lit < lit) { const i = o.lit * 9 + o.seed, off = (h1(i) - 0.5) * 0.35, x = o.x + o.s * o.lit + o.c * off, z = o.z + o.c * o.lit - o.s * off; this.flame(x, z, 0.85 + 0.75 * h1(i * 1.7), STAYS.rend * 0.35); if (h1(i * 2.9) < 0.4) stage.fx?.chips?.({ x, y: 0.05, z }, { x: 0, y: 1, z: 0 }, 3, 'stone'); if (h1(i * 4.1) < 0.35) stage.fx?.dust?.({ x, y: 0.04, z }, 0.5, 3); o.lit += EVERY; }
+    const dx = hero.x - o.x, dz = hero.z - o.z, along = dx * o.s + dz * o.c, side = Math.abs(dx * o.c - dz * o.s); if (!o.done && side < REND.wide + 0.12 && along > o.front - REND.tail && along < lit + 0.1) { o.done = true; this.hits(o, 'rend', true); }
+    this.mows(o, (e) => { const x = e.x - o.x, z = e.z - o.z, a = x * o.s + z * o.c; return Math.abs(x * o.c - z * o.s) < REND.wide && a > REND.from && a < lit; });
+    if (h > 0.3 && o.front < o.to) stage.cam?.shake?.(0.07 * h, 0.15); if (o.front < o.to + REND.tail) return true; if (o.sign) { o.gone = (o.gone || 0) + dt; o.sign.wide = clamp(1 - o.gone / SINKS); if (o.gone < SINKS) return true; o.sign.over = true; } return false;
+  }
+  _turns(o, dt) {
+    const { e } = o, { hero, stage, audio } = this.ctx, b = e.body?.blade; if (!e.alive || o.t > o.last || e.hold > 0) return false; o.rest -= dt; const tx = b?.on ? b.bx : e.x + Math.sin(e.yaw - 1.4) * 2.4, tz = b?.on ? b.bz : e.z + Math.cos(e.yaw - 1.4) * 2.4, now = Math.atan2(tx - e.x, tz - e.z), reach = Math.hypot(tx - e.x, tz - e.z) + REACH; o.reach = reach; o.now = now;
+    if (b?.on) stage.fx?.trail?.(o, { x: b.ax, y: b.ay, z: b.az }, { x: b.bx, y: b.by, z: b.bz }, 1);
+    if ((o.shed = (o.shed || 0) - dt) <= 0) { o.shed = 0.045; this.flame(tx, tz, 0.55 + 0.5 * h1(o.t * 31), 0.12); }                    // what falls off the blade burns where it has passed
+    if (o.t >= o.blew * SPIN) { o.blew++; const h = this.heard(e.x, e.z), at = this.at(e.x, e.z); audio.play?.('swing_heavy', { gain: h, rate: 0.6, ...at }); audio.stuff?.('grind', { dur: 0.4, gain: 0.4 * h, rate: 0.9, ...at }); stage.fx?.dust?.({ x: e.x, y: 0.03, z: e.z }, 1.7, 9); stage.cam?.shake?.(0.05 * h, 0.3); }
+    if (o.was !== null) { const step = wrapPi(now - o.was); o.way = Math.sign(step) || o.way || 1; const in_ = (t, r) => { const x = t.x - e.x, z = t.z - e.z, d = Math.hypot(x, z); if (d > reach + r || d < 0.05) return false; const a = wrapPi(Math.atan2(x, z) - o.was) * o.way, w = Math.asin(clamp((r + 0.05) / Math.max(d, r + 0.06))); return a > -w && a < Math.abs(step) + w; }; if (o.rest <= 0 && in_(hero, 0.2)) { o.rest = SPIN * 0.7; this.hits(o, 'turns', false); } this.mows(o, (q) => in_(q, 0.25)); }
+    o.was = now; return true;
+  }
+
+  // ---- whom it touches ---------------------------------------------------------------------------------------------------
+  get may() { const { hero } = this.ctx; return hero.alive && !(hero.safe > 0) && hero.phase !== 'down' && !this.run.waking && this.run.playing; }
+  hits(o, name, knock, bite = BITE[name]) {
+    const { hero, kit } = this.ctx; if (!this.may) return; const e = o.e, from = e?.alive ? e : { x: o.x, z: o.z, team: 'sky', alive: true, yaw: 0, def: {} };
+    kit.applyHit(from, hero, this.contact(hero, o.x ?? e.x, o.z ?? e.z, name), { name, clip: 'judgment', bite: Math.min(0.95, bite * (e ? this.hard(e) : 1)), dmg: 2, stop: 0.09, wild: true, hold: true, ...(knock && { knock: true }) }, null, hero.mods || {});
+  }
+  // The others who are in the way are nothing to him.
+  mows(o, there) {
+    const { enemies, kit } = this.ctx, l = (o.dead ||= new Set()); for (const q of [...enemies]) { if (q === o.e || l.has(q) || !q.alive || q.strings || q.great || q.still || q.def.friend || !there(q)) continue; l.add(q); kit.applyHit({ x: o.x ?? o.e.x, z: o.z ?? o.e.z, team: 'sky', alive: true, yaw: 0, def: {} }, q, this.contact(q, o.x ?? o.e.x, o.z ?? o.e.z, 'blast'), { name: 'wrath', clip: 'judgment', dmg: DEAD, stop: 0.03, wild: true, hold: true }, null, {}); }
+  }
+  contact(t, x, z, name) { const y = (t.def?.height || 1.8) * (name === 'turns' ? 0.6 : 0.4), dx = t.x - x, dz = t.z - z, l = Math.hypot(dx, dz) || 1; return { target: t, seg: SEG.torso, t: 0.5, along: 0.5, u: 1, order: 0, edge: name === 'turns' ? 'blade' : 'ground', weapon: false, waist: false, level: 0, strike: null, speed: 9, point: { x: t.x, y, z: t.z }, vel: { x: (dx / l) * 8, y: 4, z: (dz / l) * 8 } }; }
+  // What is about to touch somebody who stays there: { o, left, x, z }, left: seconds, x, z: from where it comes. null: nothing. What an eye can see of it (sandbox/bot.js).
+  due(h) {
+    let best = null; const is = (o, left, x, z) => { if (left >= 0 && (!best || left < best.left)) best = { o, left, x, z }; };
+    for (const o of this.list) {
+      if (o.kind === 'blast') { if (Math.hypot(h.x - o.x, h.z - o.z) < BLAST + 0.3) is(o, o.last - o.t, o.x, o.z); }
+      else if (o.kind === 'ring') { const d = Math.hypot(h.x - o.x, h.z - o.z); if (o.bite && !o.done && d < RING.to + 0.2) is(o, (d - o.r) / RING.v, o.x, o.z); }
+      else if (o.kind === 'rend') { const dx = h.x - o.x, dz = h.z - o.z, a = dx * o.s + dz * o.c, q = dx * o.c - dz * o.s; if (!o.done && Math.abs(q) < REND.wide + 0.35 && a > 0 && a < o.to + 0.3) is(o, Math.max(0, WARNS - o.t) + Math.max(0, a - o.front) / REND.v, h.x + o.c * (q > 0 ? -1 : 1), h.z - o.s * (q > 0 ? -1 : 1)); }
+      else if (o.kind === 'turns' && o.was !== null && o.rest <= 0) { const { e } = o, x = h.x - e.x, z = h.z - e.z; if (Math.hypot(x, z) < o.reach + 0.45) { let a = wrapPi(Math.atan2(x, z) - o.now) * (o.way || 1); if (a < 0) a += 6.283; is(o, (a / 6.283) * SPIN, e.x, e.z); } }
+    }
+    return best;
+  }
+
+  // ---- the others --------------------------------------------------------------------------------------------------------
+  told({ w: k, n, x, z, a, m }) { const e = this.ctx.net?.find?.(n); if (!e?.alive) return; if (k === 'leaps') this.leaps(e, true); else if (k === 'falls') this.falls(e, x, z, true); else if (k === 'rends') this.rends(e, x, z, a, true); else if (k === 'turns') this.turns(e, m, true); else if (k === 'opens') this.opens(e, true); }
+}

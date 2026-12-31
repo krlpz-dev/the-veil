@@ -85,6 +85,28 @@ export class Black {
     for (const o of v.f) { if (v.gone > o.life) continue; left = true; o.vx *= slow; o.vy *= slow; o.vz *= slow; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; B.put(o.x, Math.max(0.03, o.y), o.z, o.big, 0, 0, 0.4, MODE.PIXEL, o.k * 0.92, o.k * 0.97, o.k, 1, CELL.square, 0, 0, 0.5); }
     return left || !w.over;
   }
+  // ---- the ground opens along a line (game/wrath.js): first a hair, that finds its way; then all of it.   k: how far it has run, wide: how open it is, as far as `front`
+  seam(B, v) {
+    const { w } = v; if (w.over) return false; const L = w.to - w.from, n = Math.max(3, Math.ceil(L / 0.3)), pt = (i, o, q = 0) => { const u = w.from + (L * i) / n, off = (h1(i * 1.9 + v.seed + q * 17) - 0.5) * (0.24 + 0.3 * q); o.x = w.x + w.s * u + w.c * off; o.y = 0.025; o.z = w.z + w.c * u - w.s * off; };
+    for (let i = 0; i < n * w.k; i++) {
+      const end = Math.sqrt(1.02 - (i / n) ** 4); pt(i, P); pt(i + 1, Q); const wide = w.wide * clamp((w.front - w.from - (L * i) / n) / 0.8); this.ink(B, P, Q, (0.03 + 0.24 * wide * (0.6 + 0.7 * h1(i + v.seed))) * end, i + v.seed);
+      if (h1(i * 5.3 + v.seed) < 0.45) { pt(i, P); const s = h1(i * 7.7 + v.seed) < 0.5 ? -1 : 1, l = (0.12 + 0.4 * wide) * (0.5 + h1(i * 3.3)); Q.x = P.x + (w.s * 0.7 + w.c * s) * l; Q.y = 0.025; Q.z = P.z + (w.c * 0.7 - w.s * s) * l; this.ink(B, P, Q, 0.02 + 0.05 * wide, i * 3 + v.seed); }
+    }
+    this.flush(B); return true;
+  }
+  // ---- a ring on the ground (game/wrath.js), and what burns on it, leaning the way it goes.   r: metres, tall: metres, wide: metres, k: how much of it there is
+  hoop(B, v, dt, time) {
+    const { w } = v; if (w.over) return false; const n = Math.max(24, Math.min(96, Math.round(w.r * 20))), T = Math.floor(time * 12);
+    const pt = (i, o) => { const a = (i / n) * Math.PI * 2 + v.seed, r = w.r + (h1((i % n) * 2.7 + v.seed) - 0.5) * (0.05 + w.wide * 0.8); o.x = w.x + Math.sin(a) * r; o.y = 0.025; o.z = w.z + Math.cos(a) * r; };
+    for (let i = 0; i < n; i++) {
+      if (h1(i * 4.3 + v.seed) > w.k) continue; pt(i, P); pt(i + 1, Q); this.ink(B, P, Q, w.wide * (0.6 + 0.8 * h1(i * 1.3 + v.seed)), i + v.seed); if (w.tall <= 0.02) continue;
+      const id = i * 3.1 + v.seed, up = h1(id + Math.floor(time * 7 + id) * 0.61), h = w.tall * (0.28 + 0.95 * h1(id * 1.7) ** 1.6 * (0.5 + 0.7 * up)), a = ((i + h1(id)) / n) * Math.PI * 2 + v.seed, c = Math.cos(a), q = Math.sin(a);      // one tongue for each stretch, few of them high: it is wide at its foot, bends, and ends in nothing
+      for (let m = 0; m < 5; m++) {
+        const at = (u, o) => { const out = 0.45 * h * u * u, side = 0.16 * h * u * Math.sin(time * 11 + id + u * 3.4); o.x = w.x + q * (w.r + out) + c * side; o.y = h * u; o.z = w.z + c * (w.r + out) - q * side; }; at(m / 5, P); at((m + 1) / 5, Q); this.ink(B, P, Q, (0.05 + 0.24 * h) * (1 - (m + 0.3) / 5.4) ** 0.8, id + m);
+      }
+    }
+    this.flush(B); return true;
+  }
   // ---- a silence is laid over the whole picture (post.js)
   hush(B, v) { return !v.w.over; }
 }

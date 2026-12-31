@@ -7,7 +7,7 @@ import { plain } from './kept.js';
 //   recalls(run)        what there is to say of the place where he is: { spawns, crowd, keys, words }
 //   tells(run, m)       the same place has been built again: what was dead lies there, what was taken is not there any more
 //   mouth(ctx, b, at)   where he comes out: in front of the way down, and turned away from it
-const HIS = new Set(['grant', 'mine', 'shed', 'ledge', 'lake', 'volley']), CARRIED = new Set(['dog', 'key', 'mercy']), SITS = new Set(['sits', 'goes']);          // what goes with him, whatever the place
+const HIS = new Set(['grant', 'mine', 'shed', 'ledge', 'lake', 'volley', 'wrath']), CARRIED = new Set(['dog', 'key', 'mercy']), SITS = new Set(['sits', 'goes']);          // what goes with him, whatever the place
 const LEAST = 0.05, STEPS = [0.75, 1.1, 1.5, 2], WALKS = 1.3;                         // of its life, what is left at least of whoever is wounded; metres from the edge of the hole; metres he walks when he arrives
 const place = ({ k, how, f, p }) => !HIS.has(k) && !(k === 'met' && CARRIED.has(how)) && !(k === 'fire' && SITS.has(how)) && !(k === 'quest' && (f || p === 'company'));
 

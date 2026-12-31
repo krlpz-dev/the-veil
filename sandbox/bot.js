@@ -54,6 +54,10 @@ export class Bot {
       const s = this.watch(e, dt); if (s && d < e.blow.move.reach + 0.75) this.soon = Math.min(this.soon, s.left);
       if (s && s.will && d < e.blow.move.reach + 0.75 && s.left < (s.blade ? s.when : s.when + 0.05) && (!danger || s.left < danger.left)) danger = { e, left: s.left, dx, dz, s };
     }
+    const q = run.wrath?.due(hero); if (q) {                                       // what comes from the ground or from above (src/game/wrath.js): no blade stops it, one has to be somewhere else
+      let s = this.seen.get(q.o); if (!s) { const k = this.k; s = { t: 0, will: this.r.chance(k.sees), blade: false, when: 0.1 + (this.r.next() + this.r.next() - 1) * k.late * 1.6 }; this.seen.set(q.o, s); } s.t += dt; if (q.left > 0.45 && !s.will && q.o.kind === 'turns') s.will = this.r.chance(this.k.sees);
+      this.soon = Math.min(this.soon, q.left); if (s.will && s.t > this.k.react && q.left < s.when && (!danger || q.left < danger.left)) danger = { left: q.left, dx: q.x - hero.x, dz: q.z - hero.z, s };
+    }
     if (danger && hero.phase !== 'dodge' && hero.phase !== 'parry' && !hero.winded && hero.breath > 0) {
       danger.s.will = false;                                                     // one answer for each blow
       if (danger.s.blade) { o.parry = true; this.hold = 0; this.wait = this.k.react * 0.8; this.combo = 0; } else this.escape(danger);

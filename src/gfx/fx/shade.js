@@ -22,7 +22,7 @@ export class Shades {
     m.frustumCulled = false; m.renderOrder = 3; this.mesh.add(m); return m;
   }
   cast(x, z, r, { sign = false, k = 0 } = {}) {
-    const m = this.free.pop() || this.one(), { uAt, uHow } = m.material.uniforms, o = { set: (dark, near = 0) => { uHow.value[0] = dark; uHow.value[1] = near; }, remove: () => { const i = this.all.indexOf(o); if (i < 0) return; this.all.splice(i, 1); m.visible = false; this.free.push(m); } };
+    const m = this.free.pop() || this.one(), { uAt, uHow } = m.material.uniforms, o = { set: (dark, near = 0) => { uHow.value[0] = dark; uHow.value[1] = near; }, move: (x, z) => { uAt.value[0] = x; uAt.value[1] = z; }, remove: () => { const i = this.all.indexOf(o); if (i < 0) return; this.all.splice(i, 1); m.visible = false; this.free.push(m); } };
     uAt.value.splice(0, 3, x, z, r); uHow.value[2] = sign ? 1 : 0; o.set(k); m.visible = true; this.all.push(o); return o;
   }
   clear() { for (const o of [...this.all]) o.remove(); }

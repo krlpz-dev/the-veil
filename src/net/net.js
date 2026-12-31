@@ -305,6 +305,8 @@ export class Net {
   on_former(m) { this.ctx.run.former?.told(m); }
   // Arrows on a piece of ground (game/volley.js); one of the army who is not where he lay any more (game/standard.js); what is asked of them over several places (game/quests.js).
   on_volley(m) { this.ctx.run.volley?.told(m); }
+  // What a great one does with the ground (game/wrath.js).
+  on_wrath(m) { this.ctx.run.wrath?.told(m); }
   on_standard(m) { this.ctx.run.standard?.told(m); }
   on_quest(m) { this.ctx.run.quests?.told(m); }
   on_haul(m) { this.ctx.run.haul?.told(m); }
