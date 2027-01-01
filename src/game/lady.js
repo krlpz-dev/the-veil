@@ -25,10 +25,15 @@ function* visits(run, list, here, { x, z }) {
   if (here()) audio.play('light_out', { gain: 0.2, rate: 1.4 }); t = 0; yield (dt) => { t += dt; light.lit = 1 - clamp(t / 1.2); return t >= 1.2 || !here(); }; light.remove();
 }
 
+// Where the ray falls: on him, or on the thing when it is bigger than he is, and he is still in it. [x, z, how wide]
+const BIG = { hull: [0.6, 2.2], hearse: [0.7, 2.4], wardrobe: [0.6, 1.7] };        // how far from him to the middle of it, how wide
+function falls(marks, hero) {
+  if (marks.grave) return [marks.grave.x, marks.grave.z, WIDE]; for (const [k, [u, wide]] of Object.entries(BIG)) { const m = marks[k]; if (m) return [hero.x + (m.x - hero.x) * u, hero.z + (m.z - hero.z) * u, wide]; } return [hero.x, hero.z, WIDE];
+}
 // says: what is written then, once enough of it is gone.
 const SAYS = 0.55;
 export function* wakes(run, says) {
-  const { hero, stage, build, bus } = run.ctx, { lights } = stage, at = build.marks?.grave || hero, x = at.x, z = at.z, ray = stage.ray?.(x, z, { radius: WIDE }); bus.emit('deed', { of: 'wakes' }); if (!ray) { says?.(); return; }
+  const { hero, stage, build, bus } = run.ctx, { lights } = stage, [x, z, radius] = falls(build.marks || {}, hero), ray = stage.ray?.(x, z, { radius }); bus.emit('deed', { of: 'wakes' }); if (!ray) { says?.(); return; }
   const more = run.leaves?.has('voile') ? others(run) : [], here = () => run.ctx.build === build && hero.alive, sets = (k) => { ray.lit = GIVES * k; lights.dark = DARK * k; lights.shut = SHUT * k; }; let t = 0;
   yield (dt) => { t += run.hurry ? dt * FAST : dt; const k = clamp((t - HOLDS) / GOES); sets(1 - smooth(k)); if (k > SAYS && says && here()) { says(); says = null; } return k >= 1 || !here(); };
   if (run.ctx.build === build) { sets(0); ray.remove(); } if (more.length && here()) yield* visits(run, more, here, { x, z });
