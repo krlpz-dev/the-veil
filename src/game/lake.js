@@ -77,8 +77,8 @@ export class Lake {
     if (how === 'pulls') { ends('goes'); this.goes({ ...at.lady }, GOES, true); audio.play('light_out', { gain: 0.2, rate: 1.3 }); yield 1.2; back(); return; }
     // She comes, and she holds it out over the water.
     this.mine = true; this.tell('comes'); run.look(at.x, at.z - 1.0, 0.9, 1.5); audio.play('whisper', { gain: 0.2, rate: 0.5 }); this.goes({ x: at.x, z: at.z - REACH }, COMES); yield () => !this.way || !this.still(); if (!this.still()) { ends('goes'); this.goes({ x: this.her.x, z: this.her.z }, GOES, true); run.release(); return; }
-    yield 0.35; yield* shows(run, 'vision', { art: ['dame_dague'], pace: 'look' }, () => this.still());
-    if (this.still()) { this.ctx.mind.mends(MENDS); yield* run.marks.offers([thing('dame')], { x: at.x, z: at.z - 0.55, high: 0.75 }); }
+    yield 0.35; const t = thing('dame'), got = yield* shows(run, 'unveils', { art: 'dame_dague', t }, () => this.still());
+    if (this.still()) { this.ctx.mind.mends(MENDS); const p = { x: at.x, z: at.z - 0.55, high: 0.75 }; if (got === 'leave') run.marks.left([t]); else if (got) yield* run.marks.grants(t, p); else yield* run.marks.offers([t], p); }
     ends('given'); this.goes({ x: this.her.x, z: this.her.z - 1.6 }, GOES, true); audio.play('light_out', { gain: 0.18, rate: 1.4 }); yield 1.1; back();
   }
 }

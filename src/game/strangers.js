@@ -451,9 +451,13 @@ export class Ring {
     if (by?.shape && ctx.stage.scene) { this.mesh = standing(by, 'ring_eye', { x: at.x, y: def.rests, z: at.z + 0.06, k: 3, foot: 0.05, yaw: 0 }); ctx.stage.scene.add(this.mesh); }
   }
   update(dt) { const { me: { ctx: { stage, hero }, at, def } } = this; if (!this.here || (this.shine -= dt) > 0) return; this.shine = glints(); if (Math.hypot(hero.x - at.x, hero.z - at.z) < FROM) stage.fx.glint({ x: at.x, y: def.rests + 0.12, z: at.z + 0.1 }, 0.8, 'load'); }
-  stays(how) { return how === 'no'; }
+  stays(how) { if (how === 'no') this.left = true; return how === 'no'; }
   turns() { this.here = false; this.drops(); }
-  *ends() { const { run, at, def } = this.me; yield* run.marks.offers([thing('oeil')], { x: at.x, z: at.z + 0.3, high: def.rests }); }
+  get at() { const { at, def } = this.me; return { x: at.x, z: at.z + 0.3, high: def.rests }; }
+  *ends() { if (!this.has) yield* this.me.run.marks.grants(thing('oeil'), this.at); }
+  // He has left it there once, and comes back: no painting any more, only the thing. When there are several of them it is asked as the first time, or two of them could have it.
+  get again() { return this.left && !this.me.ctx.net?.busy; }
+  *shows() { yield* this.me.run.marks.offers([thing('oeil')], this.at, { kept: () => { this.has = true; }, left: () => {} }); return this.has ? 'yes' : 'no'; }
   struck() { return false; }
   drops() { this.mesh?.removeFromParent(); this.mesh = null; }
   dispose() { this.drops(); }

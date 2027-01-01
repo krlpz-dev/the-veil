@@ -20,6 +20,7 @@ import { joins } from './join.js';
 import { Scene } from './scene.js';
 import { trade } from './trade.js';
 import { unveils } from './unveil.js';
+import { swaps } from './swap.js';
 import { book } from './book.js';
 import { gate } from './gate.js';
 import { honours } from './honour.js';
@@ -129,6 +130,8 @@ export class UI {
   book(o) { return Promise.resolve(book(this, o)).catch((e) => { console.error('[ui]', e); }); }
   honours(id) { try { honours(this, id); } catch (e) { console.error('[ui]', e); } }
   unveils(o) { return this.guard(unveils(this, o), null); }
+  // He has taken something and has no room for it: what goes, or null (swap.js).
+  async lets(o) { const el = this.open('swap', 'black'); el.quiet = () => true; try { return await swaps(this, el, o); } finally { this.close(el); } }
   leaf(id) { return this.guard(reads(this, id), null); }
   vision(o) { return this.guard(vision(this, o), null); }
   // Whoever one comes across: meet.js.

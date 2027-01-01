@@ -101,7 +101,8 @@ test('what one of them has answered holds for the others too', () => {
 });
 
 test('the ring on the stone waits for whoever has left it, and is found nowhere else', async () => {
-  const g = there('anneau_oeil'), me = g.run.meets; g.ctx.ui.answers = 'no'; nears(g); await settle(g, 4); assert.ok(!g.ctx.things.has('oeil') && me.who.here && !me.how); leaves(g); await settle(g, 0.6); nears(g); await settle(g, 1); assert.equal(asked(g), 1); g.ctx.ui.answers = 'yes'; assert.ok(touches(g)); await settle(g, 6); assert.ok(g.ctx.things.has('oeil') && !me.who.here);
+  const g = there('anneau_oeil'), me = g.run.meets; g.ctx.ui.answers = 'no'; nears(g); await settle(g, 4); assert.ok(!g.ctx.things.has('oeil') && me.who.here && !me.how); leaves(g); await settle(g, 0.6); nears(g); await settle(g, 1); assert.equal(asked(g), 1); g.ctx.ui.answers = 'yes'; assert.ok(touches(g)); await settle(g, 6); assert.ok(g.ctx.things.has('oeil') && !me.who.here); assert.equal(asked(g), 1, 'no painting the second time'); assert.ok(g.ctx.ui.log.includes('take:oeil'), 'only the thing');
+  const d = there('anneau_oeil'); d.ctx.ui.answers = 'yes'; nears(d); await settle(d, 6); assert.ok(d.ctx.things.has('oeil') && !d.run.meets.who.here); assert.ok(!d.ctx.ui.log.includes('take:oeil'), 'he has taken it already'); d.dispose();
   for (let i = 0; i < 400; i++) { g.run.offered.clear(); assert.ok(!offer(g.run, 2).some((t) => t.id === 'oeil')); } g.dispose();
   const h = there('anneau_oeil', { has: ['oeil'] }); assert.ok(!h.run.meets.who); h.dispose();
 });

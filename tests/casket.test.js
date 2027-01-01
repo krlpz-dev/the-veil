@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { makeGame, play } from './harness.js';
+import { thing } from '../src/game/things.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { generateZone } from '../src/world/generate.js';
 import { LANDS } from '../src/data/biomes.js';
@@ -34,8 +35,21 @@ test('what is not in his book is not in the world, and what he has is not there 
   g.ctx.things.lose('perles'); casket.found = true; casket.enter(build); assert.equal(casket.mark, null, 'one in a life'); g.dispose();
 });
 
-test('he kneels, it opens, its painting comes once, and it is his', async () => {
-  const g = await begin('perles'), { hero, ui, things } = g.ctx, m = g.run.casket.mark, seen = []; assert.ok(m); ui.unveils = async (o) => { seen.push(o); return null; }; ui.keeps = false; hero.place(m.x, m.z + 0.9, Math.PI); m.away = true;
-  await play(g, null, { max: 6, until: () => m.open && g.run.playing }); assert.equal(seen.length, 1); assert.equal(seen[0].art, 'perles'); assert.ok(seen[0].name);
-  assert.ok(things.has('perles') || !m.done); assert.ok(CASKED.includes('perles')); g.dispose();
+// In front of the casket, until his hands are free again.
+const opens = async (g) => { const m = g.run.casket.mark; g.ctx.hero.place(m.x, m.z + 0.9, Math.PI); m.away = true; await play(g, null, { max: 6, until: () => m.open && g.run.playing }); return m; }, log = (g, what) => g.ctx.ui.log.filter((l) => l.startsWith(what + ':'));
+
+test('he kneels, it opens, its painting comes once, he takes it there, and nothing else is shown', async () => {
+  const g = await begin('perles'), m = await opens(g); assert.deepEqual(log(g, 'unveils'), ['unveils:perles']); assert.ok(g.ctx.things.has('perles') && m.done); assert.deepEqual([...log(g, 'take'), ...log(g, 'lets')], []); assert.ok(CASKED.includes('perles')); g.dispose();
+});
+
+test('he leaves it there: it is still in its casket, and when he comes back he sees it as any other thing', async () => {
+  const g = await begin('perles'), { ui, things, hero } = g.ctx; ui.finds = 'leave'; const m = await opens(g); assert.ok(!things.has('perles') && !m.done); assert.deepEqual(log(g, 'take'), []);
+  hero.place(m.x, m.z + 4, Math.PI); await play(g, null, { max: 1 }); hero.place(m.x, m.z + 0.9, Math.PI); g.run.script(g.run.casket.opens(m)); await play(g, null, { max: 6, until: () => m.done && g.run.playing }); assert.deepEqual([log(g, 'unveils').length, log(g, 'take')], [1, ['take:perles']]); assert.ok(things.has('perles')); g.dispose();
+});
+
+test('no room for it: he says what goes, or it stays where it is', async () => {
+  for (const gives of [(l) => l[0], () => null]) {
+    const g = await begin('perles'), { ui, things } = g.ctx, t = { kind: 'relic', id: 'perles' }; for (const id of ['anneau', 'pendant', 'bandeau', 'camee', 'sceau', 'bracelet', 'fibule', 'chapelet', 'epingle', 'medaillon', 'pendentif', 'oeil', 'lance', 'hache']) if (things.finds(t)) { const q = thing(id); if (q && q.kind === 'relic') things.accept(q); }
+    assert.ok(!things.finds(t) && things.swaps(t).length); let out = null; ui.gives = (l) => (out = gives(l)); const m = await opens(g); assert.deepEqual([log(g, 'lets'), log(g, 'take')], [['lets:perles'], []]); assert.equal(things.has('perles'), !!out); assert.equal(!!m.done, !!out); if (out) assert.ok(!things.has(out.id) && g.run.marks.list.some((q) => q.kind === 'rest' && q.items.some((i) => i.id === out.id)), 'it lies at his feet'); g.dispose();
+  }
 });

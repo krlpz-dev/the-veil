@@ -8,7 +8,7 @@ const all = (h, code) => Promise.all(h.all.map((p) => p.do(code)));
 // They stand where they are put. pages: what each of them has come across; shown: what he has seen because another one had; ans: what he answers.
 const there = async (n, set, f, start) => {
   const h = await phones(n, { idle: true, start: { step: 4, weapon: 'epee', ...start } }); try {
-    await all(h, `const { ui } = T.ctx; T.pages = []; T.shown = []; T.ans = []; T.slow = 0; ui.vision = async (o) => { (o.turn ? T.shown : T.pages).push([o.art].flat()[0]); return true; }; ui.meet = async (o) => { if (o.turn) { T.shown.push(o.art); return null; } T.pages.push(o.art); return T.ans.shift() ?? 'no'; }; ${set}`);
+    await all(h, `const { ui } = T.ctx; T.pages = []; T.shown = []; T.ans = []; T.slow = 0; ui.vision = async (o) => { (o.turn ? T.shown : T.pages).push([o.art].flat()[0]); return true; }; ui.unveils = async (o) => { (o.turn ? T.shown : T.pages).push(o.art); return o.turn ? null : 'take'; }; ui.meet = async (o) => { if (o.turn) { T.shown.push(o.art); return null; } T.pages.push(o.art); return T.ans.shift() ?? 'no'; }; ${set}`);
     await h.gather(); await all(h, 'T.game.run.open()'); await h.run(3, { until: async () => (await all(h, 'return T.game.run.playing && !T.ctx.hero.auto')).every(Boolean) }); await all(h, 'T.game.god = true; T.game.run.hunt.left = Infinity'); await f(h, h.all); for (const p of h.all) assert.deepEqual(await p.do('return T.errors'), []);
   } finally { await h.close(); }
 };
@@ -87,7 +87,7 @@ test('under the great oak: both of them go down, find the same rooms and one che
 }));
 
 // Those who wait (tests/waiting.test.js), for two of them. ans: what each of them hears on the page, one word after the other.
-const met = (key, f) => there(2, `T.game.run.meets.sure = '${key}'; T.ctx.hero.unseen = 1e9; T.ctx.ui.meet = async (o) => { if (o.turn) { T.shown.push(o.from ?? null); return null; } T.pages.push(o.from ?? null); const l = T.ans.shift(); if (!l) return null; for (const id of l) o.hears(id); return 'heard'; };`, f, { kind: 'solitude', biome: MEETS[key].lands[0] });
+const met = (key, f) => there(2, `T.game.run.meets.sure = '${key}'; T.ctx.hero.unseen = 1e9; T.ctx.ui.unveils = async (o) => { (o.turn ? T.shown : T.pages).push(o.art); return o.turn ? null : 'take'; }; ui.meet = async (o) => { if (o.turn) { T.shown.push(o.from ?? null); return null; } T.pages.push(o.from ?? null); const l = T.ans.shift(); if (!l) return null; for (const id of l) o.hears(id); return 'heard'; };`, f, { kind: 'solitude', biome: MEETS[key].lands[0] });
 const faces = (p, ...ans) => p.do(`T.ans = ${JSON.stringify(ans)}; const { at } = T.game.run.meets.at, o = T.ctx.hero; o.auto = null; o.place(at.x, at.z + 0.1, Math.PI);`), away = (p) => p.do('const { at } = T.game.run.meets.at, o = T.ctx.hero; o.auto = null; o.place(at.x, at.z + 4, Math.PI);');
 const holds = (p, id) => p.do(`const { thing } = await import(T.kept.replace('kept.js', 'things.js')); T.ctx.things.accept(thing('${id}')); return T.ctx.things.has('${id}');`), kills = "const m = T.game.run.meets; m.finds({ x: m.who.body.x, y: 1, z: m.who.body.z, dir: { x: 0, y: 0, z: -1 } });";
 

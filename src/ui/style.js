@@ -144,6 +144,11 @@ const CSS = `
 .veil .seat3{position:absolute;left:50%;top:-31px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;height:24px;padding:0 8px;border:1px solid #6f897e;background:#101514;pointer-events:none}
 .veil .plate3 .seat3{left:14px;top:-13px;transform:none;border-color:#d9d0b8}
 .veil .pick3.theirs .plate3:not(.chosen3){opacity:.62}
+.veil .foot7{position:absolute;left:0;right:0;bottom:calc(18px + var(--b));padding:0 18px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.veil .foot7 .brief5{display:block;max-width:360px;font-size:18px}
+.veil .foot7 .pick3{margin-top:13px}
+.veil .foot7.many .pick3{margin-top:37px}
+.veil.flat .foot7{top:0;bottom:0;right:var(--r);justify-content:center}
 .veil .his{position:absolute;left:0;right:0;padding:0 34px;text-align:center;font-size:21px;line-height:1.25;color:#d8d0ba;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
 .veil .gothic{font-family:Veil12,VeilText,serif;font-kerning:none;line-height:1.12;color:#e0d8c2;text-shadow:0 0 2px #0b0b0c,0 0 3px #0b0b0c,0 0 5px #0b0b0c,0 1px 10px #0b0b0c,0 0 20px #0b0b0c}
 .veil .sum3 .dots{margin-right:-15px}
