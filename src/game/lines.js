@@ -2,6 +2,7 @@ import { SIGHTS, DEEPER, FORMER, REMAINS, BOOK, BOSSES } from '../data/texts.js'
 
 // The few sentences of a run. One at a time, never twice in a row, and most of the time none at all: a place says nothing when one comes in.
 // What speaks is what somebody left there. One stands before it, nobody is left to fight, and one line comes.
+const LARGE = 33;                                                              // css px, about
 const NEAR = 4.2, SPEAKS = 0.8; // metres; how often the thing one stands before says something
 const OVER = 1.5;               // metres: he stands right over a body
 
@@ -15,10 +16,10 @@ export class Lines {
     return (this.last = bag.splice(i, 1)[0]);
   }
 
-  say(text, dur = 2.6, where = 'low', weight = 1) {
+  say(text, dur = 2.6, where = 'low', weight = 1, size = undefined) {
     if (!text || (this.busy > 0 && weight <= this.weight)) return false;
     this.busy = dur + 0.4; this.weight = weight;
-    this.ctx.ui.whisper(text, { dur, where });
+    this.ctx.ui.whisper(text, { dur, where, size });
     return true;
   }
 
@@ -41,7 +42,10 @@ export class Lines {
     if (d > OVER || (d > 0.5 && x * Math.sin(hero.yaw) + z * Math.cos(hero.yaw) < d * 0.5)) return;
     this.unveiled = this.say(REMAINS.noble[0], 3.2, 'low', 2);
   }
-  deeper(depth) { this.say(DEEPER[Math.min(depth, DEEPER.length) - 1] || DEEPER[0], 3.2, 'low', 5); }
+  // The first words of a life, when the light that was on him is nearly gone, larger than what is said later: that it is not quite the same night any more, or where he was.
+  begins(depth = 0) {
+    if (depth) { this.say(DEEPER[Math.min(depth, DEEPER.length) - 1] || DEEPER[0], 3.6, 'low', 5, LARGE); return; } const { biome, scene } = this.ctx.build, key = `${biome}_${scene}`, list = SIGHTS[key]?.lines; if (!list?.length) return; this.thing = null; this.say(this.pick(key, list), 3.6, 'low', 4, LARGE);
+  }
   // A fire speaks once one sits by it: of whoever sat there before, or of itself.
   fire() { const camp = `feu_${this.ctx.build.camp}`, key = SIGHTS[camp]?.lines.length && this.run.rng.chance(0.65) ? camp : 'feu'; this.say(this.pick(key, SIGHTS[key].lines), 3.2, 'low', 2); }
 

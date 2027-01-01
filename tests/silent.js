@@ -33,6 +33,7 @@ export class SilentStage {
   // What was stood somewhere, and who took a light with them: both can be looked for afterwards.
   sprite(id, x, z, o = {}) { const s = { id, x, z, y: 0, s: 1, alpha: 1, visible: true, ...o, remove: () => { s.gone = true; } }; (this.stood ||= []).push(s); return s; }
   pale(x, y, z, { radius = 4, intensity = 1 } = {}) { const l = { pos: new Vector3(x, y, z), radius, intensity, lit: 1, remove: () => { l.gone = true; } }; if (!Number.isFinite(x + y + z + radius + intensity)) throw new Error('pale: not a number'); (this.pales ||= []).push(l); return l; }
+  ray(x, z, { radius = 1 } = {}) { const l = { x, z, radius, lit: 0, most: 0, remove: () => { l.gone = true; } }; if (!Number.isFinite(x + z + radius)) throw new Error('ray: not a number'); (this.rays ||= []).push(l); return l; }
   // Lit and blackened while one plays: a fire, and what it leaves on the ground.
   fire({ x, z, y = 0, radius = 4, intensity = 1 }) { if (!Number.isFinite(x + y + z + radius + intensity)) throw new Error('fire: not a number'); const l = { x, y, z, radius, intensity, lit: 1, index: 0, remove: () => { l.gone = true; } }; (this.fired ||= []).push(l); return l; }
   stain(id, x, z, { size = 1, alpha = 1 } = {}) { if (!Number.isFinite(x + z + size + alpha)) throw new Error('stain: not a number'); const s = { id, x, z, alpha, dims: (k) => { if (!Number.isFinite(k)) throw new Error('stain: not a number'); s.alpha = k; }, remove: () => { s.gone = true; } }; (this.stains ||= []).push(s); return s; }
@@ -70,6 +71,7 @@ export class SilentUI {
   // Of those who sleep there, the one everybody begins with.
   async sleepers(some) { return { id: (some.find((w) => w.id === 'vagabond') || some[0]).id }; }
   async tale(again) { this.log.push(again ? 'tale:next' : 'tale'); await this.telling; }
+  async dawn(where) { this.log.push('dawn:' + where); await this.dawning; return false; }
   // Takes all he is shown, one after the other, as long as there is room. `choose(t)`: false, he throws it away; null, he leaves it where it is. `leaves`: how many he does not want.
   async take({ items, from, to, finds, keep, leave }) {
     if (!items.length) throw new Error('empty hands'); this.log.push('take:' + items.map((t) => t.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('take: nowhere');

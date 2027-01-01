@@ -54,7 +54,7 @@ test('one try a day, told as he goes, and what the network has lost goes there l
 });
 
 test('the first screen can send him on the path of the day', async () => {
-  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2 } }), told = []; g.ctx.ui.roads = { tells: (d, o) => told.push(o) }; await g.run.prepare({ seed: 5 }); g.run.co.run(g.run.again({ day: DAY })); for (let i = 0; i < 400 && g.run.state !== 'place'; i++) { await settles(2); g.update(1 / 30); }
+  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2 } }), told = []; g.ctx.ui.roads = { tells: (d, o) => told.push(o) }; await g.run.prepare({ seed: 5 }); g.run.co.run(g.run.again({ day: DAY })); for (let i = 0; i < 400 && g.run.state !== 'place'; i++) { await settles(2); g.frame(1 / 30); }
   assert.equal(g.run.day, DAY); assert.equal(g.run.seed, seedOf(DAY)); assert.equal(g.run.state, 'place'); g.run.kills = 3; assert.ok(g.run.quits()); assert.ok(told.some((o) => o.over && o.n === 3), 'whoever leaves it has had his try'); g.dispose();
 });
 

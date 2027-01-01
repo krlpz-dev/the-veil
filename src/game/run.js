@@ -158,7 +158,7 @@ export class Run {
     this.offered.clear(); this.told = this.eyeDone = this.eyeOpen = false; this.looked = 0; this.curse = null; this.kills = 0; this.goal = null; this.score = null; this.tally.reset();
     this.lines.busy = 0;
     hero.weapon = from.weapon; g.spawnHero(); ctx.wounds.reset(); relics.reset(); growth.reset(from); things.reset(from); ctx.magic.reset(); ctx.mind.reset(seed); hero.manner?.reset();
-    stage.decals.clear?.(); stage.lights.dark = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0; stage.post.grey = 0; stage.post.ink = 0; this.alone = false;
+    stage.decals.clear?.(); stage.lights.dark = stage.lights.shut = 0; stage.lights.exposure = 1; stage.eye.close(); stage.post.dying = 0; stage.post.desat = 0; stage.post.grey = 0; stage.post.ink = 0; this.alone = false;
     stage.gaze.revive?.(1);
     this.look(null); this.setLid(1); this.air(0);
     this.trader.reset(); this.dealer.reset(); this.casket.reset(); this.crown.reset(); this.pack.reset(); this.volley.reset(); this.wrath.reset(); this.standard.reset(); this.quests.reset(); this.digger.reset(); this.meets.reset(); this.boons.reset(); this.strokes.reset(); this.tether.reset(); this.ledge.reset(); this.lake.reset(seed); this.hound.reset(); this.faithful.leaves(); this.oaths.reset(); this.graces.reset(); this.leaves.counts(); this.behind.reset(); this.fires.reset(); this.brew.reset(); this.starts = start; this.plan = this.draws(); this.regard.reset(step); this.omens.reset(); this.views.reset(seed); this.threshold.reset(); this.hunt.reset(seed); this.rift.reset(seed);
@@ -197,24 +197,27 @@ export class Run {
   open() {
     const { ctx, g } = this, { hero } = ctx;
     if (this.state !== 'ready' || (ctx.ui.party && !ctx.ui.party.through(this))) return;
-    if (this.day && this.hidden && !this.told && !this.back) { this.told = true; this.becomes(whoOf(this.day)); this.counts(); }
+    if (this.day && this.hidden && !this.told && !this.back) { this.told = this.telling = true; this.co.run(this.days()); return; }
     if (this.tells && this.hidden && !this.told) { this.told = this.telling = true; this.co.run(this.before()); return; }
     if (this.telling) return;
     const { back } = this; this.state = 'place'; this.playing = !this.hidden; this.started = g.time;
     if (!back) { if (!this.day) g.remember(ctx.kit.meta.startRun); this.walked(); ctx.bus.emit('life', {}); } this.writes();
     this.ambience(1.6); ctx.audio.theme?.(null, { fade: 7 }); ctx.ui.reveal?.();
     this.co.run(this.wake());
-    if (this.fell) { this.fell = false; this.lines.deeper(ctx.meta.depth); }       // it is not quite the same night any more
-    if (this.hidden) this.co.run(this.comes(this.hidden)); else { if (back?.now.here) { hero.dons(); this.preload(); } else this.arrive(); this.teach(); }
+    const fell = this.fell && Math.max(1, ctx.meta.depth); this.fell = false; if (fell && !(this.hidden && this.told && !back)) this.lines.begins(fell);       // it is not quite the same night any more
+    if (this.hidden) this.co.run(this.comes(this.hidden, fell)); else { if (back?.now.here) { hero.dons(); this.preload(); } else this.arrive(); this.teach(); }
     if (this.sent) { const [exit, sent] = this.sent; this.sent = null; this.leave(exit, sent); }                   // they have gone on while he was coming back
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
   *before() {
-    const { heard, graces, ctx } = this, { ui } = ctx, says = (n, sure) => graces.says(n, sure); this.heard = true; if (!this.offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some, { last: lastOf(ctx.profile), profile: ctx.profile }) : null, { offers } = this;          // what she holds is counted after he has chosen: he may have spent some of it there
+    const { heard, graces, ctx } = this, { ui } = ctx; ui.dawns?.(`${ctx.build.biome}_${ctx.build.scene}`); const says = (n, sure) => graces.says(n, sure); this.heard = true; if (!this.offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some, { last: lastOf(ctx.profile), profile: ctx.profile }) : null, { offers } = this;          // what she holds is counted after he has chosen: he may have spent some of it there
     // Then the White Lady, for the one he has chosen. Whoever has been asked to come takes no more than the one who has begun.
     const { limit } = graces, none = !offers || (limit?.sure && !limit.n && !offers.oaths.length), deal = none ? null : yield ui.wishes({ ...offers, limit: () => graces.limit, leads: graces.leads, told: (n) => says(n, false) }); says(costs(deal?.graces || []), true);
-    if (who || deal || this.ctx.profile) this.becomes(who?.id, deal?.sworn, deal?.graces); this.telling = false; this.open();
+    if (who || deal || this.ctx.profile) this.becomes(who?.id, deal?.sworn, deal?.graces); yield* this.dawns(); this.telling = false; this.open();
   }
+  // Then he is asleep, and somebody comes.
+  *dawns() { const { ui, build } = this.ctx; if (this.hidden) yield ui.dawn?.(`${build.biome}_${build.scene}`); }
+  *days() { this.becomes(whoOf(this.day)); this.counts(); yield* this.dawns(); this.telling = false; this.open(); }
   // What there is of it so far is written down as he goes: whoever leaves it has had his try.
   counts(won = false, over = won) { const { ctx: { profile, ui } } = this; if (!this.day || !profile) return; profile.tries(this.day, { m: this.tally.walked, n: this.kills, p: this.node?.place, won }); profile.save(); ui.roads?.tells(this.day, { m: this.tally.walked, n: this.kills, over }); }
   // What the White Lady can be asked tonight (src/ui/graces.js). null: he has never fallen, or there is nothing he could take and nothing he could swear.
@@ -235,7 +238,7 @@ export class Run {
     this.graces.gives(); this.door.his = his(this); this.door.theirs = theirs(this);
   }
   // He was hidden. He comes out, and then he is ours.
-  *comes(way) { this.hidden = null; if (this.told && !this.back) this.co.run(wakes(this, way.beside)); this.waking = true; this.lines.enter(this.ctx.build); this.preload(); yield* rise(this, way); this.waking = false; this.release(); this.teach(); }
+  *comes(way, fell) { this.hidden = null; if (this.told && !this.back) this.co.run(wakes(this, () => this.lines.begins(fell || 0))); this.waking = true; this.lines.enter(this.ctx.build); this.preload(); yield* rise(this, way); this.waking = false; this.release(); this.teach(); }
   teach() { if (this.firstLife || !this.ctx.meta.hints.dodge) this.first.begin(); }
 
   // A place, from the plan to the ground under the feet.

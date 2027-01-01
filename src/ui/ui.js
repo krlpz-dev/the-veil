@@ -40,6 +40,7 @@ import { LEVELS, LOUD } from '../game/meta.js';
 import { persona } from './persona.js';
 import { sleepers } from './sleepers.js';
 import { tale } from './tale.js';
+import { dawn, dawns } from './dawn.js';
 import { cards } from './cards.js';
 import { Powers } from './powers.js';
 import { Quick } from './quick.js';
@@ -57,7 +58,7 @@ const SOON = new Set(['epee', 'dague', 'lance', 'hache', 'courte', 'coutelas', '
 //   await ui.tale(again)                              what happened, before every life: words, one paragraph after the other, and a way to skip them. again: he knows it, and this is somebody else
 //   ui.vapour                                         what both of them are printed with: vapour.js
 //   ui.progress = 0..1                                what has been loaded: the ring behind her head fills with it
-//   ui.whisper(text, {dur, where})                    where: 'low' (default), 'mid', 'high'
+//   ui.whisper(text, {dur, where, size})                  where: 'low' (default), 'mid', 'high'
 //   ui.hint('move'|'trace'|'use'|...|null)         a thumbprint does the gesture, and a small box says it, with a cross to close it: hint.js
 //   await ui.take({items, from, to, finds, keep, leave})   what he has found, large: a touch and it is his, a stroke upwards and it is thrown away: take.js
 //   ui.coins(n, {x, y})                               coins, from there into his purse: purse.js
@@ -108,6 +109,9 @@ export class UI {
   // ---- screens
   gate() { return this.guard(gate(this), undefined); }
   title(o) { return this.guard(title(this, o), undefined).then((how) => { this.warm(); return how; }); }
+  // Somebody comes before he wakes: dawn.js.
+  dawns(where) { dawns(this, where); }
+  dawn(where) { return this.guard(dawn(this, where), false); }
   tale(again) { return this.guard(tale(this, again), undefined); }
   // They all sleep there, one gets up: sleepers.js.
   sleepers(l, o) { return this.guard(sleepers(this, l, o), null); }
@@ -220,11 +224,11 @@ export class UI {
 
   // ---- one line, low on the screen: comes like ink, goes like breath
 
-  whisper(text, { dur = 2.6, where = 'low' } = {}) {
+  whisper(text, { dur = 2.6, where = 'low', size } = {}) {
     const old = this.line; this.line = null;
     if (old) { old.run?.stop(); const from = old.say.v; this.clock.run(0.22, (k) => old.say.fade(Math.max(k, 1 - from))).then(() => old.say.el.remove()); }
     if (!text) { this.rests(); return; } this.noted?.();
-    const say = new Say(text, 'gothic whisper'), me = { say, high: where === 'high' }; this.line = me; this.root.insertBefore(say.el, this.turn);
+    const say = new Say(text, 'gothic whisper', { size }), me = { say, high: where === 'high' }; this.line = me; this.root.insertBefore(say.el, this.turn);
     const y = where === 'high' ? 0.16 : where === 'mid' ? 0.6 : 0.8;
     say.el.style[where === 'high' ? 'top' : 'bottom'] = where === 'high' ? `calc(${y * 100}% + var(--t))` : where === 'low' ? 'calc(var(--say, 20%) + var(--b))' : `calc(${Math.round((1 - y) * 100)}% + var(--b))`;
     say.el.setAttribute('role', 'status');

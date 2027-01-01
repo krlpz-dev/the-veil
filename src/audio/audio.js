@@ -128,6 +128,12 @@ export class AudioBox {
     try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.risen; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.onended = () => g.disconnect(); s.start(); return true; } catch (e) { this.warn(e); return false; }
   }
 
+  // She comes before he wakes: glass, one bell, and women far behind it (tools/dawn_sound.py). It goes on over the place while her light goes out. Nothing waits for it. -> { stop(fade) } or false
+  dawns() { return this.dawning ||= this.fetchBytes('dawn.mp3').then((d) => this.decode(d, DECODE_RATE)).then((b) => { this.bytes.delete('dawn.mp3'); this.dawned = b; return true; }).catch((e) => { this.dawning = null; this.bytes.delete('dawn.mp3'); this.warn(e); return false; }); }
+  dawn({ gain = 1, at = 0 } = {}) {
+    const c = this.ctx; if (!c || this.muted) return false; this.theme?.(null, { fade: 1.6 }); this.duck(0.8, 7, 1.2); if (!this.dawned) return false;
+    try { const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = this.dawned; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.onended = () => g.disconnect(); s.start(t, at); return { stop: (fade = 1) => { try { g.gain.setValueAtTime(gain, c.currentTime); g.gain.linearRampToValueAtTime(0, c.currentTime + fade); s.stop(c.currentTime + fade + 0.05); } catch (e) { this.warn(e); } } }; } catch (e) { this.warn(e); return false; }
+  }
   // The name of whoever bars the road, in its black fire: one blow, and the chord that comes out of it (tools/herald.py). The rest of the world makes room for it. Fetched while one walks, and nothing waits for it: until it is there, a stone that falls and a fire that catches.
   heralds() { return this.heralding ||= this.fetchBytes('herald.mp3').then((d) => this.decode(d, DECODE_RATE)).then((b) => { this.bytes.delete('herald.mp3'); this.heralded = b; return true; }).catch((e) => { this.heralding = null; this.bytes.delete('herald.mp3'); this.warn(e); return false; }); }
   herald({ gain = 1 } = {}) {

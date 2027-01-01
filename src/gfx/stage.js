@@ -40,7 +40,7 @@ export class Stage {
     this.paper = width; this.adaptive = adaptive; this.pace = new Pace(adaptive ? level : 0); this.plan = LEVELS[this.pace.level]; this.quality = width * this.plan.width;
     this.css = { w: canvas.clientWidth || 432, h: canvas.clientHeight || 936, dpr: 1 };
     this.target = new WebGLRenderTarget(4, 4, { format: RGBAFormat, type: UnsignedByteType, colorSpace: NoColorSpace, depthBuffer: true, stencilBuffer: false, generateMipmaps: false, minFilter: LinearFilter, magFilter: LinearFilter });
-    this.lights = { gaze: null, fires: [], dark: 0, fog: 1, exposure: 1 };
+    this.lights = { gaze: null, fires: [], dark: 0, shut: 0, fog: 1, exposure: 1 };
     this.slots = new Array(MAX_FIRES).fill(null);
     this.hideUniforms = { uHide: { value: new Vector4() }, uShow: { value: [new Vector4(), new Vector4()] }, uHideZ: { value: new Vector3() } };
     this.hide = true; this.opening = 1.25;          // painted things open in front of the hero (metres), wider when he is not alone
@@ -89,7 +89,7 @@ export class Stage {
     if (!this.kit) return;
     const kit = this.kit;
     kit.enters(zone.pictures || zone.biome); kit.need(zone);
-    clearTimeout(this.rest); const again = () => { kit.biome(zone.biome); kit.need(zone)?.then(() => { if (this.zone === zone) this.rest = setTimeout(again, 8000); }); }; this.rest = setTimeout(again, 4000);      // the rest of the biome, while one walks. What this place shows and has not come is asked for until it is here: nobody walks into what he cannot see
+    lightUniforms.uRay.value.w = 0; this.lights.shut = 0; clearTimeout(this.rest); const again = () => { kit.biome(zone.biome); kit.need(zone)?.then(() => { if (this.zone === zone) this.rest = setTimeout(again, 8000); }); }; this.rest = setTimeout(again, 4000);      // the rest of the biome, while one walks. What this place shows and has not come is asked for until it is here: nobody walks into what he cannot see
     if (this.map) this.map.dispose();
     this.map = makeZoneMap(zone, (id) => kit.props[id]);
     lightUniforms.uSnow.value = zone.snow || 0; lightUniforms.uPale.value = zone.pale || 0; this.ground.build(zone, this.map, kit);
@@ -219,7 +219,7 @@ export class Stage {
     const c = w.color, r0 = c.isColor ? c.r : c.x, g0 = c.isColor ? c.g : c.y, b0 = c.isColor ? c.b : c.z;
     U.uGazeCol.value.set(r0 * 0.95, g0 * 1.02, b0 * 1.3);                      // emerald rather than lime
     const warm = this.zone?.mood?.gaze; if (warm) U.uGazeCol.value.lerp(GOLD, warm);           // where there is a fire and nothing to fear, what he sees by is the colour of the fire
-    U.uGazeInt.value = w.intensity * this.glow;
+    U.uGazeInt.value = w.intensity * this.glow * (1 - L.shut);                 // shut: how much of what he sees by is gone too
     this.fires(realDt, slow);
     this.sprites.update(realDt * go, slow); this.lake.update(dt * go); this.prints.update(dt * go);
     this.hideHero(realDt);
@@ -264,6 +264,8 @@ export class Stage {
     U.uMist.value += (m.mist - U.uMist.value) * k; this.glow += (m.glow - this.glow) * k; this.near += (m.near - this.near) * k;
     this.fresh = false;
   }
+  // One ray, on one thing, and the dust in it (fx/ray.js). lit: 0 to 1.
+  ray(x, z, { radius = 1.3 } = {}) { const u = lightUniforms.uRay.value; u.set(x, z, radius, 0); return { x, z, radius, get lit() { return u.w; }, set lit(k) { u.w = k; }, remove: () => { u.w = 0; } }; }
   // A light that goes about: { pos, radius, intensity, lit, remove() }. No wall stops it, and it does not tremble. quick: it bursts, it is there at once. It lasts as long as the place does.
   pale(x, y, z, { radius = 4, intensity = 1, color = [0.9, 1, 1.06], quick = false } = {}) {
     const list = this.lights.fires, f = { kind: 'pale', index: 0, pos: new Vector3(x, y, z), radius, intensity, color: new Vector3(...color), light: y, on: 1, lit: 1, slot: -1, row: -1, now: 1, quick, channel: NOWHERE, remove: () => this.puts(f) };
