@@ -29,3 +29,8 @@ test('on the lid the fists close on the handle of a dagger, not on its blade', (
     const top = TOMB.grips[id][1], h = ART.arms[id].h - 4, fist = top + (h * -y[0]) / (y[1] - y[0]); assert.ok(Math.abs(fist - 238) < 8, `${id}: his fist is at ${fist.toFixed(0)}`);
   }
 });
+
+test('a woman is a woman on the page of the wounds too, with her own head', async () => {
+  const { HEADS } = await import('../src/ui/slab.js'), { SURVIVORS } = await import('../src/data/survivors.js');
+  for (const [id, s] of Object.entries(SURVIVORS)) if (s.her) assert.ok(id === 'assassine' || HEADS.includes(id), `${id}: tools/ui_flesh.py`);
+});

@@ -4,7 +4,7 @@ import { GEAR, covered, cutOf } from '../data/wear.js';
 import { load as sheets } from './prints.js';
 
 // The tomb, printed. On its lid, the man as they carved him, in what he really has on, with what he carries in the niches round him. Under the lid the same man, with nothing but a cloth.
-// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py, tools/ui_hundred.py (on a second sheet), tools/ui_helms.py (on a third). Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
+// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py, tools/ui_hundred.py (on a second sheet), tools/ui_helms.py (on a third). A woman is a woman there too: tools/ui_flesh.py. Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
 //
 //   fit(W, w)              cuts everything for a paper W dots wide and a slab of w
 //   lay(at, away)          puts each thing in its place, except those that are in the air. What he wears is on him
@@ -21,11 +21,14 @@ const ON = ['top', 'legs', 'cape'], FALLS = { hood: 'hood_fall', cloak: 'cloak_f
 // Where he can be open: two ends and a point between them, in dots of the engraving. His left is on our right.
 const CUTS = { head: [[258, 76, 271, 95, 286, 112]], chest: [[298, 193, 322, 212, 347, 219], [306, 214, 324, 226, 342, 231]], armL: [[362, 138, 374, 160, 378, 188]], armR: [[196, 138, 184, 160, 180, 188]], legL: [[310, 376, 324, 400, 328, 434]], legR: [[252, 376, 238, 400, 234, 434]] };
 const NIGHT = (id) => { const d = GEAR[id]?.dye; return !!d && Math.max(...d) < 0.3; };                                    // a cloth that has almost no light left
-const LEFT = new Set([3, 4, 7, 8]), cutsOf = (o) => CUTS[o.part === 'arm' || o.part === 'leg' ? o.part + (LEFT.has(o.seg) ? 'L' : 'R') : o.part] || CUTS.chest;
+// A woman is narrower than he is, on both pages: what is open on her is as much nearer to the middle. From her shoulders down, as in slim() of tools/ui_women.py.
+const HERS = { ...Object.fromEntries(Object.entries(CUTS).map(([p, l]) => [p, p === 'head' ? l : l.map((c) => c.map((v, i) => (i % 2 ? v : 281 + (v - 281) * 0.87)))])), armL: [[346, 144, 353, 168, 357, 196]], armR: [[216, 144, 208, 168, 204, 196]] };
+export const HEADS = ['nonne', 'guerisseuse'];                          // whose head is on the sheet; the noble assassin's is the one she was painted with
+const LEFT = new Set([3, 4, 7, 8]), cutsOf = (o, on = CUTS) => on[o.part === 'arm' || o.part === 'leg' ? o.part + (LEFT.has(o.seg) ? 'L' : 'R') : o.part] || on.chest;
 
 let kept = null;
 const load = (base) => kept || (kept = (async () => {
-  const [d, tomb, cloth, more, helms, s, heads, f] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), image(base + 'dress_b.webp'), image(base + 'helms.webp'), sheets(base), image(base + 'faces.webp'), fetch(base + 'faces.json').then((r) => r.json())]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, heads, faces: f, cloth: [cloth, more, helms], ...s, sheet: s.d, d };
+  const [d, tomb, cloth, more, helms, s, heads, f, her] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), image(base + 'dress_b.webp'), image(base + 'helms.webp'), sheets(base), image(base + 'faces.webp'), fetch(base + 'faces.json').then((r) => r.json()), image(base + 'flesh_her.webp')]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, her, heads, faces: f, cloth: [cloth, more, helms], ...s, sheet: s.d, d };
 })().catch((e) => { kept = null; throw e; }));
 
 export class Slab {
@@ -35,11 +38,17 @@ export class Slab {
   // foot: false, his bag is somewhere else, and only the lid is printed.
   fit(W, w, foot = true) {
     const { d } = this, [dw, dh] = d.size, f = (this.f = w / dw); this.W = W; this.w = w; this.x = (W - w) >> 1; this.h = Math.round(dh * f); this.p = Math.round(d.plinth * f); this.H = this.h + (foot ? this.p : 0); this.most = Math.round(w * 0.9); this.made.clear();
-    const cut = (y, h, H) => tones(this.tomb, w, H, 0, y, dw, h, 0.6); this.worn = null; this.dress({}); this.flesh0 = cut(dh, dh, this.h); this.foot0 = cut(dh * 2, d.plinth, this.p);
+    const cut = (y, h, H) => tones(this.tomb, w, H, 0, y, dw, h, 0.6); this.worn = null; this.dress({}); this.under = null; this.bare(); this.foot0 = cut(dh * 2, d.plinth, this.p);
     this.lid = this.lid0.slice(); this.body = this.flesh0.slice(); this.foot = this.foot0.slice(); this.red = new Uint8Array(w * this.h); this.glow = new Uint8Array(w * this.H); this.glows = false;
     // The fingers close over whatever he holds.
     const m = this.shape((g) => { g.fillStyle = '#fff'; for (const poly of d.fists) { g.beginPath(); poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); } }); this.fingers = []; for (let i = 0; i < m.length; i++) if (m[i] > 110) this.fingers.push(i);
     return this;
+  }
+  get cuts() { return this.her && SURVIVORS[this.face]?.her ? HERS : CUTS; }
+  // Who lies under the lid: the man without his skin, or her, with her own head.
+  bare() {
+    const who = this.cuts === HERS ? this.face : 'him'; if (who === this.under) return; this.under = who; const [w, h] = this.d.size; if (who === 'him') { this.flesh0 = tones(this.tomb, this.w, this.h, 0, h, w, h, 0.6); return; }
+    const c = document.createElement('canvas'), g = c.getContext('2d'), n = HEADS.indexOf(who), [x, y, a, b] = this.faces.at; c.width = w; c.height = h; g.drawImage(this.her, 0, 0, w, h, 0, 0, w, h); if (n >= 0) g.drawImage(this.her, n * a, h, a, b, x, y, a, b); this.flesh0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
   }
   // What is drawn on an empty lid, as a shape.
   shape(draw) { const [w, h] = this.d.size, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; draw(g); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); return tones(c, this.w, this.h, 0, 0, w, h); }
@@ -117,15 +126,15 @@ export class Slab {
     const f = this.f, cx = 2 * mx - (ax + bx) / 2, cy = 2 * my - (ay + by) / 2, v = 1 - u, tx = v * (cx - ax) + u * (bx - cx), ty = v * (cy - ay) + u * (by - cy), l = Math.hypot(tx, ty) || 1, j = (noise(u * 9, ax, 5) - 0.5) * 2.4, nx = -ty / l, ny = tx / l;
     return { nx, ny, x: (v * v * ax + 2 * u * v * cx + u * u * bx) * f + nx * j, y: (v * v * ay + 2 * u * v * cy + u * u * by) * f + ny * j };
   }
-  where(o) { const [, , x, y] = cutsOf(o)[0]; return { x: x * this.f, y: y * this.f }; }
+  where(o) { const [, , x, y] = cutsOf(o, this.cuts)[0]; return { x: x * this.f, y: y * this.f }; }
   // asked: he is choosing one of them, and they beat. gone: [{ o, k }], those that close.
   flesh(list, { lit = null, asked = false, pulse = 0, gone = [] } = {}) {
-    const { body, red, w, h, f } = this; body.set(this.flesh0); red.fill(0);
+    this.bare(); const { body, red, w, h, f, cuts } = this; body.set(this.flesh0); red.fill(0);
     const cut = (line, k, on) => {
       const n = Math.ceil((Math.hypot(line[2] - line[0], line[3] - line[1]) + Math.hypot(line[4] - line[2], line[5] - line[3])) * f * 2.2), wide = Math.max(1.8, 5 * f);
       for (let i = 0; i <= n; i++) { const s = 0.5 + (i / n - 0.5) * k, p = this.along(line, s), r = wide * Math.pow(Math.sin(Math.PI * clamp(i / n, 0.02, 0.98)), 0.6) * (0.8 + 0.4 * hash(i >> 2, line[0], 3)); for (let q = -r - 1.6; q <= r + 1.6; q += 0.6) { const X = Math.round(p.x + p.nx * q), Y = Math.round(p.y + p.ny * q), e = Math.abs(q) / r; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const o = Y * w + X; if (e < 0.45) { body[o] = 40; red[o] = 255; } else if (e <= 1) { body[o] = on ? 255 : 205; red[o] = 255; } else if (red[o] < 200) body[o] *= 0.35; } }
     };
-    for (const o of list) for (const line of cutsOf(o)) cut(line, 1, o === lit || asked); for (const { o, k } of gone) for (const line of cutsOf(o)) cut(line, k, true);
+    for (const o of list) for (const line of cutsOf(o, cuts)) cut(line, 1, o === lit || asked); for (const { o, k } of gone) for (const line of cutsOf(o, cuts)) cut(line, k, true);
     // A ring says that a finger can go there.
     for (const o of list) { const c = this.where(o), on = o === lit || asked, R = (33 + (asked ? 3 * Math.sin(pulse * 2.6) : 0)) * f; for (let a = 0; a < 6.2832; a += 0.4 / R) for (let q = -2; q <= 2; q++) { const X = Math.round(c.x + Math.cos(a) * (R + q)), Y = Math.round(c.y + Math.sin(a) * (R + q)); if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const i = Y * w + X; if (Math.abs(q) < 1 || (on && q === 1)) { body[i] = on ? 255 : 190; red[i] = 255; } else if (red[i] < 200) body[i] = 10; } }
   }
