@@ -1,5 +1,6 @@
 import { hash, makeRng } from '../core/rng.js';
 import { AGAIN, ROAD, longAgo, opening } from '../data/seldom.js';
+import { EYE } from '../data/eye.js';
 import { BEHIND, CALLS, HERALDS, REACH, REACHES, VIEWS, painted } from '../data/views.js';
 import { shows } from './reach.js';
 
@@ -50,7 +51,7 @@ export class Views {
   enter(build) {
     this.came = this.land; this.land = build.biome; this.here = false; this.wish = null; this.kept.clear(); this.scene = null; this.faces(build.spawns);
     if (this.sure && VIEWS[this.sure] && !this.told) { this.told = true; this.wish = Object.assign(this.brings(this.sure), { after: 1, left: 60 }); return; }
-    const { rare, deep = 0 } = this.ctx.node || {}, herald = deep === (BEHIND[rare] || 0) && HERALDS[rare]; if (herald) { this.here = true; const w = (this.wish = { ...REACH, ...REACHES[rare], art: herald, boss: CALLS[rare], ready: false }); Promise.resolve(this.ctx.ui.brings?.(herald)).then((r) => { w.ready = r !== null; }, () => {}); return; }
+    const { rare, deep = 0 } = this.ctx.node || {}, herald = deep === (BEHIND[rare] || 0) && (rare !== 'regard' || EYE.on) && HERALDS[rare]; if (herald) { this.here = true; const w = (this.wish = { ...REACH, ...REACHES[rare], art: herald, boss: CALLS[rare], ready: false }); Promise.resolve(this.ctx.ui.brings?.(herald)).then((r) => { w.ready = r !== null; }, () => {}); return; }
     const { marks: m } = build; if (m?.meet || m?.trader || m?.knight || this.run.nave?.waits || this.ctx.node?.rare) { this.here = true; return; } if (build.kind === 'depart') return;
     const id = build.landmark && this.picks('scene'); if (id) this.scene = this.brings(id); else if (this.came !== this.land && build.kind !== 'silence' && build.kind !== 'feu') this.asks('land');
   }

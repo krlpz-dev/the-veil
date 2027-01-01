@@ -3,6 +3,8 @@
 //   sum    what adds up over all his lives, and how much of it (n)          top    the best he has done at once, and how much of that
 //   all    a chapter of the grimoire (book.js): this many of its pages, or every one of them        pages   pages of the whole grimoire
 // What each figure counts is told in src/game/chronicle.js. A name (kills_50) never changes: a profile remembers it, and a jewel can wait for it (jewels.js).
+import { EYE } from './eye.js';
+
 export const KINS = ['combat', 'blows', 'arms', 'foes', 'levels', 'road', 'oaths', 'graces', 'graces', 'places', 'people', 'leaves', 'magic', 'things', 'others', 'book'];
 const F = {};
 const kin = (k, all) => { for (const [id, f] of Object.entries(all)) F[id] = { kin: k, ...f }; };
@@ -86,4 +88,7 @@ kin('things', {
 });
 kin('others', { with_1: s('two', 'with', 1), with_50: s('two', 'with', 50), raise_1: s('help', 'raised', 1), raise_10: s('help', 'raised', 10), end_with: s('castle', 'endwith', 1) });
 kin('book', { pages_25: { icon: 'book', pages: true, n: 25 }, pages_100: { icon: 'book', pages: true, n: 100 }, pages_200: { icon: 'book', pages: true, n: 200 }, jewels_all: a('ring', 'jewels', 12) });
+// Nobody can do these while what they are about is put away. Their words stay in the texts, and whoever has done them has them again the day it comes back.
+export const AWAY = EYE.on ? [] : ['watched_1'];
+for (const id of AWAY) delete F[id];
 export const FEATS = F;

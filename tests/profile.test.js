@@ -10,7 +10,7 @@ import { raise, ranks, stops, worth } from '../src/game/stigmata.js';
 import { chart } from '../src/data/stigmata.js';
 import { held } from '../src/data/graces.js';
 import { CHAPTERS, PAGES, entry, foePage, pageOf } from '../src/data/book.js';
-import { FEATS, KINS } from '../src/data/feats.js';
+import { AWAY, FEATS, KINS } from '../src/data/feats.js';
 import { JEWELS } from '../src/data/jewels.js';
 import { Cloud } from '../src/game/cloud.js';
 import { MARKS } from '../src/ui/marks.js';
@@ -38,7 +38,7 @@ test('everything one can find has its page, and every page its words', () => {
 });
 
 test('every deed has its words and its group, and something in the game counts towards it', () => {
-  none(Object.keys(FEATS).filter((id) => !texts.FEATS[id]?.name || !texts.FEATS[id].line), 'A deed without words: FEATS in the texts.'); none(Object.keys(texts.FEATS).filter((id) => !FEATS[id]), 'Words for a deed that does not exist.');
+  none(Object.keys(FEATS).filter((id) => !texts.FEATS[id]?.name || !texts.FEATS[id].line), 'A deed without words: FEATS in the texts.'); none(Object.keys(texts.FEATS).filter((id) => !FEATS[id] && !AWAY.includes(id)), 'Words for a deed that does not exist.');
   none(Object.entries(FEATS).filter(([, f]) => !KINS.includes(f.kin) || !texts.BOOK.kins[f.kin]).map(([id]) => id), 'A deed in no group.'); none(Object.entries(FEATS).filter(([, f]) => f.all && !CHAPTERS.some((c) => c.id === f.all)).map(([id]) => id), 'No such chapter.');
   none(Object.entries(FEATS).filter(([id, f]) => (f.n > 1 && !['step_9', 'regard_9', 'jewels_all'].includes(id) ? !texts.FEATS[id].line.includes('{n}') : texts.FEATS[id].line.includes('{n}'))).map(([id]) => id), 'The figure is in the line when there is one: {n}.');
   const told = read('game/chronicle.js') + ['marks', 'fires', 'meets', 'trader', 'passer', 'lake', 'hound', 'rift', 'bell', 'crown', 'tracks', 'plateau', 'vigil', 'cage', 'heap', 'tree', 'behind', 'sleepers', 'donjon', 'bridge', 'winch', 'above', 'traps', 'volley', 'order', 'surgeon', 'siege', 'company', 'park', 'ring', 'oldest', 'chase', 'maze', 'graces', 'profile', 'doors', 'lodger', 'pawn', 'aldermen', 'daughter', 'roofs', 'scaffold', 'hearths', 'smith', 'coaler', 'basin', 'hammer', 'casting', 'welded', 'giant', 'panes', 'windows', 'cell', 'office', 'belfry', 'herbalist', 'binder'].map((f) => read(`game/${f}.js`)).join('') + read('net/net.js'), said = (k) => told.includes(`'${k}'`);

@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { generateZone } from '../src/world/generate.js';
 import { makeWorld } from '../src/world/collide.js';
 import { Flow } from '../src/world/flow.js';
+import { EYE } from '../src/data/eye.js';
 import { makeGame } from './harness.js';
+
+EYE.on = true;               // it is put away in the game: what it does is kept, for the day it comes back
 
 const DT = 1 / 60;
 async function there(seed = 5) {
@@ -45,4 +48,12 @@ test('the chest: one thing of the Void and one black bone', async () => {
 
 test('several of them: one phone says when, the others follow', async () => {
   const o = await there(), { g, p } = o, said = []; g.ctx.net = { busy: true, leads: false, there: [], step() {}, frame() {}, leave() {}, say: (k, m) => said.push([k, m]) }; p.told({ p: 'hush', l: 1 }); assert.equal(p.phase, 'hush'); assert.ok(g.ctx.director.frozen); run(g, 0.5); assert.equal(p.phase, 'hush'); p.told({ p: 'look', l: 2 }); assert.equal(p.phase, 'look'); assert.ok(!said.some(([k]) => k === 'plateau')); run(g, 6); assert.equal(p.phase, 'wind', 'it does not stay open when nobody says anything'); g.ctx.net = null; g.dispose?.();
+});
+
+test('put away, it opens nowhere: the wind never drops, and whoever walks there is not struck', async () => {
+  EYE.on = false; try {
+    const o = await there(), { g, h, p, at, dead } = o, seen = []; alone(o); g.ctx.director.stealth = 0; g.ctx.bus.on('eye', (e) => seen.push(e)); assert.ok(g.run.eyeAt > 1e8); g.run.views.enter(g.ctx.build); assert.ok(!g.run.views.wish, 'its painting does not announce it'); p.told({ p: 'look', l: 2 }); assert.equal(p.phase, 'wind');
+    run(g, 25, (t) => { h.light = 1; h.place(at.x + Math.sin(t) * 0.3, at.z + at.r - 0.6, 0); assert.equal(p.phase, 'wind'); }); assert.ok(!seen.length && !g.run.eyeOpen && !g.ctx.director.frozen); assert.ok(dead.every((e) => e.alive)); g.dispose?.();
+    const q = makeGame({ meta: { v: 1, runs: 9, deaths: 5, hints: {} } }); q.run.prepare({ seed: 1, step: 5, kind: 'silence', weapon: 'epee' }); q.run.open(); q.god = true; q.run.hunt.left = Infinity; assert.ok(q.run.eyeAt > 1e8); q.dispose();
+  } finally { EYE.on = true; }
 });

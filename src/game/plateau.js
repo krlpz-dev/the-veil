@@ -1,4 +1,5 @@
 import { MOLTEN } from '../data/crowd.js';
+import { EYE } from '../data/eye.js';
 import { clamp } from '../core/mathx.js';
 import { FIRST as SEEN } from '../data/texts.js';
 
@@ -6,6 +7,7 @@ import { FIRST as SEEN } from '../data/texts.js';
 // As long as the wind blows, everything there may move. When it drops the light goes down with it, the flayed stop, and the ground opens an eye. Whatever still moves on the bare earth is struck, he or they, no matter which. Then the wind comes back.
 // On the grass, along the edge, nothing is ever looked at. Somebody he has pushed cannot stop in time: it is taken instead of him.
 //   phase   'wind' everything goes on, 'hush' the wind has dropped, one has to stop, 'look' it looks
+// While the Eye is put away (data/eye.js) the wind never drops: they go round the chest, and that is all.
 // One phone says when, each one judges its own player and the dead it moves.
 const WIND = [5.2, 8.4], FIRST = 6.5, HUSH = 1.35, LOOK = 2.5;                         // seconds
 const GRACE = 0.2, MOVE = 0.16, WALKS = 0.35;                                         // seconds after it has opened before it counts; metres he may still slide; metres a second from which one of the dead moves
@@ -33,11 +35,11 @@ export class Plateau {
     if (!this.at || this.run.state !== 'place') return; const { hero, net } = this.ctx; this.shoves(dt);
     if (this.phase === 'look') this.judges();
     const someone = (hero.alive && this.inside(hero, NEAR)) || (net?.there || []).some((a) => a.alive && this.inside(a, NEAR)); if (this.phase === 'wind' && (!someone || !this.leads || (!net?.busy && !this.run.playing))) return;
-    this.t += dt; if (!this.leads) { if (this.t > this.left + 3) this.turns('wind'); return; }        // whoever says when has gone: it does not stay open
+    if (!EYE.on) return; this.t += dt; if (!this.leads) { if (this.t > this.left + 3) this.turns('wind'); return; }        // whoever says when has gone: it does not stay open
     if (this.t >= this.left) this.turns({ wind: 'hush', hush: 'look', look: 'wind' }[this.phase]);
   }
   turns(phase, told = false, left = null) {
-    const was = this.phase; if (phase === was) return; this.phase = phase; this.t = 0; this.left = left ?? (phase === 'hush' ? HUSH : phase === 'look' ? LOOK : WIND[0] + (WIND[1] - WIND[0]) * Math.random()); if (!told) this.tells();
+    const was = this.phase; if (phase === was || !EYE.on) return; this.phase = phase; this.t = 0; this.left = left ?? (phase === 'hush' ? HUSH : phase === 'look' ? LOOK : WIND[0] + (WIND[1] - WIND[0]) * Math.random()); if (!told) this.tells();
     if (phase === 'wind') { this.opens(false); this.run.wind.left = 0.5; } else if (was === 'wind') this.opens(true); if (phase === 'look') { this.was = null; this.struck = false; this.met = new Set(); }
   }
   // Everything stops, and the ground gives way under him, or beside the chest when he is not there.

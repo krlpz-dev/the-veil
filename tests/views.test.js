@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import SCENES from '../src/data/scenes.json' with { type: 'json' };
+import { EYE } from '../src/data/eye.js';
 import { PLACES as RARE } from '../src/data/seldom.js';
 import { FACED } from '../src/game/nave.js';
 import { BEHIND, HERALDS, REACH, REACHES, RESTS, VIEWS, painted } from '../src/data/views.js';
@@ -65,6 +66,7 @@ test('the first wolf of a life is seen as one, but not when there are several pl
 });
 
 test('a place that is an event by itself is announced when he gets near what it is about, every time, and nothing else is shown there', async () => {
+  EYE.on = true;             // put away in the game, and its painting with it: tests/plateau.test.js
   for (const place of Object.keys(REACHES)) assert.ok(HERALDS[place], place);
   for (const [place, art] of Object.entries(HERALDS)) {
     assert.ok(RARE[place], place); assert.ok(file(`scene_${art}`) && file(`scene_${art}_map`), art); const { near, foes = 0 } = { ...REACH, ...REACHES[place] }; assert.ok(near >= 4 && near <= 10 && foes <= 10, `${place}: he has to be near`);

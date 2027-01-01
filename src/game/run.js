@@ -9,6 +9,7 @@ import { Lines } from './lines.js';
 import { Marks } from './marks.js';
 import { Edges, out } from './edges.js';
 import { First } from './first.js';
+import { EYE } from '../data/eye.js';
 import { mayOpen, openEye } from './eye.js';
 import { bequeath, inherit } from './keep.js';
 import { covers, hide, rise, up } from './wake.js';
@@ -258,7 +259,7 @@ export class Run {
     this.edges.enter(); this.marks.enter(b, node); this.fires.enter(); this.trader.enter(b, node); this.dealer.enter(b, node); this.meets.passes(b); this.meets.enter(b, node);
     director.enter(b, followers); this.boons.enter(b); this.omens.enter(b); this.blaze.enter(b); this.wind.enter(b); this.nave.enter(b); this.bell.enter(b); this.haul.enter(b); this.irons.enter(b); this.crown.enter(b); this.plateau.enter(b); this.tracks.enter(b); this.vigil.enter(b); this.cage.enter(b); this.duel.enter(b); this.brawl.enter(b); this.heap.enter(b); this.former.enter(b); this.volley.enter(b); this.wrath.enter(); this.standard.enter(b); this.quests.enter(b); this.pack.enter(b); this.tree.enter(b); this.behind.enter(b); this.digger.enter(b); this.sleepers.enter(b); this.dungeon.enter(b); this.bridge.enter(b); this.winch.enter(b); this.above.enter(b); this.absent.enter(b); this.ring.enter(b); this.traps.enter(b); this.proud.enter(b); this.threshold.enter(b); this.echoes.enter(b); this.distant.enter(b); this.gloom.enter(b); this.trail.enter(b); this.ledge.enter(b); this.portcullis.enter(b); this.scribe.enter(b); this.gate.enter(b); this.hall.enter(b); this.lake.enter(b); this.casket.enter(b); this.tomb.enter(b); this.strokes.enter(b); this.tether.enter(b); this.views.enter(b); this.hunt.enter(b); this.rift.enter(b); this.circle.enter(b); this.hound.enter(b); this.faithful.enter(b); this.leaves.enter(b, node);
     if (again) tells(this, again);
-    this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy || node.rare ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next();
+    this.fought = director.alive > 0; this.t = 0; this.eyeAt = this.eyeDone || net?.busy || node.rare ? 1e9 : 6 + this.rng.next() * 9; this.eyeRoll = this.rng.next(); if (!EYE.on) this.eyeAt = 1e9;          // drawn all the same: what comes after it in this life does not change
     ctx.bus.emit('zone', { build: b, node }); net?.entered();
   }
 
