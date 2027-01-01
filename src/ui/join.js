@@ -12,7 +12,7 @@ import { Print, his, night } from './take.js';
 //   await ui.joins({ of, whole, place })     of: [{ kind, id }] the pieces, in any order. whole: what they make. place: where it is on him
 //   asks      nothing has been taken from him yet: what they would make is written under them, and he brews it or leaves them. Without it they go together by themselves
 //   makes()   then they become one thing, and this gives back its place on him, or null: he does not have them any more
-const RISE = 0.5, GOES = 0.26, ALONE = 2.6, NEXT = 0.42, STRIKES = [0.10, 0.36], TAKES = 0.52, FLASH = 0.5, GO = 0.36, LIVE = 1 / 14;        // seconds: until they are there; to the middle; until they go there by themselves, one after the other; the flint, twice; it burns; how often the flames are drawn
+const RISE = 0.5, GOES = 0.26, ALONE = 0.2, NEXT = 0.42, STRIKES = [0.10, 0.36], TAKES = 0.52, FLASH = 0.5, GO = 0.36, LIVE = 1 / 14;        // seconds: until they are there; to the middle; until they go there by themselves, one after the other; the flint, twice; it burns; how often the flames are drawn
 const FIRE = { log: { at: [0, 0.86], heap: [0, 20] }, kindling: { at: [-0.98, -0.42], heap: [3, -8] }, flint: { at: [0.98, -0.42], heap: [-4, -30] } };             // round the middle; in the middle, css px
 const HERBS = [[-1.08, -0.22], [0, -0.62], [1.08, -0.22]], INTO = 0.3, STAYS = 1.5;             // three of the same round their vial; how small they are once they are in it; seconds one sees what they have made
 const spotOf = (t, n) => (t.id === 'herbs' ? { at: HERBS[n % 3], heap: [20, 4], small: INTO } : t.id === 'vial' ? { at: [0, 0.42], heap: [0, 0], small: 1 } : { small: 0.82, ...FIRE[t.id] });
