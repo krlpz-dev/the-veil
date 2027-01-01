@@ -5,7 +5,7 @@ import { bus } from '../src/core/bus.js';
 import { field, makeGame } from './harness.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { bones } from '../src/game/dealer.js';
-import { thing } from '../src/game/things.js';
+import { BAG, QUICK, thing } from '../src/game/things.js';
 import { ASKS, BURNT } from '../src/data/dealer.js';
 import { price, SOLD } from '../src/data/prices.js';
 import { BURNS } from '../src/data/seldom.js';
@@ -54,4 +54,9 @@ test('when one of the others is done he stays for whoever is still looking, and 
 test('further on he sits there again, with other bones, and what has been done to him before does not count', async () => {
   const g = await there(100), him = g.run.dealer, { build } = g.ctx, { node } = g.run; await kneels(g); assert.ok(him.gone); const was = him.shelf.map((t) => t.id); him.enter(build, node); assert.ok(!him.here, 'not in the same place');
   him.enter(build, { ...node, id: '14', seed: 99 }); assert.ok(him.here); assert.notDeepEqual(him.shelf.map((t) => t.id), was); him.flees(true, '20'); assert.ok(him.here, 'that was said of another place'); him.enter(build, { ...node, id: '20' }); assert.ok(!him.here); g.dispose?.();
+});
+
+test('what one has let go of for a bone is still there when he has come apart, and one can pick it up', async () => {
+  const g = await there(200), { ui, things } = g.ctx; for (const p of [...BAG, ...QUICK]) things.at[p] = thing('horse'); let gives; ui.deal = (o) => { const { i } = o.wares[0]; gives = o.swaps(i)[0]; assert.equal(o.can(i), 'full'); assert.equal(o.buy(i, gives), 'yes'); }; await kneels(g); assert.ok(g.run.dealer.gone); ui.deal = null;
+  const m = g.run.marks.list.find((q) => q.kind === 'rest' && !q.done); assert.ok(m?.items.includes(gives)); assert.ok(!g.ctx.world.solids.some((s) => !s.off && Math.hypot(s.x - m.x, s.z - m.z) < s.r)); g.dispose?.();
 });

@@ -9,7 +9,7 @@ import { LIT } from '../data/spells.js';
 // He wants something, and has no room left for it. What it could take the place of lies in front of him: he touches one, reads what it is, and presses the plate. Nothing is lost at a first touch.
 //
 //   await swaps(ui, host, { t, list, title, first })      over the screen that is open, host. -> the one he lets go of, or null: he keeps all he has
-//     t        what he would like to have       list   the things, one of which has to go       first   the one that is lit already    
+//     t        what he would like to have       list   the things, one of which has to go       first   the one that is lit already
 //   Turned on its side: the new one and what is said on the left, the others and the two plates on the right. When the phone is turned it is laid out again, with the same one lit.
 const GAP = 10, PLATE = 58, LARGE = 86, LEAST = 44, SAYS = 92, NEW = 74;             // css px
 const make = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };

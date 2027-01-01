@@ -105,9 +105,12 @@ export class Trader {
   // What he could leave there: the weapon on his back, what is in his bag and under his fingers, never what he holds or wears. He does not touch what has been in a breach, nor what comes out of the Void.
   get his() { const { things } = this.ctx; return ['rest', ...BAG, ...QUICK].map((place) => ({ place, t: things.at[place] })).filter(({ t }) => t && !t.black && !voidOf(t.id)).map((o) => ({ ...o, gives: worth(o.t) })); }
   can(i) { const { things } = this.ctx, t = this.shelf[i]; return !t || this.sold.has(i) || this.gone ? 'gone' : things.coins < this.asks(t) ? 'short' : things.finds(t) ? 'yes' : 'full'; }
-  buys(i) {
-    const { things, net, bus } = this.ctx, t = this.shelf[i], how = this.can(i); if (how !== 'yes') return how; const n = this.asks(t);
-    things.pay(n); this.sold.add(i); this.run.offered.add(t.id); this.run.marks.puts(t); net?.say?.('sold', { i, ...this.whose }); bus.emit('trade', { what: 'buys', thing: t, coins: n }); return 'yes';
+  // What he could let go of for it, when he has no room left (things.js).
+  swaps(i) { const t = this.shelf[i]; return t ? this.ctx.things.swaps(t) : []; }
+  // give: the one of those that makes way for it. It lies at his feet then.
+  buys(i, give = null) {
+    const { things, net, bus } = this.ctx, t = this.shelf[i], how = this.can(i), makes = !!give && this.swaps(i).includes(give); if (how !== 'yes' && !(how === 'full' && makes)) return how; if (give && !makes) return 'full'; const n = this.asks(t);
+    things.pay(n); this.sold.add(i); this.run.offered.add(t.id); this.run.marks.puts(t, give); if (give && give.kind !== 'weapon') this.run.marks.left([give]); net?.say?.('sold', { i, ...this.whose }); bus.emit('trade', { what: 'buys', thing: t, coins: n }); return 'yes';
   }
   sells(place) { const { things, bus } = this.ctx, t = things.at[place]; if (!t || t.black || voidOf(t.id) || this.gone || !things.lets(t)) return 0; const n = worth(t); if (!things.lose(t)) return 0; things.earn(n); bus.emit('trade', { what: 'sells', thing: t, coins: n }); return n; }
   // Somebody comes in later: he hears what is sold, and whether anybody still sells.
@@ -129,7 +132,7 @@ export class Trader {
   *after() {}
   page() {
     const me = this, { things } = this.ctx, says = !this.said ? (this.met ? TRADER.again : TRADER.first) : ''; this.said = true;
-    return { says, get wares() { return me.wares; }, get his() { return me.his; }, get coins() { return things.coins; }, can: (i) => me.can(i), buy: (i) => me.buys(i), sell: (p) => me.sells(p), beside: (t) => things.beside(t) };
+    return { says, get wares() { return me.wares; }, get his() { return me.his; }, get coins() { return things.coins; }, can: (i) => me.can(i), swaps: (i) => me.swaps(i), buy: (i, give) => me.buys(i, give), sell: (p) => me.sells(p), beside: (t) => things.beside(t) };
   }
 }
 const HIT = { s: 0, t: 0, d2: 0 };

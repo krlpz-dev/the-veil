@@ -10,17 +10,19 @@ import { COIN, cost, face, purse } from './purse.js';
 import { Say } from './say.js';
 import { SIDE, Scene } from './scene.js';
 import { handled, wordsOf } from './stuff.js';
+import { swaps } from './swap.js';
 import { Word } from './word.js';
 
 // An old man kneels behind his cloth, by the light of a candle. What he sells lies in front of him, each thing with what it costs. A touch on it and one sees it from close, with one plate to press.
 // Four things at a time: when there are more, a finger that slides over the cloth, or one of the two arrows beside it, shows the next four, and small marks in the middle say where one is.
 // Two words under it: what he sells, and what one could leave him, which then lies there instead. The purse is between them. A cross to go.
 //
-//   await ui.trade({ says, wares, his, coins, can, buy, sell })
+//   await ui.trade({ says, wares, his, coins, can, swaps, buy, sell })
 //     says            what he says when one kneels down, or nothing
 //     art             whose painting it is (scenes.json), the old man's if nobody says so. his: null: this one buys nothing, there is only one side to his cloth, and he never says a word
 //     wares           [{ t, i, cost }]     his   [{ place, t, gives }]     coins   what is in the purse.  All three are read again each time
 //     can(i), buy(i)  'yes', 'short': not enough coins, 'full': no room for it, 'gone': somebody else was quicker
+//     swaps(i)        what he could let go of for it when there is no room. He is asked which one (swap.js), and then it is buy(i, give)
 //     sell(place)     how much he gave. 0: he did not
 //   el.onsold(i)      one of the others has just bought it.   el.onfled()   he is not there any more
 const HERE = { buy: [[0.31, 0.706, 0.094], [0.678, 0.704, 0.094], [0.262, 0.832, 0.104], [0.73, 0.834, 0.104]] };      // where on the painting, and how large: in heights of it. What one could leave him lies in the same places
@@ -91,14 +93,16 @@ export async function trade(ui, page) {
 
   // ---- from close
   async function looks(q) {
-    if (over || near || q.age < FALLS) return; const { o } = q, { t: thing } = o, w = wordsOf(texts, thing), buys = mode === 'buy', how = buys ? page.can(o.i) : 'yes', token = (near = { q }); handled(ui, thing, 0.7); scene.rush = 0.2; if (said) says('');
+    if (over || near || q.age < FALLS) return; const { o } = q, { t: thing } = o, w = wordsOf(texts, thing), buys = mode === 'buy', how = buys ? page.can(o.i) : 'yes', room = how === 'full' && !!page.swaps?.(o.i).length, token = (near = { q }); handled(ui, thing, 0.7); scene.rush = 0.2; if (said) says('');
     const art = copy(await picture(ui, thing), 100, 100), r = q.n * grid.dot, a = spot(q), more = tells(ui, thing, page.beside?.(thing)); if (over || near !== token) return; q.away = true; const seen = q.known; q.known = true;
-    const c = await closer(ui, el, { art, from: { x: a.x - r / 2, y: a.y - r / 2, w: r, h: r }, lying: thing.kind === 'weapon', name: w.name, rare: thing, fresh: buys && !seen, lines: [[w.line, ''], [more.says ? w.effect : '', 'effect'], [how === 'short' ? T.short : how === 'full' ? ui.who?.sworn?.(thing) || T.full : '', 'red']], ways: how === 'yes' ? [{ how: mode, text: T[mode], fn: () => (buys ? pays(q) : gets(q)) }] : [], stats: more.el, back: () => { near = null; q.away = false; } });
+    const c = await closer(ui, el, { art, from: { x: a.x - r / 2, y: a.y - r / 2, w: r, h: r }, lying: thing.kind === 'weapon', name: w.name, rare: thing, fresh: buys && !seen, lines: [[w.line, ''], [more.says ? w.effect : '', 'effect'], [how === 'short' ? T.short : how === 'full' ? ui.who?.sworn?.(thing) || T.full : '', room ? 'note' : 'red']], ways: how === 'yes' || room ? [{ how: mode, text: T[mode], fn: () => (buys ? pays(q) : gets(q)) }] : [], stats: more.el, back: () => { q.away = false; if (!token.asks) near = null; } });
     const e = cost(o.cost ?? o.gives), b = c.el.querySelector('.plate3'); if (b) b.append(e); else { e.classList.add('alone'); c.el.querySelector('.told3').append(e); } if (how === 'short') e.classList.add('red'); token.c = c; if (over) c.el.remove();
   }
-  const leaves = async (q) => { const { c } = near; lie = lie.filter((p) => p !== q); await c.shut(true); q.b.remove(); };
+  const leaves = async (q) => { const { c } = near; lie = lie.filter((p) => p !== q); await c.shut(true); near = null; q.b.remove(); };
   async function pays(q) {
-    const how = page.buy(q.o.i), { c } = near; if (how !== 'yes') { ui.buzz([6, 40, 6]); if (how === 'gone') { c.shut(); removes(q); } else c.tell(how === 'short' ? T.short : ui.who?.sworn?.(q.o.t || q.o.thing) || T.full, true); return; }
+    const token = near, { c } = token; if (token.asks) return; const list = ['yes', 'full'].includes(page.can(q.o.i)) ? page.swaps?.(q.o.i) || [] : [], arm = q.o.t.kind === 'weapon'; let give = null;
+    if (list.length) { token.asks = true; give = await swaps(ui, el, { t: q.o.t, list, title: arm ? texts.UI.arms : texts.UI.packed, first: arm ? list[0] : null }); token.asks = false; if (over) return; if (!give) { if (c.over) near = null; return; } q = lie.find((p) => p.o.i === q.o.i) || q; }      // the phone may have been turned meanwhile: they all lie there anew
+    const how = page.buy(q.o.i, give); if (how !== 'yes') { ui.buzz([6, 40, 6]); if (c.over) near = null; if (how === 'gone') { c.shut(); removes(q); } else c.tell(how === 'short' ? T.short : ui.who?.sworn?.(q.o.t || q.o.thing) || T.full, true); return; }
     ui.buzz(10); const n = q.o.cost; await leaves(q); dear(); ui.hangs(true); throws(n, () => middle(), () => scene.at(...hand, NEAR), -1); down = 1.4; glance = 6; scene.rush = 0.5;
     air.push({ l: q.l, t: 0, dur: FLIES, from: spot(q), to: () => ({ x: ui.bag.x, y: ui.bag.y }), size: Math.min(0.4, 34 / (q.n * grid.dot)), end: () => { ui.bags(1); handled(ui, q.o.t); ui.buzz(12); clock.run(0.75, () => {}).then(() => { if (!over && !air.some((a) => a.bag)) ui.hangs(false); }); if (!lie.length && !deaf) says(T.empty, 0.2, 0); }, bag: true });
   }
@@ -142,11 +146,11 @@ export async function trade(ui, page) {
   audio?.stuff?.('cloth', { dur: 0.6, gain: 0.4, rate: 0.75 }); audio?.stuff?.('tin', { dur: 0.7, gain: 0.16, rate: 0.95 }); lays(LAID); if (page.says && lie.length) says(page.says, 0.8);
 
   el.keys = { no: () => (near?.c ? near.c.shut() : leave()), left: () => (leaf ? flips(-1) : turn('buy')), right: () => (mode === 'sell' ? flips(1) : turn('sell')) }; el.refit = () => { near?.c?.shut(true); fit(); lays(); if (said) says(''); };
-  el.onsold = (i) => { const q = mode === 'buy' && lie.find((p) => p.o.i === i); if (!q) return; if (near?.q === q) near.c?.shut(true); removes(q); }; el.onfled = () => leave();
+  el.onsold = (i) => { const q = mode === 'buy' && lie.find((p) => p.o.i === i); if (!q) return; if (near?.q.o.i === i) { near.c?.shut(true); if (near?.asks) el.keys.no(); } removes(q); }; el.onfled = () => leave();
   el.state = { scene, turn, leave, spot: (id) => { const q = lie.find((p) => p.o.t.id === id) || lie[0], a = spot(q); return [a.x, a.y]; }, flips, get lie() { return lie.map((q) => q.o.t.id); }, get leaf() { return [leaf, leaves_]; }, get shown() { return shown; }, plate: () => { const r = el.querySelector('.plate3')?.getBoundingClientRect(); return r ? [r.x + r.width / 2, r.y + r.height / 2] : null; }, mode: (m) => { const r = words[m === 'buy' ? 0 : 1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; } };
 
   async function leave() {
-    if (over) return; over = true; el.style.pointerEvents = 'none'; near?.c?.shut(true); const from = scene.come, all = [bar, stop, cloth, dots, ...arrows, ...(said ? [said.el] : [])]; ui.hangs(false); audio?.stuff?.('cloth', { dur: 0.35, gain: 0.3, rate: 0.8 }); clock.run(0.16, (k) => { for (const e of all) e.style.opacity = 1 - k; });
+    if (over) return; over = true; el.style.pointerEvents = 'none'; if (near?.asks) el.keys.no(); near?.c?.shut(true); const from = scene.come, all = [bar, stop, cloth, dots, ...arrows, ...(said ? [said.el] : [])]; ui.hangs(false); audio?.stuff?.('cloth', { dur: 0.35, gain: 0.3, rate: 0.8 }); clock.run(0.16, (k) => { for (const e of all) e.style.opacity = 1 - k; });
     await clock.run(GOES, (k) => { scene.come = from * (1 - ease(k)) * 0.96; scene.hush = 1 - k; }, { delay: 0.05 }); ui.close(el);
   }
   return done;

@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { field, makeGame } from './harness.js';
+import { bones } from '../src/game/dealer.js';
 import { HINT_KEYS } from '../src/game/meta.js';
 import { BAG, QUICK, thing } from '../src/game/things.js';
 
@@ -43,3 +44,13 @@ test('the flame of the scholars goes out by itself for another spell: nothing el
   const m = marks.written(Object.assign(marks.add('page', { x: 0, z: 1 }), { key: null }), 9); g.run.rng.chance = () => true; let held = null; ui.pageResult = async (k, o) => { if (o) held = o.held; return 0; }; g.run.script(marks.page(m)); for (let i = 0; i < 300; i++) { g.frame(DT); if (i % 3 === 0) await null; }
   assert.deepEqual(held.map((t) => t.id), ['lueur']); assert.ok(magic.knows('tear') && magic.knows('noon') && !magic.knows('lueur')); assert.equal(magic.known.length, 3); g.dispose();
 });
+
+test('with a full bag he still buys: what he lets go of for it lies at his feet, and without naming one nothing is paid', () => {
+  const g = empty(), { things } = g.ctx, { marks, trader, dealer } = g.run; fills(things); things.earn(500);
+  for (const [who, t] of [[trader, thing('salve')], [dealer, bones(1)[0]]]) {
+    who.shelf = [t]; who.sold = new Set(); who.gone = false; who.at ||= { cloth: { x: 0, z: -2 } }; const had = things.coins, n = who.asks(t), page = who.page(), list = page.swaps(0), gives = list.at(-1); assert.ok(list.length >= 6, t.id); assert.equal(page.can(0), 'full');
+    assert.equal(page.buy(0), 'full'); assert.equal(page.buy(0, thing('log')), 'full', 'he does not carry that one'); assert.equal(things.coins, had);
+    assert.equal(page.buy(0, gives), 'yes'); assert.equal(things.coins, had - n); assert.ok(things.has(t.id)); assert.equal(things.where(gives), null); assert.ok(marks.list.some((m) => m.kind === 'rest' && !m.done && m.items.includes(gives))); assert.equal(page.buy(0, list[0]), 'gone');
+  } who_has_two(things, trader); g.dispose();
+});
+function who_has_two(things, trader) { things.accept(thing('hache')); const { held, rest } = things.at, t = thing('lance'); trader.shelf = [t]; trader.sold = new Set(); assert.equal(trader.page().can(0), 'yes'); assert.equal(trader.page().buy(0, held), 'yes'); assert.equal(things.at.held.id, 'lance'); assert.equal(things.at.rest, rest); }
