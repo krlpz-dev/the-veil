@@ -1,6 +1,6 @@
-// What he has on his head is seen on him, and on the lid of the tomb every dagger is held by its handle.
+// What he has on his head is seen on him and on the lid of the tomb, and every dagger is held by its handle there.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { BLADES } from '../src/anim/assets.js';
 import { RELICS } from '../src/data/relics.js';
@@ -11,9 +11,10 @@ import { field, makeGame } from './harness.js';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url))), TOMB = json('public/assets/ui/tomb.json'), ART = json('public/assets/ui/things.json'), PIECES = { ...json('src/data/gear.json').pieces, ...json('src/data/harness.json') };
 
-test('whatever guards his head, or is made of iron, is seen on his head', () => {
+test('whatever guards his head, or is made of iron, is on his head: in the game and on the lid', () => {
+  assert.ok(existsSync(new URL('../public/assets/ui/helms.webp', import.meta.url)));
   const on = Object.keys(RELICS).filter((id) => RELICS[id].on === 'brow' && (RELICS[id].iron || RELICS[id].guard?.head)); assert.ok(on.length >= 13);
-  for (const id of on) { assert.ok(RELICS[id].iron?.length, `${id} is not seen on him`); for (const n of RELICS[id].iron) assert.ok(PIECES[n], n); }
+  for (const id of on) { assert.ok(RELICS[id].iron?.length, `${id} is not seen on him`); for (const n of RELICS[id].iron) assert.ok(PIECES[n], n); const q = TOMB.dress[id]; assert.ok(q && q[6] === 2 && q[4] < 281 && q[4] + q[2] > 281, `${id} is not on the lid`); }
   assert.ok(small(PIECES.kettle.small) !== small('flask'));
 });
 

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { Cam, SIN, COS } from '../src/gfx/camera.js';
+import { Stage } from '../src/gfx/stage.js';
 import { Game } from '../src/game/game.js';
 import { generateZone as generate } from '../src/world/generate.js';
 import { SCENES } from '../src/world/scenes.js';
@@ -43,4 +44,10 @@ test('in every closed place he is on the picture from the way in to the way out'
     }
   }
   assert.ok(n > 40, `${n}`);
+});
+
+test('caves and crypts are dim, not black: the stone shows between two flames, and it is still darker there than in the forest', () => {
+  const of = (id) => Stage.prototype.moodOf(id), sum = (m) => m.sky[0] + m.sky[1] + m.sky[2], wood = of('foret');
+  for (const id of ['cavernes', 'crypte']) { const m = of(id); assert.ok(sum(m) > 0.2 && sum(m) < sum(wood), `${id} ${sum(m)}`); assert.ok(m.edges > 0 && m.edges < 1 && m.near < 1, id); }
+  assert.equal(of('cour').edges, 1);
 });

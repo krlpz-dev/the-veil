@@ -127,6 +127,13 @@ export class AudioBox {
     try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.risen; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.onended = () => g.disconnect(); s.start(); return true; } catch (e) { this.warn(e); return false; }
   }
 
+  // The name of whoever bars the road, in its black fire: one blow, and the chord that comes out of it (tools/herald.py). The rest of the world makes room for it. Fetched while one walks, and nothing waits for it: until it is there, a stone that falls and a fire that catches.
+  heralds() { return this.heralding ||= this.fetchBytes('herald.mp3').then((d) => this.decode(d, DECODE_RATE)).then((b) => { this.bytes.delete('herald.mp3'); this.heralded = b; return true; }).catch((e) => { this.heralding = null; this.bytes.delete('herald.mp3'); this.warn(e); return false; }); }
+  herald({ gain = 1 } = {}) {
+    const c = this.ctx; if (!c || this.muted) return false; this.duck(0.7, 1.6); if (!this.heralded) { this.stone('thud', { dur: 0.5, gain: 0.9 * gain, rate: 0.6, delay: 0.22 }); this.play('fire_ignite', { gain: 0.9 * gain, rate: 0.6, delay: 0.2 }); return false; }
+    try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.heralded; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.onended = () => g.disconnect(); s.start(); return true; } catch (e) { this.warn(e); return false; }
+  }
+
   // From the first tap. Resolves once the context is running, or gives up quietly.
   async unlock() {
     this.start();
