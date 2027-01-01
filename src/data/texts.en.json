@@ -171,6 +171,7 @@
     "heavy": "You carry too much, and your breath comes back more slowly.",
     "magic": "Magic",
     "covered": "Your cape already covers your face, you cannot put on a helmet.",
+    "nohelm": "No helmet with this cape.",
     "masks": "It cannot be worn with a helmet."
   },
   "WOUNDS": {

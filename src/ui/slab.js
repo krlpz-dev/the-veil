@@ -110,6 +110,13 @@ export class Slab {
     for (const p of this.places) {
       const t = this.at[p]; if (!t || ON.includes(p)) continue; const low = this.low(p), { s, x, y } = this.spot(t, p); if (low) stamp(this.foot, this.w, this.p, s, x, y - this.h, 1.12); else stamp(this.lid, this.w, this.h, s, x, y, p === 'rest' ? 0.86 : 1.05); if (p === 'held') for (const i of this.fingers) this.lid[i] = this.lid0[i];
     }
+    if (this.shut) { const t = { kind: 'relic', id: 'barbute' }, { s, x, y } = this.spot(t, 'brow'); stamp(this.lid, this.w, this.h, s, x, y, 0.85); }
+  }
+  // His cape leaves no room for a helmet (things.js), and there is nothing in that niche: the shade of a helmet lies there, struck out in red.
+  get shut() { return !!this.at && 'brow' in this.at && !this.at.brow && !!GEAR[this.at.cape?.id]?.hides; }
+  strikes(px) {
+    const [x, y, w, h] = this.box('brow'), { W, H, f } = this, r = Math.min(w, h) * 0.46, cx = this.x + x + w / 2, cy = y + h / 2, wide = Math.max(1.3, 4.2 * f), R = Math.ceil(r + 3);
+    for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const X = Math.round(cx + a), Y = Math.round(cy + b); if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const d = Math.abs(a + b) * 0.7071, far = Math.hypot(a, b), e = wide * (0.55 + 0.45 * Math.sqrt(Math.max(0, 1 - far / r))); if (far > r || d > e + 1.5) continue; px[Y * W + X] = d <= e ? BLOOD[d < e * 0.4 ? 3 : 2] : DARK; }
   }
 
   light(wanted) {

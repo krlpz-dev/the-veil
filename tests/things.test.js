@@ -13,6 +13,7 @@ import { ITEMS, TRINKETS } from '../src/data/items.js';
 import { HINT_KEYS, cleanMeta } from '../src/game/meta.js';
 import { BREATH } from '../src/data/weapons.js';
 import { wordsOf } from '../src/ui/stuff.js';
+import { Slab } from '../src/ui/slab.js';
 
 const DT = 1 / 60, known = { v: 1, runs: 3, deaths: 2, hints: Object.fromEntries(HINT_KEYS.map((k) => [k, true])) };
 const run = (g, s, each) => { for (let t = 0; t < s - 1e-6; t += DT) { if (each?.(t) === false) return; g.frame(DT); } };
@@ -162,4 +163,9 @@ test('a cape with a mask leaves no room for a helmet: it goes into his bag, and 
     assert.equal(things.goes(things.of(cape), 'equip'), ''); assert.ok(!things.move('bag0', 'cape') && !things.move('cape', 'bag0')); assert.deepEqual(things.at, was); assert.ok(!things.swaps(thing(cape)).includes(things.at.cape)); things.drops('bag5'); assert.ok(things.move('cape', 'bag0')); assert.deepEqual([at(g, 'cape'), at(g, 'brow'), at(g, 'bag5')], [cape, null, 'barbute']); g.dispose();
   }
   const g = empty(), { things } = g.ctx; things.accept(thing('barbute')); things.accept(thing('hood')); assert.deepEqual([at(g, 'brow'), at(g, 'cape')], ['barbute', 'hood'], 'a hood goes over a helmet'); things.at.cape = thing('crepe'); things.parts(); things.act(); assert.deepEqual([at(g, 'brow'), at(g, 'bag0')], [null, 'barbute'], 'a life that had both'); g.dispose();
+});
+
+test('the niche of the helmet is struck out as long as his cape leaves no room for one, and only while it is empty', () => {
+  const slab = new Slab(''), shut = (at) => { slab.at = at; return slab.shut; }, cape = thing('crepe'); assert.ok(shut({ cape, brow: null })); assert.ok(shut({ cape: thing('loup'), brow: null }));
+  assert.ok(!shut({ cape, brow: thing('creole') })); assert.ok(!shut({ cape: thing('hood'), brow: null })); assert.ok(!shut({ cape: null, brow: null })); assert.ok(!shut({ cape }), 'a portrait has no niches');
 });

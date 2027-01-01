@@ -78,7 +78,7 @@ export async function pack(ui, { tab = last, turned = false } = {}) {
   // One of each kind: those that close a wound first when there is one, last when there is none, and then by how much they give.
   const cures = () => [...new Map(inBag().filter((t) => gives(t)?.life).map((t) => [t.id, t])).values()].sort((a, b) => (wounds().length ? 1 : -1) * (!!who.heals?.(b) - !!who.heals?.(a)) || gives(b).life - gives(a).life).slice(0, FEW);
   // One line under the stone: the name of what he has touched, or what is asked of him.
-  function row() { const t = sel && holds(sel); life.style.display = rack.style.display = pain.style.display = at === 1 ? '' : 'none'; if (flat) for (const p in stone.slots) stone.slots[p].style.display = at === 1 ? 'none' : ''; says(sel && at === 0 ? (t ? wordsOf(texts, t).name : UNDER[sel] ? texts.GEAR[UNDER[sel]].name : texts.BODY[sel].name) : '', false, t); }
+  function row() { const t = sel && holds(sel); life.style.display = rack.style.display = pain.style.display = at === 1 ? '' : 'none'; if (flat) for (const p in stone.slots) stone.slots[p].style.display = at === 1 ? 'none' : ''; says(sel && at === 0 ? (t ? wordsOf(texts, t).name : sel === 'brow' && slab.shut ? P.nohelm : UNDER[sel] ? texts.GEAR[UNDER[sel]].name : texts.BODY[sel].name) : '', false, t); }
   // What this wound costs him, said over his feet.
   function hurtsHim() { const o = at === 1 && wounds().includes(one) ? one : null, text = o ? texts.WOUNDS[o.part].effect : at === 1 && who.near ? P.fight : ''; if (pain.text === text) return; pain.text = text; pain.replaceChildren(); if (!text) return; const s = new Say(text); pain.append(s.el); clock.run(0.2, (k) => s.set(k)); }
   let laid_ = '';
@@ -101,7 +101,7 @@ export async function pack(ui, { tab = last, turned = false } = {}) {
   function pulse() { const most = who.most ?? 1; blood.style.width = `${(clamp(light) * 100).toFixed(1)}%`; lost.style.width = `${(clamp(1 - most) * 100).toFixed(1)}%`; const t = at === 1 && !who.sealed && (lit_ || cures()[0]), g = t && !idle(t) ? gives(t).life / 10 : 0; gain.style.left = `${(clamp(light) * 100).toFixed(1)}%`; gain.style.width = `${(Math.max(0, Math.min(g, clamp(most + (g && shuts(t) ? 0.09 : 0)) - clamp(light))) * 100).toFixed(1)}%`; life.setAttribute('aria-label', `${P.life} ${Math.round(light * 100)}`); }
 
   // How rare it is, at the foot of each niche that has something in it.
-  function pinned() { for (const p of slab.places) { const t = holds(p), c = !slab.open(p) && t && !away.has(t) && there(p) && slab.box(p); if (!c || c[1] >= slab.H) continue; const n = rankOf(t); if (slab.low(p) || !lid.x) pins(paper.px, W, Math.round(slab.x + c[0] + (c[2] - n * 5 + 2) / 2), Math.round(c[1] + c[3] - 5), n); } }
+  function pinned() { if (slab.shut && !lid.x) slab.strikes(paper.px); for (const p of slab.places) { const t = holds(p), c = !slab.open(p) && t && !away.has(t) && there(p) && slab.box(p); if (!c || c[1] >= slab.H) continue; const n = rankOf(t); if (slab.low(p) || !lid.x) pins(paper.px, W, Math.round(slab.x + c[0] + (c[2] - n * 5 + 2) / 2), Math.round(c[1] + c[3] - 5), n); } }
 
   // His bag at his feet goes away with the lid.
   function foot_() { const k = clamp(lid.x / slab.most); paper.canvas.style.clipPath = k > 0 ? `inset(0 0 ${((top + slab.H * dot - HEAL.y + 14) * Math.min(1, k * 1.6)).toFixed(1)}px 0)` : ''; rack.style.opacity = clamp(k * 2 - 1); }
@@ -176,7 +176,7 @@ export async function pack(ui, { tab = last, turned = false } = {}) {
     const f = finger; if (e.pointerId !== f?.id) return; finger = null; if (f.slides) { const by = lid.x - f.lid; lid.held = false; if (Math.abs(by) > slab.most * 0.14) turn(by > 0 ? 1 : 0); return; } if (f.what.place) lit(f.what.place, 0);
     if (grab) {
       const { t, from, place, over: to, l, x, y } = grab; grab = null; for (const q in page().cells) lit(q, 0); l?.remove(); away.delete(t); if (to?.part) { heal(t, to); return; }
-      const p = to === 'man' ? things.goes(t, 'equip') : to; if (p && moves(from, p, [x, y])) return; if (to) ui.buzz([6, 40, 6]); row(); flies(t, [x, y], place); return;
+      const p = to === 'man' ? things.goes(t, 'equip') : to; if (p && moves(from, p, [x, y])) return; if (to) ui.buzz([6, 40, 6]); row(); if (!to && at === 0 && things.covered(t)) { says(P.nohelm, true); ui.buzz([6, 40, 6]); } flies(t, [x, y], place); return;
     }
     if (e.type !== 'pointerup' || f.far >= TAP) return; ui.sound('ui_tick', { gain: 0.5 }); ui.buzz(5); const w = f.what;
     if (w.wound) { one = one === w.wound ? null : w.wound; dirty = true; hurtsHim(); return; } if (at === 1) { if (one) { one = null; dirty = true; hurtsHim(); } return; } if (w.part) { if (w.place !== sel) choose(w.place); else if (w.thing) look(w.thing, w.place); else if (UNDER[sel]) bare(sel); else choose(null); } else if (w.thing) { if (at === 0 && !slab.low(w.place)) choose(w.place); look(w.thing, w.place); } else if (w.coins) riches(); else if (at === 0) choose(w.place && !slab.low(w.place) && w.place !== sel ? w.place : null);

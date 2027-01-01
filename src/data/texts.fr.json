@@ -171,6 +171,7 @@
     "heavy": "Vous êtes trop chargé, votre souffle revient plus lentement.",
     "magic": "Magie",
     "covered": "Votre cape vous couvre déjà le visage, vous ne pouvez pas mettre de casque.",
+    "nohelm": "Pas de casque avec cette cape.",
     "masks": "Elle ne se porte pas avec un casque."
   },
   "WOUNDS": {
