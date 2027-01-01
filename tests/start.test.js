@@ -55,6 +55,12 @@ test('what happened is told once a life, then she comes: in the place itself the
   const g = begin('camp'); await wait(g, 1); assert.ok(!g.ctx.ui.log.some((l) => l === 'tale' || l.startsWith('dawn')), 'only for whoever plays from the beginning'); g.dispose();
 });
 
+test('she is seen once in each of the places where a life begins: after that there is only her light', async () => {
+  const comes = async (meta, depart, came) => { const g = makeGame({ meta }); g.ctx.ui.comes = came; g.run.tells = true; g.run.prepare({ seed: 5, depart }); g.run.open(); await wait(g, 1); const n = g.ctx.ui.log.filter((l) => l.startsWith('dawn:')).length, lit = g.ctx.stage.rays?.length, m = g.ctx.meta; g.dispose(); assert.ok(lit, `${depart}: no ray`); return [n, m]; };
+  let [n, m] = await comes(known, 'puits', false); assert.equal(n, 1); [n, m] = await comes(m, 'puits', true); assert.equal(n, 1, 'her pictures had not come in time: she is still to be seen'); [n, m] = await comes(m, 'puits', true); assert.equal(n, 0);
+  [n, m] = await comes(m, 'camp', true); assert.equal(n, 1, 'she has not been seen there'); [n] = await comes(m, 'camp', true); assert.equal(n, 0);
+});
+
 test('a finger makes her light go sooner; where he was is written once it is nearly gone, larger than the rest', async () => {
   const goes = async (tap) => { const g = makeGame({ meta: known }), { ui, stage, input } = g.ctx; let size, dark; const { whisper } = ui; ui.whisper = function (text, o) { if (text && size === undefined) { size = o?.size ?? 0; dark = stage.lights.dark; } return whisper?.call(this, text, o); }; g.run.tells = true; g.run.prepare({ seed: 11, depart: 'puits' }); g.run.open(); await wait(g, 0.5); if (tap) input.sim.tap(200, 500); const t = await wait(g, 14, () => stage.rays?.[0]?.gone); g.dispose(); return { t, size, dark }; };
   const slow = await goes(false), quick = await goes(true); assert.ok(quick.t < slow.t * 0.6, `${quick.t} against ${slow.t}`); assert.ok(slow.size > 24, `${slow.size}`); assert.ok(slow.dark < 0.5 && slow.dark > 0);

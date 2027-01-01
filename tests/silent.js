@@ -71,7 +71,7 @@ export class SilentUI {
   // Of those who sleep there, the one everybody begins with.
   async sleepers(some) { return { id: (some.find((w) => w.id === 'vagabond') || some[0]).id }; }
   async tale(again) { this.log.push(again ? 'tale:next' : 'tale'); await this.telling; }
-  async dawn(where) { this.log.push('dawn:' + where); await this.dawning; return false; }
+  async dawn(where) { this.log.push('dawn:' + where); await this.dawning; return !!this.comes; }
   // Takes all he is shown, one after the other, as long as there is room. `choose(t)`: false, he throws it away; null, he leaves it where it is. `leaves`: how many he does not want.
   async take({ items, from, to, finds, keep, leave }) {
     if (!items.length) throw new Error('empty hands'); this.log.push('take:' + items.map((t) => t.id)); if (!Number.isFinite(from().x + to().y)) throw new Error('take: nowhere');

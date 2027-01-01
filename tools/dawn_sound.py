@@ -1,54 +1,38 @@
 """What one hears when the White Lady comes before a life (src/ui/dawn.js, tools/dawn.py) and while her light goes out over him (src/game/lady.js): public/assets/audio/dawn.mp3.
 
-    python3 tools/dawn_sound.py <folder of the instruments> <folder of the voices>
+    python3 tools/dawn_sound.py <folder of the instruments>
 
-Everything is far away and wrapped in cloth: one note, sung low behind a wall, which grows as she comes; when her hand is on the thing (TOUCH) a small glimmer of glass; and both go out as her light does.
-Glass and bells are CC0 (VCSL, by Versilian Studios), the voices are the choirs of Fluid R3, by Frank Wen, under the MIT licence (public/assets/audio/LICENSE-voices.txt).
-Needs numpy, scipy and ffmpeg.
+Hardly anything: no voice, no note that is held. Air that comes closer with her and turns slowly round one's head, her veils, which are slow cloth, and when her hand is on the thing (TOUCH) a few grains of glass, far apart, that go away at once. Then nothing, and the night of the place is there.
+Glass and cloth are CC0 (VCSL, by Versilian Studios, and tools/matter.sources.tsv); the air is made here. Needs numpy, scipy and ffmpeg.
 """
-import glob, os, sys, wave
+import glob, os, sys
 import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt
 from matter import loud
 from title import SR, stone, writes
 
-TOUCH, FILM, LONG = 3.95, 5.88, 13.0                       # seconds: her hand gives its light, the pictures are over (src/ui/dawn.js), in all
-LOUD = 0.085                                               # as loud as
+TOUCH, FILM, LONG = 3.95, 5.88, 9.0                        # seconds: her hand gives its light, the pictures are over (src/ui/dawn.js), in all
+LOUD = 0.045                                               # as loud as: half of what music is
 
 ease = lambda a, b, x: (lambda k: k * k * (3 - 2 * k))(np.clip((x - a) / (b - a), 0, 1))
 
 
 def main():
-    root, voices, n = sys.argv[1], sys.argv[2], int(LONG * SR); T = np.arange(n) / SR; rnd = np.random.default_rng(3)
-    turned = lambda x, r: np.interp(np.arange(0, len(x) - 1, r), np.arange(len(x)), x); cut = lambda x, f, kind='low', o=2: np.stack([sosfilt(butter(o, f, kind, fs=SR, output='sos'), c) for c in x])
-    pitch = lambda p: float(os.path.basename(p).replace('ahh_', '').replace('ohh_', '').rsplit('.', 1)[0]); near = lambda pat, midi: min(glob.glob(pat), key=lambda p: abs(pitch(p) - midi))
-    def sung(kind, midi):
-        p = near(os.path.join(voices, kind + '_*.wav'), midi); w = wave.open(p); x = np.frombuffer(w.readframes(-1), '<i2').reshape(-1, w.getnchannels()).T / 32768; r = 2 ** ((midi - pitch(p)) / 12) * w.getframerate() / SR
-        x = np.stack([turned(c, r) for c in x]); x = x if len(x) == 2 else np.repeat(x, 2, 0); return x / loud(x.mean(0), SR)
-    def glass(name, midi): p = near(os.path.join(root, name, '*.npy'), midi); x = turned(np.load(p).astype(float), 2 ** ((midi - pitch(p)) / 12)); return x / loud(x, SR)
-    # A note that is held as long as one wants, out of one that is short: pieces of its middle, laid over each other.
-    def held(x, seconds, grain=0.62):
-        g = int(grain * SR); g = min(g, x.shape[1] // 2); hop = g // 3; out = np.zeros((2, int(seconds * SR) + 2 * g)); win = np.sin(np.linspace(0, np.pi, g)) ** 2 / 1.5; lo, hi = int(x.shape[1] * 0.14), max(int(x.shape[1] * 0.14) + 1, int(x.shape[1] * 0.80) - g)
-        for i in range(0, out.shape[1] - g, hop): a = rnd.integers(lo, hi); out[:, i:i + g] += x[:, a:a + g] * win
-        return out[:, g:g + int(seconds * SR)]
-    dry = np.zeros((2, n)); far = np.zeros((2, n)); high = np.zeros((2, n))
-    def lay(to, x, t, env, pan=0.0):
-        i = int(t * SR); m = min(x.shape[1], n - i); u = np.arange(m) / SR; g = np.array([np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)])[:, None] * 1.414; to[:, i:i + m] += x[:, :m] * env(u) * g
-
-    # One note and no tune: D, held by a few voices behind a wall. It is hardly there at first, grows as she comes down, is at its fullest when her hand is on the thing, and goes out as slowly. (kind, note, how loud, where, from, how long it takes to come)
-    for kind, midi, g, pan, at, rises in (('ohh', 62, 0.50, -0.35, 0.0, 4.6), ('ahh', 62, 0.34, 0.4, 0.9, 4.0), ('ohh', 50, 0.16, 0.0, 0.5, 4.4), ('ohh', 74, 0.13, 0.2, 2.2, 3.0)):
-        d = LONG - 0.4 - at; lay(far, held(sung(kind, midi), d, 0.9), at, lambda u, g=g, at=at, rises=rises, d=d: g * ease(0, rises, u) ** 1.3 * (1 - ease(TOUCH + 1.6 - at, d, u)), pan)
-    # Under her hand, a glimmer: grains of glass, tiny, the same note and its fifth, closer together at first, then fewer and farther away.
-    r = np.random.default_rng(8); t = 0.0
-    for k in range(17):
-        midi = (86, 93, 98, 86, 98, 93)[k % 6]; x = glass('clochettes', midi)[:int(1.3 * SR)]; u = np.arange(len(x)) / SR; x = x * np.exp(-u / 0.26) * ease(0, 0.006, u); x = np.stack([x, x]); g = 0.34 * np.exp(-t / 1.3) * r.uniform(0.55, 1) * (0.6 if k == 0 else 1); pan = r.uniform(-0.75, 0.75)
-        lay(dry, x, TOUCH + t, lambda u, g=g: g * np.ones_like(u), pan); lay(high, x, TOUCH + t, lambda u, g=g: g * np.ones_like(u), pan); t += r.uniform(0.07, 0.15) * (1 + t * 0.9)
-
-    far = cut(cut(far, 2000, o=1), 150, 'high'); echo = far.copy()
-    for s, g in ((0.44, 0.34), (0.88, 0.18), (1.32, 0.09)): i = int(s * SR); echo[:, i:] += far[::-1, :-i] * g
-    hall = np.stack([fftconvolve(echo[c], stone(5.2, c))[:n] for c in range(2)]); hall = cut(hall, 2600, o=1); air = np.stack([fftconvolve(high[c], stone(4.2, c))[:n] for c in range(2)]); out = far * 0.16 + hall + cut(dry, 7000, o=1) * 0.5 + cut(air, 6500, o=1) * 0.8
-    out *= (1 - ease(LONG - 3.0, LONG, T)) * ease(0, 0.25, T); out *= LOUD / loud(out.mean(0), SR); e = np.sqrt((out ** 2).mean(0))
-    print('peak', round(float(np.abs(out).max()), 2), 'every 0.5 s:', *[f'{20 * np.log10(np.sqrt((e[i:i + SR // 2] ** 2).mean()) + 1e-9):.0f}' for i in range(0, n - SR // 2 + 1, SR // 2)]); writes('dawn.mp3', out, '112k')
+    root, n = sys.argv[1], int(LONG * SR); T = np.arange(n) / SR; rnd = np.random.default_rng(3); cut = lambda x, f, kind='low', o=2: sosfilt(butter(o, f, kind, fs=SR, output='sos'), x)
+    turned = lambda x, r: np.interp(np.arange(0, len(x) - 1, r), np.arange(len(x)), x); sides = lambda p: np.array([np.cos((p + 1) * np.pi / 4), np.sin((p + 1) * np.pi / 4)]) * 1.414
+    dry, far = np.zeros((2, n)), np.zeros((2, n))
+    # Air: two breaths that cross each other, the upper one more open as she comes.
+    for lo, hi, g, turn, late in ((170, 420, 1.0, 0.5, 0.0), (420, 1100, 0.5, -0.7, 0.8)):
+        x = cut(rnd.normal(size=n), (lo, hi), 'band'); x /= x.std(); swell = ease(late, 3.6, T) * (1 - ease(4.3, 8.2, T)) * (1 + 0.28 * np.sin(T * 1.7 + late * 5) + 0.14 * np.sin(T * 3.1 + 1)); p = turn * np.sin(T * 0.75 + late * 2); far += x * swell * g * sides(p) * 0.045; dry += x * swell * g * sides(p) * 0.055
+    # Her veils: cloth, slowed down until it is slow, and dull.
+    for name, t, rate, g, a, b, top in (('toile2', 0.7, 0.42, 0.30, -0.6, 0.2, 1500), ('toile1', 1.9, 0.36, 0.42, 0.7, -0.3, 1700), ('toile2', 2.9, 0.33, 0.55, -0.2, 0.8, 2000), ('toile1', 4.7, 0.30, 0.28, 0.2, -0.7, 1300)):
+        x = turned(np.load(os.path.join(root, 's', name + '.npy')).astype(float), rate); x = cut(cut(x, top), 180, 'high'); x = x / loud(x, SR) * 0.1; i = int(t * SR); m = min(len(x), n - i); u = np.linspace(0, 1, m); x = x[:m] * np.sin(np.pi * u) ** 0.7; w = x * sides(a + (b - a) * u) * g; dry[:, i:i + m] += w * 0.7; far[:, i:i + m] += w * 0.5
+    # Her hand: seven grains of glass.
+    t = 0.0
+    for midi, g, pan in ((86, 0.5, -0.1), (93, 0.8, 0.5), (98, 0.6, -0.6), (91, 0.5, 0.2), (98, 0.35, 0.7), (93, 0.25, -0.5), (103, 0.14, 0.1)):
+        p = min(glob.glob(os.path.join(root, 'clochettes', '*.npy')), key=lambda q: abs(float(os.path.basename(q)[:-4]) - midi)); x = turned(np.load(p).astype(float), 2 ** ((midi - float(os.path.basename(p)[:-4])) / 12)); x = x[:int(1.1 * SR)] / loud(x, SR) * 0.1; u = np.arange(len(x)) / SR; x = x * np.exp(-u / 0.16) * ease(0, 0.012, u); i = int((TOUCH + t) * SR); w = cut(x, 6000, o=1) * sides(pan)[:, None] * g; dry[:, i:i + len(x)] += w * 0.17; far[:, i:i + len(x)] += w * 0.32; t += 0.11 + 0.2 * rnd.uniform(0.3, 1)
+    hall = np.stack([fftconvolve(far[c], stone(3.6, c))[:n] for c in range(2)]); out = (dry + hall * 0.8) * (1 - ease(LONG - 2.2, LONG, T)) * ease(0, 0.4, T)
+    out *= LOUD / loud(out.mean(0), SR); print('peak', round(float(np.abs(out).max()), 2), 'every 0.5 s:', *[f'{20 * np.log10(out[:, i:i + SR // 2].std() + 1e-9):.0f}' for i in range(0, n - SR // 2 + 1, SR // 2)]); writes('dawn.mp3', out, '96k')
 
 
 if __name__ == '__main__': main()

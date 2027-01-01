@@ -102,6 +102,7 @@ const SHUT = 0.3, DAWN = 1.7, INTO = 0.8, OUT = 1.0, REST = 0.08, CLEARS = -0.8;
 // What one hears of the air between two places. x: from which side, the sea being on the right.
 const GOES = { gale: { dur: 2, gain: 0.11, rate: 0.55 } };                             // what one hears of it: hardly more than the air
 const LATE = 12;                                                                // seconds he walks in the air between two places before he is led somewhere else
+const HERS = 'dawn.';                                                             // what is remembered of her pictures, for each place (src/ui/dawn.js)
 const LIGHT = 0.35;                                                              // the light that is left to somebody who is raised
 // The end of a life, in seconds: when the others come apart and how long each takes, from when to when the colours go, one goes up (FAR: how small the place is then) and the ink closes, and when the line comes.
 const PARTS = 0.55, FADES = 1.1, GREY = [0.35, 1.5], RISE = [0.4, 3.8], FAR = 0.46, INK = [1.7, 4.2], SPEAKS = 3.2;
@@ -210,13 +211,14 @@ export class Run {
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
   *before() {
-    const { heard, graces, ctx } = this, { ui } = ctx; ui.dawns?.(`${ctx.build.biome}_${ctx.build.scene}`); const says = (n, sure) => graces.says(n, sure); this.heard = true; if (!this.offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some, { last: lastOf(ctx.profile), profile: ctx.profile }) : null, { offers } = this;          // what she holds is counted after he has chosen: he may have spent some of it there
+    const { heard, graces, ctx } = this, { ui } = ctx; if (this.dawning) ui.dawns?.(this.dawning); const says = (n, sure) => graces.says(n, sure); this.heard = true; if (!this.offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some, { last: lastOf(ctx.profile), profile: ctx.profile }) : null, { offers } = this;          // what she holds is counted after he has chosen: he may have spent some of it there
     // Then the White Lady, for the one he has chosen. Whoever has been asked to come takes no more than the one who has begun.
     const { limit } = graces, none = !offers || (limit?.sure && !limit.n && !offers.oaths.length), deal = none ? null : yield ui.wishes({ ...offers, limit: () => graces.limit, leads: graces.leads, told: (n) => says(n, false) }); says(costs(deal?.graces || []), true);
     if (who || deal || this.ctx.profile) this.becomes(who?.id, deal?.sworn, deal?.graces); yield* this.dawns(); this.telling = false; this.open();
   }
-  // Then he is asleep, and somebody comes.
-  *dawns() { const { ui, build } = this.ctx; if (this.hidden) yield ui.dawn?.(`${build.biome}_${build.scene}`); }
+  // Then he is asleep, and somebody comes: once for each of the places where a life begins, whoever he is. Whoever has seen her there only finds her light.
+  get dawning() { const { build, meta } = this.ctx, where = `${build.biome}_${build.scene}`; return this.hidden && meta.road?.lives[HERS + where] === undefined ? where : null; }
+  *dawns() { const { ctx: { ui, kit }, dawning: where } = this; if (where && (yield ui.dawn?.(where))) this.g.remember(kit.meta.keeps, HERS + where); }
   *days() { this.becomes(whoOf(this.day)); this.counts(); yield* this.dawns(); this.telling = false; this.open(); }
   // What there is of it so far is written down as he goes: whoever leaves it has had his try.
   counts(won = false, over = won) { const { ctx: { profile, ui } } = this; if (!this.day || !profile) return; profile.tries(this.day, { m: this.tally.walked, n: this.kills, p: this.node?.place, won }); profile.save(); ui.roads?.tells(this.day, { m: this.tally.walked, n: this.kills, over }); }
