@@ -1,5 +1,6 @@
 import { FPS, film } from './dummy.js';
 import { carrier } from './burden.js';
+import { J } from './skeleton.js';
 
 // Two who are one. SHAPES.jumeaux (grow.js): what is moved here as his left arm is the other man, his head where the hand is. He faces where the elbow does not.
 //   idle_j   one stands, the other looks for you    walk_j   one goes, the other hangs back
@@ -27,6 +28,7 @@ export function twins(set, asset) {
 // All those arms (SHAPES.multiple). He goes on three: his two short legs, and the long right arm, which is planted in front of him and which he pulls himself over. The others go where his left one goes.
 //   idle_x  walk_x    elan     he stands up on his legs, all of them in the air, and throws himself forward    pleut_d  pleut_g  rafle   the long one, the left ones, the left ones across: each leaves from where the last has ended, and none of them stops him
 //   croule   the last one, and him with it    vide_x   he lies over his arm, and breathes
+//   renverse   the last one, for whoever is behind him: he lets himself fall on his back, the long arm stretched out over his head    vide_r   he lies there    mal_r   he is struck there    leve_r   he turns over his arm, and is on three again
 export function arms(set, asset) {
   const { d, s, arm, other, head, body, walks } = carrier(set, asset), walk = set.get('walk');
   const plant = (x, z, y = 0.05) => d.push('R', [-x, y, z], [0, -1, y > 0.1 ? -0.5 : 0], [-0.15, y > 0.1 ? -0.6 : 0, 1], [-1, 0.35, -0.35]), left = (p, v = [0.1, -0.5, 0.9], pole = [0.9, 0.3, -0.5]) => other(p, v, pole);
@@ -64,10 +66,26 @@ export function arms(set, asset) {
     blow('rafle', 0.46, ends.pleut_d(), [[0.42, far]], mid, 0.2);
   }
   {
+    // on his back: z, where his hips are; up, how high; arch, his chest above the ground; roll, to his right
+    const high = (d.like(a), d.pos[J.Hips * 3 + 1] / s), stood = (body(0, 0, 0, 0, 0, 0, 0.06, -0.06), d.key()), lain = (up, z, lies, arch, roll, knees) => {
+      const h = (d.like(stood), d.pos[J.Hips * 3 + 1] / s); d.hips(0, up - h, z).turn('Hips', -lies, 0, 0).turn('Hips', 0, 0, roll).back(arch, 0, roll * 0.4); for (const k of ['L', 'R']) { const m = k === 'L' ? 1 : -1; d.foot(k, [m * 0.24, 0.05, z + knees + m * 0.05], -12, m * 24, 0, [m * 0.5, 1, 0.3]); } head(14 - arch, 0, 0);
+    };
+    const over = (x, y, z) => arm([-x, y, z], [0, 0.35, -1], [-1, 0.3, 0.2]), wide = (x, y, z) => left([x, y, z], [0.5, 0.2, -0.8], [0.7, 0.6, 0.2]);
+    const up = (body(0.02, -0.06, -4, 4, 0, -4, 0.06, -0.16), arm([-0.5, 2.5, 0.35], [0, 0.6, -0.7], [-1, 0.2, 0]), left([0.46, 1.7, 0.1], [0, 0.6, -0.7]), d.key()), arched = (body(0.05, -0.16, -26, 0, 0, 10, 0.1, -0.08), arm([-0.4, 2.5, -0.35], [0, 0.4, -0.9], [-1, 0.2, 0]), left([0.6, 1.5, -0.1], [0.3, 0.5, -0.8]), d.key());
+    const goes = (lain(high * 0.62, -0.42, 50, -14, 0, 0.5), over(0.3, 1.5, -1.5), wide(0.7, 1.0, -0.5), d.key()), lands = (lain(0.16, -0.62, 84, -4, 0, 0.5), over(0.2, 0.1, -2.5), wide(0.8, 0.3, -0.9), d.key());
+    const thrown = (lain(0.2, -0.64, 80, 8, 0, 0.52), over(0.22, 0.16, -2.5), wide(0.84, 0.36, -0.86), d.key()), flat = (lain(0.15, -0.64, 86, -2, 0, 0.5), over(0.26, 0.07, -2.45), wide(0.84, 0.12, -0.9), d.key()), chest = (lain(0.17, -0.64, 82, -14, 2, 0.5), over(0.28, 0.07, -2.43), wide(0.8, 0.14, -0.86), d.key()), flat2 = (lain(0.15, -0.64, 86, 0, -3, 0.48), over(0.26, 0.07, -2.45), wide(0.86, 0.12, -0.92), d.key());
+    set.add('renverse', { ...film([[0, ends.pleut_d()], [0.45, up], [0.9, arched], [1.12, goes], [1.27, lands, 'hit'], [1.42, thrown], [1.62, flat], [2.1, flat]], 2.1), marks: { wind: 0.94, hit0: 0.98, hit1: 1.27, end: 1.75 }, deep: true }, FPS);
+    set.add('vide_r', { ...film([[0, flat], [0.5, chest], [1.0, flat2], [1.5, chest], [2.0, flat]], 2), loop: true, keeps: true }, FPS);
+    const jerks = (lain(0.24, -0.62, 74, 24, -4, 0.44), over(0.4, 0.5, -2.2), wide(0.7, 0.7, -0.5), d.key());
+    set.add('mal_r', { ...film([[0, flat], [0.1, jerks, 'hit'], [0.32, flat2], [0.5, flat]], 0.5), deep: true }, FPS);
+    const sits = (lain(0.24, -0.6, 30, 26, 10, 0.5), arm([-0.75, 0.3, -0.7], [-0.2, 0.2, -1], [-0.8, 0.6, 0]), left([0.5, 0.4, 0.3]), d.key()), squats = (body(0.2, -0.34, 50, 20, 14, -30, -0.1, -0.24), plant(0.6, 0.3), left([0.4, 0.3, 0.42]), d.key());
+    set.add('leve_r', { ...film([[0, flat], [0.5, sits], [0.95, squats], [1.35, a]], 1.35), deep: true, keeps: true }, FPS);
+  }
+  {
     const up = (body(0.0, -0.1, 0, 4, 0, -6, 0.06, -0.16), arm([-0.5, 2.5, 0.25], [0, 0.5, -0.8], [-1, 0.2, 0]), left([0.42, 1.8, 0], [0, 0.5, -0.8]), d.key()), sways = (body(0.02, -0.16, -12, 10, 8, 8, 0.06, -0.2), arm([-0.62, 2.5, -0.15], [0, 0.4, -0.9], [-1, 0.2, 0]), left([0.44, 1.82, -0.12], [0, 0.4, -0.9]), d.key());
     const down = (body(0.2, 0.06, 92, 0, 0, -56, 0.1, -0.3), plant(0.2, 1.1), left([0.24, 0.17, 0.95], [0, -0.1, 1]), d.key());
     const lies = (k, q) => (body(0.3 - 0.07 * k, -0.02, 100 - 12 * k, 5 * q, 7 * q, -10 - 22 * k, 0.02, -0.28, 0.2), plant(0.34, 0.86), left([0.4 + 0.02 * q, 0.19, 0.66], [0.1, -0.3, 0.9]), d.key()), low = lies(0, 1), breath = lies(1, 0.3), low2 = lies(0, -1), breath2 = lies(1, -0.3);
     set.add('croule', { ...film([[0, ends.pleut_d()], [0.42, up], [0.78, sways], [0.96, down, 'hit'], [1.3, low], [1.9, low]], 1.9), marks: { wind: 0.78, hit0: 0.82, hit1: 0.97, end: 1.6 }, deep: true }, FPS);
-    set.add('vide_x', { ...film([[0, low], [0.45, breath], [0.9, low2], [1.35, breath2], [1.8, low]], 1.8), loop: true }, FPS);
+    set.add('vide_x', { ...film([[0, low], [0.45, breath], [0.9, low2], [1.35, breath2], [1.8, low]], 1.8), loop: true, keeps: true }, FPS);
   }
 }

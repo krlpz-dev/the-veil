@@ -6,7 +6,7 @@ import { Shape } from './shape.js';
 const A = new Float32Array(POSE), B = new Float32Array(POSE), C = new Float32Array(POSE);
 const q0 = new Float32Array(4), q1 = new Float32Array(4), r0 = new Float32Array(3), r1 = new Float32Array(3), TWO = new Float32Array(8);
 
-const STILL = { blend: 0.2 }, HALTS = 0.3, NONE = [0, 0, 0, 1, 0, 0, 0, 1];                  // HALTS: seconds a body may still slide under a pose that has just begun: he kneels where he stops
+const STILL = { blend: 0.2 }, HALTS = 0.3, NONE = [0, 0, 0, 1, 0, 0, 0, 1];                  // HALTS: seconds a body may still slide under a pose that has just begun: he kneels where he stops. keeps, in a clip: nothing that pushes him takes him out of it
 const FOLLOW = 42; // 1/s: how fast the body follows a finger that is still drawing
 
 // How long the memory of the previous movement lives in each joint: the hips arrive first, the hands last.
@@ -56,7 +56,7 @@ export class Animator {
   // Called every step: ground speed (m/s) and the world direction of the movement.
   loco(speed, moveYaw = null) {
     this.want = speed; if (moveYaw !== null) this.moveYaw = moveYaw;
-    if (this.still && speed > 0.08 && !(this.still.clip.speed > 0) && this.time - (this.still.since ?? -9) > HALTS) this.pose(null, STILL);
+    if (this.still && speed > 0.08 && !(this.still.clip.speed > 0) && !this.still.clip.def.keeps && this.time - (this.still.since ?? -9) > HALTS) this.pose(null, STILL);
   }
 
   // How he holds himself between two blows: both hands on what he carries, or nothing in them; legs that answer, or one that drags.

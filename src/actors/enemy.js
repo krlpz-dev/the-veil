@@ -328,7 +328,7 @@ export class Enemy {
     m.hands = this.armed && !base.bare ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
     b.name = name; b.t = 0; b.stage = 'wind'; b.wind = wind; b.hit = base.hit; b.end = base.end * (o?.end ?? 1);
     b.tell = Math.min(base.tell || 0.24, wind * 0.62); b.feint = o?.feint ? wind * this.rng.range(0.5, 0.62) : 0;
-    b.locked = false; b.landed = false; b.touched = 0; b.leap = !!base.leap; b.step = o?.step ?? base.step; if (this.body.asset?.arms && b.step > 0) b.step = nearer(b.step); b.dist = 0; b.gone = 0; b.lead = o?.lead ?? 0.35; b.spin = o?.spin ?? 1; b.swung = false; b.released = false;
+    b.locked = false; b.back = !!base.back; b.landed = false; b.touched = 0; b.leap = !!base.leap; b.step = o?.step ?? base.step; if (this.body.asset?.arms && b.step > 0) b.step = nearer(b.step); b.dist = 0; b.gone = 0; b.lead = o?.lead ?? 0.35; b.spin = o?.spin ?? 1; b.swung = false; b.released = false;
     b.yaw = this.yaw; b.late = 0; b.after = 0; b.creep = Math.min(o?.creep ?? 0, this.top); b.weaponDef = this.weaponDef(); b.serial = ++swings; b.moved = 0;
     m.wild = WILD.has(name) || !!base.wild; m.crush = CRUSH.has(name);
     b.lands = b.hit * (LANDS[name] ?? LAND); b.cued = false; this.due = wind + b.lands;
@@ -351,7 +351,7 @@ export class Enemy {
     if (b.stage === 'wind') {
       if (!b.locked) {
         if (b.creep < 0 ? this.d < 2 : b.creep && this.d > this.radius + 0.9) { this.wx = Math.sin(this.yaw) * b.creep; this.wz = Math.cos(this.yaw) * b.creep; } else this.stop();
-        this.faceHero(b.spin);
+        if (b.back) this.turnTo(wrapPi(this.yawTo + Math.PI), b.spin); else this.faceHero(b.spin);      // back: it is behind him that it falls
         if (b.feint && b.t >= b.feint) { this.cancel(); this.setPhase('free'); if (!this.brain.special()) this.brain.feinted(b.name); return; }
         if (b.t >= b.wind - b.tell) this.lock(b);
       }
@@ -391,7 +391,7 @@ export class Enemy {
     const dx = this.dx + (h.vx || 0) * t, dz = this.dz + (h.vz || 0) * t, d = Math.hypot(dx, dz);
     b.locked = true;
     // The aim cannot leave what the body can still reach by turning.
-    const want = wrapPi(Math.atan2(dx, dz) - this.yaw), room = this.def.turn * b.spin * b.tell * 0.6;
+    const want = wrapPi(Math.atan2(dx, dz) + (b.back ? Math.PI : 0) - this.yaw), room = this.def.turn * b.spin * b.tell * 0.6;
     b.yaw = this.yaw + clamp(want, -room, room);
     b.dist = b.leap && !b.move.through ? clamp(d - 0.35, b.step * 0.35, b.step) : b.step;
     this.wyaw = b.yaw; this.wturn = b.spin;
@@ -609,7 +609,7 @@ export class Enemy {
     this.cancel();
     this.hold = Math.max(this.hold, t);
     this.setPhase('stagger');
-    this.body.anim.play('hurt', { dur: t + 0.06, blend: 0.06 });
+    this.body.anim.play(this.brain.reels || 'hurt', { dur: t + 0.06, blend: 0.06 });      // reels: how he takes it where he is now
   }
   // What he was standing with has gone out of him: whatever he was about to do, he does it on his knees. Those who crawl are there already.
   kneel(t, name = 'knees') {

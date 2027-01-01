@@ -14,7 +14,7 @@ const DEAD = {
   hack: [1.15, 0.35, 1.45], hack2: [1.15, 0.35, 1.45], smash: [0.25, 0.5, 1.75], fell: [0.25, 0.6, 1.8], stab: [0.15, 0.9, 2.3], mow: [1.55, 0.9, 2.05], push: [0.6, 0.1, 0.8], jab: [0.15, 0.9, 2.1], flat: [0.3, 0.5, 1.75],
   back: [1.25, 0.7, 2.05], bash: [0.5, 0.1, 0.95], slit: [0.95, 0.3, 1.45], slit2: [0.95, 0.3, 1.4], hack3: [1.15, 0.35, 1.4],
   rake: [0.95, 0.6, 2.5], rake2: [0.95, 0.6, 2.45], run: [0.2, 1.2, 4], palm: [0.6, 0.3, 2.2], crush: [0.6, 0.3, 2.4], reach: [0.5, 0, 2], bite: [0.6, 0, 1.05], pounce: [0.6, 0, 1.1], gore: [0.6, 0, 1.3], nip: [0.6, 0, 1.0],
-  pinch: [0.4, 0.4, 1.3], heave: [0.3, 0.4, 2], hurl: [0.3, 0.4, 2.2], trail: [1.1, 0.4, 2], abat: [0.3, 0.5, 1.75], fauche: [1.2, 0.5, 1.8], elan: [0.5, 0.4, 2], rafle: [1, 0.4, 1.7], pleut_d: [0.6, 0.4, 1.8], pleut_g: [0.6, 0.4, 1.6], croule: [0.4, 0.4, 1.8],
+  pinch: [0.4, 0.4, 1.3], heave: [0.3, 0.4, 2], hurl: [0.3, 0.4, 2.2], trail: [1.1, 0.4, 2], abat: [0.3, 0.5, 1.75], fauche: [1.2, 0.5, 1.8], elan: [0.5, 0.4, 2], renverse: [0.35, 0.4, 2.7], rafle: [1, 0.4, 1.7], pleut_d: [0.6, 0.4, 1.8], pleut_g: [0.6, 0.4, 1.6], croule: [0.4, 0.4, 1.8],
 };
 const SEGS = [[1, 0.44], [5, 0.56], [3, 0.66], [2, 0.77], [6, 0.86], [4, 0.93], [0, 0.96], [7, 0.98], [9, 1]];
 const ON = { helm: 2, knight_skull: 2, knight_helm: 2, knight_cheek: 2, knight_plate: 1, pauldron: 5, bracer: 6, wrap: 6, greave: 10, hoop: 2, hat: 2, collar: 2 };                  // which limb wears what
@@ -80,7 +80,7 @@ export class StubStrike {
       if (this.done.has(t) || !t.alive) continue;
       const dx = t.x - b.x, dz = t.z - b.z, d = Math.hypot(dx, dz), R = t.def?.radius > 0.6 ? 0.42 : 0.19;
       let hit = false;
-      if (d - R <= this.r1) { const off = wrapPi(Math.atan2(dx, dz) - b.yaw), w = Math.asin(clamp((R + 0.05) / Math.max(d, R + 0.06), 0, 1)); hit = off + w >= lo && off - w <= hi && Math.abs(off) <= this.arc + w; }
+      if (d - R <= this.r1) { const off = wrapPi(Math.atan2(dx, dz) - b.yaw - (this.move.back ? Math.PI : 0)), w = Math.asin(clamp((R + 0.05) / Math.max(d, R + 0.06), 0, 1)); hit = off + w >= lo && off - w <= hi && Math.abs(off) <= this.arc + w; }
       if (!hit) continue;
       this.done.add(t);
       const seg = pickSeg(b.rng.next()), iron = t.board > 0 && seg < 7 && Math.abs(wrapPi(yawOf(b.x - t.x, b.z - t.z) - t.yaw)) < 0.8;

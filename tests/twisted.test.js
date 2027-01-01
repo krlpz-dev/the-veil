@@ -48,14 +48,16 @@ test('the one who begs is cut off at the waist, and the other goes down on his k
   assert.ok(!e.hasL && e.alive, 'the second is gone'); assert.ok(e.hold > 0.5, 'on his knees'); g.dispose?.();
 });
 
-test('the one who has five arms: he throws himself straight on, strikes as he goes, then has nothing left', () => {
-  const { g, h, e } = alone({ type: 'multiple' }, -4), rows = []; let row = [], spent = 0, was = '', from = null, went = 0, turned = 0; const off = bus.on('phase', (p) => { if (p.who === e && p.phase === 'wind') row.push(e.blow.name); });
-  run(g, 90, () => {
-    h.safe = 1; const s = e.brain.state; if (s === 'spentout') { spent += DT; assert.ok(e.opened > 0 && !e.blow); } if (e.brain.left > 0 && !from) from = { x: e.x, z: e.z, yaw: e.yaw };
-    if (from && e.blow?.name === 'pleut_g') { h.place(e.x + Math.cos(e.yaw) * 3, e.z - Math.sin(e.yaw) * 3, 0); } if (s === 'spentout' && from) { went = Math.max(went, Math.hypot(e.x - from.x, e.z - from.z)); turned = Math.max(turned, Math.abs(Math.atan2(Math.sin(e.yaw - from.yaw), Math.cos(e.yaw - from.yaw)))); from = null; }
-    if (s !== was && was === 'spentout') { rows.push([row, spent]); row = []; spent = 0; } was = s; return rows.length < 4;
+test('the one who has five arms: he throws himself, comes round a little between two blows, and falls with the last one', () => {
+  const { g, h, e } = alone({ type: 'multiple' }, -4), rows = [], seen = { renverse: 0, croule: 0 }; let row = [], spent = 0, was = '', yaw = null, most = 0, hurt = 0, side = true; const diff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  const off = bus.on('phase', (p) => { if (p.who === e && p.phase === 'wind') { row.push(e.blow.name); if (/pleut|rafle/.test(e.blow.name)) { if (yaw !== null) most = Math.max(most, diff(e.yaw, yaw)); yaw = e.yaw; } else yaw = null; } });
+  run(g, 160, () => {
+    const s = e.brain.state, b = e.blow; h.safe = b?.name === 'renverse' ? 0 : 1; if (s === 'spentout') { spent += DT; assert.ok(e.opened > 0 && !b); }
+    // half of the time he is kept beside him, and a little behind; the other half in front of him
+    if (b && b.stage === 'wind' && !b.locked && b.name !== 'elan') { const k = side ? Math.PI * 0.8 : 0; if (b.name !== 'renverse') h.place(e.x + Math.sin(e.yaw + k) * 2, e.z + Math.cos(e.yaw + k) * 2, 0); } if (b?.name === 'renverse' && h.phase === 'stagger') hurt++;
+    if (s !== was && was === 'spentout') { rows.push([row, spent]); row = []; spent = 0; side = !side; } was = s; return rows.length < 7;
   }); off();
-  assert.equal(rows.length, 4); rows.shift();                      // the first one had already begun
-  for (const [l, t] of rows) { assert.ok(l.length >= 5 && l.length <= 7, l.join()); assert.equal(l[0], 'elan'); assert.equal(l.at(-1), 'croule'); for (let i = 1; i < l.length; i++) assert.notEqual(l[i], l[i - 1]); assert.ok(t > 3.3 && t < 4.3, `${t}`); }
-  assert.ok(went > 3, `he goes on for ${went} m`); assert.ok(turned < 1.3, `he turned by ${turned}`); g.dispose?.();
+  assert.equal(rows.length, 7); rows.shift();                      // the first one had already begun
+  for (const [l, t] of rows) { assert.ok(l.length >= 5 && l.length <= 7, l.join()); assert.equal(l[0], 'elan'); seen[l.at(-1)]++; for (let i = 1; i < l.length; i++) assert.notEqual(l[i], l[i - 1]); assert.ok(t > 3.3 && t < 4.3, `${t}`); }
+  assert.ok(seen.renverse >= 2 && seen.croule >= 2, JSON.stringify(seen)); assert.ok(most > 0.2 && most < 0.9, `he comes round by ${most}`); assert.ok(hurt, 'what falls behind him hurts'); g.dispose?.();
 });

@@ -354,6 +354,7 @@ export const ENEMIES = {
       pleut_d: { near: 0, far: 2.4, reach: 1.9, wind: 0.44, hit: 0.14, end: 0.27, step: 1.1, bite: 0.36, dmg: 1.3, hands: 'R', tell: 0.3 },
       pleut_g: { near: 0, far: 2.2, reach: 1.6, wind: 0.38, hit: 0.14, end: 0.27, step: 1, bite: 0.26, dmg: 1, hands: 'L', tell: 0.3 },
       rafle: { near: 0, far: 2.2, reach: 1.6, wind: 0.46, hit: 0.2, end: 0.27, step: 1, bite: 0.28, dmg: 1, hands: 'L', tell: 0.3 },
+      renverse: { near: 0, far: 3, reach: 2.6, wind: 0.95, hit: 0.3, end: 0.5, step: 0, back: true, bite: 0.6, blast: 1, dmg: 2.4, hands: 'R', tell: 0.3, wild: true },
       croule: { near: 0, far: 2.4, reach: 1.9, wind: 0.78, hit: 0.16, end: 0.5, step: 1, bite: 0.6, blast: 0.9, dmg: 2.4, hands: 'both', tell: 0.38, wild: true },
       claw2: { near: 0, far: 1.5, reach: 1, wind: 0.7, hit: 0.14, end: 0.8, step: 0.5, bite: 0.18, dmg: 0, hands: 'L', tell: 0.3 },
     },
