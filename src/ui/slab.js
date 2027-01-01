@@ -3,8 +3,8 @@ import { SURVIVORS } from '../data/survivors.js';
 import { GEAR, covered, cutOf } from '../data/wear.js';
 import { load as sheets } from './prints.js';
 
-// The tomb, printed. On its lid, the man as they carved him, in what he really has on, with what he carries in the niches round him. Under the lid the same man, with nothing but a cloth.
-// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py, tools/ui_hundred.py (on a second sheet), tools/ui_helms.py (on a third). A woman is a woman there too: tools/ui_flesh.py. Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
+// The tomb, printed. On its lid, the man as they carved him, in what he really has on, with what he carries in the niches round him. Under the lid the same one, man or woman, with the same head and nothing but a cloth.
+// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py, tools/ui_hundred.py (on a second sheet), tools/ui_helms.py (on a third). Whoever lies under it: tools/ui_flesh.py. Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
 //
 //   fit(W, w)              cuts everything for a paper W dots wide and a slab of w
 //   lay(at, away)          puts each thing in its place, except those that are in the air. What he wears is on him
@@ -19,16 +19,16 @@ const REST = 0.84, LOW = 0.83;                                          // the s
 const NONE = { held: [231, 157, 100, 509], cape: [168, 8, 226, 112], top: [152, 120, 258, 214], legs: [180, 334, 202, 346] };
 const ON = ['top', 'legs', 'cape'], FALLS = { hood: 'hood_fall', cloak: 'cloak_fall', sheet: 'cloak_fall' }, OVER = { cloak: 'cape', mantle: 'cape', sheet: 'cape' }, ALIKE = { blackmail: 'mail' }, SKIN = { top: 'shirt', legs: 'rags', cape: null };
 // Where he can be open: two ends and a point between them, in dots of the engraving. His left is on our right.
-const CUTS = { head: [[258, 76, 271, 95, 286, 112]], chest: [[298, 193, 322, 212, 347, 219], [306, 214, 324, 226, 342, 231]], armL: [[362, 138, 374, 160, 378, 188]], armR: [[196, 138, 184, 160, 180, 188]], legL: [[310, 376, 324, 400, 328, 434]], legR: [[252, 376, 238, 400, 234, 434]] };
+const CUTS = { head: [[258, 76, 271, 95, 286, 112]], chest: [[298, 193, 322, 212, 347, 219], [306, 214, 324, 226, 342, 231]], armL: [[356, 140, 366, 163, 370, 191]], armR: [[204, 140, 194, 163, 190, 191]], legL: [[314, 392, 327, 416, 330, 450]], legR: [[248, 392, 235, 416, 232, 450]] };
 const NIGHT = (id) => { const d = GEAR[id]?.dye; return !!d && Math.max(...d) < 0.3; };                                    // a cloth that has almost no light left
 // A woman is narrower than he is, on both pages: what is open on her is as much nearer to the middle. From her shoulders down, as in slim() of tools/ui_women.py.
 const HERS = { ...Object.fromEntries(Object.entries(CUTS).map(([p, l]) => [p, p === 'head' ? l : l.map((c) => c.map((v, i) => (i % 2 ? v : 281 + (v - 281) * 0.87)))])), armL: [[346, 144, 353, 168, 357, 196]], armR: [[216, 144, 208, 168, 204, 196]] };
-export const HEADS = ['nonne', 'guerisseuse'];                          // whose head is on the sheet; the noble assassin's is the one she was painted with
+export const HEADS = { her: ['nonne', 'guerisseuse'], him: ['chasseur', 'soldat', 'erudit', 'noble', 'forgeron', 'fossoyeur', 'maitre'] }, BODIES = { her: ['assassine'], him: ['vagabond', 'revenant'] };        // the heads on each sheet of tools/ui_flesh.py, and whose body it is that has its own
 const LEFT = new Set([3, 4, 7, 8]), cutsOf = (o, on = CUTS) => on[o.part === 'arm' || o.part === 'leg' ? o.part + (LEFT.has(o.seg) ? 'L' : 'R') : o.part] || on.chest;
 
 let kept = null;
 const load = (base) => kept || (kept = (async () => {
-  const [d, tomb, cloth, more, helms, s, heads, f, her] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), image(base + 'dress_b.webp'), image(base + 'helms.webp'), sheets(base), image(base + 'faces.webp'), fetch(base + 'faces.json').then((r) => r.json()), image(base + 'flesh_her.webp')]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, her, heads, faces: f, cloth: [cloth, more, helms], ...s, sheet: s.d, d };
+  const [d, tomb, cloth, more, helms, s, heads, f, her, him] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), image(base + 'dress_b.webp'), image(base + 'helms.webp'), sheets(base), image(base + 'faces.webp'), fetch(base + 'faces.json').then((r) => r.json()), image(base + 'flesh_her.webp'), image(base + 'flesh_him.webp')]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, bodies: { her, him }, heads, faces: f, cloth: [cloth, more, helms], ...s, sheet: s.d, d };
 })().catch((e) => { kept = null; throw e; }));
 
 export class Slab {
@@ -44,11 +44,12 @@ export class Slab {
     const m = this.shape((g) => { g.fillStyle = '#fff'; for (const poly of d.fists) { g.beginPath(); poly.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); } }); this.fingers = []; for (let i = 0; i < m.length; i++) if (m[i] > 110) this.fingers.push(i);
     return this;
   }
-  get cuts() { return this.her && SURVIVORS[this.face]?.her ? HERS : CUTS; }
-  // Who lies under the lid: the man without his skin, or her, with her own head.
+  get cuts() { return SURVIVORS[this.face]?.her ? HERS : CUTS; }
+  // Who lies under the lid: his own body or that of the others, and his own head. No helmet down there, and no mask. Whoever has no face of his own has the vagabond's.
   bare() {
-    const who = this.cuts === HERS ? this.face : 'him'; if (who === this.under) return; this.under = who; const [w, h] = this.d.size; if (who === 'him') { this.flesh0 = tones(this.tomb, this.w, this.h, 0, h, w, h, 0.6); return; }
-    const c = document.createElement('canvas'), g = c.getContext('2d'), n = HEADS.indexOf(who), [x, y, a, b] = this.faces.at; c.width = w; c.height = h; g.drawImage(this.her, 0, 0, w, h, 0, 0, w, h); if (n >= 0) g.drawImage(this.her, n * a, h, a, b, x, y, a, b); this.flesh0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
+    const who = SURVIVORS[this.face]?.under || this.face || 'vagabond'; if (who === this.under) return; this.under = who; const [w, h] = this.d.size, sex = this.cuts === HERS ? 'her' : 'him', sheet = this.bodies[sex]; if (!sheet) { this.flesh0 = tones(this.tomb, this.w, this.h, 0, h, w, h, 0.6); return; }
+    const c = document.createElement('canvas'), g = c.getContext('2d'), own = BODIES[sex], n = HEADS[sex].indexOf(who), [x, y, a, b] = this.faces.at; c.width = w; c.height = h; g.drawImage(sheet, 0, Math.max(0, own.indexOf(who)) * h, w, h, 0, 0, w, h);
+    if (n >= 0) g.drawImage(sheet, (n % 4) * a, own.length * h + Math.floor(n / 4) * b, a, b, x, y, a, b); this.flesh0 = tones(c, this.w, this.h, 0, 0, w, h, 0.6);
   }
   // What is drawn on an empty lid, as a shape.
   shape(draw) { const [w, h] = this.d.size, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; draw(g); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); return tones(c, this.w, this.h, 0, 0, w, h); }

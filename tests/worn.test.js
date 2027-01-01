@@ -30,7 +30,7 @@ test('on the lid the fists close on the handle of a dagger, not on its blade', (
   }
 });
 
-test('a woman is a woman on the page of the wounds too, with her own head', async () => {
-  const { HEADS } = await import('../src/ui/slab.js'), { SURVIVORS } = await import('../src/data/survivors.js');
-  for (const [id, s] of Object.entries(SURVIVORS)) if (s.her) assert.ok(id === 'assassine' || HEADS.includes(id), `${id}: tools/ui_flesh.py`);
+test('under the lid everybody has a body like his own, and the head he has on the lid', async () => {
+  const { BODIES, HEADS } = await import('../src/ui/slab.js'), { SURVIVORS } = await import('../src/data/survivors.js'), { who } = json('public/assets/ui/faces.json');
+  for (const [id, s] of Object.entries(SURVIVORS)) { const face = s.under || id, sex = s.her ? 'her' : 'him'; if (who.includes(face)) assert.ok(HEADS[sex].includes(face) || BODIES[sex].includes(face), `${id}: tools/ui_flesh.py`); }
 });
