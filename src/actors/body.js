@@ -75,7 +75,7 @@ export class Body {
     this.group = new Group(); this.group.matrixAutoUpdate = false; this.sphere = new Sphere(new Vector3(), asset.height * 0.95);
     this.lies = false; this.laid = 0;                 // lies: what he holds should be on the ground beside him. laid: 0 it is in his hand, 1 it is there
     this.warm = false; this.warmth = 0;            // he sits by a fire: low as he is, he is not in the dark of the ground
-    this.make = typeof material === 'function' ? material : null; this.material = this.make ? material(asset) : material; this.mesh = null; this.wmesh = null; this.small = null; this.cape = null; this.wind = null;
+    this.make = typeof material === 'function' ? material : null; this.material = this.make ? material(asset) : material; if (asset.rot) this.blacken(asset.rot[1]); this.mesh = null; this.wmesh = null; this.small = null; this.cape = null; this.wind = null;
     if (asset.geometry && this.material) this.dress();
     this.applyMask();
   }
@@ -428,9 +428,9 @@ export class Body {
   apart(k) { this.alone = k; this.wash('uApart', k); }
   // The line around it, for whoever stands in what has no light (game/rift.js).
   outline(k) { this.edge = k; this.wash('uEdge', k); }
-  // His left arm goes black, k of it, from the end of the fingers to the shoulder (game/mind.js).
+  // His left arm goes black, k of it, from the end of the fingers to the shoulder (game/mind.js). The one that has grown, on those the Void has pulled on (`rot`, anim/grow.js).
   blacken(k) {
-    this.black = k; const u = this.u, b = this.skel.bindPos; if (!u?.uArm || !b) return; const at = (j, i) => b[j * 3 + i], a = J.LeftArm, e = J.LeftForeArm, h = J.LeftHand;
+    this.black = k; const u = this.u, b = this.skel.bindPos, [side, , wide] = this.asset.rot || ['Left', 0, 0]; if (!u?.uArm || !b) return; const at = (j, i) => b[j * 3 + i], a = J[side + 'Arm'], e = J[side + 'ForeArm'], h = J[side + 'Hand']; if (wide) u.uArmR.value = wide;
     u.uArm.value.set(at(a, 0), at(a, 1), at(a, 2), k); u.uArmTo.value.set(...[0, 1, 2].map((i) => at(h, i) + (at(h, i) - at(e, i)) * FINGERS));
   }
   // How little of him is there: 0 all of him, 1 nobody. It is not the black that takes him, he is only not there.

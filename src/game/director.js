@@ -359,9 +359,11 @@ export class Director {
   quake(e, x, z, r) {
     const s = this.ctx.stage;
     s?.cam?.shake?.(0.16, 0.45); s?.fx?.wave?.(QP.set(x, 0.02, z), r * 1.25, 0.45); s?.fx?.dust?.(QP, r * 0.8, 16);
-    if (e.kin === 'gueux') this.play('abom_slam', { x, z }, 0.42, { rate: 1.4 }); else this.play(e.def.voice === 'abom' ? 'abom_slam' : 'swing_heavy', { x, z }, 1);
+    if (e.def.topples) this.play('abom_slam', { x, z }, 0.7, { rate: 1.2 }); else if (e.kin === 'gueux') this.play('abom_slam', { x, z }, 0.42, { rate: 1.4 }); else this.play(e.def.voice === 'abom' ? 'abom_slam' : 'swing_heavy', { x, z }, 1);
     this.ctx.bus.emit('quake', { who: e, x, z, r });
   }
+  // He has gone down with what he had thrown (Enemy.goesDown).
+  falls(e, x, z) { const s = this.ctx.stage; s?.cam?.shake?.(0.08, 0.3); s?.fx?.dust?.(QP.set(x, 0.02, z), 0.9, 12); this.play('thud', { x, z }, 0.7); }
   // It does not go round what is standing there. Everything it touches while it runs, and that a man could have put up or could cut down, goes to pieces.
   plows(e) {
     const { world, build } = this.ctx, v = Math.hypot(e.mx, e.mz); if (!world || !build || v < 2.4) return; const ux = e.mx / v, uz = e.mz / v, R = e.radius + 0.16;

@@ -26,6 +26,7 @@ const LANDS = { lunge: 0.55, ram: 0.5, sweep: 0.67, thrust: 0.3, slash2: 0.3, cl
 const STAIN = 0.11, WORN = 0.05, FAR = 0.12, MIRROR = 0.42;      // of the black (Body.veil): on what was sent, on somebody one has been, on one the void has looked back at, on one who is only its reflection
 const SORE = 6;                             // seconds one of those who are after somebody else wants him, once he has struck it
 const HEDGE = 0.13;                         // of what it sees: how far it finds whoever stands in the leaves (game/park.js)
+const DRAWN = 0.1;                          // seconds after its blow when what it has thrown takes it along (goesDown)
 const LAID = 0.55, CLOSES = 0.14;           // seconds after a blow that has laid him on the ground: whoever gave it is done with it. After a hand that has closed on him: it holds
 const HEAVY = 1.15, SENT = 1.65;            // of those who are slow (enemies.js): how much more light their blow takes, and how much faster one goes when the Void has sent it
 export const CUE = 0.38;                   // seconds before contact: the cold glint that says "now". Two touches of a thumb take a tenth, the eye takes two
@@ -53,7 +54,7 @@ export class Enemy {
     this.wounds = { total: 0, seg: {} }; this.taken = { n: 0, at: -9, by: null };
     this.weapon = spawn.weapon ?? (def.weapons ? this.rng.pick(def.weapons) : null);
     this.blows = { ...LEFT, ...def.blows };
-    this.blow = null; this.act = null; this.aloft = null; this.hold = 0; this.fright = 0; this.nailed = 0; this.doom = 0; this.frozen = false; this.borne = 0;
+    this.blow = null; this.act = null; this.aloft = null; this.hold = 0; this.fright = 0; this.nailed = 0; this.rests = 0; this.tips = false; this.doom = 0; this.frozen = false; this.borne = 0;
     this._b = { name: '', move: null, spin: 1, t: 0, stage: '', strike: null };
     // senses
     this.d = 99; this.dx = 0; this.dz = 1; this.yawTo = 0; this.off = 0; this.closing = 0; this.blind = false; this.burst = 1; this.los = true; this.losT = this.rng.next() * 0.1;
@@ -219,6 +220,7 @@ export class Enemy {
     if (this.frozen) { this.stop(); this.wyaw = null; this.lookAt = -1; return; }
     if (this.nailed > 0) this.nailed -= dt;
     if (this.hold > 0) {                                   // staggered or on the ground
+      if (this.rests > 0) this.rests -= dt;
       if (this.opened > 0) this.opened -= dt;
       if (this.twist) { const v = clamp(this.twist, -15 * dt, 15 * dt); this.yaw += v; this.twist = Math.abs(this.twist) < 0.02 ? 0 : this.twist - v; }
       this.hold -= dt; if (this.body.tumble && this.hold < 0.05) this.hold = 0.05; this.stop(); this.wyaw = null;
@@ -341,7 +343,8 @@ export class Enemy {
 
   // The body keeps the time of the dangerous part (a blade held by what it cuts lasts longer): onPhase says 'hit', 'recover', 'end'.
   advance(dt) {
-    const b = this.blow; if (!b) return;
+    const b = this.blow; if (!b) { this.tips = false; return; }
+    if (this.tips && b.stage === 'recover' && b.after > DRAWN) { this.goesDown(b.yaw); return; }
     b.t += dt; if (this.due > 0) this.due -= dt;
     if (!b.cued && !this.against && !b.move.wild && this.due <= CUE && !b.feint && b.stage !== 'recover') { b.cued = true; this.ctx.bus.emit('cue', { who: this, hand: b.move.hands === 'L' ? 'L' : 'R' }); }
     if (b.stage === 'wind') {
@@ -368,7 +371,7 @@ export class Enemy {
       b.stage = 'recover'; b.after = 0; b.strike = null;
       if (!b.landed) this.ctx.bus.emit('miss', { attacker: this });
       this.setPhase('recover');
-      this.brain.spent?.(b);
+      this.brain.spent?.(b); const k = this.def.topples?.[b.name]; if (k && !b.landed && this.rng.chance(k)) this.tips = true;
     } else if (p === 'end') {
       if (b.leap && !b.landed && this.def.fall) b.late = this.def.fall; else this.finish(b);      // it has thrown itself on the ground for nothing
     }
@@ -623,8 +626,14 @@ export class Enemy {
     this.cancel(); this.fright = this.opened = this.twist = 0; this.poiseLeft = this.poise; this.felled = true; this.hold = 0.9; this.setPhase('down'); strike?.forget(this);                 // the sweep that takes him off his feet does not find him again on the way down
     this.body.flatten({ x: vel.x / l - (this.dx / this.d) * 0.7, y: 0.15, z: vel.z / l - (this.dz / this.d) * 0.7 }, 1.5, { x: this.x, y: Math.max(point.y, 1), z: this.z }); return true;
   }
+  // What it has thrown takes it along: nobody has touched it, and it falls with its own blow.
+  goesDown(yaw) {
+    this.tips = false; if (this.low && !this.blow || this.legs < 2 || !this.body.flatten) return; this.cancel(); this.fright = this.twist = this.steady = 0; this.felled = true; this.rests = this.hold = this.opened = this.def.lies || 1; this.setPhase('down');
+    const s = Math.sin(yaw), c = Math.cos(yaw); this.body.flatten({ x: s * 0.9 - c * 0.35, y: -0.25, z: c * 0.9 + s * 0.35 }, 1.6, { x: this.x + s * 0.2, y: this.def.height * 0.72, z: this.z + c * 0.2 }); this.director.falls?.(this, this.x + s * 0.6, this.z + c * 0.6);
+  }
+  get stays() { return this.rests > 0; }
   // How it gets up, and how long it takes.
-  get rises() { return this.back || !this.body.anim.clips?.has?.('rise') ? { clip: 'unseat_' + (this.brain.def?.class || 'hand'), from: 0.3, dur: 1.15 } : { clip: 'rise', from: 0, dur: this.def.voice === 'bone' ? 1.3 : 1.12 }; }
+  get rises() { return this.back || !this.body.anim.clips?.has?.('rise') ? { clip: 'unseat_' + (this.brain.def?.class || 'hand'), from: 0.3, dur: 1.15 } : { clip: 'rise', from: 0, dur: this.def.lies ? 1.9 : this.def.voice === 'bone' ? 1.3 : 1.12 }; }
   onRise(x, z, yaw) {
     if (!this.alive) return; const { clip, from, dur } = this.rises, m = this.kit.moveCircle(x, z, this.radius, 0, 0, this.ctx.world, WALKING);
     this.x = m.x; this.z = m.z; this.yaw = yaw; this.spin = this.mx = this.mz = this.kx = this.kz = 0; this.hold = 0; this.steady = dur + 1.6; if (this.kit.floorAt(x, z, this.ctx.world) < -1) { this.fall(); return; }

@@ -324,6 +324,18 @@ export const ENEMIES = {
     },
     voice: 'flayed',
   },
+  // One arm of him weighs more than all the rest. He drags it, he can hardly lift it, and where it falls nothing gets up. Then it holds him there, or it takes him down with it: game/ai/masse.js.
+  // topples: how often he goes down with it when it has met nobody, by blow. lies: seconds he stays there.
+  masse: {
+    of: 'frais', char: 'frais', shape: 'masse', height: 2.05, hp: 2.7, walk: 0.72, run: 1.2, slow: 1.1, gaits: [1.5, 2.4], acc: 5, brake: 9, turn: 1.9, radius: 0.42, mass: 2.4, poise: 2, sight: 8, fov: 1.13, ears: 1, budget: 3.6, stain: 0.04, lies: 1.5, topples: { hurl: 0.85, heave: 0.3 },
+    blows: {
+      heave: { near: 0, far: 2.1, reach: 1.7, wind: 1.5, hit: 0.15, end: 1.9, step: 0.5, bite: 0.74, blast: 1.15, dmg: 3, hands: 'R', tell: 0.4, wild: true },
+      hurl: { near: 2, far: 4.2, reach: 3.4, wind: 1.05, hit: 0.24, end: 1.7, step: 2.4, bite: 0.7, blast: 1, dmg: 3, hands: 'R', tell: 0.38, wild: true, leap: true },
+      trail: { near: 0, far: 2.3, reach: 1.9, wind: 0.95, hit: 0.28, end: 1.5, step: 0.4, bite: 0.5, dmg: 1.6, hands: 'R', tell: 0.34 },
+      claw2: { near: 0, far: 1.5, reach: 1, wind: 0.7, hit: 0.14, end: 0.8, step: 0.5, bite: 0.18, dmg: 0, hands: 'L', tell: 0.3 },
+    },
+    voice: 'flayed',
+  },
   // He had a sword of gold and an armour, and he thought that he could use the Void. The sword is black, the armour does not come off any more, and he still fights as he was taught: game/ai/maudit.js.
   maudit: {
     char: 'noble', shape: 'maudit', big: true, height: 2.7, hp: 6, walk: 1.6, run: 4.8, gaits: [1.8, 3.4], acc: 7, brake: 11, turn: 5, radius: 0.5, mass: 3.4, poise: 3, sight: 12, fov: 1.3, ears: 1.2, budget: 8, weapons: ['or'], stain: 0.04, tint: [0.62, 0.55, 0.52], steel: [0.2, 0.18, 0.17],

@@ -4,6 +4,7 @@ import { rigidInv, qrot } from './flat.js';
 import { ClipSet } from './clips.js';
 import { seats } from './seat.js';
 import { ARMS } from './arms.js';
+import { burdens } from './burden.js';
 
 // Somebody one has been, and what is left of him. His eyes give back the light, as theirs do.
 const EYES = { bone: 'Head', l: [0.0298, 0.1305, 0.1056], r: [-0.0307, 0.1285, 0.1077] };
@@ -20,6 +21,8 @@ export const shaped = (asset, how, chars = {}) => (how === 'near' || how === 'fa
 //   fits   his iron was made for him: it is as large as he is
 //   flesh  what comes out of him, when it is not what came out of him before
 //   kg     what he weighs now, when it is not what he weighed
+//   swell  how what is round this bone has come out of itself (swells, below): the height of the lumps, metres, how much of what he was is lost in it (0..1), then how thick it is now, metres from the bone, from where the bone begins to where it ends
+//   makes  the movements that only he has
 const both = (o) => Object.fromEntries(Object.entries(o).flatMap(([k, v]) => (/^(Arm|ForeArm|Hand|UpLeg|Leg|Foot|Shoulder)$/.test(k) ? [['Left' + k, v], ['Right' + k, v]] : [[k, v]])));
 export const SHAPES = {
   // Somebody one has been.
@@ -53,6 +56,13 @@ export const SHAPES = {
     size: 1.16, thin: 1, kg: 130, moves: 'frais',
     long: both({ Spine02: 1, Spine01: 0.98, Spine: 0.96, neck: 0.55, Head: 1.12, Arm: 1.16, ForeArm: 1.18, Hand: 1.16, UpLeg: 0.84, Leg: 0.84 }),
     wide: both({ Spine02: 1.22, Spine01: 1.34, Spine: 1.42, neck: 1.7, Head: 1.28, Shoulder: 1.2, Arm: 1.34, ForeArm: 1.3, Hand: 1.24, UpLeg: 1.28, Leg: 1.24 }),
+  },
+  // One arm has gone on growing when the rest had stopped. He is thin everywhere else: it has taken from there what it needed.
+  masse: {
+    size: 1.14, thin: 1, kg: 120, makes: burdens, rips: 0.84, rot: ['Right', 0.62, 0.36],
+    long: { ...both({ Spine02: 1.04, Spine01: 1.06, Spine: 1.08, neck: 1.15, Head: 0.98, UpLeg: 1.02, Leg: 1.02 }), LeftArm: 1.02, LeftForeArm: 1, LeftHand: 0.96, RightShoulder: 1.15, RightArm: 1.5, RightForeArm: 1.72, RightHand: 1.5 },
+    wide: { ...both({ Spine02: 0.9, Spine01: 0.94, Spine: 1.04, neck: 0.9, Head: 0.96, UpLeg: 0.94, Leg: 0.9 }), LeftShoulder: 0.9, LeftArm: 0.72, LeftForeArm: 0.68, LeftHand: 0.86, RightShoulder: 1.4, RightArm: 1.5, RightForeArm: 1.6, RightHand: 1.9 },
+    swell: { RightShoulder: [0.015, 0.25, 0.1, 0.12], RightArm: [0.035, 0.75, 0.115, 0.125, 0.11], RightForeArm: [0.055, 0.85, 0.11, 0.155, 0.19, 0.19], RightHand: [0.045, 0.6, 0.19, 0.2, 0.15, 0.08] },
   },
   // He had a fine armour. It has not come off, and it has not grown with him.
   maudit: {
@@ -95,7 +105,7 @@ function frame(asset, how, other) {
   const { order } = asset, n = order.length, ibm = new Float32Array(n * 16); for (let k = 0; k < n; k++) rigidInv(ibm, k * 16, skel.bindPos, order[k] * 3, skel.bindQuat, order[k] * 4);
   const own = (j, p) => [p[0] * across[j], p[1] * along[j], p[2] * across[j]], hand = (side) => J[side === 'R' ? 'RightHand' : 'LeftHand'], sides = (f) => ({ R: f('R'), L: f('L') }), leg = LONG.LeftUpLeg * SIZE, top = J.head_end * 3 + 1;
   const out = {
-    skel, ibm, height: asset.height * (skel.bindPos[top] / old.bindPos[top]), rest: null, void: true, arms: SHAPES[how].same ? asset.arms : null, shape: how, girth: SHAPES[how].fits ? across : null, ...(SHAPES[how].flesh && { flesh: SHAPES[how].flesh }), ...(kg && { kg }), ...(SHAPES[how].hang && { hang: SHAPES[how].hang }),
+    skel, ibm, height: asset.height * (skel.bindPos[top] / old.bindPos[top]), rest: null, void: true, arms: SHAPES[how].same ? asset.arms : null, shape: how, girth: SHAPES[how].fits ? across : null, ...(SHAPES[how].flesh && { flesh: SHAPES[how].flesh }), ...(kg && { kg }), ...(SHAPES[how].rot && { rot: SHAPES[how].rot }), ...(SHAPES[how].hang && { hang: SHAPES[how].hang }),
     capsules: asset.capsules.map((c) => ({ ...c, a: own(c.joint, c.a), b: own(c.joint, c.b), r: c.r * across[c.joint] })),
     grip: sides((s) => ({ ...asset.grip[s], pos: own(hand(s), asset.grip[s].pos) })), fists: sides((s) => { const f = asset.fists[s], [x, y, z] = own(hand(s), [f.x, f.y, f.z]); return { x, y, z, r: f.r * across[hand(s)] }; }),
     eyes: asset.eyes && { ...asset.eyes, l: own(J[asset.eyes.bone], asset.eyes.l), r: own(J[asset.eyes.bone], asset.eyes.r) },
@@ -105,12 +115,12 @@ function frame(asset, how, other) {
   const sole = (s, k, up, clips = asset.clips) => { clips.get('idle').sample(0, P); P[0] *= k; P[1] = P[1] * k + up; P[2] *= k; fk(s, P, X, R); return Math.min(X[J.LeftToeBase * 3 + 1], X[J.RightToeBase * 3 + 1]); };
   if (SHAPES[how].same) { made.set(asset.clips, Object.assign(out, { clips: asset.clips, height: asset.height, rest: undefined, void: false })); return out; }          // his movements are hers, as they are
   out.clips = new Strides(asset.clips, skel, leg, sole(old, 1, 0) * SIZE - sole(skel, leg, 0));
-  if (other) { const s = other.skel, k = skel.bindPos[1] / s.bindPos[1]; out.clips.first = new Strides(other.clips, skel, k, sole(s, 1, 0, other.clips) * k - sole(skel, k, 0, other.clips)); } if (how === 'far') seats(out.clips, Object.assign(Object.create(asset), out)); made.set(asset.clips, out); return out;
+  if (other) { const s = other.skel, k = skel.bindPos[1] / s.bindPos[1]; out.clips.first = new Strides(other.clips, skel, k, sole(s, 1, 0, other.clips) * k - sole(skel, k, 0, other.clips)); } if (how === 'far') seats(out.clips, Object.assign(Object.create(asset), out)); SHAPES[how].makes?.(out.clips, Object.assign(Object.create(asset), out)); made.set(asset.clips, out); return out;
 }
 
 // The skin: each point goes with its bones, a little or a lot further from where they begin. Once for each set of clothes.
 function skin(asset, skel, how) {
-  const g = asset.geometry, { order, ibm } = asset, { along, across, skull = 1, mould } = SHAPES[how]; if (!g) return null; const done = (g.userData.long ||= {}); if (done[how]) return done[how];
+  const g = asset.geometry, { order, ibm } = asset, { along, across, skull = 1, mould, swell, rips } = SHAPES[how]; if (!g) return null; const done = (g.userData.long ||= {}); if (done[how]) return done[how];
   const p = g.attributes.position, idx = g.attributes.skinIndex, w = g.attributes.skinWeight, out = new Float32Array(p.count * 3), I = ['getX', 'getY', 'getZ', 'getW'];
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let a = 0, b = 0, c = 0, all = 0;
@@ -121,7 +131,7 @@ function skin(asset, skel, how) {
     }
     out[i * 3] = a / all; out[i * 3 + 1] = b / all; out[i * 3 + 2] = c / all;
   }
-  const nor = mould ? moulds(out, g.attributes.normal, idx, w, order) : null, o = new BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, k === 'position' ? new BufferAttribute(out, 3) : k === 'normal' && nor ? nor : g.attributes[k]); o.setIndex(g.index); o.userData.of = g; return (done[how] = o);
+  const nor = mould ? moulds(out, g.attributes.normal, idx, w, order) : swell ? swells(out, g.attributes.normal, idx, w, order, skel, swell) : null, o = new BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, k === 'position' ? new BufferAttribute(out, 3) : k === 'normal' && nor ? nor : g.attributes[k]); o.setIndex(rips ? torn(g, idx, w, order, rips) : g.index); o.userData.of = g; return (done[how] = o);
 }
 
 // The waist, the hips and the chest, of the flesh and of whatever is over it: every point of the trunk, in the pose she was made in, metres. Gives back how the surface looks now.
@@ -138,6 +148,39 @@ function moulds(pos, normal, idx, w, order) {
       const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; curve(x, y, z, a); const d = [a[0] - x, a[1] - y, a[2] - z], M = [];
       for (let c = 0; c < 3; c++) { curve(x + (c === 0) * E, y + (c === 1) * E, z + (c === 2) * E, b); let t = 0; for (let e = 0; e < 3; e++) t += ((b[e] - a[e]) / E - (c === e)) * N[e]; M.push(N[c] - on * t); }
       const l = Math.hypot(...M) || 1; for (let c = 0; c < 3; c++) { N[c] = M[c] / l; pos[i * 3 + c] += d[c] * on; }
+    }
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(Math.max(-1, Math.min(1, N[c])) * 127);
+  }
+  return new BufferAttribute(out, 4, true);
+}
+
+// The long shirt of the flayed (chars/frais), torn off under the hips: his legs are whole beneath it. In the pose it was made in, metres: what is too far from either thigh to be flesh, as high as `rips` and as unevenly as cloth gives way.
+const BELOW = new Set([J.Hips, J.LeftUpLeg, J.RightUpLeg, J.LeftLeg, J.RightLeg]);
+function torn(g, idx, w, order, high) {
+  const p = g.attributes.position, of = g.index.array, out = [], cloth = new Uint8Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), edge = high + 0.05 * Math.sin(19 * x + 2 * z + 1) + 0.035 * Math.sin(47 * x - 23 * z); if (y < 0.52 || y > edge || w.getX(i) <= 0 || !BELOW.has(order[idx.getX(i)])) continue;
+    cloth[i] = (y < 0.66 ? 2 : 1) * (Math.hypot((Math.abs(x) - 0.085 - 0.012 * Math.min(1, Math.max(0, (0.95 - y) / 0.45))) / 0.083, z / 0.095) > 1);
+  }
+  for (let k = 0; k < of.length; k += 3) if (cloth[of[k]] + cloth[of[k + 1]] + cloth[of[k + 2]] < 2) out.push(of[k], of[k + 1], of[k + 2]);
+  return out;
+}
+
+// Flesh that has not grown evenly. What is round a bone goes away from it, here a little and there a lot, and the cloth goes with it: how far depends on the place and on nothing else, so that nothing opens between two pieces.
+const KNOTS = [[15, 7, 3, 0.3], [-6, 17, 10, 1.7], [10, -12, 17, 4.1], [27, 16, -23, 2.6]];
+const knot = (x, y, z) => { let v = 0; for (const [a, b, c, p] of KNOTS) v += Math.sin(a * x + b * y + c * z + p); return Math.max(-0.35, v * 0.42); };
+function swells(pos, normal, idx, w, order, skel, swell) {
+  const n = pos.length / 3, out = new Int8Array(n * 4), G = ['getX', 'getY', 'getZ', 'getW'], amp = JOINTS.map((j) => swell[j] || null), B = skel.bindPos, o = [0, 0, 0], e = [0, 0, 0], on = [], E = 0.005;
+  const long = [], axis = JOINTS.map((_, j) => { const c = PARENT.indexOf(j), a = c > 0 ? j : PARENT[j], b = c > 0 ? c : j; if (a < 0) return [0, 1, 0]; const v = [0, 1, 2].map((q) => B[b * 3 + q] - B[a * 3 + q]), l = Math.hypot(...v) || 1; long[j] = c > 0 ? l : l * 0.5; return v.map((q) => q / l); });
+  const push = (x, y, z, r) => {
+    r[0] = r[1] = r[2] = 0; const k = knot(x, y, z); for (const [j, s] of on) { const a = axis[j], dx = x - B[j * 3], dy = y - B[j * 3 + 1], dz = z - B[j * 3 + 2], t = dx * a[0] + dy * a[1] + dz * a[2], u = dx - a[0] * t, v = dy - a[1] * t, q = dz - a[2] * t, l = Math.max(Math.hypot(u, v, q), 0.02), [high, lost, ...wide] = amp[j], i = Math.min(Math.max(t / long[j], 0), 0.9999) * (wide.length - 1), g = i - (i | 0), m = (s * ((wide[i | 0] + (wide[(i | 0) + 1] - wide[i | 0]) * g * g * (3 - 2 * g) - l) * lost + high * k)) / l; r[0] += u * m; r[1] += v * m; r[2] += q * m; } return r;
+  };
+  for (let i = 0; i < n; i++) {
+    on.length = 0; let all = 0; for (const g of G) { const s = w[g](i), j = order[idx[g](i)]; all += s; if (s > 0 && amp[j]) on.push([j, s]); } for (const q of on) q[1] /= all || 1;
+    const N = [normal.getX(i), normal.getY(i), normal.getZ(i)]; if (on.length) {
+      const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], M = [0, 0, 0]; push(x, y, z, o);
+      for (let c = 0; c < 3; c++) { push(x + (c === 0) * E, y + (c === 1) * E, z + (c === 2) * E, e); M[c] = N[c] - ((e[0] - o[0]) * N[0] + (e[1] - o[1]) * N[1] + (e[2] - o[2]) * N[2]) / E; }
+      const l = Math.hypot(...M) || 1; for (let c = 0; c < 3; c++) { N[c] = M[c] / l; pos[i * 3 + c] += o[c]; }
     }
     for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(Math.max(-1, Math.min(1, N[c])) * 127);
   }

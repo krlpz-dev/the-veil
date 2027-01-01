@@ -64,6 +64,7 @@ const ONE = {
   geant: (G) => { const c = G.d.clearings[0], p = G.near(c.x, c.z, 3, 1.6) || G.spot(c.x, c.z, 2, 1); return p && G.giant(p.x, p.z, Math.PI + 0.5) ? 0 : null; },
   longues: (G, w) => (fingers(G, w, 9) == null ? null : 0),
   gueule: (G, w) => (mouth(G, w, 9) == null ? null : 0),
+  masse: (G, w) => (burdened(G, w, 9) == null ? null : 0),
   maudit: (G, w) => (cursed(G, w, 9) == null ? null : 0),
   enchaine: (G, w) => (chained(G, w, 9) == null ? null : 0),
   seigneur: (G, w) => (lord(G, w, 9) == null ? null : 0),
@@ -170,10 +171,11 @@ function dogs(G, w, budget) {
 // They take nearly all of what the place could hold. Each of them is alone, or nearly. Close enough to see him come in, they are looking somewhere else.
 const ENOUGH = 0.62;                                                          // of what he costs: with less than that he does not come
 function alone(G, w, budget, type, [a, b], r, o) {
-  const cost = { longues: 4.5, gueule: 4, maudit: 8 }[type], { sight, fov } = ENEMIES[type], { d } = G; if (budget < cost * ENOUGH) return null;
+  const cost = { longues: 4.5, gueule: 4, masse: 3.6, maudit: 8 }[type], { sight, fov } = ENEMIES[type], { d } = G; if (budget < cost * ENOUGH) return null;
   const q = d.at(w.range(a, b)), p = G.near(q.x, q.z, 2.6, r) || G.near(q.x, q.z, 3.6, r * 0.8); if (!p || Math.hypot(d.entry.x - p.x, d.entry.z - p.z) < FACING) return null;
   return G.add(type, p.x, p.z, yawOf(d.entry.x - p.x, d.entry.z - p.z) + (Math.hypot(d.entry.x - p.x, d.entry.z - p.z) > sight + 0.2 ? w.range(-0.7, 0.7) : w.sign() * w.range(fov + 0.25, 2.6)), { pose: 'stand', trigger: 'sight', group: 'void' + d.spawns.length, ...o }) ? Math.max(0, budget - cost) : null;
 }
 function fingers(G, w, budget) { return alone(G, w, budget, 'longues', [0.45, 0.75], 0.7, { look: taken(G.v, 'longues') }); }
 function mouth(G, w, budget) { return alone(G, w, budget, 'gueule', [0.4, 0.72], 0.8, { look: taken(G.v, 'gueule') }); }
 function cursed(G, w, budget) { return alone(G, w, budget, 'maudit', [0.45, 0.7], 1.2, { weapon: 'or' }); }
+function burdened(G, w, budget) { return alone(G, w, budget, 'masse', [0.4, 0.72], 0.8); }
