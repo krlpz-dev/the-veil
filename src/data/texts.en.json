@@ -169,7 +169,9 @@
     "none": "You have no herbs and no bandage left.",
     "closed": "The wound is closed.",
     "heavy": "You carry too much, and your breath comes back more slowly.",
-    "magic": "Magic"
+    "magic": "Magic",
+    "covered": "Your cape already covers your face, you cannot put on a helmet.",
+    "masks": "It cannot be worn with a helmet."
   },
   "WOUNDS": {
     "head": {

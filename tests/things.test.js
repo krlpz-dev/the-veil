@@ -150,3 +150,16 @@ test('every thing and every skill has its words, and a place to be', () => {
   for (const [all, words] of [[GEAR, texts.GEAR], [ITEMS, texts.ITEMS], [TRINKETS, texts.TRINKETS]]) for (const id of Object.keys(all)) assert.ok(words[id]?.name && (words[id].line || words[id].effect), id); // a plain thing only says what it does
   const all = JSON.stringify([texts.CARDS, texts.SETS, texts.LEVEL, texts.PATHS, texts.BODY, texts.PACK, texts.WOUNDS]); assert.ok(!/[—!]/.test(all), 'no dash, nobody shouts');
 });
+
+test('a cape with a mask leaves no room for a helmet: it goes into his bag, and stays there as long as he has that cape on', () => {
+  for (const cape of ['crepe', 'loup']) {
+    let g = empty(), { things, relics, hero } = g.ctx; things.accept(thing('barbute')); assert.equal(at(g, 'brow'), 'barbute'); const free = hero.cloth(2); assert.equal(things.accept(thing(cape)), 'bag0', 'it does not take his helmet off by itself');
+    assert.equal(things.goes(things.get('bag0'), 'equip'), 'cape'); assert.ok(things.move('bag0', 'cape')); assert.deepEqual([at(g, 'cape'), at(g, 'brow'), at(g, 'bag0')], [cape, null, 'barbute']); assert.ok(!relics.has('barbute') && hero.cloth(2) !== free);
+    const helm = things.get('bag0'); assert.ok(things.covered(helm) && !things.may(helm, 'brow') && !things.move('bag0', 'brow')); assert.equal(things.goes(helm, 'equip'), null); assert.equal(things.accept(thing('masque')), 'bag1', 'nor another mask');
+    assert.equal(things.accept(thing('creole')), 'brow', 'an earring is no helmet'); assert.ok(things.move('brow', 'bag2')); assert.ok(things.move('cape', 'bag3')); assert.ok(things.move('bag0', 'brow')); assert.equal(at(g, 'brow'), 'barbute'); g.dispose();
+    // No room: nothing moves, and it says so. What he wears in exchange for it does not leave him with both either.
+    g = empty(); ({ things } = g.ctx); for (const id of ['barbute', 'mantle', cape, 'letter', 'doll', 'cle', 'tally', 'glove']) things.accept(thing(id)); assert.ok(BAG.every((p) => things.get(p))); const was = { ...things.at };
+    assert.equal(things.goes(things.of(cape), 'equip'), ''); assert.ok(!things.move('bag0', 'cape') && !things.move('cape', 'bag0')); assert.deepEqual(things.at, was); assert.ok(!things.swaps(thing(cape)).includes(things.at.cape)); things.drops('bag5'); assert.ok(things.move('cape', 'bag0')); assert.deepEqual([at(g, 'cape'), at(g, 'brow'), at(g, 'bag5')], [cape, null, 'barbute']); g.dispose();
+  }
+  const g = empty(), { things } = g.ctx; things.accept(thing('barbute')); things.accept(thing('hood')); assert.deepEqual([at(g, 'brow'), at(g, 'cape')], ['barbute', 'hood'], 'a hood goes over a helmet'); things.at.cape = thing('crepe'); things.parts(); things.act(); assert.deepEqual([at(g, 'brow'), at(g, 'bag0')], [null, 'barbute'], 'a life that had both'); g.dispose();
+});

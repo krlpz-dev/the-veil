@@ -169,7 +169,9 @@
     "none": "Vous n’avez plus ni herbes ni bandage.",
     "closed": "La blessure est refermée.",
     "heavy": "Vous êtes trop chargé, votre souffle revient plus lentement.",
-    "magic": "Magie"
+    "magic": "Magie",
+    "covered": "Votre cape vous couvre déjà le visage, vous ne pouvez pas mettre de casque.",
+    "masks": "Elle ne se porte pas avec un casque."
   },
   "WOUNDS": {
     "head": {
