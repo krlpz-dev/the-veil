@@ -333,6 +333,13 @@ export class Marks {
     yield* run.fires.joins(); yield* run.brew.joins(); if (waits) run.resume(); if (near) run.look(null);
   }
 
+  // He has said already that he takes it, in front of its painting (ui/unveil.js): it is on him, and nothing more is shown. Only when he has no room he says what goes for it; if nothing does, it stays there. What he has sworn not to touch is said where he sees it.
+  *grants(t, p, { kept = null, left = (q) => this.left([q]) } = {}) {
+    const { ui, things } = this.ctx, l = things.swaps(t), arm = t.kind === 'weapon'; if (!l.length && !things.finds(t)) { yield* this.offers([t], p, { kept, left }); return; } let give = null;
+    if (l.length) { const waits = !this.ctx.net?.busy; if (waits) this.run.pause(); give = yield ui.lets({ t, list: l, title: arm ? UI.arms : UI.packed, first: arm ? l[0] : null }); if (waits) this.run.resume(); if (!give || !things.swaps(t).includes(give)) { left(t); return; } }
+    this.puts(t, give); if (give && !arm) this.left([give]); kept?.(t);
+  }
+
   // ---- where his things are ---------------------------------------------------------------------------------------------
   // The lid goes up, and what is inside comes up with it. Each thing he touches is on him at once. What he leaves stays there.
   *chest(m) {

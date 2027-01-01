@@ -32,7 +32,7 @@ test('one life in four may lead there, not before ten others are over, and never
 
 // He goes down the way to the shore.
 function there(answers = [], seed = 5) {
-  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {} }, real: { generateZone } }), pages = [], deeds = []; g.ctx.bus.on('deed', (d) => deeds.push(d.id || d.of)); g.ctx.ui.vision = async (o) => { pages.push(...o.art); return true; }; g.ctx.ui.meet = async (o) => { pages.push(o.art); g.page = o; return answers.shift() ?? 'no'; };
+  const g = makeGame({ meta: { v: 1, runs: 3, deaths: 2, hints: {} }, real: { generateZone } }), pages = [], deeds = []; g.ctx.bus.on('deed', (d) => deeds.push(d.id || d.of)); g.ctx.ui.vision = async (o) => { pages.push(...o.art); return true; }; g.ctx.ui.unveils = async (o) => { pages.push(o.art); return g.finds ?? 'take'; }; g.ctx.ui.meet = async (o) => { pages.push(o.art); g.page = o; return answers.shift() ?? 'no'; };
   g.run.lake.sure = true; g.run.prepare({ seed, step: 4, weapon: 'epee' }); g.run.rift.clear(); g.run.open(); g.run.co.clear(); g.run.setLid(0); g.run.eyeDone = true; g.run.state = 'place'; g.run.playing = true; g.run.hunt.left = Infinity; g.ctx.hero.auto = null; return { g, h: g.ctx.hero, pages, deeds, at: g.ctx.build.marks.lake };
 }
 const settle = async ({ g }, s) => { for (let t = 0; t < s; t += DT) { g.frame(DT); if (Math.round(t / DT) % 5 === 0) await null; } }, puts = ({ h, at }, d) => h.place(at.x, at.z + d, Math.PI);
@@ -44,7 +44,8 @@ test('he sees her from far away, once, and goes on if he likes', async () => {
 });
 
 test('whoever leaves his hand in the water is given the dagger; whoever pulls it back sees her go', async () => {
-  const o = there(['stays']); o.g.ctx.mind.top = 0.5; o.g.ctx.mind.value = 0.3; puts(o, 3.4); await settle(o, 4); puts(o, 0.8); await settle(o, 14); assert.deepEqual(o.pages.slice(1), ['lac', 'dame_dague']); assert.ok(o.g.ctx.mind.top > 0.7, 'her light gives back some of his mind'); assert.ok(o.deeds.includes('dame_eau')); assert.ok(o.g.ctx.ui.log.some((l) => /dame/.test(l)) || o.g.ctx.things.has?.('dame'), 'the dagger'); assert.equal(o.g.run.lake.her.k, 0); assert.ok(o.g.run.playing && o.h.phase === 'free'); o.g.dispose();
+  const o = there(['stays']); o.g.ctx.mind.top = 0.5; o.g.ctx.mind.value = 0.3; puts(o, 3.4); await settle(o, 4); puts(o, 0.8); await settle(o, 14); assert.deepEqual(o.pages.slice(1), ['lac', 'dame_dague']); assert.ok(o.g.ctx.mind.top > 0.7, 'her light gives back some of his mind'); assert.ok(o.deeds.includes('dame_eau')); assert.ok(o.g.ctx.ui.log.some((l) => /dame/.test(l)) || o.g.ctx.things.has?.('dame'), 'the dagger'); assert.ok(o.g.ctx.things.has('dame') && !o.g.ctx.ui.log.some((l) => /^take:/.test(l)), 'it is his at once'); assert.equal(o.g.run.lake.her.k, 0); assert.ok(o.g.run.playing && o.h.phase === 'free'); o.g.dispose();
+  const l = there(['stays']); l.g.finds = 'leave'; puts(l, 3.4); await settle(l, 4); puts(l, 0.8); await settle(l, 14); assert.ok(!l.g.ctx.things.has('dame') && l.g.run.marks.list.some((m) => m.kind === 'rest' && !m.done && m.items.some((t) => t.id === 'dame')), 'it lies on the shore'); l.g.dispose();
   const p = there(['pulls']); puts(p, 3.4); await settle(p, 4); puts(p, 0.8); await settle(p, 7); assert.deepEqual(p.pages.slice(1), ['lac']); assert.equal(p.g.run.lake.her.k, 0); assert.ok(p.g.run.playing && p.h.phase === 'free'); puts(p, 4); await settle(p, 0.5); puts(p, 0.8); await settle(p, 3); assert.equal(p.pages.length, 2, 'nobody is there any more'); p.g.dispose();
 });
 

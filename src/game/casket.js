@@ -1,5 +1,4 @@
 import { CASKED, JEWELS } from '../data/jewels.js';
-import { RELICS } from '../data/texts.js';
 import { yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
 import { standing } from '../gfx/small.js';
@@ -32,15 +31,15 @@ export class Casket {
     m.shine = GLINTS[0] + Math.random() * (GLINTS[1] - GLINTS[0]); if (Math.hypot(hero.x - m.x, hero.z - m.z) < SEES * 1.6) stage.fx.glint({ x: m.x, y: 0.2, z: m.z + 0.1 }, 0.6, 'load');
   }
 
-  // He goes down on a knee, the lid gives, and what is in it is all he sees. Then it is a thing like the others: he takes it or he leaves it there.
+  // He goes down on a knee, the lid gives, and what is in it is all he sees. He takes it or he leaves it there, and that is all. Once he has left it, it is a thing like the others.
   *opens(m) {
-    const { run } = this, { hero, audio, stage, ui, bus } = this.ctx, still = () => hero.alive && hero.phase === 'free', first = !m.open; let t = 0;
-    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); run.look((m.x + hero.x) / 2, m.z - 0.8, 1, 1.45); yield (dt) => (t += dt) > OPENS || !still();
+    const { run } = this, { hero, audio, stage, ui, bus } = this.ctx, still = () => hero.alive && hero.phase === 'free', first = !m.open, t = thing(m.jewel); let s = 0, how = null;
+    run.hold(); hero.gaze = yawOf(m.x - hero.x, m.z - hero.z); kneels(hero); run.look((m.x + hero.x) / 2, m.z - 0.8, 1, 1.45); yield (dt) => (s += dt) > OPENS || !still();
     if (still() && first) {
       m.open = true; this.found = true; this.stands('casket_open'); audio.stuff?.('lock', { dur: 0.3, gain: 0.4, rate: 1.1 }); audio.stuff?.('lid', { dur: 0.4, gain: 0.3, rate: 1.7 }); ui.buzz([8, 60, 16]); stage.fx.dust({ x: m.x, y: 0.2, z: m.z }, 0.18, 2); yield 0.45;
-      if (still()) { bus.emit('jewel', { hero, id: m.jewel }); run.views.since = 0; const { name } = RELICS[m.jewel]; yield* shows(run, 'unveils', { art: JEWELS[m.jewel].art, name }, still); }
+      if (still()) { bus.emit('jewel', { hero, id: m.jewel }); run.views.since = 0; how = yield* shows(run, 'unveils', { art: JEWELS[m.jewel].art, t }, still); }
     }
-    if (still()) yield* run.marks.offers([thing(m.jewel)], { x: m.x, z: m.z, high: 0.3 }, { kept: () => { m.done = true; }, left: () => {} });
+    if (still() && how !== 'leave') yield* run.marks[how ? 'grants' : 'offers'](how ? t : [t], { x: m.x, z: m.z, high: 0.3 }, { kept: () => { m.done = true; }, left: () => {} });
     rises(hero); hero.gaze = null; run.look(null); m.away = false; m.asked = true; yield 0.2; run.release();
   }
 }
