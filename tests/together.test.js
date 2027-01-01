@@ -82,7 +82,7 @@ test('under the great oak: both of them go down, find the same rooms and one che
   const dead = 'T.ctx.enemies.filter((e) => !e.alive).map((e) => e.nid).join()'; for (let n = 0; n < 6; n++) { await all(h, burn); await h.run(0.3); } const [fallen] = await all(h, `return ${dead}`); assert.ok(fallen.length); await a.do("T.game.run.marks.empties('e 1')"); await h.run(0.3);
   await go(a, 'e.trail'); let l = await all(h, see); assert.equal(l[0], l[1]); assert.match(l[0], /"last":false/); await go(b, 'e.trail'); l = await all(h, see); assert.equal(l[0], l[1]); assert.match(l[0], /"last":true/);
   assert.equal(new Set(await all(h, "return T.game.run.marks.list.filter((m) => m.who === 'donjon').map((m) => m.uid).join()")).size, 1);
-  await go(a, '!e.trail && !e.back'); assert.deepEqual(await all(h, 'return !!T.ctx.build.marks.donjon'), [false, false]); assert.deepEqual(await all(h, 'return T.game.run.node?.id ?? null'), [top, top]); assert.deepEqual(await all(h, 'return T.ctx.build.scene'), ['arrache', 'arrache']);
+  await go(a, 'e.back'); assert.deepEqual(await all(h, 'return !!T.ctx.build.marks.donjon'), [false, false]); assert.deepEqual(await all(h, 'return T.game.run.node?.id ?? null'), [top, top]); assert.deepEqual(await all(h, 'return T.ctx.build.scene'), ['arrache', 'arrache']);
   const far = await all(h, 'const x = T.ctx.build.exits.find((e) => e.trail), o = T.ctx.hero; return Math.hypot(o.x - x.x, o.z - x.z) - x.r'); for (const d of far) assert.ok(d > 0 && d < 4, `${far}`); assert.deepEqual(await all(h, `return ${dead}`), [fallen, fallen]); assert.deepEqual(await all(h, "return T.game.run.marks.reaches('e 1')"), [false, false]);
 }));
 
