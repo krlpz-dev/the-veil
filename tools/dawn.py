@@ -11,7 +11,8 @@ In greys: the game prints them itself, in the inks and the dots of the film of t
   fosse      close: her arm goes down in the grave
   charrette  her veils glide over the load
   armoire    from inside, between the two doors
-  camp       her face, very close, over the blanket
+  camp       close: her face, over somebody who sleeps between the tents and the dead fire
+A painting never bends: where nothing was filmed there are two of them, with her and without her, and only what is cloth moves over the one that is empty.
 Everything is painted wide. The tall one is the middle of it, and its light is made for it. Small: the game has fewer dots than that. Needs numpy, scipy, opencv and ffmpeg.
 """
 import os, subprocess, sys
@@ -118,23 +119,23 @@ def maison(g):
 
 
 def cage(g):
-    P, out, thread = g.paint('cage_2B'), [], threads(1 if g.tall else 3)
+    bare, out = g.paint('cage_0').astype(np.float32), []; she = g.paint('cage_2B').astype(np.float32) - bare; h, w = she.shape; x = np.arange(w) / w; she *= ease(0.415, 0.425, x) * (1 - ease(0.785, 0.80, x))
     for i in range(g.n):
-        t = i / FPS; k = i / (g.n - 1); cx, cy, high = 0.505 - 0.012 * k, 0.5, 0.94 - 0.10 * ease(0, 1, k); f = g.sees(P, cx, cy, high); X, Y = g.where(cx, cy, high)
-        free = (1 - ease(0.535, 0.575, X)) * ease(0.425, 0.455, X) * ease(0.18, 0.28, Y) * (1 - ease(0.52, 0.58, Y)); far = 1 - ease(0.10, 0.62, k); f = bent(f, g.x - free * far * 30 * g.S, g.y + free * far * 20 * g.S); f = g.floats(f, ease(0.645, 0.70, X) * ease(0.10, 0.2, Y), t)          # it comes in between the bars, and only its sleeve floats
-        hand = ease(0.435, 0.455, X) * (1 - ease(-0.05, 0.06, Y - 0.505 - 0.42 * ease(0.60, 0.70, X))) * (1 - ease(0.566, 0.574, X) * (1 - ease(0.626, 0.636, X))); tip = np.exp(-((X - 0.475) / 0.07) ** 2 - ((Y - 0.53) / 0.10) ** 2); him = np.exp(-((X - 0.45) / 0.15) ** 2 - ((Y - 0.72) / 0.26) ** 2)
-        from_ = np.exp(-((X - (0.66 - 0.16 * ease(0, 0.6, k))) / (0.14 + 0.14 * ease(0, 0.7, k))) ** 2); f = np.clip(f - 0.02, 0, 1) * (0.15 + 1.15 * from_ + 0.9 * him * ease(0.35, 0.80, k)) * 1.35; f = folds(f + tip * ease(0.40, 0.70, k) * (0.05 + 0.7 * f))
-        f = leaves(f, np.clip((1 - hand) * (0.20 + him * ease(0.46, 0.62, Y)), 0, 1), thread, (k - 0.70) / 0.26); out.append(np.clip(g.dust(f * ease(0, 0.18, k), t, tip * 0.5 * ease(0.5, 0.8, k)), 0, 1))
+        t = i / FPS; k = i / (g.n - 1); cx, cy, high = 0.505 - 0.012 * k, 0.5, 0.94 - 0.10 * ease(0, 1, k); f = g.sees(bare, cx, cy, high); X, Y = g.where(cx, cy, high); hers = g.sees(np.clip(she, 0, 255), cx, cy, high)
+        hers = g.floats(hers, ease(0.655, 0.72, X) * ease(0.16, 0.34, Y), t)          # only her sleeve floats: her hand, the bars and he do not move at all
+        tip = np.exp(-((X - 0.475) / 0.07) ** 2 - ((Y - 0.53) / 0.10) ** 2); him = np.exp(-((X - 0.45) / 0.15) ** 2 - ((Y - 0.72) / 0.26) ** 2)
+        from_ = np.exp(-((X - (0.70 - 0.20 * ease(0, 0.55, k))) / (0.10 + 0.20 * ease(0, 0.6, k))) ** 2); here = ease(0, 0.16, k) * (1 - ease(0.66, 0.90, k))
+        f = np.clip(f - 0.02, 0, 1) * (0.15 + 0.95 * from_ * here + (0.9 + 0.5 * ease(0.7, 0.95, k)) * him * ease(0.35, 0.80, k)) * 1.45 + hers * (0.10 + 1.25 * from_) * here * 1.3; f = folds(f + tip * ease(0.40, 0.70, k) * here * 0.6 * f); out.append(np.clip(g.dust(f * ease(0, 0.14, k), t, tip * 0.5 * ease(0.5, 0.8, k)), 0, 1))
     return out
 
 
 def grotte(g):
-    P, out = g.paint('grotte_3'), []
+    bare, out = g.paint('grotte_0').astype(np.float32), []; she = np.clip(g.paint('grotte_3').astype(np.float32) - bare - 4, 0, 255); h, w = she.shape; y, x = np.mgrid[0:h, 0:w] / np.float32([[[h]], [[w]]]); she *= ease(0.485, 0.495, x) * (1 - ease(0.72, 0.74, x)) * ease(0.40, 0.44, y) * (1 - ease(0.76, 0.79, y))
     for i in range(g.n):
-        t = i / FPS; k = i / (g.n - 1); cx, cy, high = 0.515, 0.52 + 0.02 * k, 0.95 - 0.12 * ease(0, 1, k); f = g.sees(P, cx, cy, high); X, Y = g.where(cx, cy, high); near = ease(0.05, 0.60, k) * (1 - ease(0.74, 0.98, k)); open_ = ease(0.500, 0.525, X) * (1 - ease(0.62, 0.74, X)) * ease(0.10, 0.25, Y)
-        f = g.floats(f, open_ * ease(0.38, 0.48, Y) * (1 - ease(0.72, 0.80, Y)), t, 1.5); lx, ly = 0.60 - 0.07 * ease(0, 0.7, k), 0.36 + 0.22 * ease(0, 0.7, k); r = np.hypot((X - lx) / 0.16, (Y - ly) / 0.34)
-        ground = np.exp(-((X - 0.52) / 0.12) ** 2 - ((Y - 0.82) / 0.11) ** 2); f = np.clip(f - 0.03, 0, 1) * (0.10 + (1.5 * np.exp(-(r / (0.55 + 0.75 * near)) ** 2) + 0.35) * near + 1.7 * ground * ease(0.50, 0.85, k)) * 1.35; f = folds(f); f += open_ * np.exp(-(r / 0.6) ** 2) * 0.10 * near * (1 - f)
-        v = ease(0.16, 0.46, k) * (1 - ease(0.64, 0.90, k)); f = over(f, g.veil(0.4 + 3.4 * k, 1.05, 0.80 if g.tall else 0.58, 0.60 - 0.05 * k, 178 + 10 * np.sin(t * 0.8), True) * 0.75 * v * ease(0.500, 0.53, X)); out.append(np.clip(f * ease(0, 0.14, k), 0, 1))          # one never sees her: what there is of her comes from behind the rock
+        t = i / FPS; k = i / (g.n - 1); cx, cy, high = 0.515, 0.52 + 0.02 * k, 0.95 - 0.12 * ease(0, 1, k); f = g.sees(bare, cx, cy, high); X, Y = g.where(cx, cy, high); near = ease(0.05, 0.60, k) * (1 - ease(0.74, 0.98, k)); open_ = ease(0.500, 0.525, X) * (1 - ease(0.62, 0.74, X)) * ease(0.10, 0.25, Y)
+        lx, ly = 0.60 - 0.07 * ease(0, 0.7, k), 0.36 + 0.22 * ease(0, 0.7, k); r = np.hypot((X - lx) / 0.16, (Y - ly) / 0.34); hers = g.floats(g.sees(she, cx, cy, high), ease(0.505, 0.60, X), t, 1.6)          # her veil alone: the cave stays still behind it
+        ground = np.exp(-((X - 0.52) / 0.12) ** 2 - ((Y - 0.82) / 0.11) ** 2); f = np.clip(f - 0.03, 0, 1) * (0.10 + ((1.3 - 0.65 * open_) * np.exp(-(r / (0.55 + 0.75 * near)) ** 2) + 0.35) * near + 1.7 * ground * ease(0.50, 0.85, k)) * 1.35; f = folds(f)
+        v = ease(0.12, 0.42, k) * (1 - ease(0.66, 0.92, k)); out.append(np.clip(over(f, folds(hers * 2.6) * v) * ease(0, 0.14, k), 0, 1))          # one never sees her: what there is of her comes from behind the rock
     return out
 
 
@@ -179,11 +180,12 @@ def armoire(g):
 
 
 def camp(g):
-    P, out, thread = g.paint('camp_3'), [], threads(1 if g.tall else 3)
+    bare, out = g.paint('camp_0').astype(np.float32), []; she = g.paint('camp_4').astype(np.float32) - bare; she *= ease(4, 10, soft(np.abs(she), 3))
     for i in range(g.n):
-        t = i / FPS; k = i / (g.n - 1); cx, cy, high = 0.492, 0.53, 0.93 - 0.09 * ease(-0.1, 1.05, k); f = g.sees(P, cx, cy, high); X, Y = g.where(cx, cy, high); face = np.hypot((X - 0.475) / 0.075, (Y - 0.49) / 0.20); wool = ease(0.002, 0.018, Y - np.interp(X, (0, 0.28, 0.446, 0.558, 0.65), (0.82, 0.863, 0.903, 0.972, 1.01)))
-        f = g.floats(f, ease(1.0, 1.9, face) * (1 - wool), t, 0.9); light = np.exp(-((X - 0.48) / (0.07 + 0.22 * ease(0, 0.6, k))) ** 2 - ((Y - (0.78 - 0.28 * ease(0, 0.55, k))) / (0.18 + 0.50 * ease(0, 0.6, k))) ** 2); f = np.clip(f - 0.03, 0, 1) * (0.06 + 1.2 * light * (1 - wool) + 2.0 * wool * ease(0.40, 0.85, k) * np.exp(-((X - 0.47) / 0.22) ** 2)) * 1.22; f = folds(f, 0.45)
-        f = leaves(f, wool, thread, (k - 0.72) / 0.24); u = ease(0.10, 0.9, k); v = ease(0.05, 0.25, k) * (1 - ease(0.72, 0.92, k)); f = over(f, g.veil(0.4 + 3.4 * k, 2.4, 1.55 - 0.7 * u, 0.50, 200 + 8 * np.sin(t * 0.7), True) * 0.5 * v); f = over(f, g.veil(1.2 + 3.2 * k, 2.1, -0.55 + 0.45 * u, 0.72, 160 + 8 * np.sin(t * 0.8), False) * 0.45 * v); out.append(np.clip(f * ease(0, 0.10, k), 0, 1))
+        t = i / FPS; k = i / (g.n - 1); cx, cy, high = 0.478, 0.5, 1.0 - 0.07 * ease(-0.1, 1.05, k); f = g.sees(bare, cx, cy, high); X, Y = g.where(cx, cy, high); hers = g.sees(np.clip(she, 0, 255), cx, cy, high) - g.sees(np.clip(-she, 0, 255), cx, cy, high)
+        face = np.hypot((X - 0.500) / 0.055, (Y - 0.33) / 0.15); hers = g.floats(hers, ease(1.1, 2.0, face) * (1 - ease(0.44, 0.54, Y)), t, 0.8)          # the edge of her veil floats, not her face, nor the camp
+        here = ease(0.04, 0.34, k) * (1 - ease(0.68, 0.90, k)); by = np.exp(-((X - 0.48) / 0.20) ** 2 - ((Y - 0.55) / 0.42) ** 2); low = np.exp(-((X - 0.45) / 0.17) ** 2 - ((Y - 0.72) / 0.19) ** 2)
+        f = np.clip(f - 0.02, 0, 1) * (0.22 + 1.5 * by * here + 1.9 * low * ease(0.35, 0.85, k)) * 1.3 + hers * here * 1.25; out.append(np.clip(folds(f, 0.5) * ease(0, 0.12, k), 0, 1))
     return out
 
 
