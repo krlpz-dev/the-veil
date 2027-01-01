@@ -40,7 +40,7 @@ export function his(run) {
 export function setHis(run, r) {
   const { ctx } = run, { things, growth } = ctx; puts(run, HIS, r.run); puts(ctx, BODY, r.body);
   for (const p in things.at) { const t = r.things.at[p]; things.at[p] = t && kindOf(t.id) === t.kind ? whole(t) : null; }          // whatever is not in the game any more is gone
-  things.fresh = new Set(r.things.fresh.map((p) => things.at[p]).filter(Boolean)); things.coins = r.things.coins; things.act(); growth.count();
+  things.fresh = new Set(r.things.fresh.map((p) => things.at[p]).filter(Boolean)); things.coins = r.things.coins; things.parts(); things.act(); growth.count();
 }
 
 // How he stands in the way now, for the next time this page is opened. null: there is nothing to come back to.

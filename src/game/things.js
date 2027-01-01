@@ -49,6 +49,9 @@ export function keepsake(b, has = null) {
   const one = l.length ? makeRng(hash((b.t || 0) >>> 0, b.n || 0, 409)).pick(l) : null; return { ...b, on: one?.where === 'on' ? [one.id] : [], bag: one?.where === 'bag' ? [one.id] : [], coins: 0 };
 }
 export const weightOf = (t) => { const k = KINDS[t.kind]; return k.weight(k.all[t.id]); };
+// A cape with a face of its own, the iron mask under the crepe or the head of the wolf, leaves no room for a helmet or for another mask. A circle, an earring or a lock of hair goes under anything.
+export const masks = (t) => t?.kind === 'wear' && GEAR[t.id].on === 'cape' && !!GEAR[t.id].hides, helmet = (t) => t?.kind === 'relic' && RELICS[t.id].on === 'brow' && !!RELICS[t.id].iron && !RELICS[t.id].iron.includes('hoop');
+const clash = (at) => masks(at.cape) && helmet(at.brow);
 export const fits = (t) => { const k = KINDS[t.kind]; return k.fits(k.all[t.id]); };
 
 export class Things {
@@ -61,8 +64,11 @@ export class Things {
     for (const p of ON) if (GEAR[from.wear[p]]?.worth) this.at[p] = thing(from.wear[p]);
     for (const p of WORN) if (from.worn[p]) this.at[p] = thing(from.worn[p]);
     BAG.forEach((p, i) => { if (from.bag[i]) this.at[p] = thing(from.bag[i]); });
-    this.act();
+    this.parts(); this.act();
   }
+
+  // A life that begins, or one he comes back to, with a helmet under a cape that leaves no room for it: the helmet goes into his bag.
+  parts() { const p = clash(this.at) && BAG.find((q) => !this.at[q]); if (p) { this.at[p] = this.at.brow; this.at.brow = null; } }
 
   get(p) { return this.at[p]; }
   where(t) { return PLACES.find((p) => this.at[p] === t) || null; }
@@ -92,7 +98,11 @@ export class Things {
 
   weigh(t) { return weightOf(t); }
   // forbids(t): what he has sworn not to wear can only lie in his bag, and what he has sworn not to hold he leaves (oaths.js).
-  fits(t) { const l = fits(t); return !this.forbids?.(t) ? l : t.kind === 'weapon' ? [] : l.filter((p) => BAG.includes(p)); }
+  fits(t) { const l = fits(t); return !this.forbids?.(t) && !this.covered(t) ? l : t.kind === 'weapon' ? [] : l.filter((p) => BAG.includes(p)); }
+  // A helmet, while his cape leaves no room for it: it can only lie in his bag.
+  covered(t) { return helmet(t) && masks(this.at.cape); }
+  // What never goes on him by itself: a black cape, and one that would take his helmet off.
+  shy(t) { return !!t.black || (masks(t) && helmet(this.at.brow)); }
   // Whether a thing can lie there, whatever is there now.
   may(t, p) { return this.fits(t).includes(p); }
 
@@ -100,6 +110,7 @@ export class Things {
   // null: it is already so, or it is not made for that. '': it could, and there is no room. false: his hands would be empty.
   goes(t, how) {
     if (t.kind === 'spell') return null; if (t === this.at.held && !this.at.rest && how !== 'equip') return false; const at = this.where(t), arm = t.kind === 'weapon', all = this.fits(t), away = arm ? ['rest'] : all.filter((p) => BAG.includes(p)), on = all.filter((p) => !away.includes(p)), free = (list) => list.find((p) => !this.at[p]);
+    if (how === 'equip' && masks(t) && at !== 'cape' && helmet(this.at.brow) && !free(BAG) && (this.at.cape || !BAG.includes(at))) return '';          // his helmet would have nowhere to go
     if (how === 'equip') return on.includes(at) ? null : free(on) || on[0] || null;
     return away.includes(at) ? null : free(away) || (arm ? 'rest' : '');
   }
@@ -115,6 +126,7 @@ export class Things {
     const next = { ...this.at, [a]: null, [b]: t };
     if (u) { const to = this.may(u, a) ? a : this.fits(u).find((p) => p !== b && !next[p]); if (!to) return false; next[to] = u; }
     if (!next.held && this.at.held) { if (!next.rest || next.rest === t) return false; next.held = next.rest; next.rest = null; }
+    if (clash(next) && !clash(this.at)) { const to = BAG.find((p) => !next[p]); if (!to) return false; next[to] = next.brow; next.brow = null; }          // he takes his helmet off for it
     this.at = next; this.act(); this.ctx.bus.emit('things', { thing: t, place: b }); return true;
   }
 
@@ -124,7 +136,7 @@ export class Things {
     const all = this.whole(t); if (all) return { place: QUICK.find((p) => !this.at[p]) || this.where(all.of[0]), out: null, all };
     if (t.kind === 'weapon' && this.forbids?.(t)) return null;
     if (t.kind === 'weapon') { const { held, rest } = this.at, tool = (q) => WEAPONS[q.id].poor, less = [rest, held].find((q) => q && q.id === t.id && makeOf(q) < makeOf(t)); return { place: 'held', out: held && rest ? less || (tool(rest) || !tool(held) ? rest : held) : null }; }
-    const place = this.fits(t).find((p) => !this.at[p] && !(t.black && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !t.black && GEAR[t.id].on, his = on && !this.forbids?.(t) && this.at[on]; return { place: his && !his.black && !voidOf(t.id) && (GEAR[t.id].worth > GEAR[his.id].worth || (t.id === his.id && makeOf(t) > makeOf(his))) ? on : place, out: null };
+    const place = this.fits(t).find((p) => !this.at[p] && !(this.shy(t) && p === 'cape')); if (!place) return null; const on = t.kind === 'wear' && !this.shy(t) && GEAR[t.id].on, his = on && !this.forbids?.(t) && this.at[on]; return { place: his && !his.black && !voidOf(t.id) && (GEAR[t.id].worth > GEAR[his.id].worth || (t.id === his.id && makeOf(t) > makeOf(his))) ? on : place, out: null };
   }
   // What he has now where this one would go, to compare the two. null: nothing like it.
   beside(t) { const p = t.kind === 'weapon' ? 'held' : t.kind === 'wear' ? GEAR[t.id].on : this.fits(t).find((q) => this.at[q] && !/^(bag|quick)/.test(q)), o = p && this.at[p]; return o && o !== t && o.kind === t.kind ? o : null; }
@@ -141,7 +153,7 @@ export class Things {
   // Empty: there is room, or it cannot be his at all.
   swaps(t) {
     if (t.kind === 'spell') return []; const f = this.finds(t), { held, rest } = this.at; if (t.kind === 'weapon') return f?.out && !(f.out.id === t.id && makeOf(f.out) < makeOf(t)) ? [f.out, f.out === rest ? held : rest] : [];
-    return f ? [] : this.fits(t).filter((p) => this.at[p] && !(t.black && p === 'cape')).map((p) => this.at[p]);
+    return f ? [] : this.fits(t).filter((p) => this.at[p] && !(this.shy(t) && p === 'cape')).map((p) => this.at[p]);
   }
   // It is his. Gives back its place, or null: no room, and nothing has moved. give: the one of those (swaps) it takes the place of. He has it no longer, and whoever asked says where it goes; only a weapon falls by itself.
   accept(t, give = null) {
