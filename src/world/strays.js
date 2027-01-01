@@ -48,7 +48,6 @@ const TAKEN = [
 const BENT = [
   { make: (G, t, budget) => burdened(G, t, budget), from: 4, often: 0.16, where: /./, kind: /solitude|meute|embuscade/ },
   { make: (G, t, budget) => burdened(G, t, budget, 'jumeaux'), from: 6, often: 0.14, where: /./, kind: /solitude|embuscade/ },
-  { make: (G, t, budget) => burdened(G, t, budget, 'multiple'), from: 7, often: 0.14, where: /./, kind: /solitude|meute|embuscade/ },
 ];
 // Animals: where they live. They were there before anybody, and they are not on the path. Their dice are their own too.
 const BEASTS = [

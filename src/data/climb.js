@@ -27,5 +27,5 @@ export const harms = (c, bite) => Math.max(bite, Math.min(bite * (1 + RISE.bite 
 export const MORE = [
   { type: 'frais', cost: 1, often: 3 }, { type: 'frais_f', cost: 1.2, often: 3 }, { type: 'gueux', cost: 1.6, often: 4 }, { type: 'moignon', cost: 1.4, often: 2, from: 0.15 },
   { type: 'archer', cost: 1.3, often: 5, where: /camp/ }, { type: 'veilleur', cost: 2.4, often: 4, where: /ville/ }, { type: 'fondeur', cost: 1.9, often: 4, where: /forges/ }, { type: 'erudit', cost: 2.3, often: 4, from: 0.1, where: /abbaye/ }, { type: 'bouclier', cost: 2, often: 3, from: 0.2 }, { type: 'courtisan', cost: 1.8, often: 4, from: 0.2, where: /cour|domaine/ }, { type: 'ancien', cost: 3, often: 4, from: 0.35 }, { type: 'garde', cost: 3.4, often: 3, from: 0.5, where: /ruines|cour|crypte|camp/ }, { type: 'gueule', cost: 3.6, often: 2, from: 0.65 },
-  { type: 'masse', cost: 3.6, often: 2.5, from: 0.3 }, { type: 'jumeaux', cost: 4, often: 2, from: 0.55 }, { type: 'multiple', cost: 4.2, often: 2, from: 0.75 }, { type: 'abomination', cost: 6.5, often: 1.6, from: 0.9 },
+  { type: 'masse', cost: 3.6, often: 2.5, from: 0.3 }, { type: 'jumeaux', cost: 4, often: 2, from: 0.55 }, { type: 'abomination', cost: 6.5, often: 1.6, from: 0.9 },
 ];
