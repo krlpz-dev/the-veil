@@ -41,3 +41,10 @@ test('the further on, the more of them, and nobody meets them too early', () => 
   const count = (place, climb) => { const n = { odd: 0, twisted: 0, plain: 0 }; for (let i = 0; i < 90; i++) for (const s of generateZone({ biome: LANDS[i % LANDS.length], kind: ['solitude', 'meute', 'embuscade'][i % 3], seed: 300 + i * 17, step: Math.min(9, place), place, climb }).spawns) { if (THREE.includes(s.type)) n.odd++; if (/^(frais|frais_f|gueux)$/.test(s.type)) n[s.twist ? 'twisted' : 'plain']++; } return n; };
   const a = count(2, 0), b = count(9, 0.35), c = count(18, 1.1); assert.equal(a.odd, 0); assert.ok(b.odd > 3 && c.odd > b.odd, `${b.odd} ${c.odd}`); const s = (n) => n.twisted / (n.twisted + n.plain); assert.ok(s(a) < 0.12 && s(b) > 0.2 && s(c) > 0.6, [a, b, c].map(s).join());
 });
+
+test('the one who begs is cut off at the waist, and the other goes down on his knees; the arms that close on him hold him', () => {
+  const { g, h, e } = alone({ type: 'jumeaux' }, -1.5), cuts = () => g.ctx.kit.applyHit(h, e, { target: e, seg: 4, point: { x: e.x, y: 1.3, z: e.z }, vel: { x: 6, y: 0, z: -3 }, speed: 7, order: 0, t: 0.5, edge: 'blade', strike: null }, { name: 'light1', dmg: 0.01, sever: 2, stop: 0.05 }, h.weaponDef, {});
+  cuts(); assert.ok(e.hasL, 'he holds on as long as they have their strength'); run(g, 1); e.hp = e.maxHp * 0.6; cuts(); run(g, 0.3);
+  assert.ok(!e.hasL && e.alive, 'the second is gone'); assert.ok(e.hold > 0.5, 'on his knees'); g.dispose?.();
+  const q = alone({ type: 'multiple' }, -1.3); q.e.def = { ...q.e.def, blows: { enlace: q.e.def.blows.enlace } }; q.e.blows = q.e.def.blows; let held = 0; const d = q.g.ctx.director, was = d.snare; d.snare = function (...a) { held++; return was.apply(this, a); }; run(q.g, 40, () => !held); assert.ok(held, 'he is held'); q.g.dispose?.();
+});
