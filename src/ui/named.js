@@ -1,3 +1,4 @@
+import { grid } from './press.js';
 import { Word } from './word.js';
 import { Say } from './say.js';
 import { Fire } from './blaze.js';
@@ -11,13 +12,19 @@ const ROUND = 96, ABOVE = 180, UNDER = 125, BELOW = 70, WRAPS = 54, CELL = 4.2, 
 export const NAMED = LATE + INKS;                                                 // until all of it can be read
 // What is written of each of them: his name, and the line under it. The one who writes has signed his, and it is only said once, at the very end (run.js, victory).
 export const called = ({ BOOK, BOSSES, LEAVES }, who) => (who === 'malthaus' ? [LEAVES.sign, BOOK.people.malthaus.name] : BOSSES[who] ? [BOOK.foes[who].name, BOSSES[who]] : null);
+// At the foot of a painting, a name that would take two lines is set one dot smaller when that is enough to keep it on one: the fire is half as high, and whoever is at the bottom of the picture is seen (the scholar under the keeper, on a phone 360 to 393 wide). Never less than four fifths of its size.
+const LEASTOF = 0.8;
+export function settles(word, size = SIZE) {
+  word.o.size = size; word.build(); if (word.lines < 2) return word; const { dot } = word.sheet, k = Math.round(dot * grid.dpr); if ((k - 1) / k < LEASTOF) return word;
+  word.o.size = (size * (k - 1)) / k; word.build(); if (word.lines > 1) { word.o.size = size; word.build(); } return word;
+}
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 export class Named {
   constructor(ui, name, line, { low = 0, foot = false } = {}) {
     this.ui = ui; this.el = document.createElement('div'); this.el.className = 'named' + (foot ? ' foot' : low ? ' under' : ''); if (low) this.el.style.setProperty('--low', `${low * 100}%`); this.el.setAttribute('role', 'status'); this.el.setAttribute('aria-label', `${name}. ${line}`);
     this.word = new Word(name, { face: 'big', size: SIZE, seed: name.length, width: ui.vw - 28, ...LOGO, lead: 8, dir: 2 }); this.line = new Say(line); this.fire = new Fire(CELL, name.length); this.pyre = document.createElement('div'); this.pyre.className = 'pyre'; this.pyre.append(this.fire.el, this.word.el, this.fire.over.canvas); this.el.append(this.pyre, this.line.el);
-    this.above = foot ? UNDER : ABOVE; this.t = 0; this.shown = 0; this.cost = 0; this.heard = false; this.lays(); this.at(0);
+    this.foot = foot; if (foot) settles(this.word); this.above = foot ? UNDER : ABOVE; this.t = 0; this.shown = 0; this.cost = 0; this.heard = false; this.lays(); this.at(0);
   }
   // The fire is laid round the letters, and it is they that burn.
   lays() {
@@ -50,5 +57,5 @@ export class Named {
     this.burns(dt, { feed: k < 0.4 ? this.feeds * 1.3 : 0, from: 1 }, { hot: 0.3 * (1 - k), halo: 0.45 * (1 - k), fades: Math.max(0, k - 0.35) / 0.65 });
   }
   // The phone has been turned.
-  refit() { this.word.o.width = this.ui.vw - 28; this.word.build(); this.lays(); }
+  refit() { this.word.o.width = this.ui.vw - 28; if (this.foot) settles(this.word); else this.word.build(); this.lays(); }
 }
