@@ -119,13 +119,12 @@ def maison(g):
 
 
 def cage(g):
-    bare, out = g.paint('cage_0').astype(np.float32), []; she = g.paint('cage_2B').astype(np.float32) - bare; h, w = she.shape; x = np.arange(w) / w; she *= ease(0.415, 0.425, x) * (1 - ease(0.785, 0.80, x))
+    v, out = g.film('cage_3'), []; bare = v[0].astype(np.float32)
     for i in range(g.n):
-        t = i / FPS; k = i / (g.n - 1); cx, cy, high = 0.505 - 0.012 * k, 0.5, 0.94 - 0.10 * ease(0, 1, k); f = g.sees(bare, cx, cy, high); X, Y = g.where(cx, cy, high); hers = g.sees(np.clip(she, 0, 255), cx, cy, high)
-        hers = g.floats(hers, ease(0.655, 0.72, X) * ease(0.16, 0.34, Y), t)          # only her sleeve floats: her hand, the bars and he do not move at all
-        tip = np.exp(-((X - 0.475) / 0.07) ** 2 - ((Y - 0.53) / 0.10) ** 2); him = np.exp(-((X - 0.45) / 0.15) ** 2 - ((Y - 0.72) / 0.26) ** 2)
-        from_ = np.exp(-((X - (0.70 - 0.20 * ease(0, 0.55, k))) / (0.10 + 0.20 * ease(0, 0.6, k))) ** 2); here = ease(0, 0.16, k) * (1 - ease(0.66, 0.90, k))
-        f = np.clip(f - 0.02, 0, 1) * (0.15 + 0.95 * from_ * here + (0.9 + 0.5 * ease(0.7, 0.95, k)) * him * ease(0.35, 0.80, k)) * 1.45 + hers * (0.10 + 1.25 * from_) * here * 1.3; f = folds(f + tip * ease(0.40, 0.70, k) * here * 0.6 * f); out.append(np.clip(g.dust(f * ease(0, 0.14, k), t, tip * 0.5 * ease(0.5, 0.8, k)), 0, 1))
+        t = i / FPS; k = i / (g.n - 1); cx, cy, high = (0.512 if g.tall else 0.52) - 0.012 * k, 0.47, 0.90 - 0.07 * ease(0, 1, k); there = (1.0 if g.tall else 0.5) * (1 - k / 0.76) + 5.0 * k / 0.76 if k < 0.76 else 5.0 - 0.5 * ease(0.76, 1.1, k)          # it comes, and goes back a little as it fades
+        f = g.sees(bare, cx, cy, high); hers = g.sees(np.clip(g.at(v, there) - bare - 2, 0, 255), cx, cy, high); X, Y = g.where(cx, cy, high); come = ease(0.05, 0.70, k); here = ease(0, 0.10, k) * (1 - ease(0.74, 0.93, k))
+        tip = np.exp(-((X - 0.485) / 0.07) ** 2 - ((Y - 0.50) / 0.10) ** 2); him = np.exp(-((X - 0.45) / 0.15) ** 2 - ((Y - 0.68) / 0.26) ** 2); from_ = np.exp(-((X - (0.74 - 0.22 * come)) / (0.11 + 0.17 * come)) ** 2)
+        f = np.clip(f - 0.02, 0, 1) * (0.22 + 0.95 * from_ * here + (0.9 + 0.5 * ease(0.76, 0.96, k)) * him * ease(0.40, 0.80, k)) * 1.5 + hers * here * 1.55; f = folds(f + tip * ease(0.52, 0.74, k) * here * 0.6 * f); out.append(np.clip(g.dust(f * ease(0, 0.10, k), t, tip * 0.5 * ease(0.6, 0.85, k)), 0, 1))
     return out
 
 
