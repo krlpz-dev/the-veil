@@ -5,6 +5,7 @@ import { generateZone } from '../src/world/generate.js';
 import { makeWorld } from '../src/world/collide.js';
 import { Flow } from '../src/world/flow.js';
 import { EYE } from '../src/data/eye.js';
+import { FIRST } from '../src/data/texts.js';
 import { makeGame } from './harness.js';
 
 EYE.on = true;               // it is put away in the game: what it does is kept, for the day it comes back
@@ -56,4 +57,9 @@ test('put away, it opens nowhere: the wind never drops, and whoever walks there 
     run(g, 25, (t) => { h.light = 1; h.place(at.x + Math.sin(t) * 0.3, at.z + at.r - 0.6, 0); assert.equal(p.phase, 'wind'); }); assert.ok(!seen.length && !g.run.eyeOpen && !g.ctx.director.frozen); assert.ok(dead.every((e) => e.alive)); g.dispose?.();
     const q = makeGame({ meta: { v: 1, runs: 9, deaths: 5, hints: {} } }); q.run.prepare({ seed: 1, step: 5, kind: 'silence', weapon: 'epee' }); q.run.open(); q.god = true; q.run.hunt.left = Infinity; assert.ok(q.run.eyeAt > 1e8); q.dispose();
   } finally { EYE.on = true; }
+});
+
+test('put away, nobody is told that it sees him as the first life begins; he is still shown how to walk', async () => {
+  for (const on of [true, false]) { EYE.on = on; const g = makeGame({ meta: { v: 1, runs: 0, deaths: 0, hints: {} } }), { lines } = g.run, { say } = lines, said = [], hints = [], { ui } = g.ctx, { hint } = ui; ui.hint = (k, ...o) => { hints.push(k); return hint?.call(ui, k, ...o); }; lines.say = (t, ...o) => { said.push(t); return say.call(lines, t, ...o); }; g.run.prepare({ seed: 5 }); g.run.open(); for (let i = 0; i < 1200; i++) { g.frame(DT); if (i % 4 === 0) await null; } assert.equal(said.includes(FIRST), on); assert.deepEqual(hints, ['move']); g.dispose(); }
+  EYE.on = true;
 });

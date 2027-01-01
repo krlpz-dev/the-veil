@@ -1,4 +1,5 @@
 import { shown } from '../core/glass.js';
+import { EYE } from '../data/eye.js';
 import { FIRST, HINTS } from '../data/texts.js';
 import { HINT_KEYS } from './meta.js';
 import { QUICK } from './things.js';
@@ -60,7 +61,7 @@ export class First {
       bus.on('kill', (e) => { if (e.attacker === hero) this.kills++; }),
       bus.on('use', () => this.done('use')), bus.on('search', () => this.done('search')), bus.on('pick', () => this.done('tool')), bus.on('healed', () => this.done('wound')), bus.on('cast', (e) => { if (e.hero === hero && e.what === 'begin') this.done('cast'); }),
     ];
-    if (!this.has('move')) { this.run.lines.say(FIRST, 2.4, 'low', 5); this.wait = 2.9; }
+    if (!this.has('move')) { this.wait = EYE.on ? 2.9 : 1; if (EYE.on) this.run.lines.say(FIRST, 2.4, 'low', 5); }          // the words are put away with the Eye (data/eye.js); without a wait the hint would show, go and come back
   }
 
   blow(a) {
