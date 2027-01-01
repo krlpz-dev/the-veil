@@ -15,6 +15,6 @@ test('every place that has her pictures is one where a life begins, and they are
   assert.ok(statSync(at('public/assets/audio/dawn.mp3')).size < 250e3);
 });
 test('the sound knows when the pictures end', () => {
-  const py = readFileSync(at('tools/dawn_sound.py'), 'utf8'), [, touch, film] = py.match(/TOUCH, FILM, LONG = ([\d.]+), ([\d.]+)/), v = readFileSync(at('tools/dawn.py'), 'utf8'), [, a, b] = v.match(/LASTS, HAND = ([\d.]+), ([\d.]+)/), [, m] = v.match(/MELTS = ([\d.]+)/);
-  assert.ok(Math.abs(+a + +b - +m - film) < 0.05); assert.ok(+touch > +a - +m && +touch < +film);
+  const py = readFileSync(at('tools/dawn_sound.py'), 'utf8'), [, film, long] = py.match(/FILM, LONG = ([\d.]+), ([\d.]+)/), [, lasts] = readFileSync(at('tools/dawn.py'), 'utf8').match(/\nLASTS = ([\d.]+)/);
+  assert.ok(Math.abs(+lasts - film) < 0.05); assert.ok(+long > +film + 2, 'it goes on over the place itself');
 });

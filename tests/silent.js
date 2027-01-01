@@ -33,7 +33,7 @@ export class SilentStage {
   // What was stood somewhere, and who took a light with them: both can be looked for afterwards.
   sprite(id, x, z, o = {}) { const s = { id, x, z, y: 0, s: 1, alpha: 1, visible: true, ...o, remove: () => { s.gone = true; } }; (this.stood ||= []).push(s); return s; }
   pale(x, y, z, { radius = 4, intensity = 1 } = {}) { const l = { pos: new Vector3(x, y, z), radius, intensity, lit: 1, remove: () => { l.gone = true; } }; if (!Number.isFinite(x + y + z + radius + intensity)) throw new Error('pale: not a number'); (this.pales ||= []).push(l); return l; }
-  ray(x, z, { radius = 1 } = {}) { const l = { x, z, radius, lit: 0, most: 0, remove: () => { l.gone = true; } }; if (!Number.isFinite(x + z + radius)) throw new Error('ray: not a number'); (this.rays ||= []).push(l); return l; }
+  left(x, z, { radius = 1 } = {}) { const l = { x, z, radius, lit: 0, most: 0, remove: () => { l.gone = true; } }; if (!Number.isFinite(x + z + radius)) throw new Error('left: not a number'); (this.lefts ||= []).push(l); return l; }
   // Lit and blackened while one plays: a fire, and what it leaves on the ground.
   fire({ x, z, y = 0, radius = 4, intensity = 1 }) { if (!Number.isFinite(x + y + z + radius + intensity)) throw new Error('fire: not a number'); const l = { x, y, z, radius, intensity, lit: 1, index: 0, remove: () => { l.gone = true; } }; (this.fired ||= []).push(l); return l; }
   stain(id, x, z, { size = 1, alpha = 1 } = {}) { if (!Number.isFinite(x + z + size + alpha)) throw new Error('stain: not a number'); const s = { id, x, z, alpha, dims: (k) => { if (!Number.isFinite(k)) throw new Error('stain: not a number'); s.alpha = k; }, remove: () => { s.gone = true; } }; (this.stains ||= []).push(s); return s; }

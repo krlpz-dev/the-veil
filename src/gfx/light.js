@@ -55,7 +55,7 @@ export const lightUniforms = {
   uShaft: { value: new Vector4(0, 0, 0, 0) },        // where the clouds let the light through: how far they have gone (metres xz), how much it takes to go through them (0.2 open, 1.2 nearly shut), how strong it is (0: nowhere)
   uDoor: { value: [new Vector4(0, 0, 0, 0), new Vector4(0, 0, 0, 0)] },         // inside a house of stone: where one leaves it, xz, and which way that is, xz. What lies behind is nearly black
   uHole: { value: new Vector4(0, 0, 0, 0) },         // where a vault has come down: centre xz and radius of the one beam that enters there, instead of those of the clouds (0: nowhere)
-  uRay: { value: new Vector4(0, 0, 0, 0) },          // one ray that falls on one thing, and nothing puts it out, not even uDark: where it touches the ground, xz, radius, how strong it is (0: nowhere). game/lady.js
+  uLeft: { value: new Vector4(0, 0, 0, 0) },          // the light that is left on one thing, and nothing puts it out, not even uDark: where the thing is, xz, radius, how strong it is (0: nowhere). It comes from nowhere: nothing of it in the air, and no edge on the ground. game/lady.js
   uWell: { value: new Vector3(0, 0, 0) },            // the colour of it: under the ground there is no other moon
   uGale: { value: new Vector4(0, 1, 0, 0) },         // the gust (gale() below): its direction xz, how far its front has come that way, how strong it is
   uSnow: { value: 0 },                               // how much snow lies on what looks at the sky, 0 to 1
@@ -92,7 +92,7 @@ export const LIGHT_GLSL = /* glsl */`
 uniform vec3 uGazePos, uGazeCol, uSky, uUnder, uMoon, uMoonDir, uFog, uFocus, uView;
 uniform vec2 uGazeAim;
 uniform float uGazeRad, uGazeInt, uMist, uDark, uExposure, uTime, uSnow, uPale;
-uniform vec4 uShaft, uHole, uRay, uDoor[2];
+uniform vec4 uShaft, uHole, uLeft, uDoor[2];
 uniform vec3 uWell;
 uniform vec4 uFirePos[FIRES];
 uniform vec3 uFireCol[FIRES];
@@ -204,9 +204,12 @@ float shaft(vec3 p) {
   float f = sin(s * 0.47 + 1.1 * sin(t * 0.083)) + 0.62 * sin(s * 1.13 + 1.7 + 0.7 * sin(t * 0.127 + 1.0)) + 0.42 * sin(s * 2.7 + t * 0.06) + 0.24 * sin(s * 6.1 - t * 0.09) - 0.45 * (1.0 + sin(t * 0.21 + s * 0.35));
   return smoothstep(0.0, 0.16, f - uShaft.z) * uShaft.w;
 }
-// The one ray: soft edges, and cut up there like the others.
-const vec3 RAY = vec3(1.0, 0.98, 0.88);
-float ray(vec3 p) { if (uRay.w <= 0.0) return 0.0; return (1.0 - smoothstep(0.15, 1.0, length(p.xz - BEAM.xz * (p.y / BEAM.y) - uRay.xy) / uRay.z)) * uRay.w; }
+// The light that is left on one thing: it is strong on the thing itself, it hardly touches the ground, and it dies away without an edge.
+const vec3 LEFT = vec3(1.0, 0.98, 0.88), FROM = vec3(-0.46, 0.66, 0.60);
+float left(vec3 p) {
+  if (uLeft.w <= 0.0) return 0.0; vec3 d = vec3(p.x - uLeft.x, max(p.y - 0.5, 0.0) * 0.62, p.z - uLeft.y) / uLeft.z; float k = dot(d, d); if (k > 4.0) return 0.0;
+  return (exp(-k * 2.3) - 0.0001) * uLeft.w;
+}
 ${GALE_GLSL}
 vec3 ambient(vec3 n, float ao) {
   float c = dot(n, uMoonDir), m = mix(clamp((c + 0.15) / 1.15, 0.0, 1.0), smoothstep(0.1, 0.95, c) * 2.0, gKey);
@@ -242,7 +245,12 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
   vec3 spc = mix(vec3(0.25), albedo * 2.2, metal);
   vec3 sum = dif * ambient(n, ao), warm = vec3(0.0), l;
   float open = shaft(wpos); if (open > 0.0) sum += dif * (uMoon + uWell) * open * smoothstep(-0.05, 0.9, dot(n, BEAM)) * mix(ao, 1.0, 0.3) * (1.0 - uDark);
-  open = ray(wpos); if (open > 0.0) sum += dif * RAY * open * (0.22 + 1.1 * smoothstep(-0.1, 0.9, dot(n, BEAM))) * mix(ao, 1.0, 0.3);
+  open = left(wpos); if (open > 0.0) {
+#ifdef LIT_GROUND
+    open *= 0.2;
+#endif
+    sum += dif * LEFT * open * (0.16 + 1.25 * smoothstep(-0.25, 0.95, dot(n, FROM))) * mix(ao, 1.0, 0.2);
+  }
   float d2, heat = 0.0;
   vec3 red = mix(vec3(dot(dif, vec3(0.3, 0.5, 0.2))), dif, 0.7);               // green grass turns to rust
   for (int i = 0; i < FIRES; i++) {
@@ -285,7 +293,7 @@ vec3 shade(vec3 albedo, vec3 n, vec3 wpos, float rough, float metal, float ao, f
 // All the light arriving at a point, whatever the direction: for particles, mist, drops.
 vec3 lightAt(vec3 wpos) {
   vec3 l = uGazePos - wpos;
-  vec3 sum = (uSky + uUnder + uMoon * 0.5 + (uMoon + uWell) * shaft(wpos) * 0.6) * 0.6 * (1.0 - uDark) + uGazeCol * gazeFall(l) * 0.6 + RAY * ray(wpos) * 0.3;
+  vec3 sum = (uSky + uUnder + uMoon * 0.5 + (uMoon + uWell) * shaft(wpos) * 0.6) * 0.6 * (1.0 - uDark) + uGazeCol * gazeFall(l) * 0.6 + LEFT * left(wpos) * 0.3;
   for (int i = 0; i < FIRES; i++) {
     l = uFirePos[i].xyz - wpos;
     if (uFirePos[i].w > 0.0) sum += uFireCol[i] * fireFall(dot(l, l), uFirePos[i].w) * 0.6 * (1.0 - uDark);

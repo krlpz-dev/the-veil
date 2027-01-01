@@ -45,24 +45,24 @@ test('whoever begins again after his death is somebody else: that is all he is t
   await dies(1); assert.deepEqual(told(), ['tale', 'tale:next']); await wait(g, 12, () => awake(g)); await dies(2); assert.deepEqual(told(), ['tale', 'tale:next', 'tale:next']); assert.ok(ui.log.filter((l) => l === 'death').length === 2); assert.equal(Object.keys(PROLOGUE_NEXT).length, 1, 'one paragraph'); g.dispose();
 });
 
-test('what happened is told once a life, then she comes: in the place itself there is only a ray on the thing he hides in, and the world is there again when he is out of it', async () => {
+test('what happened is told once a life, then she comes: in the place itself only the thing he hides in is lit, and the world is there again when he is out of it', async () => {
   for (const depart of HIDES) {
     const g = makeGame({ meta: known }), { hero, ui, stage } = g.ctx, { lights } = stage; let over, gone; ui.telling = new Promise((ok) => { over = ok; }); ui.dawning = new Promise((ok) => { gone = ok; }); g.run.tells = true; g.run.prepare({ seed: 5, depart }); g.run.open(); await wait(g, 1);
-    const told = () => ui.log.filter((l) => l === 'tale').length, comes = () => ui.log.filter((l) => l.startsWith('dawn:')), { build } = g.ctx, at = build.marks.grave || hero; assert.equal(told(), 1); assert.equal(g.run.state, 'ready'); assert.ok(!comes().length); over(); await wait(g, 0.5); assert.deepEqual(comes(), [`dawn:${build.biome}_${depart}`]); assert.equal(g.run.state, 'ready', 'the place waits for the end of it'); assert.ok(!stage.rays);
-    gone(); await wait(g, 0.5); const [ray] = stage.rays; assert.ok(Math.hypot(ray.x - at.x, ray.z - at.z) < ray.radius * 0.8, `${depart}: he is not in the light`); assert.ok(ray.lit > 1 && lights.dark > 0.9 && lights.shut > 0.9, `${depart}: it is not dark`); assert.ok(!(stage.stood || []).some((s) => s.id === 'lady_wake'), 'nobody sees her here');
-    await wait(g, 12, () => awake(g)); await wait(g, 4); assert.ok(ray.gone && ray.lit === 0 && lights.dark === 0 && lights.shut === 0, `${depart}: the night is still there`); assert.equal(told(), 1); g.dispose();
+    const told = () => ui.log.filter((l) => l === 'tale').length, comes = () => ui.log.filter((l) => l.startsWith('dawn:')), { build } = g.ctx, at = build.marks.grave || hero; assert.equal(told(), 1); assert.equal(g.run.state, 'ready'); assert.ok(!comes().length); over(); await wait(g, 0.5); assert.deepEqual(comes(), [`dawn:${build.biome}_${depart}`]); assert.equal(g.run.state, 'ready', 'the place waits for the end of it'); assert.ok(!stage.lefts);
+    gone(); await wait(g, 0.5); const [left] = stage.lefts; assert.ok(Math.hypot(left.x - at.x, left.z - at.z) < left.radius * 0.8, `${depart}: he is not in the light`); assert.ok(left.lit > 1 && lights.dark > 0.9 && lights.shut > 0.9, `${depart}: it is not dark`); assert.ok(!(stage.stood || []).some((s) => s.id === 'lady_wake'), 'nobody sees her here');
+    await wait(g, 12, () => awake(g)); await wait(g, 4); assert.ok(left.gone && left.lit === 0 && lights.dark === 0 && lights.shut === 0, `${depart}: the night is still there`); assert.equal(told(), 1); g.dispose();
   }
   const g = begin('camp'); await wait(g, 1); assert.ok(!g.ctx.ui.log.some((l) => l === 'tale' || l.startsWith('dawn')), 'only for whoever plays from the beginning'); g.dispose();
 });
 
 test('she is seen once in each of the places where a life begins: after that there is only her light', async () => {
-  const comes = async (meta, depart, came) => { const g = makeGame({ meta }); g.ctx.ui.comes = came; g.run.tells = true; g.run.prepare({ seed: 5, depart }); g.run.open(); await wait(g, 1); const n = g.ctx.ui.log.filter((l) => l.startsWith('dawn:')).length, lit = g.ctx.stage.rays?.length, m = g.ctx.meta; g.dispose(); assert.ok(lit, `${depart}: no ray`); return [n, m]; };
+  const comes = async (meta, depart, came) => { const g = makeGame({ meta }); g.ctx.ui.comes = came; g.run.tells = true; g.run.prepare({ seed: 5, depart }); g.run.open(); await wait(g, 1); const n = g.ctx.ui.log.filter((l) => l.startsWith('dawn:')).length, lit = g.ctx.stage.lefts?.length, m = g.ctx.meta; g.dispose(); assert.ok(lit, `${depart}: nothing is lit`); return [n, m]; };
   let [n, m] = await comes(known, 'puits', false); assert.equal(n, 1); [n, m] = await comes(m, 'puits', true); assert.equal(n, 1, 'her pictures had not come in time: she is still to be seen'); [n, m] = await comes(m, 'puits', true); assert.equal(n, 0);
   [n, m] = await comes(m, 'camp', true); assert.equal(n, 1, 'she has not been seen there'); [n] = await comes(m, 'camp', true); assert.equal(n, 0);
 });
 
 test('a finger makes her light go sooner; where he was is written once it is nearly gone, larger than the rest', async () => {
-  const goes = async (tap) => { const g = makeGame({ meta: known }), { ui, stage, input } = g.ctx; let size, dark; const { whisper } = ui; ui.whisper = function (text, o) { if (text && size === undefined) { size = o?.size ?? 0; dark = stage.lights.dark; } return whisper?.call(this, text, o); }; g.run.tells = true; g.run.prepare({ seed: 11, depart: 'puits' }); g.run.open(); await wait(g, 0.5); if (tap) input.sim.tap(200, 500); const t = await wait(g, 14, () => stage.rays?.[0]?.gone); g.dispose(); return { t, size, dark }; };
+  const goes = async (tap) => { const g = makeGame({ meta: known }), { ui, stage, input } = g.ctx; let size, dark; const { whisper } = ui; ui.whisper = function (text, o) { if (text && size === undefined) { size = o?.size ?? 0; dark = stage.lights.dark; } return whisper?.call(this, text, o); }; g.run.tells = true; g.run.prepare({ seed: 11, depart: 'puits' }); g.run.open(); await wait(g, 0.5); if (tap) input.sim.tap(200, 500); const t = await wait(g, 14, () => stage.lefts?.[0]?.gone); g.dispose(); return { t, size, dark }; };
   const slow = await goes(false), quick = await goes(true); assert.ok(quick.t < slow.t * 0.6, `${quick.t} against ${slow.t}`); assert.ok(slow.size > 24, `${slow.size}`); assert.ok(slow.dark < 0.5 && slow.dark > 0);
 });
 

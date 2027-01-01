@@ -128,7 +128,7 @@ export class AudioBox {
     try { const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.risen; g.gain.value = gain; s.connect(g); g.connect(this.sfx); s.onended = () => g.disconnect(); s.start(); return true; } catch (e) { this.warn(e); return false; }
   }
 
-  // She comes before he wakes: air, her veils, a little glass (tools/dawn_sound.py). It goes on over the place while her light goes out. Nothing waits for it. -> { stop(fade) } or false
+  // She comes before he wakes: a cool breeze, and something warm far under it (tools/dawn_sound.py). It goes on over the place while her light goes out. Nothing waits for it. -> { stop(fade) } or false
   dawns() { return this.dawning ||= this.fetchBytes('dawn.mp3').then((d) => this.decode(d, DECODE_RATE)).then((b) => { this.bytes.delete('dawn.mp3'); this.dawned = b; return true; }).catch((e) => { this.dawning = null; this.bytes.delete('dawn.mp3'); this.warn(e); return false; }); }
   dawn({ gain = 1, at = 0 } = {}) {
     const c = this.ctx; if (!c || this.muted) return false; this.theme?.(null, { fade: 1.6 }); this.duck(0.8, 7, 1.2); if (!this.dawned) return false;
