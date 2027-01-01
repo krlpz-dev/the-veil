@@ -32,9 +32,9 @@ test('whoever has something too much still stands, walks and strikes', () => {
 });
 
 test('the three of them are slow and taller than others, and what they miss costs them', () => {
-  for (const type of THREE) { const d = ENEMIES[type]; assert.ok(d.slow && d.run <= 1.65 && d.height >= 2 && d.hp >= 2.5, type); assert.ok(Math.max(...Object.values(d.blows).map((b) => b.bite)) >= 0.6, type); assert.ok(d.topples || d.yields, type); }
+  for (const type of THREE) { const d = ENEMIES[type]; assert.ok(d.slow && d.run <= 1.65 && d.height >= 2 && d.hp >= 2.5, type); assert.ok(Math.max(...Object.values(d.blows).map((b) => b.bite)) >= 0.6, type); assert.ok(d.topples || d.yields || type === 'multiple', type); }
   const { g, h, e } = alone({ type: 'masse' }, -1.6); let fell = 0; run(g, 40, () => { if (e.blow?.stage === 'hit') { h.place(e.x + 6, e.z, Math.PI); h.safe = 0.3; } if (e.felled || e.body.tumble) fell++; return fell < 5; }); assert.ok(fell, 'he goes down with his arm'); g.dispose?.();
-  for (const type of ['jumeaux', 'multiple']) { const q = alone({ type }, -1.6); let open = 0; run(q.g, 30, () => { if (q.e.blow?.stage === 'hit') q.h.place(q.e.x + 5, q.e.z, Math.PI); if (q.e.opened > 0) open++; return open < 5; }); assert.ok(open, type); q.g.dispose?.(); }
+  for (const type of ['jumeaux']) { const q = alone({ type }, -1.6); let open = 0; run(q.g, 30, () => { if (q.e.blow?.stage === 'hit') q.h.place(q.e.x + 5, q.e.z, Math.PI); if (q.e.opened > 0) open++; return open < 5; }); assert.ok(open, type); q.g.dispose?.(); }
 });
 
 test('the further on, the more of them, and nobody meets them too early', () => {
@@ -42,9 +42,15 @@ test('the further on, the more of them, and nobody meets them too early', () => 
   const a = count(2, 0), b = count(9, 0.35), c = count(18, 1.1); assert.equal(a.odd, 0); assert.ok(b.odd > 3 && c.odd > b.odd, `${b.odd} ${c.odd}`); const s = (n) => n.twisted / (n.twisted + n.plain); assert.ok(s(a) < 0.12 && s(b) > 0.2 && s(c) > 0.6, [a, b, c].map(s).join());
 });
 
-test('the one who begs is cut off at the waist, and the other goes down on his knees; the arms that close on him hold him', () => {
+test('the one who begs is cut off at the waist, and the other goes down on his knees', () => {
   const { g, h, e } = alone({ type: 'jumeaux' }, -1.5), cuts = () => g.ctx.kit.applyHit(h, e, { target: e, seg: 4, point: { x: e.x, y: 1.3, z: e.z }, vel: { x: 6, y: 0, z: -3 }, speed: 7, order: 0, t: 0.5, edge: 'blade', strike: null }, { name: 'light1', dmg: 0.01, sever: 2, stop: 0.05 }, h.weaponDef, {});
   cuts(); assert.ok(e.hasL, 'he holds on as long as they have their strength'); run(g, 1); e.hp = e.maxHp * 0.6; cuts(); run(g, 0.3);
   assert.ok(!e.hasL && e.alive, 'the second is gone'); assert.ok(e.hold > 0.5, 'on his knees'); g.dispose?.();
-  const q = alone({ type: 'multiple' }, -1.3); q.e.def = { ...q.e.def, blows: { enlace: q.e.def.blows.enlace } }; q.e.blows = q.e.def.blows; let held = 0; const d = q.g.ctx.director, was = d.snare; d.snare = function (...a) { held++; return was.apply(this, a); }; run(q.g, 40, () => !held); assert.ok(held, 'he is held'); q.g.dispose?.();
+});
+
+test('the one who has five arms: one blow after another, then nothing left, then he goes round', () => {
+  const { g, h, e } = alone({ type: 'multiple' }, -1.5), rows = []; let row = [], spent = 0, far = 0, was = ''; const off = bus.on('phase', (p) => { if (p.who === e && p.phase === 'wind') row.push(e.blow.name); });
+  run(g, 70, () => { h.safe = 1; const s = e.brain.state; if (s === 'spentout') { spent += DT; assert.ok(e.opened > 0 && !e.blow); } if (s !== was && was === 'spentout') { rows.push([row, spent]); row = []; spent = 0; } if (s === 'moves') far = Math.max(far, e.d); was = s; return rows.length < 4; }); off();
+  assert.equal(rows.length, 4); rows.shift();                      // the first one had already begun
+  for (const [l, t] of rows) { assert.ok(l.length >= 4 && l.length <= 7, l.join()); assert.equal(l.at(-1), 'croule'); for (let i = 1; i < l.length - 1; i++) assert.notEqual(l[i], l[i - 1]); assert.ok(t > 2.6 && t < 3.5, `${t}`); } assert.ok(far > 2, `he goes round at ${far}`); g.dispose?.();
 });

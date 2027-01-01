@@ -25,20 +25,26 @@ export function twins(set, asset) {
 }
 
 // All those arms (SHAPES.multiple). The others go where his own two go.
-//   idle_x  walk_x    enlace   they open, he walks into you, they close. When there was nobody, it is himself they hold, and they do not let go at once    abattent   all of them, from above
+//   idle_x  walk_x    pleut_d  pleut_g   one, then the other: each begins where the one before has ended    croule   all of them, from above, and him with them    vide_x   he has nothing left: they hang, he breathes
 export function arms(set, asset) {
   const { d, arm, other, head, body, walks } = carrier(set, asset), both = (x, y, z, v = [0.1, -0.5, 0.9], pole = [0.8, -0.3, -0.6], q = 0) => { arm([-x - q, y, z], [-v[0], v[1], v[2]], [-pole[0], pole[1], pole[2]]); other([x - q, y, z], v, pole); };
   const a = (body(0.1, 0, 30, 3, 3, -8), both(0.38, 0.72, 0.3), d.key()), b = (body(0.12, 0.01, 34, -3, -2, -2), both(0.41, 0.69, 0.34, undefined, undefined, 0.03), d.key()), c = (body(0.1, 0, 28, -5, -5, -12), both(0.36, 0.76, 0.28, undefined, undefined, -0.04), d.key());
   set.add('idle_x', { ...film([[0, a], [1.1, b], [2.3, c], [3.4, a]], 3.4), loop: true }, FPS);
   walks('walk_x', (pull, k) => d.hips(0, -0.1 - 0.025 * k, 0).back(33 + 5 * k, -8 * pull, 6 * pull), (pull, k) => { head(-20 - 4 * k, 0, 5 * pull); both(0.4, 0.78 + 0.05 * k, 0.36, [0.1, -0.3, 1], undefined, 0.07 * pull); });
-  {
-    const opens = (body(0.07, -0.07, -2, 0, 0, -4, 0.16, -0.22), both(0.78, 1.3, -0.1, [0.3, 0.8, 0.3], [0.1, -0.7, -0.7]), d.key()), wide = (body(0.09, -0.05, -8, 0, 0, 2, 0.16, -0.22), both(0.82, 1.5, -0.2, [0.2, 0.9, 0.3], [0.1, -0.7, -0.7]), d.key()), closes = (body(0.2, 0.3, 44, 0, 0, -34, 0.46, -0.36), both(0.17, 1.08, 1.0, [-0.2, 0.7, 0.7], [0.9, 0, 0.1]), d.key());
-    const holds = (body(0.2, 0.1, 30, 8, 0, 12, 0.34, -0.36), both(-0.06, 1.1, 0.34, [-0.3, 0.8, 0.3], [0.9, -0.2, 0.3]), d.key()), fights = (body(0.24, 0.06, 38, -16, 10, 20, 0.34, -0.36), both(-0.1, 1.04, 0.28, [-0.3, 0.8, 0.3], [0.9, -0.1, 0.4]), d.key()), other_ = (body(0.22, 0.07, 32, 18, -10, -6, 0.34, -0.36), both(-0.08, 1.12, 0.3, [-0.3, 0.8, 0.3], [0.9, -0.1, 0.4]), d.key());
-    set.add('enlace', { ...film([[0, a], [0.55, opens], [1.06, wide], [1.3, closes, 'hit'], [1.55, holds], [1.95, fights], [2.35, other_], [2.75, fights], [3.3, a]], 3.3), marks: { wind: 1.06, hit0: 1.12, hit1: 1.34, end: 2.95 }, deep: true }, FPS);
-  }
+  // m: -1 for the right arm. What has just struck stays low in front of him while the other one is already behind his head.
+  const one = (m, p, v, pole) => (m < 0 ? arm([-p[0], p[1], p[2]], [-v[0], v[1], v[2]], [-pole[0], pole[1], pole[2]]) : other(p, v, pole)), legs = (m) => (m < 0 ? [-0.24, 0.22] : [0.22, -0.24]);
+  const held = (m) => one(m, [0.16, 0.66, 0.66], [-0.3, -0.5, 0.8], [0.9, -0.1, -0.3]), ends = (m) => (body(0.2, 0.12, 40, -26 * m, 8 * m, -26, ...legs(-m)), one(m, [-0.08, 0.6, 0.8], [-0.3, -0.4, 0.9], [0.9, 0.3, 0]), one(-m, [0.6, 1.2, -0.26], [0.2, 0.5, -0.8], [0.8, 0.3, -0.5]), d.key());
+  const rain = (name, m, wind) => {
+    const up = (body(0.07, -0.03, 4, 30 * m, -8 * m, -2, ...legs(-m)), one(m, [0.44, 1.86, -0.22], [0.1, 0.5, -0.8], [1, 0.1, 0.3]), held(-m), d.key()), top = (body(0.06, -0.05, -2, 36 * m, -11 * m, 4, ...legs(-m)), one(m, [0.46, 1.92, -0.32], [0.1, 0.4, -0.9], [1, 0.1, 0.3]), held(-m), d.key());
+    const down = (body(0.2, 0.18, 42, -18 * m, 6 * m, -30, ...legs(-m)), one(m, [0.02, 0.86, 1.1], [-0.2, -0.3, 1], [0.9, 0.3, 0.1]), one(-m, [0.5, 0.96, -0.12], [0.2, 0.1, -0.9], [0.8, 0.2, -0.6]), d.key());
+    set.add(name, { ...film([[0, ends(-m)], [wind * 0.5, up], [wind - 0.03, top], [wind + 0.12, down, 'hit'], [wind + 0.34, ends(m)], [wind + 0.56, ends(m)], [wind + 1.2, a]], wind + 1.2), marks: { wind: wind - 0.02, hit0: wind + 0.02, hit1: wind + 0.16, end: wind + 0.5 }, deep: true }, FPS);
+  };
+  rain('pleut_d', -1, 0.64); rain('pleut_g', 1, 0.58);
   {
     const gathers = (body(0.18, -0.03, 38, 0, 0, -10, 0.14, -0.18), both(0.34, 0.9, 0.5), d.key()), up = (body(0.02, -0.06, -18, 0, 0, 14, 0.18, -0.24), both(0.3, 2.0, -0.02, [0.1, 0.5, -0.8], [0.9, 0.1, 0.4]), d.key()), sways = (body(0.05, -0.09, -23, 6, 6, 18, 0.18, -0.24), both(0.34, 1.96, -0.16, [0.1, 0.4, -0.9], [0.9, 0.1, 0.4]), d.key());
-    const down = (body(0.32, 0.14, 60, 0, 0, -40, 0.32, -0.34), both(0.22, 0.26, 0.9, [0, -0.2, 1], [0.9, 0.4, 0.2]), d.key()), flat = (body(0.37, 0.13, 66, 4, 4, -26, 0.32, -0.34), both(0.26, 0.16, 0.88, [0, -0.2, 1], [0.9, 0.4, 0.2]), d.key()), up2 = (body(0.24, 0.02, 44, -4, 0, -16, 0.24, -0.28), both(0.34, 0.4, 0.6), d.key());
-    set.add('abattent', { ...film([[0, a], [0.45, gathers], [0.95, up], [1.24, sways], [1.42, down, 'hit'], [1.75, flat], [2.25, flat], [2.75, up2], [3.2, a]], 3.2), marks: { wind: 1.24, hit0: 1.28, hit1: 1.44, end: 2.85 }, deep: true }, FPS);
+    const down = (body(0.32, 0.14, 60, 0, 0, -40, 0.32, -0.34), both(0.22, 0.26, 0.9, [0, -0.2, 1], [0.9, 0.4, 0.2]), d.key()), flat = (body(0.37, 0.13, 66, 4, 4, -26, 0.32, -0.34), both(0.26, 0.16, 0.88, [0, -0.2, 1], [0.9, 0.4, 0.2]), d.key());
+    const hang = (q, k) => (body(0.3 - 0.03 * k, 0.04, 62 - 12 * k, 5 * q, 5 * q, 22 - 16 * k, 0.24, -0.26, 0.21), both(0.3, 0.2 + 0.07 * k, 0.5, [0, -0.9, 0.3], [0.8, 0.2, -0.5], 0.05 * q), d.key()), low = hang(1, 0), breath = hang(0.3, 1), low2 = hang(-1, 0), breath2 = hang(-0.3, 1);
+    set.add('croule', { ...film([[0, a], [0.35, gathers], [0.75, up], [1.04, sways], [1.22, down, 'hit'], [1.5, flat], [1.95, low], [2.3, low]], 2.3), marks: { wind: 1.04, hit0: 1.08, hit1: 1.24, end: 1.95 }, deep: true }, FPS);
+    set.add('vide_x', { ...film([[0, low], [0.5, breath], [0.95, low2], [1.45, breath2], [1.9, low]], 1.9), loop: true }, FPS);
   }
 }
