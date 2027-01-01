@@ -23,8 +23,9 @@ export const turnOf = (n) => TURNS[((n % TURNS.length) + TURNS.length) % TURNS.l
 // A number between 0 and 1 that is always the same for the same two: every phone hears the same one weep, and the dice of the fight are not touched.
 export function lot(a, b) { let h = (Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b | 0) + 0x7f4a7c15, 0xc2b2ae35)) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0; return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
 
-export function throatOf(seed, id, { woman = false, frail = false, mass = 1 } = {}) {
+export function throatOf(seed, id, { woman = false, frail = false, mass = 1, says = null } = {}) {
   let k = lot(seed, id) * 100, kind = 'moan'; if (mass < GREAT) for (const [n, all, weak] of KINDS) { k -= frail ? weak : all; if (k < 0) { kind = n; break; } }
+  if (says) kind = says;                                                                                // the one who asks is not the one who strikes: he goes on
   return { kind, woman, pitch: lot(seed + 1, id), first: lot(seed + 2, id), low: mass >= GREAT ? 0.82 : 1, turned: false };
 }
 // What he says now: { family, rate, take } (take: null when any will do), or null for nothing. n: how many times he has been heard.

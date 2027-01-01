@@ -343,7 +343,8 @@ export class Enemy {
 
   // The body keeps the time of the dangerous part (a blade held by what it cuts lasts longer): onPhase says 'hit', 'recover', 'end'.
   advance(dt) {
-    const b = this.blow; if (!b) { this.tips = false; return; }
+    const b = this.blow; if (!b) { this.tips = false; if (this.def.yields && !(this.hold > 0)) this.opened = 0; return; }
+    if (this.def.yields && !(this.hold > 0)) this.opened = b.stage === 'recover' && !b.landed ? 0.1 : 0;
     if (this.tips && b.stage === 'recover' && b.after > DRAWN) { this.goesDown(b.yaw); return; }
     b.t += dt; if (this.due > 0) this.due -= dt;
     if (!b.cued && !this.against && !b.move.wild && this.due <= CUE && !b.feint && b.stage !== 'recover') { b.cued = true; this.ctx.bus.emit('cue', { who: this, hand: b.move.hands === 'L' ? 'L' : 'R' }); }

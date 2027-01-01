@@ -11,27 +11,35 @@ import { Dummy, FPS, film, pack } from './dummy.js';
 const LIES = [-0.66, 0.1, 0.36], FISTS = [0, -0.35, 1], OUT = [-1, 0.25, -0.2], HANG = [0.34, 0.82, 0.1];
 const loop = (d, c, f) => d.from(c, Math.min(f, c.loop ? c.span : c.n) / c.fps);
 
-export function burdens(set, asset) {
+// The same body to pose, for all those who carry something (twins.js). arm: the right one, other: the left one. drop: how much lower his hips are. bow, twist, lean: his back, degrees (lean: to his right). l, r: where his feet are, z.
+export function carrier(set, asset) {
   const d = new Dummy(asset), s = d.s, idle = set.get('idle'), walk = set.get('walk');
   const arm = (p, v = FISTS, pole = OUT) => d.hold('R', p, v, pole), other = (p = HANG, v = [0.15, -0.9, 0.4], pole = [0.8, -0.2, -0.7]) => d.hold('L', p, v, pole), head = (x, y = 0, z = 0) => d.turn('neck', x * 0.5, y * 0.5, z * 0.5).turn('Head', x * 0.5, y * 0.5, z * 0.5);
   const rest = d.from(idle, 0).stand().key(), ball = { L: d.sole.L.ball.map((v) => v / s), R: d.sole.R.ball.map((v) => v / s) };
-  // drop: how much lower his hips are. bow, twist, lean: his back, degrees (lean: to his right). l, r: where his feet are, z
-  const body = (drop, z, bow, twist, lean, nod, l = 0.05, r = -0.05, wide = 0.17) => {
-    d.like(rest).hips(-0.03, -drop, z).turn('Hips', bow * 0.3, twist * 0.3, lean * 0.3).back(bow * 0.7, twist * 0.7, lean * 0.7); for (const k of ['L', 'R']) { const m = k === 'L' ? 1 : -1; d.foot(k, [m * wide, ball[k][1], k === 'L' ? l : r], 0, m * 14, 0, [m * 0.35, 0.05, 1]); } head(nod, 0, -lean * 0.5); return d;
+  const body = (drop, z, bow, twist, lean, nod, l = 0.05, r = -0.05, wide = 0.17, x = -0.03) => {
+    d.like(rest).hips(x, -drop, z).turn('Hips', bow * 0.3, twist * 0.3, lean * 0.3).back(bow * 0.7, twist * 0.7, lean * 0.7); for (const k of ['L', 'R']) { const m = k === 'L' ? 1 : -1; d.foot(k, [m * wide, ball[k][1], k === 'L' ? l : r], 0, m * 14, 0, [m * 0.35, 0.05, 1]); } head(nod, 0, -lean * 0.5); return d;
   };
+  // His own walk, and what becomes of it: each(pull, k) is asked for every picture, once his hips are where he wants them; pull goes from -1 to 1 and back with his steps.
+  const walks = (name, hips, each) => {
+    const n = walk.n, out = new Int16Array(n * POSE), span = walk.loop ? walk.span : n;
+    for (let f = 0; f < n; f++) {
+      const t = f / span, w = t * Math.PI * 2, pull = Math.sin(w), k = 0.5 + 0.5 * Math.sin(w - 0.9); loop(d, walk, f).stand(); const at = { L: d.sole.L.ball.map((v) => v / s), R: d.sole.R.ball.map((v) => v / s) };
+      hips(pull, k); for (const q of ['L', 'R']) { const m = q === 'L' ? 1 : -1; d.foot(q, at[q], 0, 0, 0, [m * 0.3, 0.05, 1]); } each(pull, k); pack(out, f, d.p);
+    }
+    set.add(name, { ...walk.def, speed: walk.speed, data: out, frames: n, loop: true }, walk.fps);
+  };
+  return { d, s, arm, other, head, body, walks };
+}
+
+export function burdens(set, asset) {
+  const { d, s, arm, other, head, body, walks } = carrier(set, asset);
   // ---- he stands
   const a = (body(0.1, 0, 24, 6, 17, -4), arm(LIES), other(), d.key()), b = (body(0.125, 0.01, 29, 7, 19, 2), arm(LIES), other([0.33, 0.79, 0.13]), d.key());
   set.add('idle_m', { ...film([[0, a], [1.5, b], [3.4, a]], 3.4), loop: true }, FPS);
   // ---- he walks: the arm stays where it is while his left foot goes, and comes when the right one does
-  {
-    const n = walk.n, out = new Int16Array(n * POSE), span = walk.loop ? walk.span : n;
-    for (let f = 0; f < n; f++) {
-      const t = f / span, w = t * Math.PI * 2, pull = Math.sin(w), k = 0.5 + 0.5 * Math.sin(w - 0.9); loop(d, walk, f).stand(); const at = { L: d.sole.L.ball.map((v) => v / s), R: d.sole.R.ball.map((v) => v / s) };
-      d.hips(-0.03 - 0.03 * k, -0.11 - 0.035 * k, 0).back(24 + 9 * k, 16 - 15 * pull, 15 + 7 * k); for (const q of ['L', 'R']) { const m = q === 'L' ? 1 : -1; d.foot(q, at[q], 0, 0, 0, [m * 0.3, 0.05, 1]); } head(-14 - 6 * k, -6, -9 - 9 * pull);
-      arm([-0.5, 0.1 + 0.035 * Math.max(0, pull), -0.5 + 0.2 * pull], [0.1, -0.45, -0.9], [-0.9, 0.5, 0.3]); other([0.4, 0.84 + 0.03 * pull, 0.16 - 0.16 * pull], [0.1, -0.6, 0.8]); pack(out, f, d.p);
-    }
-    set.add('walk_m', { ...walk.def, speed: walk.speed, data: out, frames: n, loop: true }, walk.fps);
-  }
+  walks('walk_m', (pull, k) => d.hips(-0.03 - 0.03 * k, -0.11 - 0.035 * k, 0).back(24 + 9 * k, 16 - 15 * pull, 15 + 7 * k), (pull, k) => {
+    head(-14 - 6 * k, -6, -9 - 9 * pull); arm([-0.5, 0.1 + 0.035 * Math.max(0, pull), -0.5 + 0.2 * pull], [0.1, -0.45, -0.9], [-0.9, 0.5, 0.3]); other([0.4, 0.84 + 0.03 * pull, 0.16 - 0.16 * pull], [0.1, -0.6, 0.8]);
+  });
   // ---- from above
   {
     const grip = (up = 0.3) => { const h = J.RightHand * 3, e = J.RightForeArm * 3, p = [0, 1, 2].map((i) => (d.pos[h + i] * (1 - up) + d.pos[e + i] * up) / s); d.hold('L', [p[0] + 0.1, p[1] + 0.03, p[2] + 0.04], [-0.7, 0.2, 0.6], [0.9, -0.3, 0.2]); };

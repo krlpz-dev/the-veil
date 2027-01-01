@@ -336,6 +336,26 @@ export const ENEMIES = {
     },
     voice: 'flayed',
   },
+  // There were two of them: game/ai/soudes.js. says: what one hears of them. yields: after a blow that has met nobody, they cannot defend themselves.
+  jumeaux: {
+    of: 'frais', char: 'frais', shape: 'jumeaux', height: 2, hp: 3, walk: 0.7, run: 1.15, slow: 1.1, gaits: [1.5, 2.4], acc: 5, brake: 9, turn: 2, radius: 0.46, mass: 2.6, poise: 2, sight: 8, fov: 1.2, ears: 1, budget: 4, stain: 0.03, says: 'help', yields: true,
+    blows: {
+      abat: { near: 0, far: 2, reach: 1.6, wind: 1.1, hit: 0.15, end: 1.6, step: 0.75, bite: 0.6, dmg: 2.2, hands: 'R', tell: 0.36 },
+      fauche: { near: 0, far: 2.1, reach: 1.7, wind: 0.85, hit: 0.24, end: 1.25, step: 0.8, bite: 0.44, dmg: 1.4, hands: 'R', tell: 0.34 },
+      claw2: { near: 0, far: 1.5, reach: 1, wind: 0.7, hit: 0.14, end: 0.8, step: 0.5, bite: 0.18, dmg: 0, hands: 'L', tell: 0.3 },
+    },
+    voice: 'flayed',
+  },
+  // Nobody knows how many.
+  multiple: {
+    of: 'frais', char: 'frais', shape: 'multiple', height: 2.05, hp: 3.2, walk: 0.68, run: 1.15, slow: 1.1, gaits: [1.5, 2.4], acc: 5, brake: 9, turn: 1.9, radius: 0.48, mass: 2.6, poise: 2, sight: 8, fov: 1.2, ears: 1, budget: 4.2, stain: 0.05, says: 'mutter', yields: true,
+    blows: {
+      enlace: { near: 0, far: 1.9, reach: 1.35, wind: 1.05, hit: 0.24, end: 1.6, step: 0.7, bite: 0.4, dmg: 1.2, hands: 'both', tell: 0.34, wild: true },
+      abattent: { near: 0, far: 2.1, reach: 1.6, wind: 1.2, hit: 0.16, end: 1.4, step: 0.5, bite: 0.62, blast: 0.9, dmg: 2.4, hands: 'both', tell: 0.38, wild: true },
+      claw2: { near: 0, far: 1.5, reach: 1, wind: 0.7, hit: 0.14, end: 0.8, step: 0.5, bite: 0.18, dmg: 0, hands: 'L', tell: 0.3 },
+    },
+    voice: 'flayed',
+  },
   // He had a sword of gold and an armour, and he thought that he could use the Void. The sword is black, the armour does not come off any more, and he still fights as he was taught: game/ai/maudit.js.
   maudit: {
     char: 'noble', shape: 'maudit', big: true, height: 2.7, hp: 6, walk: 1.6, run: 4.8, gaits: [1.8, 3.4], acc: 7, brake: 11, turn: 5, radius: 0.5, mass: 3.4, poise: 3, sight: 12, fov: 1.3, ears: 1.2, budget: 8, weapons: ['or'], stain: 0.04, tint: [0.62, 0.55, 0.52], steel: [0.2, 0.18, 0.17],

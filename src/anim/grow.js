@@ -5,6 +5,8 @@ import { ClipSet } from './clips.js';
 import { seats } from './seat.js';
 import { ARMS } from './arms.js';
 import { burdens } from './burden.js';
+import { arms, twins } from './twins.js';
+import { grafts } from './graft.js';
 
 // Somebody one has been, and what is left of him. His eyes give back the light, as theirs do.
 const EYES = { bone: 'Head', l: [0.0298, 0.1305, 0.1056], r: [-0.0307, 0.1285, 0.1077] };
@@ -63,6 +65,26 @@ export const SHAPES = {
     long: { ...both({ Spine02: 1.04, Spine01: 1.06, Spine: 1.08, neck: 1.15, Head: 0.98, UpLeg: 1.02, Leg: 1.02 }), LeftArm: 1.02, LeftForeArm: 1, LeftHand: 0.96, RightShoulder: 1.15, RightArm: 1.5, RightForeArm: 1.72, RightHand: 1.5 },
     wide: { ...both({ Spine02: 0.9, Spine01: 0.94, Spine: 1.04, neck: 0.9, Head: 0.96, UpLeg: 0.94, Leg: 0.9 }), LeftShoulder: 0.9, LeftArm: 0.72, LeftForeArm: 0.68, LeftHand: 0.86, RightShoulder: 1.4, RightArm: 1.5, RightForeArm: 1.6, RightHand: 1.9 },
     swell: { RightShoulder: [0.015, 0.25, 0.1, 0.12], RightArm: [0.035, 0.75, 0.115, 0.125, 0.11], RightForeArm: [0.055, 0.85, 0.11, 0.155, 0.19, 0.19], RightHand: [0.045, 0.6, 0.19, 0.2, 0.15, 0.08] },
+  },
+  // There were two of them, and there is room for one. The other comes out of his shoulder, where he had an arm, and it is he who asks for help.
+  jumeaux: {
+    size: 1.12, thin: 1, kg: 150, makes: twins, rips: 0.84, rot: ['Right', 0.35, 0.3],
+    long: { ...both({ Spine02: 1.04, Spine01: 1.06, Spine: 1.08, neck: 1, Head: 0.96, UpLeg: 1, Leg: 1 }), LeftShoulder: 0.9, LeftArm: 1, LeftForeArm: 1, LeftHand: 1, RightArm: 1.16, RightForeArm: 1.3, RightHand: 1.3 },
+    wide: { ...both({ Spine02: 1.04, Spine01: 1.12, Spine: 1.2, neck: 1.1, Head: 0.96, UpLeg: 1.04, Leg: 1 }), LeftShoulder: 1.3, LeftArm: 2.2, LeftForeArm: 2.2, LeftHand: 1.8, RightShoulder: 1.1, RightArm: 1.1, RightForeArm: 1.15, RightHand: 1.25 },
+    swell: { LeftShoulder: [0.05, 0, 0.1, 0.12], Spine: [0.03, 0, 0.1, 0.1] },
+    grafts: [{ part: 'bust', on: 'Left', size: 0.9, turn: 0, lift: 0.03 }],
+  },
+  // Arms that are not his. They take hold of whatever is close, and let go of nothing.
+  multiple: {
+    size: 1.16, thin: 1, kg: 160, makes: arms, rips: 0.84,
+    long: both({ Spine02: 1.06, Spine01: 1.1, Spine: 1.12, neck: 0.85, Head: 0.94, Arm: 1.22, ForeArm: 1.3, Hand: 1.2, UpLeg: 0.98, Leg: 0.98 }),
+    wide: both({ Spine02: 1.06, Spine01: 1.16, Spine: 1.26, neck: 1.2, Head: 0.94, Shoulder: 1.3, Arm: 1, ForeArm: 1, Hand: 1.1, UpLeg: 1.06, Leg: 1.02 }),
+    swell: both({ Shoulder: [0.04, 0, 0.1, 0.12], Spine: [0.04, 0, 0.1, 0.1] }),
+    grafts: ['Left', 'Right'].map((on, k) => ({ part: 'arm', on, fan: [
+      { to: [0.3, 0.36 - k * 0.1, 0.12], palm: [-0.2, 0.9, 0.5], elbow: [0.9, 0.1, -0.6], size: 1.12, by: [-0.06, 0.05, -0.08] },
+      { to: [0.42, 0.02 + k * 0.1, 0.26], palm: [-0.4, 0.5, 0.8], elbow: [0.6, -0.5, -0.5], size: 0.92, by: [-0.05, -0.05, -0.09] },
+      { to: [0.3, -0.2, -0.3 + k * 0.14], palm: [0.3, -0.3, -0.8], elbow: [0.7, 0.5, -0.4], size: 1.02, by: [-0.1, -0.14, -0.11] },
+    ] })),
   },
   // He had a fine armour. It has not come off, and it has not grown with him.
   maudit: {
@@ -131,7 +153,7 @@ function skin(asset, skel, how) {
     }
     out[i * 3] = a / all; out[i * 3 + 1] = b / all; out[i * 3 + 2] = c / all;
   }
-  const nor = mould ? moulds(out, g.attributes.normal, idx, w, order) : swell ? swells(out, g.attributes.normal, idx, w, order, skel, swell) : null, o = new BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, k === 'position' ? new BufferAttribute(out, 3) : k === 'normal' && nor ? nor : g.attributes[k]); o.setIndex(rips ? torn(g, idx, w, order, rips) : g.index); o.userData.of = g; return (done[how] = o);
+  const nor = mould ? moulds(out, g.attributes.normal, idx, w, order) : swell ? swells(out, g.attributes.normal, idx, w, order, skel, swell) : null, o = new BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, k === 'position' ? new BufferAttribute(out, 3) : k === 'normal' && nor ? nor : g.attributes[k]); o.setIndex(rips ? torn(g, idx, w, order, rips) : g.index); o.userData.of = g; if (SHAPES[how].grafts) grafts(o, asset, skel, SHAPES[how].grafts); return (done[how] = o);
 }
 
 // The waist, the hips and the chest, of the flesh and of whatever is over it: every point of the trunk, in the pose she was made in, metres. Gives back how the surface looks now.

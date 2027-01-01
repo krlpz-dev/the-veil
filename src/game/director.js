@@ -415,7 +415,7 @@ export class Director {
 
   // One of the flayed, with the voice he had (audio/throats.js). false: the cry of the sprite is heard instead. He never says two things at once, and no more than TALK of them talk together: one of them with words.
   throat(e, what) {
-    const { audio, build } = this.ctx, t = e.throat ||= throatOf(build?.seed || 0, e.nid || e.id, { woman: HERS.has(e.def.char) || e.type === 'ramasseuse', frail: e.weak, mass: e.mass }); if (what === 'swing') { t.turned = true; return false; }
+    const { audio, build } = this.ctx, t = e.throat ||= throatOf(build?.seed || 0, e.nid || e.id, { woman: HERS.has(e.def.char) || e.type === 'ramasseuse', frail: e.weak, mass: e.mass, says: e.def.says }); if (what === 'swing') { t.turned = true; return false; }
     const now = audio?.clock || 0, idle = what === 'idle';
     if (idle) {
       if (!e.hasHead || e.saying?.until > now) return true; this.talk = this.talk.filter((s) => s.until > now); if (this.talk.length >= TALK) return true;
