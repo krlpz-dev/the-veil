@@ -217,8 +217,8 @@ export class Run {
     if (who || deal || this.ctx.profile) this.becomes(who?.id, deal?.sworn, deal?.graces); yield* this.dawns(); this.telling = false; this.open();
   }
   // Then he is asleep, and somebody comes: once for each of the places where a life begins, whoever he is. Whoever has seen her there only finds her light.
-  get dawning() { const { build, meta } = this.ctx, where = `${build.biome}_${build.scene}`; return this.hidden && meta.road?.lives[HERS + where] === undefined ? where : null; }
-  *dawns() { const { ctx: { ui, kit }, dawning: where } = this; if (where && (yield ui.dawn?.(where))) this.g.remember(kit.meta.keeps, HERS + where); }
+  get dawning() { const { build, meta } = this.ctx, where = `${build.biome}_${build.scene}`; return this.hidden && (this.dawned || meta.road?.lives[HERS + where] === undefined) ? where : null; }          // dawned: a tester wants to see her again (?dawn)
+  *dawns() { const { ctx: { ui, kit }, dawning: where } = this; if (where && (yield ui.dawn?.(where)) && !this.dawned) this.g.remember(kit.meta.keeps, HERS + where); }
   *days() { this.becomes(whoOf(this.day)); this.counts(); yield* this.dawns(); this.telling = false; this.open(); }
   // What there is of it so far is written down as he goes: whoever leaves it has had his try.
   counts(won = false, over = won) { const { ctx: { profile, ui } } = this; if (!this.day || !profile) return; profile.tries(this.day, { m: this.tally.walked, n: this.kills, p: this.node?.place, won }); profile.save(); ui.roads?.tells(this.day, { m: this.tally.walked, n: this.kills, over }); }

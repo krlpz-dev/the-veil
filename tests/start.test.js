@@ -56,9 +56,10 @@ test('what happened is told once a life, then she comes: in the place itself onl
 });
 
 test('she is seen once in each of the places where a life begins: after that there is only her light', async () => {
-  const comes = async (meta, depart, came) => { const g = makeGame({ meta }); g.ctx.ui.comes = came; g.run.tells = true; g.run.prepare({ seed: 5, depart }); g.run.open(); await wait(g, 1); const n = g.ctx.ui.log.filter((l) => l.startsWith('dawn:')).length, lit = g.ctx.stage.lefts?.length, m = g.ctx.meta; g.dispose(); assert.ok(lit, `${depart}: nothing is lit`); return [n, m]; };
+  const comes = async (meta, depart, came, dawned = false) => { const g = makeGame({ meta }); g.run.dawned = dawned; g.ctx.ui.comes = came; g.run.tells = true; g.run.prepare({ seed: 5, depart }); g.run.open(); await wait(g, 1); const n = g.ctx.ui.log.filter((l) => l.startsWith('dawn:')).length, lit = g.ctx.stage.lefts?.length, m = g.ctx.meta; g.dispose(); assert.ok(lit, `${depart}: nothing is lit`); return [n, m]; };
   let [n, m] = await comes(known, 'puits', false); assert.equal(n, 1); [n, m] = await comes(m, 'puits', true); assert.equal(n, 1, 'her pictures had not come in time: she is still to be seen'); [n, m] = await comes(m, 'puits', true); assert.equal(n, 0);
   [n, m] = await comes(m, 'camp', true); assert.equal(n, 1, 'she has not been seen there'); [n] = await comes(m, 'camp', true); assert.equal(n, 0);
+  const was = m; [n, m] = await comes(m, 'camp', true, true); assert.equal(n, 1, 'whoever tries it by its address (?dawn) sees her each time'); assert.deepEqual(m.road.lives, was.road.lives);
 });
 
 test('a finger makes her light go sooner; where he was is written once it is nearly gone, larger than the rest', async () => {
