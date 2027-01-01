@@ -40,7 +40,7 @@ export function crypte(node, meta) {
   // 2. its walls, and what this place is about
   const splat = d.splat = ground(d), shut = MEETS[node.meet]?.under; if (scene.sealed || shut) d.sealed = blank(d, C, shut); walls(d); pillars(d, C);
   play(d, scene, C, splat); if (kind === 'page') page(d, C, splat, desk(d, C)); d.guard(d.landmark);
-  if (d.nook) lootNook(d, d.nook, splat); meets(d); chapels(d); if (!own || d.rooms) lights(d, C); litter(d); small(d); soils(d, splat); clues(d); echoes(d);
+  if (d.nook) lootNook(d, d.nook, splat); meets(d); chapels(d); comesDown(d); if (!own || d.rooms) lights(d, C); litter(d); small(d); soils(d, splat); clues(d); echoes(d);
   return d;
 }
 
@@ -115,7 +115,7 @@ function walls(d) {
   }
   d.wall(path, { h: HIGH, t: THICK, closed: true, cut, faces, ruin: 0.05 });
   for (const [x, z] of d.doors) { const h = Math.min(drawn(d, x - HALF - 0.4, z - THICK / 2), drawn(d, x + HALF + 0.4, z - THICK / 2)); if (h > 1.5) d.arch(x, z - THICK / 2, 0, { w: HALF * 2, h: 2.6, t: THICK, crenel: false }); }
-  for (const e of d.exits) if (!e.out?.[0] && !d.doors.some(([x, z]) => Math.abs(x - e.x) < 0.5 && Math.abs(z - e.z) < 2.4)) d.arch(e.x, e.z - 0.9, 0, { w: HALF * 2, h: 2.6, t: THICK, crenel: false });
+  for (const e of d.exits) if (!e.back && !e.out?.[0] && !d.doors.some(([x, z]) => Math.abs(x - e.x) < 0.5 && Math.abs(z - e.z) < 2.4)) d.arch(e.x, e.z - 0.9, 0, { w: HALF * 2, h: 2.6, t: THICK, crenel: false });
 }
 // Where something is to be set into a wall that looks at us, that wall is bare: { x, z }. At the end of a passage for whoever knocks (bend), or else in the room, away from its door. All of it is seen and lit, and one can stand before it without leaving the way far behind.
 const BLANK = 0.78;
@@ -154,6 +154,8 @@ function lootNook(d, n, splat) {
   const { r } = d, k = n.s, p = d.put(r.chance(0.3) ? 'corpse_seated_2' : 'corpse_seated', n.x + k * 0.55, n.z - 0.45, { s: 1, flip: k > 0, gap: 0.1, exact: true }) || d.put('corpse_lying', n.x + k * 0.2, n.z, { s: 1, gap: 0.1 }); if (!p) return;
   d.marks.loot = { x: p.x, z: p.z }; d.samples.push([p.x, p.z, 6]); splat.dab(p.x, p.z + 0.1, 1.2, 1, 0.8, d.noise, 1.3); d.decal('stain', p.x, p.z + 0.1, 1.3, { alpha: 0.7 }); d.put(r.pick(['bundle', 'blankets', 'bag', 'bowls']), p.x - k * 0.8, p.z + 0.35, { gap: 0.3, s: 0.9 });
 }
+// The way he has come in by, when it is also the way out: it stays open behind him, and a little of the night comes down there. He sees it from the room, and from nowhere else.
+export function comesDown(d) { for (const e of d.exits) if (e.back) d.light('moon', e.x, e.z, { radius: 4.4, intensity: 1.15, far: true }); }
 // The cells that the scene has left empty.
 function chapels(d) {
   const { r } = d; for (const c of d.cells || []) { if (d.props.some((p) => Math.abs(p.x - c.x) < c.deep * 0.6 && Math.abs(p.z - c.z) < c.tall * 0.5)) continue; const f = c.s < 0, x = c.x + c.s * 0.1, z = c.z;

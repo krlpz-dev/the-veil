@@ -15,7 +15,7 @@ import { clues } from './clues.js';
 import { wider } from './detour.js';
 import { meets, widens } from './meets.js';
 import { way } from './foret.js';
-import { echoes } from './crypte.js';
+import { comesDown, echoes } from './crypte.js';
 
 const SIZE = { solitude: [17.8, 33, 37], meute: [18, 34, 38], silence: [17.8, 30, 34], embuscade: [17.8, 34, 38], feu: [17, 28, 30], page: [17, 28, 30] };
 // salle: one great room. lac: the same, and half of it is black water. bassin: white water, against the rock. boyau: hardly anything but a way, with a hollow here and there. chapelet: rooms one after the other.
@@ -42,7 +42,7 @@ export function cavernes(node, meta) {
 
   // 2. what this place is about
   const splat = d.splat = ground(d); play(d, scene, C, splat); if (kind === 'page') page(d, C, splat, desk(d, C)); d.guard(d.landmark);
-  if (d.nook) lootNook(d, d.nook, splat); meets(d);
+  if (d.nook) lootNook(d, d.nook, splat); meets(d); comesDown(d);
 
   // 3. what has grown there, what one sees it by, what one hears
   columns(d, C, T); if (d.rooms) { for (const q of d.rooms) if (q.role === 'end' || (q.role !== 'start' && r.chance(0.72))) lights(d, { ...q, r: Math.min(q.hw, q.hh) }, q.role === 'end' ? d.landmark || q : q, 0); lights(d, C, null); } else lights(d, C); gates(d); litter(d); soils(d, splat); clues(d); echoes(d, [2, 4], 0);
