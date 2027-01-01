@@ -7,6 +7,7 @@
 // shafts: how strong the light is that the clouds let through, in beams (src/gfx/light.js). gusts: the wind pushes there, and nobody hears anything (src/game/wind.js).
 // dust: what a step raises, always paler than the ground it leaves. leaves: how many of them fall in one picture. falls: what else does (src/gfx/fx/fx.js). smoke: how thick the one is that the wind drives across it (src/gfx/fx/drift.js).
 // near: how far the light that follows him reaches there, fires: how strong flames are and how far they reach, both 1 as anywhere else.
+// edges: how dark a closed place gets towards the edges of the picture, 1 unless it says so.
 // airs: how many pieces of wind and notes it has (airOf).
 // INSIDE: what has a vault or a roof over it. The night does not come in, hardly anything is seen but what a flame reaches, and the shadows are thrown by it: one good flame to a room, and never many of them.
 export const INSIDE = { night: 0.17, glow: 0.4, near: 0.62, fires: [1.7, 1.25] };
@@ -38,7 +39,7 @@ export const BIOMES = {
   crypte: {
     ground: ['tombs', 'dirt', 'mud', 'flags'], stones: ['niches', 'walltop', 'wall'],
     abyss: false,
-    sky: [0.05, 0.066, 0.057], under: [0.023, 0.031, 0.023], moon: [0, 0, 0], fog: [0.01, 0.013, 0.011], mist: 0.1, hue: [0.96, 1.04, 0.92], ...INSIDE,
+    sky: [0.05, 0.066, 0.057], under: [0.023, 0.031, 0.023], moon: [0, 0, 0], fog: [0.01, 0.013, 0.011], mist: 0.1, hue: [0.96, 1.04, 0.92], ...INSIDE, night: 1.5, glow: 0.9, near: 0.9, edges: 0.55,      // the walls and whoever stands before them are seen, dimly, away from the flames
     dust: [0.29, 0.28, 0.25],
     airs: 2, step: 'step_stone',
   },
@@ -46,7 +47,7 @@ export const BIOMES = {
   cavernes: {
     ground: ['rock', 'dirt', 'mud', 'shingle'], stones: ['wall', 'walltop', 'cave'],
     abyss: false,
-    sky: [0.036, 0.046, 0.05], under: [0.02, 0.026, 0.028], moon: [0, 0, 0], fog: [0.006, 0.008, 0.009], mist: 0.12, hue: [0.94, 1.02, 1.05], ...INSIDE, near: 0.5, fires: [1.95, 1.3],
+    sky: [0.036, 0.046, 0.05], under: [0.02, 0.026, 0.028], moon: [0, 0, 0], fog: [0.006, 0.008, 0.009], mist: 0.12, hue: [0.94, 1.02, 1.05], ...INSIDE, night: 2.2, glow: 0.95, near: 0.95, edges: 0.5, fires: [1.95, 1.3],      // there are too few flames to walk by: the rock itself is seen, dimly, and whoever comes
     dust: [0.27, 0.265, 0.25],
     airs: 2, step: 'step_stone', black: true, echo: true,       // black: game/gloom.js. echo: game/echoes.js
   },

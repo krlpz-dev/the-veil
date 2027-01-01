@@ -4,7 +4,7 @@ import { GEAR, covered, cutOf } from '../data/wear.js';
 import { load as sheets } from './prints.js';
 
 // The tomb, printed. On its lid, the man as they carved him, in what he really has on, with what he carries in the niches round him. Under the lid the same man, with nothing but a cloth.
-// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py, tools/ui_hundred.py (on a second sheet). Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
+// Engravings of one slab, and his clothes cut out of them: tools/ui_tomb.py, tools/ui_worn.py, tools/ui_hundred.py (on a second sheet), tools/ui_helms.py (on a third). Whatever he wears was painted on that stone: nothing is drawn here. All the measures of tomb.json are in dots of those pictures.
 //
 //   fit(W, w)              cuts everything for a paper W dots wide and a slab of w
 //   lay(at, away)          puts each thing in its place, except those that are in the air. What he wears is on him
@@ -25,7 +25,7 @@ const LEFT = new Set([3, 4, 7, 8]), cutsOf = (o) => CUTS[o.part === 'arm' || o.p
 
 let kept = null;
 const load = (base) => kept || (kept = (async () => {
-  const [d, tomb, cloth, more, s, heads, f] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), image(base + 'dress_b.webp'), sheets(base), image(base + 'faces.webp'), fetch(base + 'faces.json').then((r) => r.json())]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, heads, faces: f, cloth: [cloth, more], ...s, sheet: s.d, d };
+  const [d, tomb, cloth, more, helms, s, heads, f] = await Promise.all([fetch(base + 'tomb.json').then((r) => r.json()), image(base + 'tomb.webp'), image(base + 'dress.webp'), image(base + 'dress_b.webp'), image(base + 'helms.webp'), sheets(base), image(base + 'faces.webp'), fetch(base + 'faces.json').then((r) => r.json())]); if (!tomb || !cloth) throw new Error('tomb'); return { d, tomb, heads, faces: f, cloth: [cloth, more, helms], ...s, sheet: s.d, d };
 })().catch((e) => { kept = null; throw e; }));
 
 export class Slab {
