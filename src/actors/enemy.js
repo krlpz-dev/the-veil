@@ -632,7 +632,6 @@ export class Enemy {
     this.tips = false; if (this.low && !this.blow || this.legs < 2 || !this.body.flatten) return; this.cancel(); this.fright = this.twist = this.steady = 0; this.felled = true; this.rests = this.hold = this.opened = this.def.lies || 1; this.setPhase('down');
     const s = Math.sin(yaw), c = Math.cos(yaw); this.body.flatten({ x: s * 0.9 - c * 0.35, y: -0.25, z: c * 0.9 + s * 0.35 }, 1.6, { x: this.x + s * 0.2, y: this.def.height * 0.72, z: this.z + c * 0.2 }); this.director.falls?.(this, this.x + s * 0.6, this.z + c * 0.6);
   }
-  get stays() { return this.rests > 0; }
   // How it gets up, and how long it takes.
   get rises() { return this.back || !this.body.anim.clips?.has?.('rise') ? { clip: 'unseat_' + (this.brain.def?.class || 'hand'), from: 0.3, dur: 1.15 } : { clip: 'rise', from: 0, dur: this.def.lies ? 1.9 : this.def.voice === 'bone' ? 1.3 : 1.12 }; }
   onRise(x, z, yaw) {

@@ -22,6 +22,7 @@ function apart(G, kind, budget) {
   const calm = node.precedent || kind === 'silence', more = 1 + RISE.odd * (node.climb || 0), one = (list, dice) => (calm ? null : list.find((o) => (node.place ?? step) >= o.from && o.where.test(node.biome) && o.kind.test(kind) && dice.chance(o.sure && o.sure === d.scene ? 1 : list === BEASTS ? o.often : o.often * more)));
   const last = one(RARE, w), t = makeRng(hash(node.seed, 953)), held = last ? null : one(TAKEN, t), rest = held ? held.make(G, t, budget) : null; if (rest !== null) return rest;
   const a = makeRng(hash(node.seed, 967)), beast = last || held || node.meet || node.trader ? null : one(BEASTS, a), kept = beast ? beast.make(G, a, budget) : null; if (kept !== null) return kept;
+  const b = makeRng(hash(node.seed, 983)), bent = last || held || beast || node.meet || node.trader ? null : one(BENT, b), bore = bent ? bent.make(G, b, budget) : null; if (bore !== null) return bore;
   const left = last ? last.make(G, w, budget) : null;
   return left == null ? waits(G, w, kind, step, budget) : left;
 }
@@ -42,6 +43,9 @@ const TAKEN = [
   { make: cursed, from: 6, often: 0.16, where: /ruines|cour|domaine/, kind: /solitude|embuscade/ },
   { make: fingers, from: 4, often: 0.12, where: /./, kind: /solitude|embuscade/ },
   { make: mouth, from: 4, often: 0.12, where: /./, kind: /solitude|meute|embuscade/ },
+];
+// Those it has gone furthest with (data/twisted.js for all the others). Their dice come last: they take the place of nobody who was already there.
+const BENT = [
   { make: (G, t, budget) => burdened(G, t, budget), from: 4, often: 0.16, where: /./, kind: /solitude|meute|embuscade/ },
   { make: (G, t, budget) => burdened(G, t, budget, 'jumeaux'), from: 6, often: 0.14, where: /./, kind: /solitude|embuscade/ },
   { make: (G, t, budget) => burdened(G, t, budget, 'multiple'), from: 7, often: 0.14, where: /./, kind: /solitude|meute|embuscade/ },

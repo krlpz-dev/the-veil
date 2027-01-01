@@ -485,7 +485,7 @@ export class Body {
   falling(dt) {
     const P = this.pos, n = J.neck * 3; this.fallT += dt; const settled = P[1] < this.y + 0.4 * this.scale && this.prevPos[1] - P[1] < 0.8 * dt;
     if (this.fallT < 0.5 || (!settled && this.fallT < 1.15)) return;
-    if (!(this.missing & LEGLESS)) { if (this.fallT > LIES && !this.owner?.stays) this.gather(dt); return; }
+    if (!(this.missing & LEGLESS)) { if (this.fallT > LIES && !this.owner?.stays && !(this.owner?.rests > 0)) this.gather(dt); return; }
     // it goes on towards where its head has fallen
     const yaw = Math.hypot(P[n] - P[0], P[n + 2] - P[2]) > 0.12 ? Math.atan2(P[n] - P[0], P[n + 2] - P[2]) : this.yaw;
     this.tumble.remove(); this.tumble = null;
