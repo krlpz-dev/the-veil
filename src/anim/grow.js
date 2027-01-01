@@ -86,6 +86,24 @@ export const SHAPES = {
       { to: [0.3, -0.2, -0.3 + k * 0.14], palm: [0.3, -0.3, -0.8], elbow: [0.7, 0.5, -0.4], size: 1.02, by: [-0.1, -0.14, -0.11] },
     ] })),
   },
+  // ---- those who have only begun (data/twisted.js). own: `long` is counted from what they are, they walk and strike as the others do
+  bossu: {
+    size: 1, thin: 1, own: true, rot: ['Right', 0.3, 0.2], long: both({ neck: 0.8 }), wide: { RightShoulder: 1.25, RightArm: 1.2 },
+    swell: { Spine: [0.1, 0, 0.1, 0.1], Spine01: [0.06, 0, 0.1, 0.1], RightShoulder: [0.08, 0.2, 0.12, 0.14], RightArm: [0.03, 0, 0.1, 0.1], neck: [0.03, 0, 0.1, 0.1] },
+  },
+  cou: { size: 1, thin: 1, own: true, long: both({ neck: 2.5, Head: 1.06 }), wide: both({ neck: 0.72, Head: 0.9 }), swell: { neck: [0.018, 0, 0.1, 0.1] } },
+  bras: {
+    size: 1, thin: 1, own: true, rot: ['Right', 0.55, 0.22], long: { RightArm: 1.3, RightForeArm: 1.65, RightHand: 1.7 }, wide: { RightArm: 1, RightForeArm: 1.2, RightHand: 1.5 },
+    swell: { RightForeArm: [0.03, 0, 0.1, 0.1], RightHand: [0.02, 0, 0.1, 0.1] },
+  },
+  jambe: {
+    size: 1, thin: 1, own: true, long: {}, wide: { LeftUpLeg: 1.25, LeftLeg: 1.5, LeftFoot: 1.35 }, swell: { LeftUpLeg: [0.05, 0.3, 0.11, 0.13, 0.14], LeftLeg: [0.06, 0.6, 0.14, 0.15, 0.12], LeftFoot: [0.03, 0, 0.1, 0.1] },
+  },
+  crane: { size: 1, thin: 1, own: true, long: { neck: 0.75, Head: 1.4 }, wide: { Head: 1.5, neck: 1.25 }, swell: { Head: [0.016, 0, 0.1, 0.1], neck: [0.03, 0, 0.1, 0.1] } },
+  tiers: {
+    size: 1, thin: 1, own: true, long: {}, wide: { Spine: 1.08 }, swell: { Spine: [0.03, 0, 0.1, 0.1] },
+    grafts: [{ part: 'arm', on: 'Right', fan: [{ to: [0.3, 0.3, 0.14], palm: [-0.2, 0.9, 0.5], elbow: [0.9, 0.1, -0.6], size: 1.05, by: [-0.07, 0.03, -0.1] }] }, { part: 'arm', on: 'Left', fan: [{ to: [0.34, -0.1, -0.26], palm: [0.3, -0.3, -0.8], elbow: [0.7, 0.5, -0.4], size: 0.85, by: [-0.1, -0.12, -0.1] }] }],
+  },
   // He had a fine armour. It has not come off, and it has not grown with him.
   maudit: {
     size: 1.22, thin: 0.96, kg: 190,
@@ -112,7 +130,7 @@ SHAPES.femme = {
 };
 const V = new Float32Array(6), P = new Float32Array(POSE), X = new Float32Array(NJ * 3), R = new Float32Array(NJ * 4), frames = new Map(Object.keys(SHAPES).map((k) => [k, new WeakMap()]));
 // What the void has pulled on has the arms it gave him: `long` is counted from the model as it was made, not from what his arms are now (arms.js).
-for (const o of Object.values(SHAPES)) { o.along = JOINTS.map((n, j) => (o.size * (o.long[n] || 1)) / (o.same ? 1 : ARMS[j])); o.across = JOINTS.map((n) => o.size * (o.wide?.[n] ?? (o.long[n] > 1.2 ? o.thin : 1))); }
+for (const o of Object.values(SHAPES)) { o.along = JOINTS.map((n, j) => (o.size * (o.long[n] || 1)) / (o.same || o.own ? 1 : ARMS[j])); o.across = JOINTS.map((n) => o.size * (o.wide?.[n] ?? (o.long[n] > 1.2 ? o.thin : 1))); }
 
 // The same one, stretched: a skin, a skeleton, movements and hit volumes of his own.
 export function grown(asset, how, other = null) {
@@ -125,7 +143,7 @@ function frame(asset, how, other) {
   const offs = Float32Array.from(old.pos); for (let i = 1; i < NJ; i++) for (let c = 0; c < 3; c++) offs[i * 3 + c] *= along[PARENT[i]];
   const toe = J.LeftToeBase * 3 + 1; offs[0] *= SIZE; offs[2] *= SIZE; let skel = makeSkeleton(offs, old.quat); offs[1] += old.bindPos[toe] * SIZE - skel.bindPos[toe]; skel = makeSkeleton(offs, old.quat);
   const { order } = asset, n = order.length, ibm = new Float32Array(n * 16); for (let k = 0; k < n; k++) rigidInv(ibm, k * 16, skel.bindPos, order[k] * 3, skel.bindQuat, order[k] * 4);
-  const own = (j, p) => [p[0] * across[j], p[1] * along[j], p[2] * across[j]], hand = (side) => J[side === 'R' ? 'RightHand' : 'LeftHand'], sides = (f) => ({ R: f('R'), L: f('L') }), leg = LONG.LeftUpLeg * SIZE, top = J.head_end * 3 + 1;
+  const own = (j, p) => [p[0] * across[j], p[1] * along[j], p[2] * across[j]], hand = (side) => J[side === 'R' ? 'RightHand' : 'LeftHand'], sides = (f) => ({ R: f('R'), L: f('L') }), leg = (LONG.LeftUpLeg ?? 1) * SIZE, top = J.head_end * 3 + 1;
   const out = {
     skel, ibm, height: asset.height * (skel.bindPos[top] / old.bindPos[top]), rest: null, void: true, arms: SHAPES[how].same ? asset.arms : null, shape: how, girth: SHAPES[how].fits ? across : null, ...(SHAPES[how].flesh && { flesh: SHAPES[how].flesh }), ...(kg && { kg }), ...(SHAPES[how].rot && { rot: SHAPES[how].rot }), ...(SHAPES[how].hang && { hang: SHAPES[how].hang }),
     capsules: asset.capsules.map((c) => ({ ...c, a: own(c.joint, c.a), b: own(c.joint, c.b), r: c.r * across[c.joint] })),

@@ -105,7 +105,7 @@ export class Loader {
     const jobs = [...ids].filter((id) => !this.chars[id]).map((id) => this.char(id)); if (this.weapons && !this.weapons.gear && spawns.some(geared)) jobs.push(this.gear().catch((e) => console.warn(e)));
     const worn = spawns.flatMap((s) => ironOf(s.look)); if (this.weapons && !forged(this.weapons, worn)) jobs.push(this.gear(worn).catch((e) => console.warn(e)));
     for (const s of spawns) {
-      const w = this.wardrobe, def = ENEMIES[s.type], how = def.shape || (s.void && def.far ? 'far' : null), { char } = def, has = (g) => !!g?.userData.long?.[how];
+      const w = this.wardrobe, def = ENEMIES[s.type], how = def.shape || (s.void && def.far ? 'far' : s.twist || null), { char } = def, has = (g) => !!g?.userData.long?.[how];
       if (s.look) { if (!w.sewn(s.look) || (how && !has(w.cut(s.look)))) jobs.push(w.need(s.look).then(breath).then(() => w.cut(s.look)).then(() => how && this.stretch(char, s.look, how))); }
       else if (how && !has(this.chars[char]?.geometry)) jobs.push(this.char(char).then(() => this.stretch(char, null, how)));
     }

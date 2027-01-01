@@ -19,7 +19,7 @@ const KINDS = {
 const OF = {
   keen: ['garde', 'ancien', 'courtisan', 'chevalier', 'gardienne', 'precedent', 'dueliste', 'seigneur', 'noble', 'voile', 'veilleur', 'maudit'],
   stalks: ['frais_f', 'suiveur', 'longues', 'loup', 'chien'],
-  brute: ['abomination', 'geant', 'colosse', 'decharne', 'gueule', 'soude', 'apprenti', 'bourreau', 'sanglier'],
+  brute: ['abomination', 'geant', 'colosse', 'decharne', 'gueule', 'masse', 'jumeaux', 'multiple', 'soude', 'apprenti', 'bourreau', 'sanglier'],
   shoots: ['archer', 'fondeur', 'erudit', 'doyen'],
 }, KIND = Object.fromEntries(Object.entries(OF).flatMap(([k, l]) => l.map((t) => [t, KINDS[k]])));
 const HIDDEN = 9, FEELS = 1.3, BEHIND = 1.9, CLOSE = 4.5, APART = 6, SORE = 6;                         // metres for whoever has gone out of its sight, unless it can touch him; radians; metres: a back is worth something, he is alone; seconds

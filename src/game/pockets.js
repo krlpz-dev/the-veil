@@ -39,6 +39,9 @@ const HAS = {
   many: { coins: 1, none: 0, most: 46, least: 26 },                                                                                      // what all those of the ring had on them (circle.js)
   geant: { coins: 4, none: 0, trinket: 0, item: 8, good: 74, bone: 6, page: 8, most: 12 },                                   // what he had in his fist
   longues: { coins: 8, none: 10, trinket: 30, item: 12, good: 10, bone: 34, page: 16, most: 8 },
+  masse: { coins: 30, none: 8, trinket: 22, item: 14, good: 8, bone: 26, page: 8, most: 10 },
+  jumeaux: { coins: 30, none: 4, trinket: 26, item: 16, good: 10, bone: 26, page: 10, most: 14 },                                    // two men, two purses
+  multiple: { coins: 24, none: 4, trinket: 30, item: 14, good: 12, bone: 30, page: 10, most: 14 },
   gueule: { coins: 26, none: 6, trinket: 22, item: 14, good: 10, bone: 34, page: 10, most: 12 },
   maudit: { coins: 14, none: 0, trinket: 0, item: 6, good: 34, jewel: 30, bone: 0, page: 16, most: 16, least: 8 },
   voile: { coins: 46, none: 0, trinket: 0, item: 10, good: 20, jewel: 24, bone: 0, most: 16, least: 8 },
@@ -62,7 +65,7 @@ const JEWELS = ['bague', 'alliance', 'chevaliere', 'argent', 'cuivre', 'medaille
 //   GREAT   the great ones keep all that they had, unless they come after many others; ALONE: what these have is part of what happens there
 //   NEEDS   how often there is something for his wounds, on any of them, when he has nothing left for them, or only one thing: the way is as hard as before, and he must still be able to walk it
 const LESS = 0.65, AGAIN = 0.6, LEAST = 0.06, TO_COINS = 0.5, NEEDS = [2.6, 1.3], THINGS = ['trinket', 'item', 'good', 'dry', 'bone', 'jewel', 'page'];
-const GREAT = new Set(['colosse', 'abomination', 'geant', 'longues', 'gueule', 'maudit', 'voile']), SLOWLY = 0.85, HALF = 0.4, ALONE = new Set(['doyen', 'bourreau', 'chevalier', 'seigneur', 'many', 'hanged', 'walled', 'moignon']);
+const GREAT = new Set(['colosse', 'abomination', 'geant', 'longues', 'gueule', 'masse', 'jumeaux', 'multiple', 'maudit', 'voile']), SLOWLY = 0.85, HALF = 0.4, ALONE = new Set(['doyen', 'bourreau', 'chevalier', 'seigneur', 'many', 'hanged', 'walled', 'moignon']);
 const cures = (things) => Object.values(things.at).filter((t) => t?.kind === 'item').length;
 function thins(w, who, dug, things) {
   if (ALONE.has(who)) return; const k = GREAT.has(who) ? Math.max(HALF, SLOWLY ** dug) : LESS * Math.max(LEAST, AGAIN ** dug), care = NEEDS[cures(things)] ?? k; let gone = 0;

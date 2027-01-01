@@ -3,6 +3,7 @@ import { hash, makeRng } from '../core/rng.js';
 import { VEILED, taken, villager } from '../data/wear.js';
 import { HUNT } from '../data/texts.js';
 import { RISE } from '../data/climb.js';
+import { twists } from '../data/twisted.js';
 import { ENEMIES } from '../data/enemies.js';
 import { WAY } from '../data/weapons.js';
 import { MORE } from './graces.js';
@@ -32,9 +33,9 @@ const PACKS = [
   ['gueux gueux', 'moignon frais frais_f'],
   ["ancien frais_f'", 'gueux moignon frais'],
   ['ancien gueux', "ancien frais_f' frais_f' frais'", "gueule frais'"],
-  ['ancien ancien frais', "gueux gueux frais_f frais'", 'longues frais_f'],
-  ['abomination', "ancien ancien gueux frais_f'", 'geant', 'longues gueule'],
-  ["abomination frais_f' frais_f'", 'ancien ancien gueux gueux', "geant frais' frais_f'", 'maudit', 'longues longues'],
+  ['ancien ancien frais', "gueux gueux frais_f frais'", 'longues frais_f', "masse frais'"],
+  ['abomination', "ancien ancien gueux frais_f'", 'geant', 'longues gueule', 'jumeaux frais_f', 'masse gueux'],
+  ["abomination frais_f' frais_f'", 'ancien ancien gueux gueux', "geant frais' frais_f'", 'maudit', 'longues longues', 'masse jumeaux', "multiple frais' frais_f'"],
 ];
 const AFTER = ["frais'", 'frais', 'frais_f', 'gueux', 'moignon', 'ancien'];      // who comes with them when he is far on his way (data/climb.js)
 const TOOLS = ['serpe', 'gourdin', 'fourche', 'beche', 'troncon', 'serpe', 'gourdin'];
@@ -74,7 +75,7 @@ export class Hunt {
     const r = this.rng, list = PACKS[clamp(level, 1, PACKS.length) - 1], out = [];
     const more = Array.from({ length: Math.round(RISE.hunt * this.climb) }, () => r.pick(this.climb > 0.6 ? AFTER : AFTER.slice(0, 4)));      // the further he goes, the more of them
     for (const w of [...r.pick(list).split(' '), ...more]) { const weak = w.endsWith("'"), type = weak ? w.slice(0, -1) : w, s = { type, weak }; if (type === 'gueux') s.weapon = r.pick(TOOLS); if (ENEMIES[type].char === 'gueux') s.look = ENEMIES[type].shape ? taken(r, type) : villager(r); out.push(s); }
-    return out;
+    twists(out.map((s, i) => Object.assign(s, { x: i, z: this.n })), this.climb, hash(this.ctx.build?.seed ?? 1, 89)); for (const s of out) { delete s.x; delete s.z; } return out;
   }
 
   // Where they come from: the way he came by, just out of the picture; when there is not enough of it behind him, the very edge of the place.

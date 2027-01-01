@@ -23,7 +23,7 @@ export class Abomination extends Brain {
   hurt(r) {
     const e = this.e, n = e.tally(r);
     if (!this.roared) { if (this.state === 'turn') { e.wrest(); this.go('roar'); } return; }
-    if (n < 3 || e.opened > 0 || e.hold > 0.6 || e.act || (e.blow && e.blow.stage !== 'recover') || !(e.hasR || e.hasL)) return;
+    if (n < 3 || e.opened > 0 || e.hold > 0.6 || e.act || (e.blow && (e.blow.stage !== 'recover' || e.blow.after < 0.26)) || !(e.hasR || e.hasL)) return;
     e.wrest(); e.taken.n = 0; this.again = 0; this.other = e.hasR && e.hasL ? e.off < 0 : !e.hasR; this.state = 'hunt';
     if (e.attack('sweep', { spin: 2, k: 0.95, lead: 0.4, mirror: this.other })) { this.last = 'sweep'; e.steady = 1; }
   }

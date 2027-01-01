@@ -125,11 +125,11 @@ function thing(d, o, id, w, s) {
 // ---------------------------------------------------------------- who is there
 // Every room holds its own, and they do not wait for one another: whoever goes from one to the next meets them group after group. from: the first place of a life where he can be one of them.
 const WHO = {
-  cellier: [['gueux', 4], ['frais', 2], ['frais_f', 2], ['planche', 1.4, 4], ['rampant', 1.5]], souterrain: [['gueux', 3], ['frais', 2], ['moignon', 1.4, 4], ['bouclier', 1.6, 5], ['enchaine', 1.6, 4], ['rampant', 1.6], ['ancien', 1.4, 7]],
-  tombeau: [['frais', 2], ['frais_f', 2], ['gueux', 1.6], ['rampant', 2], ['ancien', 2.4, 5], ['garde', 1.4, 7], ['creuseur', 0.9, 4]], gouffre: [['frais', 2.4], ['frais_f', 2], ['gueux', 1.6], ['rampant', 2.2], ['enchaine', 1.6, 4], ['ancien', 1.4, 7], ['longues', 0.7, 9]],
+  cellier: [['gueux', 4], ['frais', 2], ['frais_f', 2], ['planche', 1.4, 4], ['rampant', 1.5]], souterrain: [['gueux', 3], ['frais', 2], ['moignon', 1.4, 4], ['bouclier', 1.6, 5], ['enchaine', 1.6, 4], ['rampant', 1.6], ['ancien', 1.4, 7], ['masse', 0.7, 8]],
+  tombeau: [['frais', 2], ['frais_f', 2], ['gueux', 1.6], ['rampant', 2], ['ancien', 2.4, 5], ['garde', 1.4, 7], ['creuseur', 0.9, 4]], gouffre: [['frais', 2.4], ['frais_f', 2], ['gueux', 1.6], ['rampant', 2.2], ['enchaine', 1.6, 4], ['ancien', 1.4, 7], ['longues', 0.7, 9], ['multiple', 0.6, 10]],
 };
 // The one who has the chest at his back: [who, what he costs, from which place on, how often], by how large the thing is.
-const LAST = [['ancien', 1, 3], ['garde', 3, 3], ['longues', 5, 1.6], ['gueule', 5, 1.6], ['geant', 7, 1.6], ['abomination', 8, 1.4]], WORTH = { petit: 0, moyen: 2, grand: 4 };
+const LAST = [['ancien', 1, 3], ['garde', 3, 3], ['longues', 5, 1.6], ['gueule', 5, 1.6], ['masse', 5, 1.6], ['jumeaux', 6, 1.5], ['multiple', 7, 1.5], ['geant', 7, 1.6], ['abomination', 8, 1.4]], WORTH = { petit: 0, moyen: 2, grand: 4 };
 const ROOM = [1.7, 0.45, 3];                                                       // what a room holds (COST, garrison.js), what each floor adds, and what the climb does
 export function guards(G) {
   const { d } = G, { node } = d, { skin, size, floors, vault } = node.dungeon, r = makeRng(hash(node.seed >>> 0, 541)), place = (node.place ?? 3), last = node.deep >= floors, yawTo = (x, z, o) => Math.atan2(o.x - x, o.z - z), e = d.entry;

@@ -1,5 +1,6 @@
 // The door of the world: planRun(seed, meta) gives the places of a run, generateZone(node, meta) builds one of them.
 // Pure and deterministic: the same node always gives the same place.
+import { twists } from '../data/twisted.js';
 import { hash } from '../core/rng.js';
 import { foret } from './foret.js';
 import { village } from './village.js';
@@ -34,6 +35,6 @@ export function generateZone(node, meta = {}) {
   if (n.rare || !KINDS.includes(kind)) n.wide = n.below = undefined;            // a rare place, or a fire, is what it is, whatever it stands in for
   const d = BUILD[biome](n, meta);
   settles(d); if (n.trader) trader(d);
-  if (!d.quiet) { garrison(d); if (!d.marks.donjon && !d.marks.belfry) caches(d); casket(d); }       // quiet: somebody lives there. Nobody else comes, and nothing lies about
+  if (!d.quiet) { garrison(d); twists(d.spawns, d.node.climb || 0, d.node.seed); if (!d.marks.donjon && !d.marks.belfry) caches(d); casket(d); }       // quiet: somebody lives there. Nobody else comes, and nothing lies about
   return d.finish();
 }
