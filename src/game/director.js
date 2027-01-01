@@ -9,7 +9,7 @@ import * as collide from '../world/collide.js';
 import { Flow } from '../world/flow.js';
 import { Strike } from '../combat/strike.js';
 import { applyHit } from '../combat/apply.js';
-import { throatOf, voices } from '../audio/throats.js';
+import { lot, PERSON, throatOf, turnOf, voices } from '../audio/throats.js';
 
 // Holds every corpse of a place: who sleeps, who hunts, who has the right to strike now, who is still to come.
 // Fair rules live here: nobody strikes from outside the picture, two at a time, never two blows landing together,
@@ -34,7 +34,7 @@ export class Director {
     this.ctx = ctx; ctx.director = this;
     ctx.bus ||= mainBus; ctx.enemies ||= [];
     this.kit = { ...collide, Strike, applyHit, ...(ctx.kit || {}) };
-    this.talk = []; this.worded = 0; this.time = 0; this.frozen = false; this.tempo = 1; this.stealth = 1; this.din = 0; this.threat = 0; this.mercy = 0; this.lastStart = -9;
+    this.talk = []; this.worded = 0; this.silent = 0; this.time = 0; this.frozen = false; this.tempo = 1; this.stealth = 1; this.din = 0; this.threat = 0; this.mercy = 0; this.lastStart = -9;
     this.noise = 0; this.sound = { x: 0, z: 0, t: -9 };
     this.holders = []; this.later = []; this.arrivals = []; this.rouses = []; this.targets = [];
     this.cleared = true; this.hushed = false; this.grip = null; this.dt = 1 / 120; this.count = 0; this.kills = 0; this.released = -9; this.presence = 4; this.shadow = 0; this.look = 0; this.crowd = 0; this.behind = 0; this.dim = 0; this.early = false; this.hunger = 0; this.crowns = []; this.tall = []; this.shown = [];
@@ -414,9 +414,15 @@ export class Director {
   // One of the flayed, with the voice he had (audio/throats.js). false: the cry of the sprite is heard instead. He never says two things at once, and no more than TALK of them talk together: one of them with words.
   throat(e, what) {
     const { audio, build } = this.ctx, t = e.throat ||= throatOf(build?.seed || 0, e.nid || e.id, { woman: HERS.has(e.def.char) || e.type === 'ramasseuse', frail: e.weak, mass: e.mass }); if (what === 'swing') { t.turned = true; return false; }
-    const now = audio?.clock || 0; if (what === 'idle') { if (!e.hasHead || e.saying?.until > now) return true; this.talk = this.talk.filter((s) => s.until > now); if (this.talk.length >= TALK) return true; } else e.saying?.stop();
-    const s = voices(t, what, e.said = (e.said ?? -1) + 1); if (!s || !audio?.says) return what === 'idle'; if (s.words && what === 'idle') { if (now < this.worded) return true; this.worded = now + WORDED; }
-    const said = audio.says(s.family, { ...this.from(e), gain: this.reach * (e.weak && what !== 'idle' ? 0.9 : 1), rate: s.rate, take: s.take }); if (said) { e.saying = said; if (what === 'idle') this.talk.push(said); } return !!said || what === 'idle';
+    const now = audio?.clock || 0, idle = what === 'idle';
+    if (idle) {
+      if (!e.hasHead || e.saying?.until > now) return true; this.talk = this.talk.filter((s) => s.until > now); if (this.talk.length >= TALK) return true;
+      // Nobody has wept, muttered or begged for a while: this one does, and it is his voice from now on.
+      if (now > this.silent && !t.turned && !(t.low < 1) && e.d < NEAR) { this.turn ??= Math.floor(lot(build?.seed || 0, 77) * 8); t.kind = turnOf(this.turn++); e.told = 0; this.worded = 0; }
+    } else { if (what === 'alert' && e.saying?.words && e.saying.until > now) return true; e.saying?.stop(); }          // he has seen somebody: he asks him to the end
+    const s = voices(t, what, idle ? e.told || 0 : (e.said = (e.said ?? -1) + 1)); if (!s || !audio?.says) return idle; if (s.words && idle && now < this.worded) return true;
+    const person = idle && PERSON.has(s.family), said = audio.says(s.family, { ...this.from(e), gain: this.reach * (e.weak && !idle ? 0.9 : 1), rate: s.rate, take: s.take, far: person });
+    if (said) { e.saying = said; said.words = s.words; if (idle) { this.talk.push(said); e.told = (e.told || 0) + 1; } if (s.words) this.worded = now + WORDED; if (person) this.silent = now + QUIET + QUIET * 0.6 * lot(e.id, Math.floor(now)); } return !!said || idle;
   }
 
   // ------------------------------------------------------------ once per picture
@@ -466,7 +472,7 @@ export class Director {
 
 const QP = { x: 0, y: 0, z: 0, set: put };
 function put(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
-const TALK = 2, WORDED = 14, HERS = new Set(['frais_f']);                             // seconds between two who speak with words
+const TALK = 2, NEAR = 11, QUIET = 20, WORDED = 14, HERS = new Set(['frais_f']);                             // QUIET: seconds, up to half as much again, after which the next one who opens his mouth within NEAR metres is still somebody. WORDED: between two who speak with words
 const VOICES = {
   flayed: { alert: 'flayed_alert', attack: 'flayed_attack', scream: 'flayed_attack', death: 'flayed_death', swing: 'swing_light' },
   bone: { idle: 'bone_idle', alert: 'bone_idle', attack: 'bone_attack', death: 'bone_death', swing: 'swing_sword' },

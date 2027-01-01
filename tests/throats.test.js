@@ -33,3 +33,10 @@ test('nobody is heard behind the title and the choice of who he is', () => {
   const e = { id: 3, nid: 3, def: { voice: 'flayed', char: 'frais' }, x: 1, z: 1, mass: 1, hasHead: true };
   for (const s of ['idle', 'ready', 'left', 'over']) { run.state = s; d.voice(e, 'idle'); d.voice(e, 'alert'); } assert.equal(said.length, 0); run.state = 'place'; d.voice(e, 'idle'); assert.equal(said.length, 1);
 });
+test('when nobody has been a person for a while, the next one is; and what he asks, he asks to the end', () => {
+  const said = [], audio = { clock: 30, says: (f, o) => { const s = { until: audio.clock + 2, stop: () => { s.cut = true; } }; said.push([f, o.far, s]); return s; } }, d = Object.assign(Object.create(Director.prototype), { ctx: { audio, build: { seed: 0 }, hero: { x: 0, z: 0 } }, talk: [], worded: 0, silent: 0, din: 0, turn: 0 });
+  const one = (id, x) => { while (throatOf(0, id).kind !== 'growl') id++; return { id, nid: id, def: { voice: 'flayed', char: 'frais' }, x, z: 0, d: x, mass: 1, hasHead: true }; }, a = one(1, 5), b = one(50, 5), far = one(90, 14);
+  d.throat(far, 'idle'); assert.equal(said[0][0], 'growl'); d.throat(a, 'idle'); assert.deepEqual(said[1].slice(0, 2), ['help', true]);
+  assert.ok(d.throat(a, 'alert')); assert.equal(said.length, 2); assert.ok(!said[1][2].cut); d.throat(a, 'attack'); assert.ok(said[1][2].cut);
+  audio.clock = 40; d.throat(b, 'idle'); assert.equal(said.at(-1)[0], 'growl'); audio.clock = 70; d.throat(b, 'idle'); assert.equal(said.at(-1)[0], 'mutter');
+});

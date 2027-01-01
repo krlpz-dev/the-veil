@@ -15,6 +15,11 @@ const HUMAN = new Set(['weep', 'beg']), WORDS = new Set(['help', 'beg']), GREAT 
 const BETWEEN = { cry: 'growl', weep: 'moan', help: 'growl', beg: 'moan', mad: 'growl', mutter: 'growl' };              // what is heard from them the other times
 const OWN = 3;                                                                                         // how many cries of each sort are his
 
+// What is left of a person in them: it carries further than a growl, and it must not be too long before one is heard again (game/director.js). TURNS: who it is the turn of, when nobody has said anything for a while.
+export const PERSON = new Set(['weep', 'mutter', 'help', 'beg', 'mad']);
+const TURNS = ['help', 'mutter', 'beg', 'weep', 'mutter', 'help', 'mad', 'beg'];
+export const turnOf = (n) => TURNS[((n % TURNS.length) + TURNS.length) % TURNS.length];
+
 // A number between 0 and 1 that is always the same for the same two: every phone hears the same one weep, and the dice of the fight are not touched.
 export function lot(a, b) { let h = (Math.imul((a | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((b | 0) + 0x7f4a7c15, 0xc2b2ae35)) >>> 0; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0; h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0; return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
 

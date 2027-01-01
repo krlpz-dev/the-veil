@@ -91,9 +91,10 @@ export class AudioBox {
       const shift = p / sr - all._sync[0]; this.throats = { buf, all, shift: Math.abs(shift) > 0.12 ? 0 : shift, was: new Map() }; return true;
     }).catch((e) => { this.opening = null; this.bytes.delete('throats.mp3'); this.warn(e); return false; });
   }
+  // far: it carries, one still understands it from some way off.
   // One of them, from where he is: { until, stop(fade) }, until: when it is over, on the clock of the sound. null when there is nothing to hear (yet).
-  says(family, { gain = 1, rate = 1, x = 0, z = 0, take = null } = {}) {
-    const T = this.throats, c = this.ctx, set = T?.all[family], d = Math.hypot(x, z), level = gain * heard(d); if (!set || !c || this.muted || level < 0.008) return null;
+  says(family, { gain = 1, rate = 1, x = 0, z = 0, take = null, far = false } = {}) {
+    const T = this.throats, c = this.ctx, set = T?.all[family], d = Math.hypot(x, z), level = gain * (far ? Math.sqrt(heard(d)) : heard(d)); if (!set || !c || this.muted || level < 0.008) return null;
     try {
       let k = take ? take(set.length) : Math.floor(Math.random() * set.length); if (!take && k === T.was.get(family)) k = (k + 1) % set.length; T.was.set(family, k);
       const [at, len, loud] = set[k], s = c.createBufferSource(), g = this.placed(level * loud, x, z, d), speed = rate * (0.98 + Math.random() * 0.04); s.buffer = T.buf; s.playbackRate.value = speed; s.connect(g); s.onended = () => g.disconnect(); s.start(0, at + T.shift, len);
