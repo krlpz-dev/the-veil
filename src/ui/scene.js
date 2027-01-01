@@ -28,7 +28,7 @@ import { Vapour } from './vapour.js';
 //   s.behind 0..1         what is held (n = 1) is not in front of the painting, it stands behind those who are near in it
 //   s.heart               [x, y]: from where the light comes, and where it goes back to. Its flame, unless somebody says otherwise
 //   s.becomes(id)         another painting in the place of this one. It has to be asked for before (brings), and nobody sees it happen in the dark
-//   s.goes 0..1           how far the eye has travelled over it (data: travel)
+//   s.goes 0..1           how far the eye has travelled over it (data: travel). raised: it may be carried higher than its own foot, which is lost in the dark
 //   s.leaves()
 const FACE = 0.36, NEARER = 0.035, SLOW = 46;                                // where one looks, in heights of it; how much nearer one comes, and in how many seconds
 const BLINK = [2.6, 6.5], SHUT = 0.2, BREATH = 4.4;                          // seconds between two of them; how long one lasts; from one breath to the next
@@ -299,6 +299,9 @@ void main() {
 #endif
   v *= mix(1., .50 + .20 * smoothstep(.30, .52, abs(w.x - .5)), uGo.z * smoothstep(LIES, LIES + .095, w.y));       // where things are laid down the cloth is darker, so that one sees them
   v *= smoothstep(1.02, .86, p.y / uSize.y) * .55 + .45; v *= mix(1., smoothstep(0., .11, min(q.x, uWide - q.x) + (mist(q * 2.1) - .5) * .05), uGo.w);
+#ifdef RAISED
+  v *= smoothstep(1., .80, q.y + (mist(q * 2.1) - .5) * .10);                 // it ends above the foot of the screen, in the dark
+#endif
 #if !defined(POOL) && !defined(COLD)
   for (int j = 0; j < 2; j++) {                                              // dust, in the light of the flame
     float c = 58. + 20. * float(j), z = float(j) * 9.; vec2 g = p + vec2(sin(t * .19 + z) * 7. - t * 2.2, t * (2.6 + float(j))), id = floor(g / c), h = g - id * c - (vec2(dice(id + z), dice(id + z + 31.)) * .8 + .1) * c;
@@ -328,7 +331,7 @@ void main() {
 }`;
 
 // Only what there is in a painting is asked of the card.
-const text = (d, held) => `${held ? '#define HELD\n' : ''}#define LIES ${(d.lies ?? 0.605).toFixed(3)}\n#define NIGHT ${(d.night ?? 0.4).toFixed(2)}\n#define TILT ${(d.tilt ?? 0).toFixed(3)}\n${d.smoulders ? `#define SMOULDERS ${d.smoulders.toFixed(3)}\n` : ''}${d.dream ? `#define DREAM ${d.dream.toFixed(4)}\n` : ''}${['pool', 'cold', 'fold', 'dies', 'covers', 'grips', 'flames', 'wick', 'throws', 'dust', 'sews'].filter((k) => d[k]).map((k) => `#define ${k.toUpperCase()}\n`).join('')}${d.swings?.some((s) => s.looks) ? '#define LOOKS\n' : ''}${d.fold?.drops ? '#define DROPS\n' : ''}#define MANY ${MANY}\n#define STITCHES ${STITCHES}.\n${TEXT}`;
+const text = (d, held) => `${held ? '#define HELD\n' : ''}#define LIES ${(d.lies ?? 0.605).toFixed(3)}\n#define NIGHT ${(d.night ?? 0.4).toFixed(2)}\n#define TILT ${(d.tilt ?? 0).toFixed(3)}\n${d.smoulders ? `#define SMOULDERS ${d.smoulders.toFixed(3)}\n` : ''}${d.dream ? `#define DREAM ${d.dream.toFixed(4)}\n` : ''}${['pool', 'cold', 'fold', 'dies', 'covers', 'grips', 'flames', 'wick', 'throws', 'dust', 'sews', 'raised'].filter((k) => d[k]).map((k) => `#define ${k.toUpperCase()}\n`).join('')}${d.swings?.some((s) => s.looks) ? '#define LOOKS\n' : ''}${d.fold?.drops ? '#define DROPS\n' : ''}#define MANY ${MANY}\n#define STITCHES ${STITCHES}.\n${TEXT}`;
 
 // The large engraving of a thing as something that can be held in front of a painting: what is not joined to its paper is part of it, even where it is dark.
 export function engraved(img, w = img.width, h = Math.round(img.width * 1.25)) {
@@ -362,7 +365,7 @@ export class Scene {
   fit({ over = this.over || 1, side = this.side || false } = {}) {
     const { ui, air } = this, { flat } = ui; this.over = over; this.side = side; const tall = Math.max(ui.vh * (flat ? over : 1), 1), w = tall * this.wide, W = flat ? Math.min(ui.vw, w * 1.24) : ui.vw;
     this.vw = W; this.vh = tall; this.left = flat ? (side ? ui.safe.l + Math.max(0, (ui.vw * SIDE - ui.safe.l - W) * 0.6) : (ui.vw - W) / 2) : 0; this.mid = this.left + W / 2; air.fit(W, tall, broad()); air.canvas.style.left = `${this.left}px`; air.canvas.style.top = 0;
-    this.tall = tall; this.x = this.mid - w / 2; this.y = 0; this.beside = w < W - 2 ? 1 : 0; air.canvas.style.display = ''; air.canvas.style.opacity = 1; return this;
+    this.tall = tall; this.x = this.mid - w / 2; this.y = 0; this.beside = w * Math.min(1, this.d.travel?.[2] ?? 1, this.d.travel?.[5] ?? 1) < W - 2 ? 1 : 0; air.canvas.style.display = ''; air.canvas.style.opacity = 1; return this;
   }
   // A phone that lies on its side sees a part of it, and goes over it while one looks: from its far end to where its light is. k: 0..1, how far; near: 1, all the way. Gives back what puts it there.
   // face: how high on the screen the face of whoever is on it comes to rest (data: face, how far down the painting it is, or where from and where to when the eye travels), because something is written lower down; it comes up from a little under that.
@@ -387,7 +390,7 @@ export class Scene {
     if ((this.next -= dt) <= 0) { this.shut = 0; this.next = BLINK[0] + Math.random() * (BLINK[1] - BLINK[0]); } if (this.shut >= 0 && (this.shut += dt) > SHUT) this.shut = -1;
     this.low = (this.low || 0) + (this.lids - (this.low || 0)) * Math.min(1, dt * 9); const lids = Math.max(this.low * 0.55, this.shut >= 0 ? Math.sin((this.shut / SHUT) * Math.PI) ** 0.6 : 0);
     const fl = 1 + 0.05 * Math.sin(t * 2.3) * Math.sin(t * 1.1 + 1) + 0.04 * Math.sin(t * 5.3 + Math.sin(t * 1.7) * 2) + 0.12 * this.rush * Math.sin(t * 9), long = d.breath?.beat || BREATH, breath = d.breath?.still ? 0 : (Math.sin((t / long) * 2 * Math.PI) + 0.25 * Math.sin((t / long) * 4 * Math.PI + 1)) * 0.8 * (d.breath?.most || 1) * this.breathes; this.shook[0] += dt; this.breath = breath;
-    this.lean = [0.011 * (Math.sin(t * 0.33) * 0.7 + Math.sin(t * 0.19 + 2) * 0.5), 0.0045 * Math.sin(t * 0.27 + 1)]; if (this.hit && (this.hit.t += dt) > 0.7) this.hit = null; if (this.hit) { const q = this.hit, k = q.k * Math.exp(-q.t * 8); this.lean[0] += 0.016 * k * Math.sin(q.t * 62); this.lean[1] += 0.030 * k * Math.sin(q.t * 34 + 0.35); } this.out = this.fire > 0 ? 0 : this.out + dt; const swing = (i) => { const o = this.a[i]; return o ? [...o.s.by, o.a, o.k ?? 1] : [0, 0, 0, 1]; }, eye = (i) => d.eyes?.[i] || [-9, -9, 1, 1], H = this.tall * z, a = this.at(0, 0), B = d.breath; if (d.travel) { const w = H * this.wide; if (w > this.vw) a.x = clamp(a.x, this.left + this.vw - w, this.left); a.y = clamp(a.y, this.vh - H, 0); }
+    this.lean = [0.011 * (Math.sin(t * 0.33) * 0.7 + Math.sin(t * 0.19 + 2) * 0.5), 0.0045 * Math.sin(t * 0.27 + 1)]; if (this.hit && (this.hit.t += dt) > 0.7) this.hit = null; if (this.hit) { const q = this.hit, k = q.k * Math.exp(-q.t * 8); this.lean[0] += 0.016 * k * Math.sin(q.t * 62); this.lean[1] += 0.030 * k * Math.sin(q.t * 34 + 0.35); } this.out = this.fire > 0 ? 0 : this.out + dt; const swing = (i) => { const o = this.a[i]; return o ? [...o.s.by, o.a, o.k ?? 1] : [0, 0, 0, 1]; }, eye = (i) => d.eyes?.[i] || [-9, -9, 1, 1], H = this.tall * z, a = this.at(0, 0), B = d.breath; if (d.travel) { const w = H * this.wide; if (w > this.vw) a.x = clamp(a.x, this.left + this.vw - w, this.left); a.y = d.raised ? Math.min(a.y, 0) : clamp(a.y, this.vh - H, 0); }
     if (d.pool && (this.fell += dt) > (this.quiet ||= 3.5)) { this.falls(0.22 + 0.16 * Math.random()); this.quiet = 4 + Math.random() * 4; }                         // now and then something comes up through it by itself
     air.other(this.text, { uSize: [air.w, air.h], uT: t, uFit: [(a.x - this.left) / dot, a.y / dot, H / dot], uWide: this.wide, uGo: [this.come, lids, this.hush, this.beside], uLamp: [...(this.heart || d.lamp.slice(0, 2)), d.lamp[2], (d.cold ? 1 + (fl - 1) * (d.flickers ?? 0.35) : fl) * this.glow], uS0: swing(0), uS1: swing(1), uS2: swing(2), uE0: eye(0), uE1: eye(1), uBreath: B ? [...B.by, breath, breath * 0.0011 - this.bows * 0.017] : [0.5, 0.5, 0, 0], uLean: this.lean, ...(d.fold && { uFold: [this.turns, d.fold.by, d.fold.first, d.fold.second] }), ...(d.dies && { uFire: [this.fire, ...d.dies, this.out], uGoes: this.flies || [0, 0, 0] }), ...(d.covers && { uCover: this.cover }), ...(d.wick && this.lights(dt)), ...(d.throws && this.rolls()), ...(d.sews && this.sewn()), uLook: this.look, ...(d.dust && { uDust: d.dust, uShook: this.shook }), ...(d.pool && { uPool: [...d.pool.by, d.pool.flat, d.pool.wide], uDrop: [this.fell, this.hard, this.under] }), ...(this.held.length && this.shows()) });
   }

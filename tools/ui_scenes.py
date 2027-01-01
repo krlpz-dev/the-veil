@@ -26,6 +26,8 @@ Where things are in a painting is written once, in src/data/scenes.json, in part
            fold, drops: true   what closes is a cloth, and it comes down: by: where the ground is
   dust     [x0, y0, x1, y1]    the wall dust runs down when somebody strikes it from behind
   travel   [x, y, near, x, y, near]   the eye goes over it, from there to there: how far it is moved, in parts of its height, and how much nearer one is. Only src/data/views.js
+  raised                       it may be carried higher than its own foot, which is lost in the dark: a name is written there (src/ui/named.js)
+  face     y, or [y, y]        how high his face is, from where to where while the eye travels: on a phone on its side it stays above his name
   dream    v                   what is white in it moves as if one saw it through water: how far, in parts of its height
   smoulders y                  what lies from there down burns from within: smoke and embers go up from it, and the wind takes them to the right. Only where it is cold
   sews                         a thread goes from one hand to somebody, and a cut can be closed with it: the game draws both (scene.js)
@@ -132,7 +134,7 @@ RAW |= {
        'noble_seuil': dict(src='vues/noble_seuil_3.png', crop=(.07, 0, .86, .86), cap=[(ALL, .84)], tone=(.76, .9, .88)),
        'oeil': dict(src='vues/oeil_2.png', cap=[(ALL, 0.8)], tone=(1.0, 0.9, 0.92)),
        'crete': dict(src='vues/crete_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
-       'veille': dict(src='vues/veille_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
+       'veille': dict(src='vues/veille_2.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'revenant': dict(src='vues/revenant_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'malthaus': dict(src='vues/malthaus_4.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
        'ecrit': dict(src='vues/ecrit_1.png', cap=[(ALL, 0.86)], tone=(1.0, 0.9, 0.92)),
