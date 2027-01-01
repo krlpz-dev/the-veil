@@ -74,15 +74,15 @@ export const SHAPES = {
     swell: { LeftShoulder: [0.05, 0, 0.1, 0.12], Spine: [0.03, 0, 0.1, 0.1] },
     grafts: [{ part: 'bust', on: 'Left', size: 0.9, turn: 0, lift: 0.03 }],
   },
-  // Arms that are not his. They take hold of whatever is close, and let go of nothing.
-  multiple: {                                                    // five arms, and no two of the same size: his own two, a huge one over his left shoulder, a thin one behind the right, and a child's at his side
-    size: 1.16, thin: 1, kg: 160, makes: arms, rips: 0.84, rot: ['Right', 0.5, 0.3],
-    long: { ...both({ Spine02: 1.06, Spine01: 1.1, Spine: 1.12, neck: 0.85, Head: 0.94, UpLeg: 0.98, Leg: 0.98 }), RightArm: 1.32, RightForeArm: 1.5, RightHand: 1.45, LeftArm: 1.02, LeftForeArm: 1.06, LeftHand: 1 },
-    wide: { ...both({ Spine02: 1.06, Spine01: 1.16, Spine: 1.26, neck: 1.2, Head: 0.94, Shoulder: 1.3, UpLeg: 1.06, Leg: 1.02 }), RightArm: 1.25, RightForeArm: 1.35, RightHand: 1.4, LeftArm: 0.9, LeftForeArm: 0.86, LeftHand: 0.95 },
-    swell: { ...both({ Shoulder: [0.04, 0, 0.1, 0.12], Spine: [0.04, 0, 0.1, 0.1] }), RightArm: [0.025, 0, 0.1, 0.1] },
+  // Arms that are not his, and his legs have gone into them. One of his own has become so long that he leans on it: he goes on three, bent over it.
+  multiple: {                                                    // five arms, and no two of the same size: the long one he walks on, his other one, a huge one over his left shoulder, a child's at his side, and a thin one behind the right
+    size: 1.5, thin: 1, kg: 190, makes: arms, rips: 0.84, rot: ['Right', 0.5, 0.3],
+    long: { ...both({ Spine02: 1.06, Spine01: 1.12, Spine: 1.16, neck: 0.95, Head: 0.84, UpLeg: 0.55, Leg: 0.52, Foot: 0.84 }), RightShoulder: 1.1, RightArm: 1.68, RightForeArm: 1.95, RightHand: 1.45, LeftArm: 1.05, LeftForeArm: 1.15, LeftHand: 1.05 },
+    wide: { ...both({ Spine02: 0.9, Spine01: 1.06, Spine: 1.22, neck: 1.15, Head: 0.84, Shoulder: 1.25, UpLeg: 0.8, Leg: 0.74, Foot: 0.84 }), RightArm: 1.25, RightForeArm: 1.32, RightHand: 1.45, LeftArm: 0.92, LeftForeArm: 0.9, LeftHand: 1 },
+    swell: { ...both({ Shoulder: [0.04, 0, 0.1, 0.12], Spine: [0.05, 0, 0.1, 0.1] }), RightArm: [0.03, 0, 0.1, 0.1] },
     grafts: [
-      { part: 'arm', on: 'Left', fan: [{ to: [0.4, 0.34, 0.14], palm: [-0.2, 0.9, 0.5], elbow: [0.9, 0.1, -0.6], size: 1.5, by: [-0.07, 0.05, -0.08] }, { to: [0.3, -0.2, -0.16], palm: [0.3, -0.3, -0.8], elbow: [0.7, 0.5, -0.4], size: 0.68, by: [-0.06, -0.12, -0.09] }] },
-      { part: 'arm', on: 'Right', fan: [{ to: [0.34, 0.2, -0.24], palm: [0.3, 0.3, -0.8], elbow: [0.7, 0.5, -0.4], size: 1.08, by: [-0.1, -0.06, -0.12] }] },
+      { part: 'arm', on: 'Left', fan: [{ to: [0.4, 0.34, 0.14], palm: [-0.2, 0.9, 0.5], elbow: [0.9, 0.1, -0.6], size: 1.7, by: [-0.07, 0.05, -0.08] }, { to: [0.3, -0.2, -0.16], palm: [0.3, -0.3, -0.8], elbow: [0.7, 0.5, -0.4], size: 0.78, by: [-0.06, -0.12, -0.09] }] },
+      { part: 'arm', on: 'Right', fan: [{ to: [0.34, 0.2, -0.24], palm: [0.3, 0.3, -0.8], elbow: [0.7, 0.5, -0.4], size: 1.2, by: [-0.1, -0.06, -0.12] }] },
     ],
   },
   // ---- those who have only begun (data/twisted.js). own: `long` is counted from what they are, they walk and strike as the others do

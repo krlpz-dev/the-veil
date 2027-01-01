@@ -48,9 +48,14 @@ test('the one who begs is cut off at the waist, and the other goes down on his k
   assert.ok(!e.hasL && e.alive, 'the second is gone'); assert.ok(e.hold > 0.5, 'on his knees'); g.dispose?.();
 });
 
-test('the one who has five arms: one blow after another, then nothing left, then he goes round', () => {
-  const { g, h, e } = alone({ type: 'multiple' }, -1.5), rows = []; let row = [], spent = 0, far = 0, was = ''; const off = bus.on('phase', (p) => { if (p.who === e && p.phase === 'wind') row.push(e.blow.name); });
-  run(g, 70, () => { h.safe = 1; const s = e.brain.state; if (s === 'spentout') { spent += DT; assert.ok(e.opened > 0 && !e.blow); } if (s !== was && was === 'spentout') { rows.push([row, spent]); row = []; spent = 0; } if (s === 'moves') far = Math.max(far, e.d); was = s; return rows.length < 4; }); off();
+test('the one who has five arms: he throws himself straight on, strikes as he goes, then has nothing left', () => {
+  const { g, h, e } = alone({ type: 'multiple' }, -4), rows = []; let row = [], spent = 0, was = '', from = null, went = 0, turned = 0; const off = bus.on('phase', (p) => { if (p.who === e && p.phase === 'wind') row.push(e.blow.name); });
+  run(g, 90, () => {
+    h.safe = 1; const s = e.brain.state; if (s === 'spentout') { spent += DT; assert.ok(e.opened > 0 && !e.blow); } if (e.brain.left > 0 && !from) from = { x: e.x, z: e.z, yaw: e.yaw };
+    if (from && e.blow?.name === 'pleut_g') { h.place(e.x + Math.cos(e.yaw) * 3, e.z - Math.sin(e.yaw) * 3, 0); } if (s === 'spentout' && from) { went = Math.max(went, Math.hypot(e.x - from.x, e.z - from.z)); turned = Math.max(turned, Math.abs(Math.atan2(Math.sin(e.yaw - from.yaw), Math.cos(e.yaw - from.yaw)))); from = null; }
+    if (s !== was && was === 'spentout') { rows.push([row, spent]); row = []; spent = 0; } was = s; return rows.length < 4;
+  }); off();
   assert.equal(rows.length, 4); rows.shift();                      // the first one had already begun
-  for (const [l, t] of rows) { assert.ok(l.length >= 4 && l.length <= 7, l.join()); assert.equal(l.at(-1), 'croule'); for (let i = 1; i < l.length - 1; i++) assert.notEqual(l[i], l[i - 1]); assert.ok(t > 2.6 && t < 3.5, `${t}`); } assert.ok(far > 2, `he goes round at ${far}`); g.dispose?.();
+  for (const [l, t] of rows) { assert.ok(l.length >= 5 && l.length <= 7, l.join()); assert.equal(l[0], 'elan'); assert.equal(l.at(-1), 'croule'); for (let i = 1; i < l.length; i++) assert.notEqual(l[i], l[i - 1]); assert.ok(t > 3.3 && t < 4.3, `${t}`); }
+  assert.ok(went > 3, `he goes on for ${went} m`); assert.ok(turned < 1.3, `he turned by ${turned}`); g.dispose?.();
 });

@@ -348,11 +348,13 @@ export const ENEMIES = {
   },
   // Nobody knows how many.
   multiple: {
-    of: 'frais', char: 'frais', shape: 'multiple', height: 2.05, hp: 4.8, walk: 0.68, run: 1.15, slow: 1.1, gaits: [1.5, 2.4], acc: 5, brake: 9, turn: 1.9, radius: 0.48, mass: 2.6, poise: 2, sight: 8, fov: 1.2, ears: 1, budget: 4.2, stain: 0.05, says: 'mutter',
+    of: 'frais', char: 'frais', shape: 'multiple', height: 2.05, hp: 4.8, walk: 0.72, run: 1.3, slow: 1.1, gaits: [1.5, 2.4], acc: 5, brake: 9, turn: 1.9, radius: 0.48, mass: 2.6, poise: 2, sight: 8, fov: 1.2, ears: 1, budget: 4.2, stain: 0.05, says: 'mutter',
     blows: {
-      pleut_d: { near: 0, far: 2.1, reach: 1.7, wind: 0.64, hit: 0.15, end: 0.34, step: 0.55, bite: 0.34, dmg: 1.2, hands: 'R', tell: 0.3 },
-      pleut_g: { near: 0, far: 2.1, reach: 1.5, wind: 0.58, hit: 0.15, end: 0.34, step: 0.55, bite: 0.26, dmg: 1, hands: 'L', tell: 0.28 },
-      croule: { near: 0, far: 2.2, reach: 1.6, wind: 1.05, hit: 0.16, end: 0.7, step: 0.6, bite: 0.6, blast: 0.9, dmg: 2.4, hands: 'both', tell: 0.38, wild: true },
+      elan: { near: 0, far: 4.6, reach: 1.9, wind: 1.0, hit: 0.16, end: 0.27, step: 1.5, bite: 0.5, dmg: 1.6, hands: 'R', tell: 0.36, wild: true },
+      pleut_d: { near: 0, far: 2.4, reach: 1.9, wind: 0.44, hit: 0.14, end: 0.27, step: 1.1, bite: 0.36, dmg: 1.3, hands: 'R', tell: 0.3 },
+      pleut_g: { near: 0, far: 2.2, reach: 1.6, wind: 0.38, hit: 0.14, end: 0.27, step: 1, bite: 0.26, dmg: 1, hands: 'L', tell: 0.3 },
+      rafle: { near: 0, far: 2.2, reach: 1.6, wind: 0.46, hit: 0.2, end: 0.27, step: 1, bite: 0.28, dmg: 1, hands: 'L', tell: 0.3 },
+      croule: { near: 0, far: 2.4, reach: 1.9, wind: 0.78, hit: 0.16, end: 0.5, step: 1, bite: 0.6, blast: 0.9, dmg: 2.4, hands: 'both', tell: 0.38, wild: true },
       claw2: { near: 0, far: 1.5, reach: 1, wind: 0.7, hit: 0.14, end: 0.8, step: 0.5, bite: 0.18, dmg: 0, hands: 'L', tell: 0.3 },
     },
     voice: 'flayed',
