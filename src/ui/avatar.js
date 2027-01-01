@@ -5,6 +5,7 @@ import { COLD, Sheet, grid, image, inkOrder, noise, print, tones } from './press
 //   const a = new Avatar(ui, css, { fine })      css: how wide the picture is, without its line. fine: the line is only a line (a small one)      a.el, a.wide (with its line)
 //   Under SMALL css px its dots are twice as fine: one has to know what it is.
 //   crisp: twice as fine whatever its size
+//   page: it lies on pale paper, so its darks are laid down: elsewhere they are only what is behind
 //   a.takes(tones)   another picture than those of avatars.js: n x n tones, a.n
 //   a.shows(id)   null: nothing but the dark.   a.set(ink, gain)
 const PAD = 13, THIN = 3, SMALL = 74, BONE = [207, 198, 174], TEAL = [97, 124, 113], TAU = Math.PI * 2;
@@ -21,9 +22,9 @@ function line(css, fine, dim) {
 }
 
 export class Avatar {
-  constructor(ui, css, { fine = false, dim = 1, crisp = false } = {}) {
+  constructor(ui, css, { fine = false, dim = 1, crisp = false, page = false } = {}) {
     this.ui = ui; const k = css < SMALL || crisp ? Math.max(1, Math.round(grid.k / 2)) : grid.k, dot = k / grid.dpr, n = Math.max(8, Math.round(css / dot)), pad = fine ? THIN : PAD; this.n = n; this.wide = css + pad * 2; this.ink = 1; this.gain = 1; this.id = undefined; this.el = document.createElement('div'); this.el.className = 'avatar'; this.el.style.cssText = `position:relative;flex:none;width:${this.wide}px;height:${this.wide}px`;
-    this.sheet = new Sheet(n, n, k); this.sheet.canvas.style.cssText += `;position:absolute;left:${pad + (css - n * dot) / 2}px;top:${pad + (css - n * dot) / 2}px;border-radius:50%`; this.order = inkOrder(n, n, 7, 2); this.el.append(this.sheet.canvas, line(css, fine, dim)); this.draw();
+    this.sheet = new Sheet(n, n, k); this.sheet.canvas.style.cssText += `;position:absolute;left:${pad + (css - n * dot) / 2}px;top:${pad + (css - n * dot) / 2}px;border-radius:50%${page ? ';background:#0c0c0d' : ''}`; this.order = inkOrder(n, n, 7, 2); this.el.append(this.sheet.canvas, line(css, fine, dim)); this.draw();
   }
   // A picture that is still on its way does not take the place of one that was asked for later.
   async shows(id) {
