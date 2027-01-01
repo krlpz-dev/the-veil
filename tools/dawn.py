@@ -11,7 +11,7 @@ In greys: the game prints them itself, in the inks and the dots of the film of t
   fosse      close: her arm goes down in the grave
   charrette  her veils glide over the load
   armoire    from inside, between the two doors
-  camp       close: her face, over somebody who sleeps between the tents and the dead fire
+  camp       close to the ground: her feet, that are nothing but light, float over the mud, a dead man and a dead fire
 A painting never bends: where nothing was filmed there are two of them, with her and without her, and only what is cloth moves over the one that is empty.
 Everything is painted wide. The tall one is the middle of it, and its light is made for it. Small: the game has fewer dots than that. Needs numpy, scipy, opencv and ffmpeg.
 """
@@ -178,13 +178,21 @@ def armoire(g):
     return out
 
 
+# The painting without her, laid on the film to the pixel: what is under her when she goes.
+def under(v, bare):
+    bare = cv2.resize(bare, (1280, 720), interpolation=cv2.INTER_AREA); m = np.zeros((720, 1280), np.uint8); m[500:690, 60:1220] = 255; to = np.float32([[1, 0, -11], [0, 1, -18]])
+    to = cv2.findTransformECC(bare, v[0], np.eye(2, 3, dtype=np.float32) + np.float32([[0, 0, 11], [0, 0, 18]]), cv2.MOTION_AFFINE, (3, 200, 1e-6), m, 5)[1]; return cv2.warpAffine(bare, to, (1280, 720), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+
+
 def camp(g):
-    bare, out = g.paint('camp_0').astype(np.float32), []; she = g.paint('camp_4').astype(np.float32) - bare; she *= ease(4, 10, soft(np.abs(she), 3))
+    v, out = g.film('camp_3'), []; bare = under(v, g.paint('camp_11_0')); y, x = np.mgrid[0:720, 0:1280] / np.float32([[[720]], [[1280]]])
+    smoke = np.maximum(ease(0.600, 0.612, x) * ease(0.42, 0.46, y), ease(0.535, 0.55, x) * ease(0.575, 0.59, y)) * (1 - ease(0.70, 0.74, y)); wisp = np.clip(bare - soft(cv2.erode(bare, np.ones((41, 41))), 12), 0, 255) * smoke * (1 - ease(0.62, 0.68, y)); bare = bare - wisp; bare = np.minimum(bare, cv2.medianBlur(np.float32(bare), 5) + 30)
     for i in range(g.n):
-        t = i / FPS; k = i / (g.n - 1); cx, cy, high = 0.478, 0.5, 1.0 - 0.07 * ease(-0.1, 1.05, k); f = g.sees(bare, cx, cy, high); X, Y = g.where(cx, cy, high); hers = g.sees(np.clip(she, 0, 255), cx, cy, high) - g.sees(np.clip(-she, 0, 255), cx, cy, high)
-        face = np.hypot((X - 0.500) / 0.055, (Y - 0.33) / 0.15); hers = g.floats(hers, ease(1.1, 2.0, face) * (1 - ease(0.44, 0.54, Y)), t, 0.8)          # the edge of her veil floats, not her face, nor the camp
-        here = ease(0.04, 0.34, k) * (1 - ease(0.68, 0.90, k)); by = np.exp(-((X - 0.48) / 0.20) ** 2 - ((Y - 0.55) / 0.42) ** 2); low = np.exp(-((X - 0.45) / 0.17) ** 2 - ((Y - 0.72) / 0.19) ** 2)
-        f = np.clip(f - 0.02, 0, 1) * (0.22 + 1.5 * by * here + 1.9 * low * ease(0.35, 0.85, k)) * 1.3 + hers * here * 1.25; out.append(np.clip(folds(f, 0.5) * ease(0, 0.12, k), 0, 1))
+        t = i / FPS; k = i / (g.n - 1); cx, cy, high = 0.490, 0.487, 0.965; d = g.at(v, 4.9 * ease(-0.1, 1.05, k)).astype(np.float32) - bare; X, Y = g.where(cx, cy, high); come = ease(-0.1, 0.86, k); here = ease(0.02, 0.26, k) * (1 - ease(0.72, 0.92, k))
+        big = 0.84 + 0.22 * come; she = np.clip(d - 3, 0, 255); lit = ease(0.35, 0.65, soft((cv2.morphologyEx(she.astype(np.float32), cv2.MORPH_CLOSE, np.ones((3, 3))) > 208).astype(np.float32), 1.7)) * ease(0.33, 0.40, y) * (1 - ease(0.66, 0.67, y)) * (x < 0.625); she = she * (1 - ease(0.42, 0.55, y)) * (1 - ease(0.58, 0.64, x) * ease(0.40, 0.47, y)) * (1 - lit)          # her feet are nothing but light
+        nearer = lambda a: g.sees(cv2.warpAffine(a.astype(np.float32), np.float32([[big, 0, 0.495 * 1280 * (1 - big)], [0, big, 0]]), (1280, 720), flags=cv2.INTER_LINEAR), cx, cy, high); hers, lit = nearer(she), nearer(lit * 255)          # she comes nearer all of a piece, without a step
+        f = g.sees(bare, cx, cy, high); air = g.sees(np.clip(d - 14, 0, 255) * soft(smoke.astype(np.float32), 9), cx, cy, high); foot = 0.655 * big; near = np.exp(-((X - 0.48) / 0.15) ** 2 - ((Y - foot - 0.06) / 0.16) ** 2); fire = np.exp(-((X - 0.53) / 0.13) ** 2 - ((Y - 0.80) / 0.15) ** 2)
+        f = np.clip(f - 0.03, 0, 1) * (0.35 + 2.1 * near * here + 2.3 * fire * ease(0.45, 0.90, k)) * 1.25; f = folds(f); f = over(f, air * (0.9 + 0.8 * here)); f = over(f, folds(hers * 1.1, 0.7) * here); f = over(f, np.maximum(lit, soft(lit, 9 * g.S) * 0.5 + soft(lit, 30 * g.S) * 0.35) * here); out.append(np.clip(f * ease(0, 0.10, k), 0, 1))
     return out
 
 
