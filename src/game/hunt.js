@@ -35,7 +35,7 @@ const PACKS = [
   ['ancien gueux', "ancien frais_f' frais_f' frais'", "gueule frais'"],
   ['ancien ancien frais', "gueux gueux frais_f frais'", 'longues frais_f', "masse frais'"],
   ['abomination', "ancien ancien gueux frais_f'", 'geant', 'longues gueule', 'jumeaux frais_f', 'masse gueux'],
-  ["abomination frais_f' frais_f'", 'ancien ancien gueux gueux', "geant frais' frais_f'", 'maudit', 'longues longues', 'masse jumeaux'],
+  ["abomination frais_f' frais_f'", 'ancien ancien gueux gueux', "geant frais' frais_f'", 'maudit', 'longues longues', 'masse jumeaux', "multiple frais' frais_f'"],
 ];
 const AFTER = ["frais'", 'frais', 'frais_f', 'gueux', 'moignon', 'ancien'];      // who comes with them when he is far on his way (data/climb.js)
 const TOOLS = ['serpe', 'gourdin', 'fourche', 'beche', 'troncon', 'serpe', 'gourdin'];

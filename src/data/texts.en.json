@@ -5704,6 +5704,10 @@
       "name": "Neither of Them",
       "line": "Kill the two in one."
     },
+    "multiple_1": {
+      "name": "All Those Hands",
+      "line": "Kill the many-armed one."
+    },
     "maudit_1": {
       "name": "Fallen Noble",
       "line": "Kill the cursed noble."
@@ -7044,6 +7048,10 @@
       "jumeaux": {
         "name": "The Two in One",
         "line": "One begs while the other strikes. The first is only held on at the waist."
+      },
+      "multiple": {
+        "name": "The Many-Armed",
+        "line": "He took the arms of others and they still grab. It takes him time to gather them again."
       },
       "longues": {
         "name": "Long Hands",

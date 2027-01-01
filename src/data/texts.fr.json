@@ -5429,6 +5429,10 @@
       "name": "Ni l’un ni l’autre",
       "line": "Tuer les deux soudés."
     },
+    "multiple_1": {
+      "name": "Toutes ces mains",
+      "line": "Tuer le multiple."
+    },
     "maudit_1": {
       "name": "Le noble déchu",
       "line": "Tuer le noble maudit."
@@ -6769,6 +6773,10 @@
       "jumeaux": {
         "name": "Les Deux Soudés",
         "line": "L’un supplie pendant que l’autre frappe. Le premier ne tient qu’à la taille."
+      },
+      "multiple": {
+        "name": "Le Multiple",
+        "line": "Il a pris les bras des autres et ils attrapent encore. Il met du temps à les rassembler."
       },
       "longues": {
         "name": "Longues-Mains",

@@ -48,6 +48,7 @@ const TAKEN = [
 const BENT = [
   { make: (G, t, budget) => burdened(G, t, budget), from: 4, often: 0.16, where: /./, kind: /solitude|meute|embuscade/ },
   { make: (G, t, budget) => burdened(G, t, budget, 'jumeaux'), from: 6, often: 0.14, where: /./, kind: /solitude|embuscade/ },
+  { make: (G, t, budget) => burdened(G, t, budget, 'multiple'), from: 7, often: 0.14, where: /./, kind: /solitude|meute|embuscade/ },
 ];
 // Animals: where they live. They were there before anybody, and they are not on the path. Their dice are their own too.
 const BEASTS = [
@@ -70,7 +71,7 @@ const ONE = {
   geant: (G) => { const c = G.d.clearings[0], p = G.near(c.x, c.z, 3, 1.6) || G.spot(c.x, c.z, 2, 1); return p && G.giant(p.x, p.z, Math.PI + 0.5) ? 0 : null; },
   longues: (G, w) => (fingers(G, w, 9) == null ? null : 0),
   gueule: (G, w) => (mouth(G, w, 9) == null ? null : 0),
-  masse: (G, w) => (burdened(G, w, 9) == null ? null : 0), jumeaux: (G, w) => (burdened(G, w, 9, 'jumeaux') == null ? null : 0),
+  masse: (G, w) => (burdened(G, w, 9) == null ? null : 0), jumeaux: (G, w) => (burdened(G, w, 9, 'jumeaux') == null ? null : 0), multiple: (G, w) => (burdened(G, w, 9, 'multiple') == null ? null : 0),
   maudit: (G, w) => (cursed(G, w, 9) == null ? null : 0),
   enchaine: (G, w) => (chained(G, w, 9) == null ? null : 0),
   seigneur: (G, w) => (lord(G, w, 9) == null ? null : 0),
