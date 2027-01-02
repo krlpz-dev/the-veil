@@ -9,11 +9,12 @@ export const apple = ({ userAgent = '', maxTouchPoints = 0 } = {}) => /iPhone|iP
 
 export function holds(win = window) {
   const { history, location, navigator, document: doc } = win; if (!apple(navigator) || navigator.standalone) return false;
-  let on = history.state === MARK, here = location.href;                                 // loaded again, it still has itself before it
+  let on = history.state === MARK, here = location.href, long = history.length;          // loaded again, it still has itself before it
   // A browser skips, on the way back, a page added without a touch: so it is done as a finger leaves.
   doc.addEventListener('pointerdown', () => { here = location.href; }, true);
-  doc.addEventListener('pointerup', () => { if (on) return; on = true; history.pushState(MARK, '', location.href); }, true);
+  doc.addEventListener('pointerup', () => { if (on) return; on = true; history.pushState(MARK, '', location.href); long = history.length; }, true);
   // He is on the first of the two: its address is the one he had, with the friends he plays with.
-  win.addEventListener('popstate', (e) => { on = e.state === MARK; if (!on && location.href !== here) history.replaceState(null, '', here); });
+  // Another invitation touched while the game is open says the same thing to the page, but it adds to the history or comes while he is on the first: that address is kept, main.js goes there.
+  win.addEventListener('popstate', (e) => { const back = on && history.length === long; on = e.state === MARK; long = history.length; if (back && !on && location.href !== here) history.replaceState(null, '', here); });
   return true;
 }

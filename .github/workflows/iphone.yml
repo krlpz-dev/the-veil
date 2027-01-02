@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [cloudflare]
-    paths: [src/net/**, src/data/turn.js, server/src/**, tools/iphone.mjs, .github/workflows/iphone.yml]
+    paths: [src/net/**, src/back.js, src/data/turn.js, server/src/**, tools/iphone.mjs, .github/workflows/iphone.yml]
 
 permissions:
   contents: read
