@@ -1,6 +1,7 @@
 package io.github.krlpzdev.theveil;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.res.AssetManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -79,6 +80,7 @@ public class Veil extends Activity {
     /** What the page can ask of the phone (src/app.js, src/game/shop.js, src/game/cloud.js). */
     private final class Shell {
         @JavascriptInterface public void closes() { runOnUiThread(Veil.this::finishAndRemoveTask); }
+        @JavascriptInterface public void shares(String text) { runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))); }
         @JavascriptInterface public boolean owns() { return shop.owns(); }
         @JavascriptInterface public void shops() { runOnUiThread(shop::shops); }
         @JavascriptInterface public void buys() { runOnUiThread(shop::buys); }

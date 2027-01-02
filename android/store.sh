@@ -5,5 +5,6 @@
 set -e
 cd "$(dirname "$0")/.."
 export VEIL_STORE=1 VEIL_EARLY= VEIL_VERSION="${1:?version}" VEIL_CODE="${2:?code}"
+VEIL_SAME="$(node tools/twin.mjs)"; export VEIL_SAME
 npm run build
 cd android && gradle --no-daemon bundleStoreRelease && ls -l app/build/outputs/bundle/storeRelease/*.aab

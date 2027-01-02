@@ -1,5 +1,5 @@
 import { shown } from '../core/glass.js';
-import { APP } from '../app.js';
+import { APP, SHELL, STORE, WEB } from '../app.js';
 import { Chat } from './chat.js';
 import { Icon, parse, padlock } from './icons.js';
 import { BLOOD, COLD, Sheet, grid, print } from './press.js';
@@ -67,7 +67,7 @@ class Knife extends Sheet {
 }
 
 export class PartyView {
-  constructor(ui, party, { page = () => { const u = new URL(location.href); u.searchParams.delete('new'); u.searchParams.delete('app'); u.hash = ''; return u.href.replace(/[?#]+$/, ''); } } = {}) { this.ui = ui; this.party = party; this.page = page; this.words = ui.texts.PARTY; this.points = new Map(); this.shown = [false, false, false]; party.on((what, seat, more) => this.heard(what, seat, more)); }
+  constructor(ui, party, { page = () => { if (SHELL) return WEB; const u = new URL(location.href); u.searchParams.delete('new'); u.searchParams.delete('app'); u.hash = ''; return u.href.replace(/[?#]+$/, ''); } } = {}) { this.ui = ui; this.party = party; this.page = page; this.words = ui.texts.PARTY; this.points = new Map(); this.shown = [false, false, false]; party.on((what, seat, more) => this.heard(what, seat, more)); }
   // What the game asks before each life, and what the door says when it opens.
   through(run) { return this.party.through(run); }
   begins() { return this.party.begins(); }
@@ -93,6 +93,7 @@ export class PartyView {
     if (this.ui.shop?.shut) { this.ui.audio?.unlock?.(); this.ui.screen?.asks?.(); return; }          // whoever plays with others has the whole game (src/game/shop.js)
     const { party, ui } = this; ui.audio?.unlock?.(); if (APP) { this.say(ui.texts.UI.absent); ui.line.say.el.style.bottom = `calc(${ui.flat ? 2 : 54}px + var(--b))`; return; }          // under the lines, just above what he has touched
     if (party.state === 'alone') { party.open(); } if (!party.code) return; const url = this.link, data = { title: ui.texts.TITLE, text: this.words.share, url };
+    if (STORE && globalThis.Shell?.shares) { globalThis.Shell.shares(`${data.text}\n${url}`); this.refresh(); return; }
     const copy = () => navigator.clipboard?.writeText(url).then(() => this.say(this.words.copied), () => this.say(url)) ?? this.say(url);
     if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share(data).catch((e) => { if (e.name !== 'AbortError') copy(); }); else copy(); this.refresh();
   }
@@ -107,7 +108,7 @@ export class PartyView {
   hears() { if (this.listens) return; this.listens = true; const { audio } = this.ui; if (audio?.unlock && !audio.ctx) addEventListener('pointerup', () => { audio.unlock(); }, { capture: true, once: true }); }
   // What he is told, if he has to be told something.
   get message() {
-    const p = this.party, w = this.words; if (this.chooses) return null; if (p.trouble && !p.others.length && (p.state !== 'open' || p.trouble !== 'nobody')) return w[p.trouble]; if (p.state === 'opening' || p.state === 'seeking' || p.state === 'full' || p.state === 'old' || p.state === 'lost') return w[p.state] || w.relay; if (p.state === 'seated') return p.first ? null : p.running ? w.running : w.seated; return null;
+    const p = this.party, w = this.words; if (this.chooses) return null; if (p.trouble && !p.others.length && (p.state !== 'open' || p.trouble !== 'nobody')) return w[p.trouble]; if (p.state === 'old' && p.ahead) return w.older; if (p.state === 'opening' || p.state === 'seeking' || p.state === 'full' || p.state === 'old' || p.state === 'lost') return w[p.state] || w.relay; if (p.state === 'seated') return p.first ? null : p.running ? w.running : w.seated; return null;
   }
   // He can only wait for the first of them. When nobody answers, or when there is no place for him, the eye is his again.
   // There is a life he can go back to, and it is for him to say: they are in the middle of it, or have not answered yet. Those who wait at the door for a new one do not leave him that choice.

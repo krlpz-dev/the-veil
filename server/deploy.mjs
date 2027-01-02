@@ -1,0 +1,20 @@
+// Puts the service at Cloudflare, with everything it needs that is not written here. Run by .github/workflows/server.yml; it says nothing of what is secret.
+// The first time it makes the key of the servers in between, and the word that opens the page of usage. Afterwards they are there, and stay.
+import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+const { CLOUDFLARE_API_TOKEN: token, ANALYTICS, MAIL_KEY, MAIL_TO, GOOGLE_KEY, CLOUDFLARE_ACCOUNT_ID: chosen } = process.env, API = 'https://api.cloudflare.com/client/v4', W = 'wrangler@4.177.0';
+const ask = async (path, o = {}) => { const r = await fetch(API + path, { ...o, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } }), j = await r.json().catch(() => ({})); if (!r.ok || j.success === false) throw new Error(`${path.replace(/[0-9a-f]{32}/g, '…')}: ${r.status} ${(j.errors || []).map((e) => e.message).join(', ')}`); return j; };
+const wrangler = (args, input) => { const r = spawnSync('npx', ['--yes', W, ...args], { input, encoding: 'utf8', env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: account, CI: '1', WRANGLER_SEND_METRICS: 'false' } }); if (r.status) { console.error(r.stdout, r.stderr); process.exit(1); } return r.stdout; };
+// Other things may live in the same account: nothing of theirs is read or changed. Several accounts: nobody guesses which one.
+const found = (await ask('/accounts')).result.filter((a) => !chosen || a.id === chosen.trim()); if (found.length !== 1) throw new Error(`This token sees ${found.length} accounts that could be the one. Make it for one account only, or name it in the secret CLOUDFLARE_ACCOUNT_ID.`); const account = found[0].id; console.log(`::add-mask::${account}`);
+
+// A new account has no address of its own yet. One that is there already is kept as it is: the others use it. Any other answer than "none" stops here.
+if (!MAIL_TO) throw new Error('ALERT_EMAIL is missing: nobody would be told, and the address could not be checked. Nothing has been put there.');
+const sub = await ask(`/accounts/${account}/workers/subdomain`).then((j) => j.result?.subdomain, (e) => { if (/: 404 /.test(e.message)) return null; throw e; });
+// That address is written in the game, where anybody reads it: not if it is made of the name in his mail.
+const flat = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, ''); if (sub && (MAIL_TO || '').split('@')[0].split(/[^a-zA-Z]+/).some((n) => n.length > 3 && flat(sub).includes(n.toLowerCase()))) { console.log(`::add-mask::${sub}`); throw new Error('The workers.dev address of this account carries the name in the mail address. Nothing has been put there.'); }
+ if (!sub) for (const name of ['theveil', 'theveilodyssey', `theveil-${randomBytes(3).toString('hex')}`]) { try { await ask(`/accounts/${account}/workers/subdomain`, { method: 'PUT', body: JSON.stringify({ subdomain: name }) }); break; } catch (e) { console.log(name, e.message); } }
+const out = wrangler(['deploy']), home = /https:\/\/[a-z0-9.-]+\.workers\.dev/.exec(out)?.[0]; if (!home) throw new Error('It has been put there, and has no address.'); console.log(home); const has = new Set(JSON.parse(wrangler(['secret', 'list', '--format', 'json'])).map((s) => s.name)), all = { ACCOUNT: account, HOME: home };
+for (const [k, v] of Object.entries({ ANALYTICS, MAIL_KEY, MAIL_TO, GOOGLE_KEY })) if (v) all[k] = v.trim(); else if (k !== 'GOOGLE_KEY') console.log(`::warning::${k} is missing: nobody will be told.`);
+if (!has.has('TURN_KEY') || !has.has('TURN_SECRET')) { const j = await ask(`/accounts/${account}/realtime/turn_keys`, { method: 'POST', body: JSON.stringify({ name: 'the-veil' }) }), k = j.result || j; if (!k.uid || !(k.secret || k.key)) throw new Error(`The key of the servers in between has come in another shape: ${Object.keys(k).join(', ')}`); all.TURN_KEY = k.uid; all.TURN_SECRET = k.secret || k.key; }
+if (!has.has('USAGE_KEY')) all.USAGE_KEY = randomBytes(18).toString('base64url'); wrangler(['secret', 'bulk'], JSON.stringify(all)); console.log(`In place: ${Object.keys(all).join(', ')}.`);

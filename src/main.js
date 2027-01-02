@@ -98,6 +98,7 @@ function lost(e) {
 
 // Somebody has a newer game: this page is loaded again, past what the phone and the network remember of it. Twice for the same one, and then he is told.
 function renew(version, code, host) {
+  if (SHELL) return false;          // the application only gets a newer game from the store: loading it again changes nothing
   const k = 'veil.renewed'; try { const [v, n] = (sessionStorage.getItem(k) || '').split(' '); if (v === version && +n >= 2) return false; sessionStorage.setItem(k, `${version} ${v === version ? +n + 1 : 1}`); } catch { if (q.has('new')) return false; }
   const u = new URL(location.href); u.searchParams.set('new', `${version}-${Date.now().toString(36)}`); u.hash = `${host ? 'h' : 'j'}=${code}`; location.replace(u); return true;
 }
@@ -105,7 +106,7 @@ function renew(version, code, host) {
 // Playing with somebody: nothing of it is loaded, and nobody is spoken to, before he asks for it or has been asked (src/net). #j=code: he is invited. ?wire=near: two pages of the same phone (tests).
 async function company(ui, game) {
   const [{ Party, codeOf }, { PartyView }, link] = await Promise.all([import('./net/party.js'), import('./ui/party.js'), import('./net/link.js')]), at = shop?.shut ? null : codeOf(location.hash), local = q.get('wire') === 'near';
-  const party = new Party({ tie: (code) => (local ? link.near(code, { lag: num('lag', 0) }) : link.far(code, { relays: q.get('relay')?.split(',') })), game, version: __BUILD__, made: __MADE__, renew }), view = (ui.party = new PartyView(ui, party)); window.PARTY = party;
+  const party = new Party({ tie: (code) => (local ? link.near(code, { lag: num('lag', 0) }) : link.far(code, { relays: q.get('relay')?.split(','), service: (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && q.get('service')) || undefined, path: q.get('path') })), game, version: __SAME__, made: __MADE__, renew }), view = (ui.party = new PartyView(ui, party)); window.PARTY = party;
   party.on(() => { const h = party.state === 'open' && party.code ? `#h=${party.code}` : null; if (h && location.hash !== h) history.replaceState(history.state, '', h); });      // loaded again, the page finds its friends again
   const writes = () => window.GAME?.run.writes(); document.addEventListener('visibilitychange', () => { if (document.hidden) { writes(); party.away(); } else party.back(); }); addEventListener('pagehide', () => { writes(); party.link?.close(); });
   view.offers = door && left && (!at || at.code === left.party?.code);                       // whoever comes by an invitation to other people has not come back for that life

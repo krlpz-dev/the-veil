@@ -1,4 +1,4 @@
-// What ties two phones together. Nothing of the game passes through a server: public relays only carry the first few words, sealed with the
+// What ties two phones together. Nothing of the game passes through a server: our own small service (server/), or public relays, only carry the first few words, sealed with the
 // code of the party, then the phones speak to each other directly. Nobody is asked for anything before somebody wants to play with somebody.
 //   id                 who we are, for as long as this page lives
 //   say(what, to)      words: a plain object, to everybody or to one of them. They all arrive, in the order they were said
@@ -6,7 +6,7 @@
 //   on.join(id) on.leave(id) on.say(what, id) on.show(bytes, id) on.trouble(kind)      set by whoever holds the link
 //   close()
 // Whoever cannot be reached directly is reached through the third one (mesh.js).
-import { TURN } from '../data/turn.js';
+import { PUBLIC, SERVICE, TURN } from '../data/turn.js';
 import { mesh } from './mesh.js';
 const APP = 'the-veil-three-of-them', SLOW = 3000, nop = () => {}, ears = () => ({ join: nop, leave: nop, say: nop, show: nop, trouble: nop });
 
@@ -15,9 +15,16 @@ export async function servers(at = TURN, { get = fetch, wait = SLOW } = {}) {
   const those = (l) => (Array.isArray(l) ? l : l.iceServers || []).filter((s) => s.credential); if (!at) return []; if (typeof at !== 'string') return those(at); try { const r = await get(at, { signal: AbortSignal.timeout(wait) }); return r.ok ? those(await r.json()) : []; } catch (e) { console.warn('[link] no server in between', e); return []; }
 }
 
-// Anywhere in the world. trouble: 'relay' (nobody answers), 'path' (they have found each other, and no way leads from one to the other), 'full'. relays: other ones than the public ones (tests).
-export async function far(code, { relays } = {}) {
-  const [{ joinRoom }, turnConfig] = await Promise.all([import('trystero'), servers()]), on = ears(), room = joinRoom({ appId: APP, password: code, ...(turnConfig.length && { turnConfig }), relayConfig: relays ? { urls: relays } : { redundancy: 6 } }, code);
+// The door of a party at our own service. The code itself is never told: it is what seals their words.
+export async function roomOf(code) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`the-veil door ${code}`)); return Array.from(new Uint8Array(h, 0, 16), (b) => b.toString(16).padStart(2, '0')).join(''); }
+// Only one of the ways there are, to try each of them (?path=): relay, udp, tcp, tls.
+const ONLY = { relay: /^turns?:/, udp: /^turn:(?!.*transport=tcp)/, tcp: /^turn:.*transport=tcp/, tls: /^turns:/ }, only = (l, path) => l.map((s) => ({ ...s, urls: [s.urls].flat().filter((u) => ONLY[path].test(u)) })).filter((s) => s.urls.length);
+
+// Anywhere in the world. trouble: 'relay' (nobody answers), 'path' (they have found each other, and no way leads from one to the other), 'full'. relays: other ones than the public ones (tests). service: ours, or null. path: see ONLY.
+export async function far(code, { relays, service = SERVICE, path } = {}) {
+  const door = service && (await roomOf(code)), ways = async () => { const l = door ? await servers(`${service}/ways/${door}`) : []; return l.length ? l : servers(); };
+  const [{ joinRoom }, all] = await Promise.all([import('trystero'), ways()]), turnConfig = ONLY[path] ? only(all, path) : all, urls = relays || (door && [`${service.replace(/^http/, 'ws')}/door/${door}`, ...PUBLIC]);
+  const on = ears(), room = joinRoom({ appId: APP, password: code, ...(turnConfig.length && { turnConfig }), ...(ONLY[path] && { rtcConfig: { iceTransportPolicy: 'relay' } }), relayConfig: urls ? { urls } : { redundancy: 6 } }, code);
   const say = room.makeAction('say'), show = room.makeAction('show'), late = () => {};      // somebody who has just left hears nothing any more
   room.onPeerJoin(({ peerId }) => on.join(peerId)); room.onPeerLeave(({ peerId }) => on.leave(peerId)); say.onMessage((m, { peerId }) => on.say(m, peerId)); show.onMessage((b, { peerId }) => on.show(b instanceof Uint8Array ? b : new Uint8Array(b), peerId));
   room.onError((e) => { console.warn('[link]', e.code, e.message); on.trouble(e.code === 'peer-connect-failed' ? 'path' : e.code === 'relay-failed' ? 'relay' : e.code === 'room-full' ? 'full' : 'other'); });
