@@ -472,11 +472,24 @@ const CSS = `
 .veil .chat9.news::after{content:"";position:absolute;right:7px;top:8px;width:8px;height:8px;border-radius:50%;background:#e2d9c0;box-shadow:0 0 5px #0b0b0c}
 .veil .chat9:focus-visible{outline:1px dotted #617c71}
 .veil .said9{position:absolute;left:0;top:0;width:max-content;max-width:min(230px,60vw);text-align:center;text-wrap:balance;overflow-wrap:anywhere;font-size:20px;line-height:1.15;color:#f4eedd;pointer-events:none;will-change:transform;text-shadow:0 0 2px #0b0b0c,0 0 3px #0b0b0c,0 0 4px #0b0b0c,0 0 6px #0b0b0c,0 0 8px #0b0b0c,0 1px 9px #0b0b0c,0 0 16px #0b0b0c}
+.veil .feed9{position:absolute;left:calc(12px + var(--l));bottom:calc(12px + var(--b));width:max-content;max-width:min(270px,calc(100% - 84px - var(--l) - var(--r)));display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+.veil .feed9.right{left:auto;right:calc(12px + var(--r));align-items:flex-end;text-align:right}
+.veil.flat .feed9{max-width:min(270px,30%)}
+.veil.flat:has(.honour) .feed9{bottom:calc(84px + var(--b))}
+.veil:not(.flat):has(.honour) .feed9{bottom:calc(96px + var(--b))}
+.veil .feed9 p{flex:none;max-width:100%;padding:2px 0;font-size:17px;line-height:1.18;overflow-wrap:anywhere;color:#e6dec8;text-shadow:0 0 2px #0b0b0c,0 0 3px #0b0b0c,0 0 4px #0b0b0c,0 0 7px #0b0b0c,0 1px 9px #0b0b0c}
+.veil .feed9 b{font-weight:400;color:#9db5aa}.veil .feed9 .own b{color:#d3c39a}
 .veil .write9{position:absolute;left:0;right:0;z-index:2;height:52px;display:flex;align-items:center;padding:0 calc(6px + var(--r)) 0 calc(6px + var(--l));background:#0c0d0d;border-top:1px solid #3a4a43;pointer-events:auto}
 .veil .write9 input{flex:1;min-width:0;height:40px;padding:0 4px;background:none;border:0;border-bottom:1px solid #617c71;border-radius:0;outline:none;font:400 20px/1.2 VeilText,"Iowan Old Style",Georgia,serif;color:#f4eedd;caret-color:#8ba497;-webkit-user-select:text;user-select:text;touch-action:auto}
 .veil .write9 input::placeholder{color:#7d968a;opacity:1}
 .veil .x9,.veil .go9{flex:none;height:52px;color:#cfc6ae}.veil .x9{width:44px;display:flex;align-items:center;justify-content:center}.veil .go9{padding:0 10px 0 14px;font-size:20px}
-.veil .heard9{position:absolute;left:calc(10px + var(--l));z-index:2;width:max-content;max-width:min(290px,72vw);display:flex;flex-direction:column;align-items:flex-start;gap:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:auto;touch-action:pan-y}
+.veil .heard9{position:absolute;left:calc(10px + var(--l));z-index:2;width:max-content;max-width:min(290px,72vw);display:flex;flex-direction:column;align-items:flex-start;gap:6px;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:none;pointer-events:auto;touch-action:pan-y}
+.veil .heard9.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),transparent);mask-image:linear-gradient(#000 calc(100% - 34px),transparent)}
+.veil .ways9{width:min(310px,calc(100% - 20px));max-width:none;gap:0;padding:2px 12px;border:1px solid #3a4a43;border-radius:11px;background:rgba(12,13,13,.92)}
+.veil .ways9 button{flex:none;width:100%;min-height:44px;padding:0;display:flex;align-items:center;justify-content:space-between;gap:22px;font-size:19px;text-align:left;color:#e6dec8}
+.veil .ways9 button+button{border-top:1px solid #1f2b29}
+.veil .ways9 button b{font-size:19px;color:#d3c39a}.veil .ways9 .off,.veil .ways9 .off b{color:#7d968a}
+.veil .write9 .on{color:#d3c39a}
 .veil .heard9.right{left:auto;right:calc(10px + var(--r));align-items:flex-end}
 .veil .heard9 div{flex:none;max-width:100%;padding:5px 11px 7px;border:1px solid #3a4a43;border-radius:11px;background:rgba(12,13,13,.84)}
 .veil .heard9 b{display:block;font-weight:400;font-size:15px;line-height:1.2;color:#8ba497}.veil .heard9 .own b{color:#c9b98a}

@@ -4089,7 +4089,13 @@
     "fire": "One of you has lit a fire.",
     "chat": "Write a message",
     "send": "Send",
-    "closes": "Close"
+    "closes": "Close",
+    "ways": {
+      "title": "Messages",
+      "all": "All messages",
+      "feed": "Chat messages",
+      "heads": "Above their heads"
+    }
   },
   "BOSSES": {
     "chevalier": "Guardian of the nave",
@@ -8488,7 +8494,8 @@
       "title": "Together",
       "rows": [
         ["Raise a companion", "Stay close"],
-        ["Write a message", "Bottom right corner"]
+        ["Write a message", "Bottom right corner"],
+        ["Read messages again", "Touch the chat"]
       ]
     },
     "keyboard": {

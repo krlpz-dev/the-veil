@@ -39,7 +39,7 @@ export function freshMeta() {
     road: { ...ROAD },   // how far he has walked in all his lives, and when the next rare thing may come (src/data/seldom.js). null in a save from before that: game.js asks his grimoire
     pawn: null,          // what somebody has left behind the grille of the town, and what was lent on it: { kind, id, left, lent } (src/game/pawn.js)
     hints: {},           // hints already given: { move: true... }
-    settings: { sound: true, vibration: true, hints: true, left: false, loud: LOUD, music: LOUD, tongue: null },          // left: the other hand draws. hints: he wants to be shown (first.js). loud, music: 0..LOUD. tongue: 'en' or 'fr', once he has chosen it. null: the one of his phone
+    settings: { sound: true, vibration: true, hints: true, left: false, feed: true, heads: true, loud: LOUD, music: LOUD, tongue: null },          // left: the other hand draws. hints: he wants to be shown (first.js). feed, heads: what they say to each other, in the corner and over their heads (ui/heard.js). loud, music: 0..LOUD. tongue: 'en' or 'fr', once he has chosen it. null: the one of his phone
   };
 }
 
@@ -58,7 +58,7 @@ export function cleanMeta(raw) {
   m.pawn = cleanPawn(raw.pawn); m.last = cleanLast(raw.last, m.deaths); m.older = (Array.isArray(raw.older) ? raw.older : []).map((l) => cleanLast(l, m.deaths)).filter(Boolean).slice(0, KEPT); m.got = int(raw.got); if (raw.leaves && typeof raw.leaves === 'object') m.leaves = { n: Math.min(12, int(raw.leaves.n)), at: int(raw.leaves.at) }; m.views = ids(raw.views, VIEWS); m.road = raw.road && typeof raw.road === 'object' ? { n: int(raw.road.n), meet: int(raw.road.meet), view: int(raw.road.view), met: ids(raw.road.met, MEETS), lives: Object.fromEntries(Object.entries(raw.road.lives && typeof raw.road.lives === 'object' ? raw.road.lives : {}).filter(([k, v]) => /^[a-z][\w.]{0,47}$/i.test(k) && Number.isInteger(v) && v >= 0)) } : m.runs > 0 ? null : m.road;
   if (raw.heard && typeof raw.heard === 'object') for (const k of Object.keys(m.heard)) m.heard[k] = int(raw.heard[k]);
   if (raw.hints && typeof raw.hints === 'object') for (const k of HINT_KEYS) if (raw.hints[k] === true) m.hints[k] = true; if (raw.hints?.chest === false) m.hints.chest = false;
-  if (raw.settings && typeof raw.settings === 'object') { for (const k of ['sound', 'vibration', 'hints', 'left']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k]; for (const k of LEVELS) if (Number.isFinite(raw.settings[k])) m.settings[k] = level(raw.settings[k]); }
+  if (raw.settings && typeof raw.settings === 'object') { for (const k of ['sound', 'vibration', 'hints', 'left', 'feed', 'heads']) if (typeof raw.settings[k] === 'boolean') m.settings[k] = raw.settings[k]; for (const k of LEVELS) if (Number.isFinite(raw.settings[k])) m.settings[k] = level(raw.settings[k]); }
   if (raw.settings && Object.hasOwn(TONGUES, raw.settings.tongue)) m.settings.tongue = raw.settings.tongue;
   return m;
 }

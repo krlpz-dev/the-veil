@@ -23,3 +23,21 @@ test('the words stand over the head of whoever has said them, and go', async () 
   const { Chat } = await import('../src/ui/chat.js'), el = { style: {}, offsetWidth: 80, offsetHeight: 30, remove() { this.gone = true; } }, heads = new Map([[0, { el, T: 4, left: 3 }]]), chat = { ui: { vw: 400, vh: 800, safe: { t: 0, b: 0, l: 0, r: 0 } }, heads, open: null, button: { classList: { toggle() {} } }, drops: Chat.prototype.drops }, net = { seat: 0, ally: () => null, ctx: { hero: { body: {}, x: 0, z: 0, alive: true }, stage: { toScreen: () => ({ x: 200, y: 400 }) } } };
   Chat.prototype.places.call(chat, net, 0.1, false); assert.equal(el.style.visibility, ''); assert.match(el.style.transform, /^translate\(160\.0px,3\d\d\.0px\)$/); Chat.prototype.places.call(chat, net, 5, false); assert.ok(el.gone); assert.equal(heads.size, 0);
 });
+
+// A page that only remembers what hangs in it.
+const page = () => { const all = [], el = (tag) => { const e = { tag, style: {}, kids: [], className: '', offsetHeight: 20, classList: { toggle() {} }, setAttribute() {}, append(...k) { e.kids.push(...k); }, prepend(k) { e.kids.unshift(k); k.up = e; }, remove() { if (e.up) e.up.kids.splice(e.up.kids.indexOf(e), 1); } }; all.push(e); return e; }; return { createElement: el }; };
+
+test('the last one is on top; each fades and goes, nothing grows older while it is hidden, and there is never too much of it', async () => {
+  const was = globalThis.document; globalThis.document = page();
+  try {
+    const { Feed } = await import('../src/ui/feed.js'), ui = { vh: 800, root: { insertBefore() {} } }, feed = new Feed(ui, null), texts = () => feed.el.kids.map((k) => k.kids.at(-1)), run = (s, on = true) => { for (let t = 0; t < s - 1e-6; t += 0.05) feed.step(0.05, on); };
+    feed.adds({ name: 'J1', text: 'un' }); run(1); feed.adds({ name: 'J2', text: 'deux', own: true }); run(1); assert.deepEqual(texts(), ['deux', 'un']); assert.equal(feed.el.kids[0].className, 'own'); assert.equal(+feed.el.kids[1].style.opacity, 1);
+    run(60, false); assert.equal(feed.el.style.display, 'none'); assert.equal(texts().length, 2, 'he was not looking'); run(8.2); const v = +feed.el.kids[1].style.opacity; assert.ok(v > 0.1 && v < 0.9, 'it fades'); run(2); assert.deepEqual(texts(), ['deux']); run(3); assert.deepEqual(texts(), []);
+    for (let i = 0; i < 30; i++) feed.adds({ name: 'J1', text: String(i) }); run(1); assert.ok(texts().length <= 8 && texts()[0] === '29'); feed.clear(); assert.equal(texts().length, 0);
+  } finally { globalThis.document = was; }
+});
+
+test('he sees the two of them, one, or none, and it is kept', async () => {
+  const { ways } = await import('../src/ui/heard.js'), { cleanMeta, freshMeta, setSetting } = await import('../src/game/meta.js'), { PARTY } = await import('../src/data/texts.js'); let m = freshMeta(); const ui = { texts: { PARTY }, get settings() { return m.settings; }, setSetting(k, v) { m = setSetting(m, k, v); } }, [all, feed, heads] = ways(ui), now = () => [all.is(), feed.is(), heads.is()];
+  assert.deepEqual(now(), [true, true, true]); feed.set(false); assert.deepEqual(now(), [null, false, true]); all.set(false); assert.deepEqual(now(), [false, false, false]); assert.deepEqual(cleanMeta(JSON.parse(JSON.stringify(m))).settings, m.settings); all.set(true); assert.deepEqual(now(), [true, true, true]); assert.equal(cleanMeta({ settings: { left: true } }).settings.feed, true, 'a save from before');
+});

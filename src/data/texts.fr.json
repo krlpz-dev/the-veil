@@ -3814,7 +3814,13 @@
     "fire": "L’un de vous a allumé un feu.",
     "chat": "Écrire un message",
     "send": "Envoyer",
-    "closes": "Fermer"
+    "closes": "Fermer",
+    "ways": {
+      "title": "Messages",
+      "all": "Tous les messages",
+      "feed": "Messages du chat",
+      "heads": "Au-dessus des têtes"
+    }
   },
   "BOSSES": {
     "chevalier": "Gardien de la nef",
@@ -8213,7 +8219,8 @@
       "title": "À plusieurs",
       "rows": [
         ["Relever un compagnon", "Rester près de lui"],
-        ["Écrire un message", "Coin bas droit"]
+        ["Écrire un message", "Coin bas droit"],
+        ["Relire les messages", "Toucher le chat"]
       ]
     },
     "keyboard": {
