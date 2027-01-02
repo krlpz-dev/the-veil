@@ -9,7 +9,7 @@ In greys: the game prints them itself, in the inks and the dots of the film of t
   grotte     nobody: her light round the edge of the rock, and the end of a veil
   barque     she is hardly more than a point on the sea
   fosse      close: her arm goes down in the grave
-  charrette  her veils glide over the load
+  charrette  close: her finger, that is nothing but light, slides along the wheel
   armoire    from inside, between the two doors
   camp       close to the ground: her feet, that are nothing but light, float over the mud, a dead man and a dead fire
 A painting never bends: where nothing was filmed there are two of them, with her and without her, and only what is cloth moves over the one that is empty.
@@ -158,13 +158,14 @@ def fosse(g):
 
 
 def charrette(g):
-    v, out = g.film('charrette_2'), []
+    v, out = g.film('charrette_4'), []; bare = cv2.warpAffine(cv2.resize(g.paint('charrette_3_0'), (1280, 720)).astype(np.float32), np.float32([[0.9874, -0.0005, -2.5], [-0.0003, 0.9685, 0.27]]), (1280, 720), borderMode=cv2.BORDER_REPLICATE); y, x = np.mgrid[0:720, 0:1280] / np.float32([[[720]], [[1280]]])
+    tips = np.array([(lambda w: w[0] + 6 if len(w) else np.nan)(np.where(f[300, :800] > 200)[0]) for f in v]) / 1280; tips = np.convolve(np.pad(tips, 8, 'edge'), np.ones(17) / 17, 'valid')          # where her finger is
     for i in range(g.n):
-        t = i / FPS; k = i / (g.n - 1); high = 0.52 if g.tall else 0.43; cx = (0.656 + 0.040 * ease(0, 1, k)) if g.tall else (0.765 + 0.015 * k); cy = 0.46; f = g.sees(g.at(v, 0.1 + 4.8 * k), cx, cy, high); X, Y = g.where(cx, cy, high); near = ease(0.02, 0.35, k) * (1 - ease(0.62, 0.92, k)); end = ease(0.58, 0.92, k)
-        f = np.clip(f - 0.03, 0, 1) * (0.25 + near * (0.5 + 1.7 * np.exp(-((X - 0.55) / 0.17) ** 2)) + 1.5 * end * np.exp(-((X - 0.72) / 0.10) ** 2 - ((Y - 0.54) / 0.16) ** 2)) * 1.45; f = folds(f)
-        for s_, x0, x1, yy, turn, flip, much, d in ((2.2, -0.9, 1.9, 0.52, 20, False, 0.85, 0.04), (1.8, -0.9, 1.7, 0.36, -12, True, 0.7, 0.16), (2.6, -1.0, 2.0, 0.72, 8, False, 0.6, 0.24)):
-            u = ease(d, d + 0.70, k); f = over(f, g.veil(0.3 + 3.5 * k, s_, x0 + (x1 - x0) * u, yy + 0.04 * np.sin(t * 1.3 + d * 20), turn + 12 * np.sin(t * 0.7 + d * 20), flip) * much)
-        out.append(np.clip(f * ease(0, 0.12, k), 0, 1))
+        t = i / FPS; k = i / (g.n - 1); at = 5.0 * ease(-0.06, 0.96, k); tip = float(np.interp(at * 24, np.arange(len(tips)), tips)); d = np.clip(g.at(v, at).astype(np.float32) - bare - 3, 0, 255); here = ease(0.02, 0.18, k) * (1 - ease(0.76, 0.94, k)); end = ease(0.70, 0.94, k)
+        cx, cy, high = (0.520 + 0.022 * k) if g.tall else 0.56, 0.455, (0.80 if g.tall else 0.84) - 0.05 * k; X, Y = g.where(cx, cy, high); rim = (318 + (x * 1280 - 625) ** 2 / 840) / 720; above = 1 - ease(rim + 0.002, rim + 0.014, y)
+        lit = ease(0.76, 0.90, soft((d + bare) / 255, 0.8)) * above; f = g.sees(bare, cx, cy, high); hers = g.sees(d * above, cx, cy, high); hand = g.sees(lit * 255, cx, cy, high)
+        near = np.exp(-((X - tip) / 0.075) ** 2 - ((Y - 0.49) / 0.085) ** 2); wake = (1 - ease(tip - 0.01, tip + 0.05, X)) * ease(0.38, 0.47, X) * np.exp(-((Y - 0.49) / 0.06) ** 2); all_ = np.exp(-((X - 0.50) / 0.17) ** 2 - ((Y - 0.56) / 0.17) ** 2)          # the wood she has touched keeps a little of it
+        f = np.clip(f - 0.03, 0, 1) * (0.55 + 3.2 * near * here + 1.3 * wake * ease(0.1, 0.3, k) + 2.0 * all_ * end) * 1.35; f = folds(f); f = over(f, np.clip(hers * 0.98, 0, 1) * here); f = over(f, np.maximum(hand, (soft(hand, 9 * g.S) * 0.4 + soft(hand, 30 * g.S) * 0.28) * (1 - 0.85 * ease(0.25, 0.55, hers))) * here); out.append(np.clip(f * ease(0, 0.10, k), 0, 1))
     return out
 
 
