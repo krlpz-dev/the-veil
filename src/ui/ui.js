@@ -81,7 +81,7 @@ export class UI {
     this.still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.values = { sound: true, vibration: true, hints: true, ...(settings || {}) };
     injectStyle(); setGrid();
-    const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = texts?.tongue || 'en'; this.host.append(el);
+    const el = (this.root = document.createElement('div')); el.className = 'veil'; el.lang = texts?.codeOf?.(texts.tongue) || 'en'; this.host.append(el);
     this.screen = null; this.started = false; this.held = false; this.progress = 0; this.thumbs = [];
     mirrors(this.lefty); this.fonts = this.loadFonts(); this.measure();
     signs(this.base); this.turn = document.createComment(''); this.root.append(this.turn); this.makePeek(); this.quick = new Quick(this); this.powers = new Powers(this); this.listen();
@@ -99,8 +99,9 @@ export class UI {
   hand(x) { return this.lefty ? this.vw - x : x; }
   setSetting(key, value) { this.values[key] = value; if (LEVELS.includes(key)) this.audio?.levels?.({ [key]: value / LOUD }); if (key === 'left') { mirrors(value); this.quick.refit(); this.powers.refit(); } if (key === 'sound' && this.audio && 'on' in this.audio) this.audio.on = value; this.onSetting?.(key, value); }
   // The other language, from now on. Whoever shows something writes it again by himself.
-  speaks(id) { this.texts.speak(id); this.names(); this.setSetting('tongue', id); }
-  names() { const { tongue } = this.texts; this.root.lang = document.documentElement.lang = tongue; }
+  // false: its words cannot be reached, and nothing has changed.
+  async speaks(id) { if (!(await this.texts.brings(id))) return false; this.texts.speak(id); this.names(); this.letters = Promise.all([this.letters, this.scripts()]); this.fonts = Promise.all([this.fonts, this.letters]); this.setSetting('tongue', id); await this.fonts; return true; }
+  names() { const { tongue, codeOf } = this.texts; this.root.lang = document.documentElement.lang = codeOf(tongue); }
   buzz(p = 8) { if (!this.values.vibration) return; try { navigator.vibrate?.(p); } catch { /* not allowed yet */ } }
   // A finger on wood, a leaf that turns, a book that is put down: recordings, as soon as they are there.
   // Under the first screen, whatever one presses is iron (audio.iron).
@@ -281,10 +282,16 @@ export class UI {
     if (!this.probe) { this.probe = document.createElement('i'); this.probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding:var(--t) var(--r) var(--b) var(--l)'; this.root.append(this.probe); }
     const c = getComputedStyle(this.probe), n = (v) => parseFloat(v) || 0; return { t: n(c.paddingTop), r: n(c.paddingRight), b: n(c.paddingBottom), l: n(c.paddingLeft) };
   }
+  // What the letters of the others do not have: Japanese, Korean and Chinese bring theirs, cut down to what their texts write (tools/ui_fonts.py), under the same names. Only for whoever reads them.
+  scripts() {
+    if (typeof FontFace === 'undefined' || !document.fonts) return Promise.resolve(); const { tongue } = this.texts, own = { ja: ['ja-title', 'ja-text', 'ja-title'], ko: ['ko-title', 'ko-text', 'ko-hand'], zh: ['zh-title', 'zh-text', 'zh-hand'] }[tongue]; if (tongue === this.script) return Promise.resolve(); this.script = tongue;
+    for (const x of this.theirs || []) document.fonts.delete(x); this.theirs = []; if (!own) return Promise.resolve(); const range = { unicodeRange: tongue === 'ko' ? 'U+1100-11FF,U+3130-318F,U+AC00-D7A3' : 'U+2014,U+2026,U+3000-30FF,U+3400-9FFF,U+FF00-FFEF' }, [title, text, hand] = own;
+    return Promise.all([['Veil24', title], ['Veil12', title], ['VeilText', text], ['VeilText', text, { style: 'italic' }], ['Malthaus', hand]].map(([n, file, o]) => { const x = new FontFace(n, `url(${this.base}fonts/${file}.woff2)`, { ...range, ...o }); document.fonts.add(x); this.theirs.push(x); return x.load().catch(() => null); }));
+  }
   loadFonts() {
     if (typeof FontFace === 'undefined' || !document.fonts) return Promise.resolve();
     const f = (n, file, o) => { const x = new FontFace(n, `url(${this.base}fonts/${file}.woff2)`, o); document.fonts.add(x); return x.load().catch(() => null); };
-    this.letters = Promise.all([f('Veil24', 'veil-24'), f('Veil12', 'veil-12')]);
+    this.letters = Promise.all([f('Veil24', 'veil-24'), f('Veil12', 'veil-12'), this.scripts()]);
     return Promise.all([this.letters, f('VeilText', 'veil-text'), f('VeilText', 'veil-text-italic', { style: 'italic' }), f('VeilText', 'veil-num', { unicodeRange: 'U+30-39' })]);          // the figures of the old one read as letters
   }
   listen() {

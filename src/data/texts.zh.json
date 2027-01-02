@@ -1,0 +1,8414 @@
+{
+  "TITLE": "The Veil",
+  "PROLOGUE": {
+    "veil": "黑色帷幕在天空出現之後，一股未知的力量降臨，一路摧毀所經之處，向北而去。",
+    "left": "只留下活生生被剝去皮膚的人，和瘋子。",
+    "light": "你被一道微弱的光吸引，從瓦礫中爬了出來。"
+  },
+  "PROLOGUE_NEXT": {
+    "survivor": "受同一份溫暖的許諾召喚，又一人從黑暗中站起。"
+  },
+  "FIRST": "那隻眼看見你了。",
+  "VOID": {
+    "ask": "要凝視虛空嗎？",
+    "yes": "是",
+    "no": "否",
+    "won": "虛空也回望著你。",
+    "lost": "有東西在徘徊，但沒有看見你。",
+    "spent": "毫無感覺。",
+    "refused": "你選擇移開目光。",
+    "full": "你只能記住三個法術。要忘掉哪一個？"
+  },
+  "UI": {
+    "absent": "此版本無法使用。",
+    "begin": "開始",
+    "rejoin": "回到進行中的遊戲",
+    "fresh": "新遊戲",
+    "resume": "繼續",
+    "quit": "離開遊戲",
+    "quits": "離開",
+    "stay": "留下",
+    "lost": "這場遊戲將會遺失。",
+    "left": "只要其他人還在玩，你就能再次加入。",
+    "again": "再來",
+    "home": "主畫面",
+    "back": "回到選單",
+    "skip": "略過",
+    "equip": "裝備",
+    "stow": "收起",
+    "drop": "丟棄",
+    "brew": "調製",
+    "leave": "留下",
+    "keep": "收下",
+    "all": "全部拿走",
+    "away": "丟棄",
+    "swap": "將取代：{name}",
+    "bag": "袋子滿了，點一下袋子騰出空間。",
+    "takes": "拿取",
+    "replace": "替換",
+    "keeps": "返回",
+    "packed": "袋子滿了。要留下哪一件？",
+    "arms": "你已帶著兩件武器。要留下哪一件？",
+    "look": "觀看",
+    "sound": "聲音",
+    "silence": "靜音",
+    "full": "已經沒有空間了。",
+    "near": "敵人太近了。",
+    "never": "手上必須留一件武器。",
+    "ground": "這裡沒有生火的地方。",
+    "vibration": "震動",
+    "refuses": "你的裝置無法顯示這款遊戲。"
+  },
+  "BODY": {
+    "held": {
+      "name": "雙手"
+    },
+    "rest": {
+      "name": "背部"
+    },
+    "brow": {
+      "name": "額頭"
+    },
+    "throat": {
+      "name": "頸部"
+    },
+    "hand": {
+      "name": "手"
+    },
+    "belt": {
+      "name": "腰帶"
+    },
+    "top": {
+      "name": "軀幹"
+    },
+    "legs": {
+      "name": "腿部"
+    },
+    "cape": {
+      "name": "肩膀"
+    },
+    "quick": {
+      "name": "快速使用"
+    },
+    "bag": {
+      "name": "袋子"
+    },
+    "coins": {
+      "name": "錢幣",
+      "goes": "磨損的舊錢幣。"
+    },
+    "none": "什麼也沒有。",
+    "sewn": {
+      "name": "你的嘴唇被縫住了。"
+    },
+    "glow": {
+      "name": "微光",
+      "goes": "若你死去，白衣夫人會留存一部分。"
+    }
+  },
+  "STATS": {
+    "life": "生命",
+    "breath": "氣息",
+    "closes": "癒合一處傷口",
+    "heals": "恢復生命",
+    "airs": "恢復氣息",
+    "calms": "平復心智",
+    "same": "相當",
+    "sold": "可賣 {n} 枚錢幣",
+    "known": "可賣 {n} 枚錢幣，或拿來交換",
+    "dmg": "傷害",
+    "speed": "速度",
+    "reach": "攻擊距離",
+    "lasts": "耐久度",
+    "guard": "防禦",
+    "weight": "重量",
+    "window": "招架",
+    "answer": "還擊",
+    "bite": "承受傷害",
+    "heal": "治療",
+    "back": "氣息",
+    "price": "價格",
+    "coins": "錢幣",
+    "force": "力量",
+    "power": "法術",
+    "far": "視野",
+    "ever": "不會磨損",
+    "gone": "{name}已經不能用了。",
+    "beside": "對比：{name}",
+    "aside": "閃身",
+    "mind": "心智損耗",
+    "seen": "顯眼程度",
+    "skill": "出手速度",
+    "sent": "追獵"
+  },
+  "PACK": {
+    "equipment": "裝備",
+    "flesh": "肉體",
+    "attributes": "屬性",
+    "skills": "技能",
+    "part": "點選他身上的部位，看看那裡能穿戴什麼。",
+    "fits": "{name}：你帶著這些",
+    "nofit": "你沒有能放在這裡的東西。",
+    "inventory": "物品",
+    "character": "角色",
+    "close": "關閉",
+    "weapon": "武器",
+    "second": "第二件武器",
+    "quick": "快速使用",
+    "spells": "法術",
+    "bag": "袋子",
+    "weight": "重量",
+    "life": "生命",
+    "use": "使用",
+    "touch": "點選物品，看看它的作用。",
+    "treat": "點選傷口來治療。",
+    "choose": "選擇要治療的傷口。",
+    "nothing": "沒有需要治療的地方。",
+    "fight": "戰鬥中請用快速使用來治療。",
+    "none": "草藥和繃帶都用完了。",
+    "closed": "傷口癒合了。",
+    "heavy": "負重過多，氣息恢復得更慢。",
+    "magic": "魔法",
+    "covered": "斗篷已經遮住你的臉，不能再戴頭盔。",
+    "nohelm": "穿這件斗篷不能戴頭盔。",
+    "masks": "不能和頭盔一起穿戴。"
+  },
+  "WOUNDS": {
+    "head": {
+      "name": "頭部受傷",
+      "line": "血流進你的眼睛。",
+      "effect": "招架的時間變短。"
+    },
+    "chest": {
+      "name": "胸部受傷",
+      "line": "你呼吸困難。",
+      "effect": "氣息恢復得更慢。"
+    },
+    "arm": {
+      "name": "手臂受傷",
+      "line": "你的手不太聽使喚。",
+      "effect": "出手消耗更多氣息。"
+    },
+    "leg": {
+      "name": "腿部受傷",
+      "line": "你一瘸一拐。",
+      "effect": "你走得更慢。"
+    }
+  },
+  "PATHS": {
+    "strength": {
+      "name": "力量",
+      "line": "用力出手就會提升。",
+      "effect": "你打得更重，也能背得更多。"
+    },
+    "dexterity": {
+      "name": "靈巧",
+      "line": "招架或在最後一刻閃身就會提升。",
+      "effect": "出手和招架都更輕鬆。"
+    },
+    "breath": {
+      "name": "氣息",
+      "line": "用盡力氣就會提升。",
+      "effect": "你的行動不那麼累人。"
+    },
+    "endurance": {
+      "name": "堅韌",
+      "line": "受傷後活下來就會提升。",
+      "effect": "你受的傷更輕。"
+    },
+    "stealth": {
+      "name": "潛行",
+      "line": "不被發現地接近敵人就會提升。",
+      "effect": "你更不容易被察覺。"
+    },
+    "void": {
+      "name": "虛空",
+      "line": "使用黑魔法就會提升。",
+      "effect": "你的魔法更強。"
+    }
+  },
+  "CARDS": {
+    "edge": {
+      "name": "磨刀石",
+      "line": "",
+      "effects": [
+        "你的攻擊傷害提高8%。",
+        "你的攻擊傷害提高16%。",
+        "你的攻擊傷害提高26%。"
+      ]
+    },
+    "ribs": {
+      "name": "斷肋",
+      "line": "",
+      "effects": [
+        "蓄力一擊提早40%就緒。",
+        "蓄力一擊提早40%就緒，傷害提高30%。"
+      ]
+    },
+    "woodcutter": {
+      "name": "樵夫",
+      "line": "",
+      "effects": [
+        "對已受傷的敵人傷害提高20%。",
+        "對已受傷的敵人傷害提高35%。"
+      ]
+    },
+    "palm": {
+      "name": "屠夫的手掌",
+      "line": "",
+      "effects": [
+        "砍下肢體可恢復30%氣息。",
+        "砍下肢體可恢復一半氣息和少許生命。"
+      ]
+    },
+    "shoulder": {
+      "name": "裂開的肩膀",
+      "line": "",
+      "effects": [
+        "受傷不再打斷你的攻擊。"
+      ]
+    },
+    "knees": {
+      "name": "掘墓人的膝蓋",
+      "line": "",
+      "effects": [
+        "殺死敵人時，屍體旁的敵人會踉蹌。",
+        "殺死敵人時，屍體周圍的敵人都會踉蹌更久。"
+      ]
+    },
+    "headsman": {
+      "name": "劊子手",
+      "line": "",
+      "effects": [
+        "對生命低於40%的敵人傷害提高40%。",
+        "對生命低於一半的敵人傷害提高70%。"
+      ]
+    },
+    "harvest": {
+      "name": "收割",
+      "line": "",
+      "effects": [
+        "每殺一人，傷害提高12%，持續8秒，最多5次。",
+        "每殺一人，傷害提高16%，持續12秒，最多6次。"
+      ]
+    },
+    "trade": {
+      "name": "虧本買賣",
+      "line": "",
+      "effects": [
+        "每持有一張力量卡牌，傷害提高5%。"
+      ]
+    },
+    "cry": {
+      "name": "心中的鐘",
+      "line": "",
+      "effects": [
+        "你放聲大喊，近處的敵人全都踉蹌。",
+        "你放聲大喊，四周的敵人全都踉蹌更久。"
+      ]
+    },
+    "verdict": {
+      "name": "裁決",
+      "line": "",
+      "effects": [
+        "6秒內的下一擊貫穿一切。",
+        "8秒內的下一擊貫穿一切。"
+      ]
+    },
+    "needle": {
+      "name": "快手",
+      "line": "",
+      "effects": [
+        "你出手快8%。",
+        "你出手快16%。",
+        "你出手快25%。"
+      ]
+    },
+    "finger": {
+      "name": "缺了的手指",
+      "line": "",
+      "effects": [
+        "招架持續時間延長35%。",
+        "招架持續時間延長70%。"
+      ]
+    },
+    "ankle": {
+      "name": "繩索灼痕",
+      "line": "",
+      "effects": [
+        "閃身消耗的氣息減半。",
+        "閃身幾乎不消耗氣息。"
+      ]
+    },
+    "riposte": {
+      "name": "還擊",
+      "line": "",
+      "effects": [
+        "招架後，下一擊傷害提高50%。",
+        "招架後，下一擊傷害提高50%並貫穿一切。"
+      ]
+    },
+    "still": {
+      "name": "靜水",
+      "line": "",
+      "effects": [
+        "在最後一刻閃身後，下一擊傷害提高50%。",
+        "在最後一刻閃身後，下一擊傷害加倍。"
+      ]
+    },
+    "hip": {
+      "name": "腰間舊傷",
+      "line": "",
+      "effects": [
+        "出鞘的第一擊貫穿一切。"
+      ]
+    },
+    "nail": {
+      "name": "棺材釘",
+      "line": "",
+      "effects": [
+        "最近的敵人被釘在地上3秒。",
+        "最近的敵人被釘在地上4秒。"
+      ]
+    },
+    "held": {
+      "name": "屏住的呼吸",
+      "line": "",
+      "effects": [
+        "一切行動消耗的氣息減少8%。",
+        "一切行動消耗的氣息減少16%。",
+        "一切行動消耗的氣息減少25%。"
+      ]
+    },
+    "lung": {
+      "name": "溺水的肺",
+      "line": "",
+      "effects": [
+        "氣息恢復快20%，耗盡時快兩倍。",
+        "氣息恢復快40%，耗盡時快四倍。"
+      ]
+    },
+    "belly": {
+      "name": "空腹",
+      "line": "",
+      "effects": [
+        "每殺一人，氣息全部恢復。"
+      ]
+    },
+    "heart": {
+      "name": "遲來的心跳",
+      "line": "",
+      "effects": [
+        "受傷後3秒內，行動不消耗氣息。",
+        "受傷後5秒內，行動不消耗氣息。"
+      ]
+    },
+    "dregs": {
+      "name": "壺底",
+      "line": "",
+      "effects": [
+        "氣息不足時，攻擊傷害提高35%。",
+        "氣息不足時，攻擊傷害提高60%。"
+      ]
+    },
+    "lid": {
+      "name": "燒傷的眼瞼",
+      "line": "",
+      "effects": [
+        "生命低於35%時，出手快40%。"
+      ]
+    },
+    "second": {
+      "name": "重整呼吸",
+      "line": "",
+      "effects": [
+        "你恢復氣息，5秒內行動不消耗氣息。",
+        "你恢復氣息，8秒內行動不消耗氣息。"
+      ]
+    },
+    "bleed": {
+      "name": "放血",
+      "line": "",
+      "effects": [
+        "失去8%生命，氣息全部恢復。",
+        "失去4%生命，氣息全部恢復。"
+      ]
+    },
+    "skin": {
+      "name": "厚皮",
+      "line": "",
+      "effects": [
+        "受傷失去的生命減少8%。",
+        "受傷失去的生命減少15%。",
+        "受傷失去的生命減少23%。"
+      ]
+    },
+    "candle": {
+      "name": "偷來的蠟燭",
+      "line": "",
+      "effects": [
+        "死者歸還的生命增加40%。",
+        "死者歸還的生命增加80%。"
+      ]
+    },
+    "herbalist": {
+      "name": "草藥師",
+      "line": "",
+      "effects": [
+        "草藥、繃帶和藥水的療效提高30%。",
+        "草藥、繃帶和藥水的療效提高60%。"
+      ]
+    },
+    "nurse": {
+      "name": "穩健的手",
+      "line": "",
+      "effects": [
+        "使用草藥、繃帶和藥水快40%。",
+        "使用草藥、繃帶和藥水快80%。"
+      ]
+    },
+    "mule": {
+      "name": "馱獸",
+      "line": "",
+      "effects": [
+        "在被重量拖慢之前，你能背更多東西。",
+        "在被重量拖慢之前，你能背多得多的東西。"
+      ]
+    },
+    "embers": {
+      "name": "餘燼",
+      "line": "",
+      "effects": [
+        "脫離戰鬥時，生命緩慢恢復，最多到一半。",
+        "脫離戰鬥時，生命恢復，最多到70%。"
+      ]
+    },
+    "grudge": {
+      "name": "積怨",
+      "line": "",
+      "effects": [
+        "對傷過你的敵人傷害提高40%。",
+        "對傷過你的敵人傷害提高80%。"
+      ]
+    },
+    "doll": {
+      "name": "破布娃娃",
+      "line": "",
+      "effects": [
+        "在每個地方，你能挺過一次本該致命的攻擊。"
+      ]
+    },
+    "stone": {
+      "name": "化為石頭",
+      "line": "",
+      "effects": [
+        "4秒內，受傷失去的生命減少70%，且不再被打斷。",
+        "6秒內，受傷失去的生命減少70%，且不再被打斷。"
+      ]
+    },
+    "suture": {
+      "name": "縫合",
+      "line": "",
+      "effects": [
+        "癒合最重的傷口，恢復20%生命。",
+        "癒合所有傷口，恢復35%生命。"
+      ]
+    },
+    "hood": {
+      "name": "低垂的兜帽",
+      "line": "",
+      "effects": [
+        "敵人發現你的距離縮短12%。",
+        "敵人發現你的距離縮短24%。",
+        "敵人發現你的距離縮短38%。"
+      ]
+    },
+    "patience": {
+      "name": "耐心",
+      "line": "",
+      "effects": [
+        "靜止2秒，下一擊傷害提高40%。",
+        "靜止片刻，下一擊傷害提高80%。"
+      ]
+    },
+    "throat": {
+      "name": "敞開的喉嚨",
+      "line": "",
+      "effects": [
+        "殺死沒看見你的敵人，恢復8%生命。",
+        "殺死沒看見你的敵人，恢復15%生命。"
+      ]
+    },
+    "lip": {
+      "name": "縫起的嘴唇",
+      "line": "",
+      "effects": [
+        "對沒看見你的敵人造成兩倍傷害。",
+        "對沒看見你的敵人造成三倍傷害。"
+      ]
+    },
+    "ghost": {
+      "name": "無名之人",
+      "line": "",
+      "effects": [
+        "每持有一張潛行卡牌，敵人發現你的距離縮短7%，閃身消耗減少7%。"
+      ]
+    },
+    "smoke": {
+      "name": "借來的影子",
+      "line": "",
+      "effects": [
+        "周圍的敵人會有2秒看不見你，你的下一擊貫穿一切。",
+        "周圍的敵人會有將近3秒看不見你，你的下一擊貫穿一切。"
+      ]
+    },
+    "tally": {
+      "name": "計數",
+      "line": "",
+      "effects": [
+        "主動卡牌提早15%就緒。",
+        "主動卡牌提早30%就緒。"
+      ]
+    },
+    "ashes": {
+      "name": "灰燼",
+      "line": "",
+      "effects": [
+        "對著火的敵人傷害提高30%。",
+        "對著火的敵人傷害提高60%。"
+      ]
+    },
+    "aftermath": {
+      "name": "餘波",
+      "line": "",
+      "effects": [
+        "使用主動卡牌或法術後，下一擊傷害提高50%。",
+        "使用主動卡牌或法術後，下一擊傷害提高90%。"
+      ]
+    },
+    "swirl": {
+      "name": "漩渦",
+      "line": "",
+      "effects": [
+        "每殺一人，主動卡牌提早4秒就緒。"
+      ]
+    },
+    "watched": {
+      "name": "被注視者",
+      "line": "",
+      "effects": [
+        "每持有一張虛空卡牌，傷害和魔法威力提高6%。"
+      ]
+    },
+    "cinder": {
+      "name": "火星",
+      "line": "",
+      "effects": [
+        "近處的敵人全都著火。",
+        "四周的敵人全都著火。"
+      ]
+    },
+    "blackstep": {
+      "name": "黑色步伐",
+      "line": "",
+      "effects": [
+        "一秒半內，什麼都碰不到你。",
+        "兩秒多的時間內，什麼都碰不到你。"
+      ]
+    },
+    "tongue": {
+      "name": "另一種語言",
+      "line": "",
+      "effects": [
+        "你的法術強20%。",
+        "你的法術強40%。"
+      ]
+    },
+    "wick": {
+      "name": "短燭芯",
+      "line": "",
+      "effects": [
+        "施法快20%，法術提早15%就緒。",
+        "施法快40%，法術提早30%就緒。"
+      ]
+    },
+    "marrow": {
+      "name": "黑髓",
+      "line": "",
+      "effects": [
+        "你折斷的黑骨威力提高40%。",
+        "你折斷的黑骨威力提高80%。"
+      ]
+    },
+    "ram": {
+      "name": "衝撞",
+      "line": "",
+      "effects": [
+        "閃身時會撞開擋路的敵人。",
+        "閃身時會把碰到的敵人撞得更遠，踉蹌更久。"
+      ]
+    },
+    "quake": {
+      "name": "死沉",
+      "line": "",
+      "effects": [
+        "蓄力一擊使目標身旁的敵人踉蹌。",
+        "蓄力一擊使目標周圍的敵人全都踉蹌更久。"
+      ]
+    },
+    "wall": {
+      "name": "背靠牆",
+      "line": "",
+      "effects": [
+        "近處每多一個敵人，傷害提高12%，最多4個。",
+        "近處每多一個敵人，傷害提高20%，最多4個。"
+      ]
+    },
+    "grooves": {
+      "name": "刻痕",
+      "line": "",
+      "effects": [
+        "每殺一人，傷害提高1%，直到此生結束，最多30%。",
+        "每殺一人，傷害提高2%，直到此生結束，最多50%。"
+      ]
+    },
+    "hook": {
+      "name": "鐵鉤",
+      "line": "",
+      "effects": [
+        "把7公尺內最遠的敵人拉到身前，使他跪倒。",
+        "把9公尺內最遠的敵人拉到身前，他會更晚才站起來。"
+      ]
+    },
+    "offering": {
+      "name": "獻祭",
+      "line": "",
+      "effects": [
+        "失去20%生命，8秒內攻擊傷害提高60%。",
+        "失去12%生命，12秒內攻擊傷害提高60%。"
+      ]
+    },
+    "mirror": {
+      "name": "蒙布的鏡子",
+      "line": "",
+      "effects": [
+        "你的招架會傷到出手的人。",
+        "你的招架會讓出手的人傷得加倍。"
+      ]
+    },
+    "seam": {
+      "name": "針線",
+      "line": "",
+      "effects": [
+        "攻擊和上次不同的敵人時，傷害提高25%。",
+        "攻擊和上次不同的敵人時，傷害提高45%。"
+      ]
+    },
+    "hammer": {
+      "name": "窮追不捨",
+      "line": "",
+      "effects": [
+        "每次打中同一敵人，傷害提高10%，最多4次，受傷即止。",
+        "每次打中同一敵人，傷害提高12%，最多6次，受傷即止。"
+      ]
+    },
+    "trick": {
+      "name": "障眼法",
+      "line": "",
+      "effects": [
+        "你在最後一刻避開的敵人會踉蹌。",
+        "你在最後一刻避開的敵人會踉蹌更久。"
+      ]
+    },
+    "duel": {
+      "name": "一對一",
+      "line": "",
+      "effects": [
+        "近處只有一個敵人時，傷害提高20%。",
+        "近處只有一個敵人時，傷害提高35%。"
+      ]
+    },
+    "fever": {
+      "name": "狂熱",
+      "line": "",
+      "effects": [
+        "6秒內出手快40%。",
+        "8秒內出手快50%。"
+      ]
+    },
+    "full": {
+      "name": "滿腔氣息",
+      "line": "",
+      "effects": [
+        "氣息全滿時，攻擊傷害提高30%。",
+        "氣息全滿時，攻擊傷害提高50%。"
+      ]
+    },
+    "pact": {
+      "name": "血債",
+      "line": "",
+      "effects": [
+        "氣息耗盡後仍能戰鬥，但每個動作都會耗去少許生命。",
+        "氣息耗盡後仍能戰鬥，每個動作耗去的生命減半。"
+      ]
+    },
+    "dash": {
+      "name": "氣勢",
+      "line": "",
+      "effects": [
+        "每殺一人，4秒內走路快25%。",
+        "每殺一人，7秒內走路快35%。"
+      ]
+    },
+    "gust": {
+      "name": "狂風",
+      "line": "",
+      "effects": [
+        "你推開近處的所有敵人。",
+        "你把四周的敵人全都推得更遠。"
+      ]
+    },
+    "shell": {
+      "name": "鱗片",
+      "line": "",
+      "effects": [
+        "每隔15秒，下一次受傷失去的生命減半。",
+        "每隔10秒，下一次受傷失去的生命只剩三分之一。"
+      ]
+    },
+    "fang": {
+      "name": "獠牙",
+      "line": "",
+      "effects": [
+        "每次蓄力一擊命中，恢復3%生命。",
+        "每次蓄力一擊命中，恢復5%生命。"
+      ]
+    },
+    "burden": {
+      "name": "重擔",
+      "line": "",
+      "effects": [
+        "衣甲越重，你打得越重，最多20%。",
+        "衣甲越重，你打得越重，最多35%。"
+      ]
+    },
+    "scars": {
+      "name": "傷疤",
+      "line": "",
+      "effects": [
+        "每有一處未癒的傷口，傷害提高15%。",
+        "每有一處未癒的傷口，傷害提高25%。"
+      ]
+    },
+    "watch": {
+      "name": "守夜",
+      "line": "",
+      "effects": [
+        "每到一個新地方，恢復15%生命。",
+        "每到一個新地方，恢復30%生命。"
+      ]
+    },
+    "vanish": {
+      "name": "消失",
+      "line": "",
+      "effects": [
+        "殺死沒看見你的敵人後，3秒內誰都看不見你。",
+        "殺死沒看見你的敵人後，5秒內誰都看不見你。"
+      ]
+    },
+    "venom": {
+      "name": "慢毒",
+      "line": "",
+      "effects": [
+        "你的攻擊使敵人中毒4秒。",
+        "你的攻擊使敵人中更強的毒，持續5秒。"
+      ]
+    },
+    "behind": {
+      "name": "背後",
+      "line": "",
+      "effects": [
+        "從背後出手，傷害提高30%。",
+        "從背後出手，傷害提高60%。"
+      ]
+    },
+    "greed": {
+      "name": "貪婪",
+      "line": "",
+      "effects": [
+        "身上每有4枚錢幣，傷害提高1%，最多20%。",
+        "身上每有2枚錢幣，傷害提高1%，最多30%。"
+      ]
+    },
+    "bundle": {
+      "name": "柴捆",
+      "line": "",
+      "effects": [
+        "著火的敵人死去時，近處的敵人也會著火。",
+        "著火的敵人死去時，周圍的敵人全都著火。"
+      ]
+    },
+    "dice": {
+      "name": "羊骨骰",
+      "line": "",
+      "effects": [
+        "平均每6擊有1擊造成2.5倍傷害。",
+        "平均每4擊有1擊造成2.5倍傷害。"
+      ]
+    },
+    "twice": {
+      "name": "重述",
+      "line": "",
+      "effects": [
+        "平均每3次有1次，主動卡牌會立刻再次就緒。",
+        "平均每2次有1次，主動卡牌會立刻再次就緒。"
+      ]
+    },
+    "knell": {
+      "name": "喪鐘",
+      "line": "",
+      "effects": [
+        "近處生命低於25%的敵人會死去，最強大者除外。",
+        "四周生命低於40%的敵人會死去，最強大者除外。"
+      ]
+    },
+    "thirst": {
+      "name": "黑色的渴",
+      "line": "",
+      "effects": [
+        "在敵人近處施法，恢復6%生命。",
+        "在敵人近處施法，恢復10%生命。"
+      ]
+    }
+  },
+  "SETS": {
+    "strength": [
+      "傷害提高10%。",
+      "傷害提高22%。"
+    ],
+    "dexterity": [
+      "招架或在最後一刻閃身後，下一擊傷害提高25%。",
+      "招架或在最後一刻閃身後，下一擊傷害提高50%。"
+    ],
+    "breath": [
+      "一切行動消耗的氣息減少12%。",
+      "一切行動消耗的氣息減少24%。"
+    ],
+    "endurance": [
+      "受傷失去的生命減少10%。",
+      "受傷失去的生命減少20%。"
+    ],
+    "stealth": [
+      "對沒看見你的敵人傷害提高30%。",
+      "對沒看見你的敵人傷害提高60%。"
+    ],
+    "void": [
+      "主動卡牌提早15%就緒，魔法強10%。",
+      "主動卡牌提早30%就緒，魔法強25%。"
+    ]
+  },
+  "LEVEL": {
+    "up": "等級提升",
+    "level": "等級 {n}",
+    "every": "每 {n} 秒可用一次",
+    "set": "{skill}卡牌 {n} 張：",
+    "cards": "卡牌",
+    "none": "還沒有卡牌。",
+    "touch": "點選卡牌，看看它的作用。"
+  },
+  "HINTS": {
+    "move": "用左手拇指走路。",
+    "run": "左手拇指推得更遠就會奔跑。",
+    "trace": "用右手拇指畫出攻擊。",
+    "back": "接著朝反方向再畫一次。",
+    "parry": "敵人出手時，用左手拇指點兩下來招架。",
+    "swipe": "滑動左手拇指來閃身。",
+    "slip": "手持匕首時，左手拇指朝敵人滑動，可繞到他背後。",
+    "hold": "按住，等待，然後畫出。",
+    "use": "你受傷了。點右上角，再點一種藥。",
+    "search": "點選死者來搜身。",
+    "tool": "點選地上的武器來撿起。",
+    "cast": "用右手拇指點兩下來施法。",
+    "wound": "打開袋子，點選藥品來療傷。",
+    "rift": "點選黑暗，把手伸進去。",
+    "fire": "點選火堆，在旁邊坐下。",
+    "crown": "點選頭環，把它丟掉。",
+    "loot": "點一下收下，向上滑丟棄。",
+    "heal": "這種藥能療傷。點右上角，再點藥品。",
+    "gear": "點選袋子查看物品，再點物品來裝備。",
+    "bone": "黑骨只能施放一次法術。點右上角，再點黑骨。",
+    "spells": "袋子裡的魔法頁列出你的法術。點選想施放的那個。",
+    "level": "等級提升了。點左上角來選一張卡牌。",
+    "power": "點選這個圖案來使用技能。",
+    "camp": "營火準備好了。點右上角，再點火堆。",
+    "brew": "三株苦草加一個空瓶，可在袋子裡調製治療藥水。",
+    "piece": "一根木柴、一些引火柴和一塊燧石，就能生起營火。",
+    "trinket": "小東西留著吧，商人或旅人也許會想要。",
+    "coins": "錢幣可以用來向商人買東西。",
+    "coffer": "點選箱子來打開。",
+    "page": "點選黑頁來閱讀，也許能學會一個法術。",
+    "leaf": "點選手稿來閱讀，之後可在魔導書中重讀。",
+    "trader": "點選商人，看看他賣什麼。",
+    "meet": "點選這個人來交談。"
+  },
+  "SIGHTS": {
+    "foret_maison": {
+      "lines": [
+        "你藏在地板底下。"
+      ]
+    },
+    "foret_grotte": {
+      "lines": [
+        "車隊遇襲時，你躲了起來。"
+      ]
+    },
+    "foret_camp": {
+      "lines": [
+        "其他人在夜裡被帶走了。"
+      ]
+    },
+    "foret_cage": {
+      "lines": [
+        "籠子從來沒有上鎖。"
+      ]
+    },
+    "foret_chene": {
+      "lines": []
+    },
+    "foret_tombes": {
+      "lines": [
+        "他為每個人挖了一座墳，最後一座留給自己。"
+      ]
+    },
+    "foret_dedans": {
+      "lines": []
+    },
+    "foret_charrette": {
+      "lines": []
+    },
+    "foret_coupe": {
+      "lines": []
+    },
+    "foret_steles": {
+      "lines": []
+    },
+    "foret_gibet": {
+      "lines": []
+    },
+    "foret_voile": {
+      "lines": [
+        "一尊石雕女子，在面紗下閉著眼。"
+      ]
+    },
+    "foret_genoux": {
+      "lines": []
+    },
+    "foret_puits": {
+      "lines": []
+    },
+    "foret_repas": {
+      "lines": []
+    },
+    "foret_linge": {
+      "lines": []
+    },
+    "foret_bord": {
+      "lines": []
+    },
+    "foret_gue": {
+      "lines": []
+    },
+    "foret_souliers": {
+      "lines": [
+        "樹枝上掛著數百隻鞋。"
+      ]
+    },
+    "foret_deux": {
+      "lines": []
+    },
+    "foret_affut": {
+      "lines": []
+    },
+    "foret_ecorces": {
+      "lines": []
+    },
+    "foret_piege": {
+      "lines": [
+        "捕獸夾夾住了一隻空靴子。"
+      ]
+    },
+    "foret_echelles": {
+      "lines": [
+        "三把梯子首尾相接，沿著一棵枯樹往上。"
+      ]
+    },
+    "foret_arrache": {
+      "lines": [
+        "橡樹留下的坑裡，有階梯往下延伸。"
+      ]
+    },
+    "foret_pupitre": {
+      "lines": []
+    },
+    "foret_absents": {
+      "lines": []
+    },
+    "foret_traces": {
+      "lines": []
+    },
+    "village_puits": {
+      "lines": [
+        "村子失火時，你躲在井裡。"
+      ]
+    },
+    "village_seaux": {
+      "lines": [
+        "水桶從井邊一路排到燒毀的房子。"
+      ]
+    },
+    "village_cave": {
+      "lines": []
+    },
+    "village_porte": {
+      "lines": [
+        "門是從外面釘死的。"
+      ]
+    },
+    "village_brasier": {
+      "lines": []
+    },
+    "village_toit": {
+      "lines": []
+    },
+    "village_charrettes": {
+      "lines": []
+    },
+    "village_cheminees": {
+      "lines": []
+    },
+    "village_table": {
+      "lines": []
+    },
+    "village_cloche": {
+      "lines": []
+    },
+    "village_enclos": {
+      "lines": []
+    },
+    "village_forge": {
+      "lines": []
+    },
+    "village_jardin": {
+      "lines": []
+    },
+    "village_pupitre": {
+      "lines": []
+    },
+    "falaises_sentier": {
+      "lines": []
+    },
+    "falaises_chapelle": {
+      "lines": [
+        "每個失蹤的水手都有一塊牌子，最後幾塊寫的是農夫的名字。"
+      ]
+    },
+    "falaises_vigie": {
+      "lines": [
+        "望遠鏡對著那條路。"
+      ]
+    },
+    "falaises_corde": {
+      "lines": []
+    },
+    "falaises_manteaux": {
+      "lines": [
+        "崖邊放著摺好的外套，每件都壓著一塊擋風的石頭。"
+      ]
+    },
+    "falaises_cairn": {
+      "lines": []
+    },
+    "falaises_dents": {
+      "lines": [
+        "這一小堆白色的東西是牙齒。"
+      ]
+    },
+    "falaises_guet": {
+      "lines": []
+    },
+    "falaises_epine": {
+      "lines": []
+    },
+    "falaises_bergerie": {
+      "lines": []
+    },
+    "falaises_abri": {
+      "lines": []
+    },
+    "falaises_charrette": {
+      "lines": []
+    },
+    "falaises_marches": {
+      "lines": []
+    },
+    "falaises_dos": {
+      "lines": []
+    },
+    "falaises_pupitre": {
+      "lines": []
+    },
+    "falaises_treuil": {
+      "lines": [
+        "一條繩子從老舊的絞盤垂入深淵。"
+      ]
+    },
+    "falaises_plateau": {
+      "lines": []
+    },
+    "falaises_epee": {
+      "lines": []
+    },
+    "crypte_gisants": {
+      "lines": []
+    },
+    "crypte_cierges": {
+      "lines": [
+        "村裡每人一根蠟燭，還有三根在燒。"
+      ]
+    },
+    "crypte_ossuaire": {
+      "lines": [
+        "骨頭按大小排好，幾根黑的放在一旁。"
+      ]
+    },
+    "crypte_dalle": {
+      "lines": [
+        "墓蓋翻了過來，內側滿是抓痕。"
+      ]
+    },
+    "crypte_bieres": {
+      "lines": []
+    },
+    "crypte_linceuls": {
+      "lines": []
+    },
+    "crypte_urnes": {
+      "lines": []
+    },
+    "crypte_racines": {
+      "lines": []
+    },
+    "crypte_grille": {
+      "lines": []
+    },
+    "crypte_pelle": {
+      "lines": []
+    },
+    "crypte_refuge": {
+      "lines": []
+    },
+    "crypte_muree": {
+      "lines": [
+        "舊走廊裡有一面新牆，灰泥上留著一隻手印。"
+      ]
+    },
+    "crypte_chapelle": {
+      "lines": []
+    },
+    "crypte_eboulis": {
+      "lines": []
+    },
+    "crypte_fosse": {
+      "lines": [
+        "埋葬你的人當時在哭，或是很匆忙。"
+      ]
+    },
+    "crypte_pupitre": {
+      "lines": []
+    },
+    "crypte_tombe": {
+      "lines": []
+    },
+    "crypte_cierge": {
+      "lines": []
+    },
+    "crypte_cellier": {
+      "lines": []
+    },
+    "crypte_souterrain": {
+      "lines": []
+    },
+    "crypte_tombeau": {
+      "lines": []
+    },
+    "crypte_clocher": {
+      "lines": []
+    },
+    "cavernes_gouffre": {
+      "lines": []
+    },
+    "cavernes_lac": {
+      "lines": [
+        "對岸燃著一支火把。"
+      ]
+    },
+    "cavernes_noye": {
+      "lines": []
+    },
+    "cavernes_fond": {
+      "lines": []
+    },
+    "cavernes_pioches": {
+      "lines": [
+        "工具還能用。"
+      ]
+    },
+    "cavernes_percee": {
+      "lines": [
+        "有人從另一頭挖了過來。"
+      ]
+    },
+    "cavernes_pierre": {
+      "lines": [
+        "水用石頭把她覆蓋住了。"
+      ]
+    },
+    "cavernes_wagonnet": {
+      "lines": []
+    },
+    "cavernes_vasques": {
+      "lines": []
+    },
+    "cavernes_seau": {
+      "lines": []
+    },
+    "cavernes_champignons": {
+      "lines": []
+    },
+    "cavernes_jour": {
+      "lines": []
+    },
+    "cavernes_eboulement": {
+      "lines": []
+    },
+    "cavernes_pupitre": {
+      "lines": []
+    },
+    "greve_rames": {
+      "lines": [
+        "沙地上插著船槳，每支都套著一頂帽子。"
+      ]
+    },
+    "greve_poissons": {
+      "lines": [
+        "所有的魚都朝向東方。"
+      ]
+    },
+    "greve_lanternes": {
+      "lines": [
+        "有人在這裡擺了幾十盞熄滅的提燈。"
+      ]
+    },
+    "greve_amarres": {
+      "lines": []
+    },
+    "greve_jetee": {
+      "lines": []
+    },
+    "greve_casiers": {
+      "lines": []
+    },
+    "greve_rochers": {
+      "lines": []
+    },
+    "greve_mat": {
+      "lines": []
+    },
+    "greve_cargaison": {
+      "lines": []
+    },
+    "greve_pupitre": {
+      "lines": []
+    },
+    "greve_barque": {
+      "lines": [
+        "你記得海曾經在這裡。"
+      ]
+    },
+    "ruines_colonnade": {
+      "lines": []
+    },
+    "ruines_tour": {
+      "lines": []
+    },
+    "ruines_ronde": {
+      "lines": [
+        "每夜巡邏一次，都刻在牆上，最後那些出自同一隻手。"
+      ]
+    },
+    "ruines_table": {
+      "lines": []
+    },
+    "ruines_crypte": {
+      "lines": []
+    },
+    "ruines_autel": {
+      "lines": []
+    },
+    "ruines_fosse": {
+      "lines": [
+        "死人都被扔進這裡。"
+      ]
+    },
+    "ruines_puits": {
+      "lines": []
+    },
+    "ruines_cloitre": {
+      "lines": []
+    },
+    "ruines_gouffre": {
+      "lines": [
+        "這座大廳是圍著這個洞建起來的。"
+      ]
+    },
+    "ruines_souliers": {
+      "lines": []
+    },
+    "ruines_metier": {
+      "lines": []
+    },
+    "ruines_maison": {
+      "lines": []
+    },
+    "ruines_gibets": {
+      "lines": []
+    },
+    "ruines_escalier": {
+      "lines": []
+    },
+    "ruines_rebord": {
+      "lines": []
+    },
+    "ruines_tete": {
+      "lines": []
+    },
+    "ruines_bras": {
+      "lines": [
+        "一隻手臂從屍堆裡伸出，還握著一把劍。"
+      ]
+    },
+    "ruines_derriere": {
+      "lines": [
+        "一個死人坐在路邊，膝上放著打開的錢袋。"
+      ]
+    },
+    "ruines_pont": {
+      "lines": [
+        "一座橋橫跨深淵，中間翻倒著一輛貨車。"
+      ]
+    },
+    "ruines_cortege": {
+      "lines": [
+        "有人拖著沉重的東西經過這裡。"
+      ]
+    },
+    "ruines_cloche": {
+      "lines": [
+        "鐘掉了下來，地面還在嗡鳴。"
+      ]
+    },
+    "ruines_main": {
+      "lines": []
+    },
+    "ruines_pupitre": {
+      "lines": []
+    },
+    "cour_garde": {
+      "lines": []
+    },
+    "cour_auge": {
+      "lines": []
+    },
+    "cour_banquet": {
+      "lines": [
+        "飯菜已經擺好，沒有人動過。"
+      ]
+    },
+    "cour_audience": {
+      "lines": []
+    },
+    "cour_trone": {
+      "lines": []
+    },
+    "foret_pendus": {
+      "lines": []
+    },
+    "cour_bete": {
+      "lines": []
+    },
+    "cour_lustre": {
+      "lines": []
+    },
+    "cour_metier": {
+      "lines": []
+    },
+    "cour_supplice": {
+      "lines": []
+    },
+    "cour_forge": {
+      "lines": []
+    },
+    "cour_escalier": {
+      "lines": []
+    },
+    "cour_cercueils": {
+      "lines": []
+    },
+    "cour_chantier": {
+      "lines": [
+        "他們把自己砌進了牆裡。"
+      ]
+    },
+    "cour_releve": {
+      "lines": []
+    },
+    "cour_ecuries": {
+      "lines": [
+        "馬匹離開後，有人睡在乾草堆裡。"
+      ]
+    },
+    "cour_chapelle": {
+      "lines": []
+    },
+    "cour_citerne": {
+      "lines": []
+    },
+    "cour_arbre": {
+      "lines": []
+    },
+    "cour_pupitre": {
+      "lines": []
+    },
+    "cour_plis": {
+      "lines": []
+    },
+    "feu": {
+      "lines": []
+    },
+    "feu_halte": {
+      "lines": []
+    },
+    "feu_dos": {
+      "lines": []
+    },
+    "feu_garde": {
+      "lines": []
+    },
+    "feu_repas": {
+      "lines": []
+    },
+    "feu_manteaux": {
+      "lines": []
+    },
+    "feu_veillee": {
+      "lines": []
+    },
+    "feu_cage": {
+      "lines": []
+    },
+    "feu_fuite": {
+      "lines": []
+    },
+    "feu_fossoyeur": {
+      "lines": []
+    },
+    "feu_bucherons": {
+      "lines": []
+    },
+    "feu_colonne": {
+      "lines": []
+    },
+    "feu_statue": {
+      "lines": []
+    },
+    "feu_marmite": {
+      "lines": []
+    },
+    "feu_abri": {
+      "lines": []
+    },
+    "feu_vigie": {
+      "lines": []
+    },
+    "feu_planches": {
+      "lines": []
+    },
+    "feu_boiseries": {
+      "lines": []
+    },
+    "feu_coque": {
+      "lines": []
+    },
+    "feu_epaves": {
+      "lines": []
+    },
+    "feu_tombes": {
+      "lines": []
+    },
+    "village_tocsin": {
+      "lines": []
+    },
+    "village_dormeurs": {
+      "lines": []
+    },
+    "village_vivants": {
+      "lines": []
+    },
+    "foret_loups": {
+      "lines": []
+    },
+    "camp_tentes": {
+      "lines": [
+        "王國的軍隊曾在這裡紮營，想擋住那股浪潮。"
+      ]
+    },
+    "camp_pieux": {
+      "lines": [
+        "木樁都朝向西方。"
+      ]
+    },
+    "camp_fleches": {
+      "lines": []
+    },
+    "camp_machines": {
+      "lines": []
+    },
+    "camp_infirmerie": {
+      "lines": []
+    },
+    "camp_tambour": {
+      "lines": [
+        "沒有人敲過撤退的鼓。"
+      ]
+    },
+    "camp_bannieres": {
+      "lines": []
+    },
+    "camp_fosse": {
+      "lines": [
+        "他們已經開始埋葬死者。"
+      ]
+    },
+    "camp_palissade": {
+      "lines": []
+    },
+    "camp_pont": {
+      "lines": []
+    },
+    "camp_rangs": {
+      "lines": []
+    },
+    "camp_chevet": {
+      "lines": []
+    },
+    "camp_tranchee": {
+      "lines": [
+        "木樁上掛著繃帶。"
+      ]
+    },
+    "camp_etendard": {
+      "lines": []
+    },
+    "camp_machine": {
+      "lines": []
+    },
+    "camp_charrette": {
+      "lines": [
+        "你在一輛貨車上醒來，周圍都是死人。"
+      ]
+    },
+    "camp_ordres": {
+      "lines": []
+    },
+    "domaine_allee": {
+      "lines": [
+        "貴族們曾在這座林苑裡打獵。"
+      ]
+    },
+    "domaine_bassin": {
+      "lines": []
+    },
+    "domaine_statues": {
+      "lines": []
+    },
+    "domaine_topiaires": {
+      "lines": [
+        "園丁還在修剪它們。"
+      ]
+    },
+    "domaine_terrasse": {
+      "lines": []
+    },
+    "domaine_curee": {
+      "lines": [
+        "打獵的獵物都在這裡分配。"
+      ]
+    },
+    "domaine_manoir": {
+      "lines": [
+        "有幾扇窗亮著。"
+      ]
+    },
+    "domaine_rond": {
+      "lines": []
+    },
+    "domaine_banc": {
+      "lines": []
+    },
+    "domaine_chasseur": {
+      "lines": []
+    },
+    "domaine_jardinier": {
+      "lines": []
+    },
+    "domaine_chenil": {
+      "lines": []
+    },
+    "domaine_pavillon": {
+      "lines": []
+    },
+    "domaine_chasse": {
+      "lines": []
+    },
+    "domaine_grille": {
+      "lines": []
+    },
+    "domaine_labyrinthe": {
+      "lines": []
+    },
+    "domaine_armoire": {
+      "lines": [
+        "你先前就躲在這座衣櫃裡。"
+      ]
+    },
+    "domaine_billet": {
+      "lines": []
+    },
+    "ville_fontaine": {
+      "lines": []
+    },
+    "ville_marche": {
+      "lines": [
+        "攤子上的貨直到最後都還擺著。"
+      ]
+    },
+    "ville_barricade": {
+      "lines": [
+        "它是朝著城內搭的。"
+      ]
+    },
+    "ville_pilori": {
+      "lines": []
+    },
+    "ville_cordonnier": {
+      "lines": [
+        "他修好了幾十雙鞋，卻沒有人來拿。"
+      ]
+    },
+    "ville_marches": {
+      "lines": []
+    },
+    "ville_paille": {
+      "lines": [
+        "病人的屋前會鋪上稻草，好蓋住車輪聲。"
+      ]
+    },
+    "ville_porte": {
+      "lines": [
+        "門閂是從這一側插上的。"
+      ]
+    },
+    "ville_chaises": {
+      "lines": [
+        "他們把椅子搬出來，看著街道。"
+      ]
+    },
+    "ville_loges": {
+      "lines": []
+    },
+    "ville_pendu": {
+      "lines": []
+    },
+    "ville_conseil": {
+      "lines": [
+        "三位參議曾在這間廳裡議事。"
+      ]
+    },
+    "ville_tresor": {
+      "lines": []
+    },
+    "ville_convoi": {
+      "lines": []
+    },
+    "ville_noms": {
+      "lines": []
+    },
+    "ville_charrette": {
+      "lines": []
+    },
+    "ville_toits": {
+      "lines": []
+    },
+    "ville_echafaud": {
+      "lines": []
+    },
+    "ville_registre": {
+      "lines": []
+    },
+    "forges_enclume": {
+      "lines": []
+    },
+    "forges_roue": {
+      "lines": [
+        "水還在推動輪子。"
+      ]
+    },
+    "forges_soufflets": {
+      "lines": []
+    },
+    "forges_lingots": {
+      "lines": [
+        "鐵錠按年份堆放。"
+      ]
+    },
+    "forges_creuset": {
+      "lines": []
+    },
+    "forges_charbon": {
+      "lines": []
+    },
+    "forges_crochets": {
+      "lines": []
+    },
+    "forges_confluent": {
+      "lines": []
+    },
+    "forges_commandes": {
+      "lines": []
+    },
+    "forges_lame": {
+      "lines": []
+    },
+    "forges_pommeaux": {
+      "lines": []
+    },
+    "forges_bassin": {
+      "lines": []
+    },
+    "forges_coups": {
+      "lines": []
+    },
+    "forges_apprenti": {
+      "lines": []
+    },
+    "forges_geante": {
+      "lines": [
+        "它的火在王國建立之前就在燒了。"
+      ]
+    },
+    "forges_coulee": {
+      "lines": []
+    },
+    "forges_fer": {
+      "lines": []
+    },
+    "abbaye_simples": {
+      "lines": []
+    },
+    "abbaye_dortoir": {
+      "lines": []
+    },
+    "abbaye_vitrail": {
+      "lines": []
+    },
+    "abbaye_refectoire": {
+      "lines": [
+        "飯菜端上了桌，沒有人動過。"
+      ]
+    },
+    "abbaye_puits": {
+      "lines": []
+    },
+    "abbaye_copistes": {
+      "lines": [
+        "每張書案都翻開在同一頁。"
+      ]
+    },
+    "abbaye_apothicairerie": {
+      "lines": []
+    },
+    "abbaye_autel": {
+      "lines": []
+    },
+    "abbaye_malades": {
+      "lines": [
+        "修士們睡在病人之間。"
+      ]
+    },
+    "abbaye_portier": {
+      "lines": []
+    },
+    "abbaye_cellule": {
+      "lines": []
+    },
+    "abbaye_fenetre": {
+      "lines": []
+    },
+    "abbaye_dalle": {
+      "lines": []
+    },
+    "abbaye_office": {
+      "lines": []
+    },
+    "abbaye_tour": {
+      "lines": []
+    },
+    "abbaye_lutrin": {
+      "lines": []
+    },
+    "feu_barricades": {
+      "lines": []
+    },
+    "feu_etal": {
+      "lines": []
+    },
+    "feu_equipe": {
+      "lines": []
+    },
+    "feu_trempe": {
+      "lines": []
+    },
+    "feu_matines": {
+      "lines": []
+    },
+    "feu_tisane": {
+      "lines": []
+    },
+    "feu_bivouac": {
+      "lines": []
+    },
+    "feu_revue": {
+      "lines": []
+    },
+    "feu_pelouse": {
+      "lines": []
+    },
+    "feu_meute": {
+      "lines": []
+    },
+    "village_sillon": {
+      "lines": []
+    },
+    "village_renversee": {
+      "lines": []
+    },
+    "feu_grange": {
+      "lines": [
+        "因為有乾草，火生在盆子裡。"
+      ]
+    },
+    "foret_nef": {
+      "lines": []
+    },
+    "foret_borne": {
+      "lines": []
+    },
+    "foret_etoile": {
+      "lines": [
+        "他們在同一時刻睡著了。"
+      ]
+    },
+    "foret_corbeaux": {
+      "lines": [
+        "沒有一隻烏鴉靠近中央。"
+      ]
+    },
+    "ruines_tailleur": {
+      "lines": [
+        "他刻的是自己的臉。"
+      ]
+    },
+    "ruines_rubans": {
+      "lines": [
+        "橋的繩索上繫著亞麻布條。"
+      ]
+    }
+  },
+  "DEEPER": [
+    "你來過這裡。",
+    "有東西在你腳下走動。",
+    "有人在等你。"
+  ],
+  "REMAINS": {
+    "noble": [
+      "面紗底下空無一人。"
+    ]
+  },
+  "FORMER": {
+    "here": [
+      "你死在這裡。"
+    ],
+    "else": [
+      "他穿著你的衣服。"
+    ],
+    "void": [
+      "虛空帶走了你的身體。"
+    ],
+    "grave": [
+      "你葬在這裡。"
+    ]
+  },
+  "HUNT": {
+    "signs": [
+      "鳥兒都不見了。",
+      "有東西循著你的腳印跟來。",
+      "有東西接近了。"
+    ],
+    "below": "你身後的火焰正逐一熄滅。",
+    "fire": "他們等在光的外面。",
+    "knows": [
+      "他已經認得這一招。",
+      "這一招再也嚇不倒他。"
+    ]
+  },
+  "HEAP": {
+    "over": "再也沒有人站起來。"
+  },
+  "BEHIND": {
+    "up": "他站起來了。",
+    "walks": "他走在你身後。",
+    "gone": "他不再跟著你了。",
+    "sits": "他在你對面坐下。",
+    "purse": {
+      "name": "死人的錢袋",
+      "line": "裡面裝滿錢幣，他還抓著不放。"
+    }
+  },
+  "WINCH": {
+    "line": "末端掛著沉重的東西。",
+    "holds": "有東西攀在下面。",
+    "worn": "繩子正在鬆散。",
+    "gone": "繩子斷了。",
+    "climbs": "它跟著箱子一起上來了。"
+  },
+  "ABSENT": {
+    "through": "有人請你從門走。"
+  },
+  "BRIDGE": {
+    "come": "他們從另一頭過來了。",
+    "moor": "整座橋都繫在這兩根柱子上。",
+    "cut": "橋塌了。"
+  },
+  "BELL": {
+    "line": "村裡的鐘還掛著。",
+    "yes": "敲鐘",
+    "no": "算了",
+    "taken": "每間屋子都聽得見鐘聲。",
+    "left": "你沒有驚動那口鐘。",
+    "over": "鐘聲停了。"
+  },
+  "TREE": {
+    "low": "站在吊死的人下方，割斷他的繩子。",
+    "top": "這條繩子吊著最高處的那個人。"
+  },
+  "CAGE": {
+    "key": "你有籠子的鑰匙。"
+  },
+  "DUEL": {
+    "line": "一位貴族女子跪在草地上，第二把劍插在她面前。",
+    "yes": "拿起劍",
+    "no": "算了",
+    "taken": "她站了起來。你只能用這把劍應戰，沒有法術，也沒有藥水。",
+    "left": "她沒有抬頭。",
+    "won": "她的劍是你的了。",
+    "lost": "她饒了你一命，帶走了你最好的武器。",
+    "spared": "她饒了你一命，轉身離去。"
+  },
+  "BRAWL": {
+    "line": "兩個男人為一口打開的箱子打鬥，誰也沒看你。",
+    "seen": "他們看見你把手伸進箱子了。",
+    "shares": "他放下劍，把箱裡的一半留給你。",
+    "betrays": "他看出你快站不住了，舉起了劍。"
+  },
+  "WOLVES": {
+    "line": "一群狼圍住一隻流著血的虛空生物。",
+    "angry": "整個狼群轉向了你。",
+    "tame": "狼群接納了你，狼不會再攻擊你了。"
+  },
+  "DIGGER": {
+    "line": "一個老掘墓人正在挖妻子的墳。鏟子的聲音引來了死者。",
+    "weak": "掘墓人傷得很重，挖得更慢了。",
+    "last": "墳已經夠深，掘墓人放下了鏟子。",
+    "dead": "掘墓人還沒挖完墳就死了。",
+    "gives": "他的妻子下葬了。他把原本要放進墳裡的婚戒給了你。",
+    "heals": "他替你治好一處傷口，把原本要放進墳裡的婚戒給了你。",
+    "far": "再也聽不見掘墓人的鏟子聲。"
+  },
+  "RIFT": {
+    "signs": [
+      "地面在震動。",
+      "有東西在土裡往上頂。"
+    ],
+    "opens": [
+      "地面裂開了。"
+    ],
+    "wet": [
+      "你的腳消失在黑暗裡。"
+    ],
+    "rises": [
+      "死者重新站了起來。"
+    ],
+    "bone": [
+      "你的手握住了一根骨頭。"
+    ],
+    "dip": {
+      "asks": "你要把什麼放進去？",
+      "hand": "左手",
+      "bone": "你看不見底。把手伸進去，會永遠失去一部分心智。",
+      "cape": "虛空會更難看見你，但只要穿著它，你的心智就會受損。",
+      "does": "浸入"
+    },
+    "black": {
+      "line": "它從黑暗中出來時，又乾又冷。",
+      "effect": "虛空更難看見你，但只要穿著它，你的心智就會受損。"
+    },
+    "cape": [
+      "你的斗篷變成黑色了。"
+    ]
+  },
+  "TRADER": {
+    "first": "看看吧，我也收東西。",
+    "again": "你還活著，那就好。",
+    "short": "你的錢幣不夠。",
+    "full": "你的袋子滿了。",
+    "empty": "他沒有東西可賣了。",
+    "none": "你沒有東西可賣。",
+    "gone": "他不會再回來了。",
+    "buy": "購買",
+    "sell": "出售",
+    "before": "上一批物品",
+    "after": "下一批物品"
+  },
+  "DEATH": {
+    "lines": [
+      "虛空將你帶走。",
+      "寂靜再次降臨。",
+      "你死了。",
+      "你的路到此為止。",
+      "不會有人來了。",
+      "寒意漸漸佔據你。",
+      "你的身體留在這裡。"
+    ],
+    "walked": "距離",
+    "time": "時間",
+    "places": "地點",
+    "kills": "擊殺",
+    "parries": "招架次數",
+    "coins": "錢幣",
+    "glow": "保留的聖痕"
+  },
+  "WEAPONS": {
+    "epee": {
+      "name": "鈍劍",
+      "line": "刃上缺口參差，像是砍過石頭。",
+      "made": {
+        "name": "戰劍",
+        "line": "沉重而淬煉精良的劍刃。"
+      }
+    },
+    "dague": {
+      "name": "生鏽的匕首",
+      "line": "最危險的是帶著它的人。",
+      "made": {
+        "name": "匕首",
+        "line": "短而鋒利的刀刃。"
+      }
+    },
+    "lance": {
+      "name": "紫杉長矛",
+      "line": "衛兵用的長矛。"
+    },
+    "hache": {
+      "name": "伐木斧",
+      "line": "樵夫的斧頭，沉重且有缺口。"
+    },
+    "or": {
+      "name": "燻黑金劍",
+      "line": "鍍金而發黑的劍，輕得出奇。",
+      "effect": "招架或閃身後，下一擊更強。"
+    },
+    "fourche": {
+      "name": "乾草叉",
+      "line": "農家的叉子，有一齒彎了。",
+      "worn": "柄裂開了。"
+    },
+    "serpe": {
+      "name": "鉤鐮",
+      "line": "小小的彎刃，已磨得很薄。",
+      "worn": "刀刃在柄裡鬆動。"
+    },
+    "gourdin": {
+      "name": "釘棍",
+      "line": "一根粗木，釘滿了釘子。",
+      "worn": "木頭裂開了。"
+    },
+    "troncon": {
+      "name": "斷劍",
+      "line": "沒有劍尖的劍刃。毫無用處。"
+    },
+    "beche": {
+      "name": "鏟子",
+      "line": "長柄末端一塊扁平沉重的鐵。",
+      "worn": "鐵頭在柄上鬆動。"
+    },
+    "faux": {
+      "name": "大鐮刀",
+      "line": "尖端斷了，但刀刃還能割。",
+      "worn": "每揮一下，柄就彎一下。"
+    },
+    "epee_rouillee": {
+      "name": "鏽劍",
+      "line": "被鏽蝕的舊劍。",
+      "worn": "劍刃有裂痕。"
+    },
+    "hachette": {
+      "name": "手斧",
+      "line": "劈柴用的小斧。",
+      "worn": "斧頭在柄上滑動。"
+    },
+    "courte": {
+      "name": "短劍",
+      "line": "短而寬的劍刃，容易使用。"
+    },
+    "espadon": {
+      "name": "雙手大劍",
+      "line": "很長的劍，要用雙手握。"
+    },
+    "fauchon": {
+      "name": "彎刃大刀",
+      "line": "沉重的刀刃，越近刀尖越寬。"
+    },
+    "estoc": {
+      "name": "破甲劍",
+      "line": "狹長堅硬的劍，用來刺入甲片之間。"
+    },
+    "masse": {
+      "name": "翼錘",
+      "line": "鐵製錘頭，六片錘翼都凹了。"
+    },
+    "marteau": {
+      "name": "戰錘",
+      "line": "長長的白蠟木柄上一塊鐵。"
+    },
+    "pic": {
+      "name": "戰鎬",
+      "line": "彎曲的鋼尖，能刺穿鎧甲。"
+    },
+    "barbue": {
+      "name": "鬚斧",
+      "line": "寬刃斧，斧刃沿著柄往下延伸。"
+    },
+    "epieu": {
+      "name": "獵豬矛",
+      "line": "狩獵用的矛，矛刃下有兩片鐵翼。"
+    },
+    "hallebarde": {
+      "name": "長戟",
+      "line": "斧、鉤、尖都在同一根長柄上。"
+    },
+    "vouge": {
+      "name": "長柄刀",
+      "line": "長柄末端裝著一把長刀。"
+    },
+    "levee": {
+      "name": "屍堆之劍",
+      "line": "筆直而完好的劍，一個死人把它舉在屍堆之上。",
+      "effect": "橫掃能穿過一具身體，打中下一個。"
+    },
+    "dame": {
+      "name": "夫人的匕首",
+      "line": "淺色冰冷的刀刃，沒有半點磨損。",
+      "effect": "致命一擊會使你心智清明。"
+    },
+    "stylet": {
+      "name": "錐形短劍",
+      "line": "細長的鋼尖，沒有刃口。"
+    },
+    "coutelas": {
+      "name": "獵刀",
+      "line": "獵人的刀，角質刀柄已磨舊。"
+    },
+    "obsidienne": {
+      "name": "黑玻璃劍",
+      "line": "黑玻璃的劍刃，什麼也映不出來。",
+      "effect": "它穿過鎧甲，如同無物。"
+    },
+    "echarde": {
+      "name": "黑色碎片",
+      "line": "一塊黑石碎片，觸手冰冷。",
+      "effect": "致命一擊會恢復少許生命。"
+    },
+    "aiguillon": {
+      "name": "空心長矛",
+      "line": "矛尖是空的，裡面透出微弱的氣息。",
+      "effect": "第一次碰到敵人時，敵人會停頓片刻。"
+    },
+    "couperet": {
+      "name": "黑斧",
+      "line": "落下時毫無聲響的黑刃。",
+      "effect": "用它殺敵時，近處的敵人會踉蹌。"
+    },
+    "longue": {
+      "name": "騎士劍",
+      "line": "長而窄的劍刃，護手彎向劍尖。"
+    },
+    "serment": {
+      "name": "誓言之劍",
+      "line": "一把決鬥長劍，與插在草地上的那把是一對。",
+      "effect": "招架或閃身後，下一擊更強。"
+    },
+    "flamberge": {
+      "name": "焰形劍",
+      "line": "劍刃起伏如波的雙手劍。"
+    },
+    "bourreau": {
+      "name": "行刑劍",
+      "line": "寬刃圓頭，曾用於處決。"
+    },
+    "bardiche": {
+      "name": "長刃戰斧",
+      "line": "刃長如手臂，用兩個鐵環固定在柄上。"
+    },
+    "etoile": {
+      "name": "晨星錘",
+      "line": "白蠟木柄上一顆帶短刺的鐵球。"
+    },
+    "crochue": {
+      "name": "彎劍",
+      "line": "長長的彎刃，刃口鋒利。"
+    },
+    "pertuisane": {
+      "name": "闊刃槍",
+      "line": "衛兵的長槍，寬刃，帶兩翼。"
+    },
+    "givre": {
+      "name": "寒劍",
+      "line": "樸素的黑刃，一年四季都結著霜。",
+      "effect": "致命一擊會恢復少許生命。"
+    },
+    "pieu": {
+      "name": "火烤木樁",
+      "line": "圍籬的木樁，尖端用火烤硬。"
+    },
+    "massue": {
+      "name": "骨棒",
+      "line": "馬的大腿骨，綁在短柄上。"
+    },
+    "couteau": {
+      "name": "菜刀",
+      "line": "多年研磨，刀刃已經很薄。"
+    },
+    "tisonnier": {
+      "name": "撥火棍",
+      "line": "末端彎曲的鐵條，還沾著黑煙灰。"
+    },
+    "maillet": {
+      "name": "箍桶匠的木槌",
+      "line": "山毛櫸槌頭，用到裂開了。",
+      "effect": "蓄力一擊會打倒一個敵人。"
+    },
+    "gaffe": {
+      "name": "船鉤",
+      "line": "船夫的長竿，帶鐵鉤。",
+      "effect": "能把敵人推得很遠。"
+    },
+    "baton": {
+      "name": "包鐵手杖",
+      "line": "行走用的木杖，兩端箍鐵。"
+    },
+    "tranchoir": {
+      "name": "屠刀",
+      "line": "又寬又重的刀刃，專門對付骨頭。"
+    },
+    "batarde": {
+      "name": "手半劍",
+      "line": "戰場用劍，單手雙手都能握。"
+    },
+    "danoise": {
+      "name": "丹麥長斧",
+      "line": "長柄末端一片寬而薄的斧刃。"
+    },
+    "corbin": {
+      "name": "鴉喙錘",
+      "line": "一面是錘，一面是鐵喙。",
+      "effect": "它的喙幾乎能刺穿所有鎧甲。"
+    },
+    "misericorde": {
+      "name": "慈悲匕首",
+      "line": "狹窄的刀刃，用來透過鎧甲了結傷者。",
+      "effect": "它能滑入甲片之間，致命一擊強得多。"
+    },
+    "messer": {
+      "name": "長砍刀",
+      "line": "單刃的大型戰刀。"
+    },
+    "guisarme": {
+      "name": "鉤鐮槍",
+      "line": "把葡萄農的鉤刀裝成了兵器。",
+      "effect": "側面揮擊會掃倒雙腿。"
+    },
+    "gauche": {
+      "name": "左手短劍",
+      "line": "決鬥用的短劍，護手寬大。",
+      "effect": "招架更容易。"
+    },
+    "lansquenet": {
+      "name": "傭兵短劍",
+      "line": "短而寬的劍，適合近身混戰。"
+    },
+    "rapiere": {
+      "name": "宮廷劍",
+      "line": "雕花護手下，劍刃極細。"
+    },
+    "ivoire": {
+      "name": "牙柄匕首",
+      "line": "刀柄是雕刻過的海象牙。"
+    },
+    "gravee": {
+      "name": "雕紋斧",
+      "line": "斧面布滿鑲銀的繩結紋。"
+    },
+    "procession": {
+      "name": "遊行長槍",
+      "line": "節慶時，人們舉著它走在聖物前面。"
+    },
+    "mailloche": {
+      "name": "採石大錘",
+      "line": "一塊用來劈開石頭的鐵。",
+      "effect": "蓄力一擊會打倒敵人，鎧甲只能擋下一半力道。"
+    },
+    "siege": {
+      "name": "攻城巨劍",
+      "line": "巨大的劍刃，為守住城牆缺口而鑄。",
+      "effect": "橫掃能穿過一具身體，打中下一個。"
+    },
+    "cavaliere": {
+      "name": "騎兵長槍",
+      "line": "衝鋒用的長槍，截短後供步戰使用。",
+      "effect": "能把敵人推得很遠。"
+    },
+    "fournaises": {
+      "name": "熔爐長劍",
+      "line": "從淬火那天起，它就沒有冷卻過。",
+      "effect": "蓄力一擊會點燃敵人。"
+    },
+    "guivre": {
+      "name": "飛龍之牙",
+      "line": "手掌長的獠牙，裝在角柄上。",
+      "effect": "它的毒液會持續傷人數秒。"
+    },
+    "noyes": {
+      "name": "溺者之槍",
+      "line": "和還握著它的人一起，從池塘裡撈了上來。",
+      "effect": "能把敵人推得極遠，致命一擊會使他們踉蹌。"
+    },
+    "hiver": {
+      "name": "末冬之斧",
+      "line": "即使靠近火，鐵上依然覆著白霜。",
+      "effect": "每三擊有一擊會把敵人凍在原地。"
+    },
+    "fondeur": {
+      "name": "鑄鐘匠之錘",
+      "line": "敲擊之後，它還會鳴響許久。",
+      "effect": "蓄力一擊使近處的敵人全都踉蹌。"
+    },
+    "veuve": {
+      "name": "灰寡婦",
+      "line": "七個男人帶過它，沒有一個回來。",
+      "effect": "對付落單的敵人時，攻擊強得多。"
+    },
+    "tombes": {
+      "name": "無墳者之鐮",
+      "line": "上面刻著無人認領的名字。",
+      "effect": "每殺死一個敵人，恢復氣息和少許生命。"
+    },
+    "scie": {
+      "name": "外科醫生的鋸子",
+      "line": "使起來很慢，但能鋸斷肢體。"
+    },
+    "capitaine": {
+      "name": "隊長之劍",
+      "line": "配重良好的戰劍，直到最後一天都有人保養。"
+    },
+    "chasse": {
+      "name": "狩獵劍",
+      "line": "狹窄輕快的劍刃，用來了結野獸。"
+    },
+    "supplice": {
+      "name": "劊子手之斧",
+      "line": "只要還有法官在，它就在大廣場上使用。",
+      "effect": "能砍斷肢體，打在倒地者身上即死。"
+    },
+    "masse_apprenti": {
+      "name": "學徒之錘",
+      "line": "沉重的鍛錘，柄被手磨得發黑。",
+      "effect": "非常慢。蓄力一擊會擊倒敵人，並使近處的敵人全都踉蹌。"
+    },
+    "besogne": {
+      "name": "勞役",
+      "line": "師傅當著你的面完成了它，並給它取了名。",
+      "effect": "寬大的護手有助招架，實心的劍首讓攻擊更沉。"
+    },
+    "patience": {
+      "name": "耐心",
+      "line": "師傅當著你的面完成了它，並給它取了名。",
+      "effect": "寬大的護手有助招架，空心的劍首節省氣息。"
+    },
+    "dette": {
+      "name": "債",
+      "line": "師傅當著你的面完成了它，並給它取了名。",
+      "effect": "狹窄的護手使它輕快，實心的劍首讓攻擊更沉。"
+    },
+    "depart": {
+      "name": "離別",
+      "line": "師傅當著你的面完成了它，並給它取了名。",
+      "effect": "狹窄的護手使它輕快，空心的劍首節省氣息。"
+    },
+    "langue": {
+      "name": "灰燼之舌",
+      "line": "熔爐被遺棄的那一夜，它斷了。",
+      "effect": "蓄力一擊有時會放出一片初火，在你面前蔓延。"
+    },
+    "relevee": {
+      "name": "重鑄之劍",
+      "line": "一位女王命人將它折斷，不讓後人佩戴。",
+      "effect": "用它殺敵時，初火會躍向最近的兩個敵人。你會恢復氣息和生命。"
+    },
+    "silence": {
+      "name": "漫長的沉默",
+      "line": "它屬於一個從不說自己為誰殺人的男人。",
+      "effect": "背後中招的敵人會從體內無聲燃燒。你也更不容易被察覺。"
+    },
+    "sans_repos": {
+      "name": "不眠之劍",
+      "line": "它最後的主人戰鬥了三天，它才斷裂。",
+      "effect": "連續九擊不停歇後，劍刃會變白。六秒內，每一擊都會燃燒且更強。"
+    },
+    "mere": {
+      "name": "萬刃之母",
+      "line": "據說王國所有的劍都是照它的尺寸打造。",
+      "effect": "蓄力一擊有時會在你周圍展開一圈初火。橫掃能穿過多具身體。"
+    },
+    "verglas": {
+      "name": "薄冰",
+      "line": "從結冰的湖裡取出時，它還握在主人的手中。",
+      "effect": "每三擊有一擊凍住敵人。擊打不能動的敵人，冰會炸成一蓬火焰。"
+    },
+    "juge": {
+      "name": "最後的法官",
+      "line": "它沒有劍尖，因為只用於處決。",
+      "effect": "瀕死的敵人可能會在一擊之下爆開，引燃周圍的人。"
+    },
+    "heure": {
+      "name": "第十三個時辰",
+      "line": "劍刃上銼出十二道刻痕，一道代表一個時辰。",
+      "effect": "命中十二擊後，下一擊威力駭人，落處會升起一道初火之柱。"
+    },
+    "alene": {
+      "name": "鑄工之針",
+      "line": "一位鑄工把它打得極細，用來了結被鐵水吞沒的人。",
+      "effect": "它貫穿鎧甲，一道火焰會從被刺者背後射出，擊中後面的敵人。"
+    },
+    "fendu": {
+      "name": "裂心",
+      "line": "第一擊時劍刃就裂成兩半，他仍繼續用它。",
+      "effect": "致命一擊會在地上留下初火，灼燒走進去的人。"
+    }
+  },
+  "RELICS": {
+    "os_noir": {
+      "name": "裂開的黑骨",
+      "line": "一塊易碎的碎片，冰冷刺骨。",
+      "effect": "能救你一命，隨後碎裂。"
+    },
+    "bague": {
+      "name": "黑骨戒指",
+      "line": "打磨得發亮的黑骨圓環，戴在指上始終冰冷。",
+      "effect": "在最後一刻閃身後，下一擊貫穿一切。"
+    },
+    "casque": {
+      "name": "凹陷的頭盔",
+      "line": "金屬上有一道深深的凹痕。",
+      "effect": "在每個地方，第一次受傷不算數。"
+    },
+    "page": {
+      "name": "燒焦的黑頁",
+      "line": "剝落的羊皮紙，看不見墨跡。黯淡的表面彷彿會吸走光線。",
+      "effect": "你的致命一擊會抹去所觸之物。"
+    },
+    "fiole": {
+      "name": "混濁的小瓶",
+      "line": "小瓶裡混濁的液體會自己晃動。",
+      "effect": "死者歸還更多生命。"
+    },
+    "corde": {
+      "name": "麻繩",
+      "line": "一截打結成手環的繩子，解不開。",
+      "effect": "重物對你來說沒那麼重了。"
+    },
+    "aiguille": {
+      "name": "骨針",
+      "line": "長長的骨針，靠近鮮血時會顫動。",
+      "effect": "你的攻擊銜接得更快。"
+    },
+    "dent": {
+      "name": "乳牙",
+      "line": "一小塊布裡包著的小牙齒。",
+      "effect": "你喘得沒那麼快。"
+    },
+    "main": {
+      "name": "乾枯的手",
+      "line": "一隻砍下風乾的手，握著蠟不融化的蠟燭。",
+      "effect": "被你照亮的敵人會停頓片刻。"
+    },
+    "cendre": {
+      "name": "溫熱的灰",
+      "line": "一把永遠不會冷的灰。",
+      "effect": "你的致命一擊會點燃敵人。"
+    },
+    "clou": {
+      "name": "鐵釘",
+      "line": "彎曲的長鐵釘，落下時總是尖端朝下。",
+      "effect": "蓄力一擊會把敵人釘在原地。"
+    },
+    "cloche": {
+      "name": "無舌之鈴",
+      "line": "一個沒有鈴舌的小鈴，偶爾會響。",
+      "effect": "你受傷時，近處的敵人會踉蹌。"
+    },
+    "alliance": {
+      "name": "婚戒",
+      "line": "內側刻著你的名字。",
+      "effect": "你的輕擊會再打一次，力道較弱。"
+    },
+    "meche": {
+      "name": "一綹白髮",
+      "line": "幾根綁在一起的白髮，沒有風也會動。",
+      "effect": "敵人要花更久才會注意到你。"
+    },
+    "chapel": {
+      "name": "鐵笠盔",
+      "line": "寬簷鐵帽，一側凹陷。",
+      "effect": "對頭部的保護非常好。"
+    },
+    "diademe": {
+      "name": "銀額環",
+      "line": "細細的銀環，有些扭曲。",
+      "effect": "你的心智磨損得更慢。"
+    },
+    "noces": {
+      "name": "掘墓人的婚戒",
+      "line": "他原本要把它和妻子一起埋葬。",
+      "effect": "受傷失去的光更少，氣息恢復更快，藥品也更有效。"
+    },
+    "cercle_or": {
+      "name": "金環",
+      "line": "光滑沉重的金環，一側有些變形。",
+      "effect": "受傷失去的光更少。"
+    },
+    "lunettes": {
+      "name": "學者的眼鏡",
+      "line": "兩片刮花的鏡片，透過它看，一切都遠了一些。",
+      "effect": "你能看見周圍更大的範圍。"
+    },
+    "croc": {
+      "name": "狼牙",
+      "line": "皮繩上一顆泛黃的獠牙。",
+      "effect": "你的攻擊稍強一些。"
+    },
+    "medaille": {
+      "name": "磨損的牌飾",
+      "line": "牌面已經磨平的牌飾。",
+      "effect": "受傷失去的生命稍少一些。"
+    },
+    "collier": {
+      "name": "琥珀項鍊",
+      "line": "蠟線上串著的琥珀珠。",
+      "effect": "藥品對你更有效。"
+    },
+    "torque": {
+      "name": "青銅頸環",
+      "line": "粗大的扭紋青銅環，前方開口。",
+      "effect": "重型武器更容易舉起。"
+    },
+    "chevaliere": {
+      "name": "印章戒指",
+      "line": "刻有名門徽記的金戒指。",
+      "effect": "商人會降低價格。"
+    },
+    "cuivre": {
+      "name": "銅手環",
+      "line": "錘打的銅片，泛著綠鏽。",
+      "effect": "你恢復氣息更快。"
+    },
+    "argent": {
+      "name": "銀戒指",
+      "line": "樸素的銀環，因長年佩戴而光亮。",
+      "effect": "死者身上會有更多錢幣。"
+    },
+    "brassard": {
+      "name": "皮護臂",
+      "line": "硬皮護臂，留著刀痕。",
+      "effect": "保護手臂，招架也更容易。"
+    },
+    "boucle": {
+      "name": "鐵扣",
+      "line": "又寬又厚的鐵扣。",
+      "effect": "稍微保護胸口。"
+    },
+    "ceinture": {
+      "name": "寬腰帶",
+      "line": "厚皮帶，帶有好幾個扣環。",
+      "effect": "你能背更多東西而不變慢。"
+    },
+    "heaume": {
+      "name": "盲盔",
+      "line": "沒有眼孔的黑色頭盔，戴上後卻仍看得見。",
+      "effect": "沒有什麼比它更能保護頭部。"
+    },
+    "larme": {
+      "name": "黑色墜子",
+      "line": "一滴永遠在顫抖的黑色。",
+      "effect": "法術更強，且提早20%就緒。"
+    },
+    "jonc": {
+      "name": "黑鐲",
+      "line": "沉重的黑環，會在手腕上收緊。",
+      "effect": "你的攻擊強得多。"
+    },
+    "coupe": {
+      "name": "黑杯",
+      "line": "它是空的，杯底卻有東西在動。",
+      "effect": "死者歸還兩倍的生命。"
+    },
+    "oeil": {
+      "name": "腐化戒指",
+      "line": "沉重的黑戒指，寶石像一隻眼睛。",
+      "effect": "施法不再損耗你的心智。"
+    },
+    "bassinet": {
+      "name": "尖嘴盔",
+      "line": "封閉式頭盔，面甲長而尖，附鎖甲護頸。",
+      "effect": "對頭部的保護非常好，但很重。"
+    },
+    "bandeau": {
+      "name": "腐化額環",
+      "line": "寬闊的粗銀帶，在額頭正中裂開。",
+      "effect": "你的心智不再下降。"
+    },
+    "pendant": {
+      "name": "腐化耳環",
+      "line": "錘打的銀片，末端是一塊黑石碎片。",
+      "effect": "招架的時間長得多，還擊也強得多。"
+    },
+    "epingle": {
+      "name": "腐化髮簪",
+      "line": "扭曲如枯枝的銀簪，一端是磨損的小骷髏。",
+      "effect": "傷害你的人也會受傷。"
+    },
+    "perles": {
+      "name": "腐化珠鍊",
+      "line": "坑坑窪窪的銀珠和黑石，觸手微溫。",
+      "effect": "在每個地方，死亡會放過你一次，並留下一半生命。"
+    },
+    "medaillon": {
+      "name": "腐化圓墜",
+      "line": "圍著黑石的銀盤，整整一側都被蝕壞。",
+      "effect": "每次命中都恢復少許生命。"
+    },
+    "pendentif": {
+      "name": "腐化墜子",
+      "line": "切成水滴形、鑲在金座上的大黑鑽。",
+      "effect": "殺死敵人的法術會立刻歸還。"
+    },
+    "camee": {
+      "name": "腐化浮雕",
+      "line": "黑石中隱約浮現的蒙紗女子，鑲著蝕壞的銀框。",
+      "effect": "每兩次受傷，有一次毫無影響。"
+    },
+    "sceau": {
+      "name": "腐化印戒",
+      "line": "沉重的銀戒指，沒有紋章，戒面裂開。",
+      "effect": "命中兩擊後，下一擊貫穿一切。"
+    },
+    "bracelet": {
+      "name": "腐化手環",
+      "line": "寬大的發黑金手環，鑲著石榴石。",
+      "effect": "你喘氣的速度減半。"
+    },
+    "fibule": {
+      "name": "腐化別針",
+      "line": "磨損的大銀環，中間穿過一根長針。",
+      "effect": "敵人發現你的距離短得多，對沒看見你的敵人攻擊加倍。"
+    },
+    "chapelet": {
+      "name": "腐化念珠",
+      "line": "小銀骨串成的鍊子，骷髏已被手指磨平。",
+      "effect": "每殺一人，你的攻擊就更強，直到離開此地。"
+    },
+    "calotte": {
+      "name": "皮帽",
+      "line": "四片皮革縫成，帶兩片護耳。",
+      "effect": "稍微保護頭部。"
+    },
+    "cerveliere": {
+      "name": "鐵碗盔",
+      "line": "一只凹陷的鐵碗而已。",
+      "effect": "對頭部的保護很好。"
+    },
+    "barbute": {
+      "name": "巴布塔盔",
+      "line": "一整塊鐵，只在眼睛和嘴巴處開口。",
+      "effect": "對頭部的保護非常好，但很重。"
+    },
+    "salade": {
+      "name": "薩利特盔",
+      "line": "長長的護頸一直垂到肩膀。",
+      "effect": "對頭部的保護非常好。"
+    },
+    "armet": {
+      "name": "全罩盔",
+      "line": "它會把整張臉完全封住。",
+      "effect": "沒有什麼比它更能保護頭部，但非常重。"
+    },
+    "lin": {
+      "name": "亞麻頭帶",
+      "line": "一條乾淨的亞麻布，繫在腦後。",
+      "effect": "你的心智磨損得稍慢一些。"
+    },
+    "resille": {
+      "name": "珍珠髮網",
+      "line": "金線編成的網，綴著小珍珠。",
+      "effect": "藥品對你更有效。"
+    },
+    "creole": {
+      "name": "金耳環",
+      "line": "一個簡單的金環。",
+      "effect": "死者身上會有更多錢幣。"
+    },
+    "plomb": {
+      "name": "鉛牌飾",
+      "line": "一位面容幾乎磨滅的聖人。",
+      "effect": "受傷失去的生命稍少一些。"
+    },
+    "dents": {
+      "name": "獸牙項鍊",
+      "line": "穿孔後串在繩上的狼牙。",
+      "effect": "你的攻擊稍強一些。"
+    },
+    "sifflet": {
+      "name": "鳥骨哨",
+      "line": "吹它不會發出任何聲音。",
+      "effect": "追獵要多花一點時間才能找到你。"
+    },
+    "gorgerin": {
+      "name": "護喉",
+      "line": "分節的鋼製護領。",
+      "effect": "稍微保護頭部和胸口。"
+    },
+    "grenats": {
+      "name": "石榴石項鍊",
+      "line": "暗紅色的石頭，緊密相鑲。",
+      "effect": "你的攻擊更強。"
+    },
+    "perle": {
+      "name": "灰珍珠",
+      "line": "細鍊上掛著一顆不規則的珍珠。",
+      "effect": "你的心智磨損得更慢。"
+    },
+    "reliquaire": {
+      "name": "銀聖物匣",
+      "line": "裡面有一片骨頭和一個幾乎磨滅的名字。",
+      "effect": "受傷失去的生命更少。"
+    },
+    "saphir": {
+      "name": "藍寶石墜子",
+      "line": "一顆深藍色的寶石。",
+      "effect": "你恢復氣息更快。"
+    },
+    "osselets": {
+      "name": "骨戒指",
+      "line": "被戴過它的人的手指磨得光滑。",
+      "effect": "你的攻擊銜接得稍快一些。"
+    },
+    "fer": {
+      "name": "鐵戒指",
+      "line": "用馬蹄釘彎成的戒指。",
+      "effect": "重型武器稍微容易舉起。"
+    },
+    "gants": {
+      "name": "皮手套",
+      "line": "掌心厚實，指尖磨損。",
+      "effect": "稍微保護手臂，包紮傷口也更快。"
+    },
+    "gantelet": {
+      "name": "鋼護手",
+      "line": "薄薄的鐵片貼合每根手指。",
+      "effect": "對手臂的保護很好。"
+    },
+    "emeraude": {
+      "name": "祖母綠戒指",
+      "line": "綠色的寶石，中間有裂痕。",
+      "effect": "藥品對你有效得多。"
+    },
+    "rubis": {
+      "name": "紅寶石戒指",
+      "line": "四只金爪扣住的紅寶石。",
+      "effect": "你的還擊更強。"
+    },
+    "jais": {
+      "name": "煤玉戒指",
+      "line": "黯淡的黑石，不反射一絲光線。",
+      "effect": "敵人發現你的距離變短。"
+    },
+    "argentier": {
+      "name": "錘紋銀手環",
+      "line": "每一道錘痕都還看得見。",
+      "effect": "招架更容易。"
+    },
+    "bourse": {
+      "name": "皮錢袋",
+      "line": "小小的錢袋，繩子重新打過結。",
+      "effect": "死者身上會多幾枚錢幣。"
+    },
+    "besace": {
+      "name": "背袋",
+      "line": "大帆布袋，有兩個口袋。",
+      "effect": "你能背多得多的東西而不變慢。"
+    },
+    "patte": {
+      "name": "野兔腳",
+      "line": "常被撫摸的地方，毛已經磨掉。",
+      "effect": "閃身消耗的氣息更少。"
+    },
+    "ceinturon": {
+      "name": "戰鬥腰帶",
+      "line": "寬皮帶，釘著鐵片。",
+      "effect": "稍微保護胸口。"
+    },
+    "chatelaine": {
+      "name": "銀腰鍊",
+      "line": "細鍊上掛著鑰匙、頂針和剪刀。",
+      "effect": "商人會降低價格。"
+    },
+    "affiloir": {
+      "name": "磨刀石",
+      "line": "多年磨刀，中間已凹了下去。",
+      "effect": "你的攻擊稍強一些。"
+    },
+    "glacial": {
+      "name": "冰寒戒指",
+      "line": "戴著它的手指，周圍皮膚會發白。",
+      "effect": "傷害你的人會凍在原地。"
+    },
+    "masque": {
+      "name": "啞后的面具",
+      "line": "一張雙唇緊閉的銀臉。",
+      "effect": "在每個地方，第一個靠近你的敵人會僵住許久。"
+    },
+    "masque_noir": {
+      "name": "黑鐵面具",
+      "line": "燻黑的鐵面，額頭裂開。",
+      "effect": "對頭部的保護很好。"
+    },
+    "braise": {
+      "name": "餘燼之心",
+      "line": "它還在跳動，非常緩慢。",
+      "effect": "生命所剩不多時，你的攻擊會點燃敵人。"
+    },
+    "profondeurs": {
+      "name": "深處之鹽",
+      "line": "從極深的井裡取出的一塊黑鹽。",
+      "effect": "不在戰鬥時，你的生命會慢慢回升到一半。"
+    },
+    "clef": {
+      "name": "最後一扇門的鑰匙",
+      "line": "它打不開任何已知的鎖。",
+      "effect": "袋子和箱子裡常常多出一件物品。"
+    },
+    "sablier": {
+      "name": "盲眼修士的沙漏",
+      "line": "裡面的沙往上升，而不是往下落。",
+      "effect": "在最後一刻閃身，法術會更早就緒。"
+    },
+    "doigt": {
+      "name": "劊子手的手指",
+      "line": "鑲在銀座上的乾枯手指。",
+      "effect": "對瀕死的敵人，你的攻擊強三倍。"
+    }
+  },
+  "GEAR": {
+    "shirt": {
+      "name": "亞麻襯衫",
+      "line": "一件骯髒的亞麻襯衫。"
+    },
+    "jerkin": {
+      "name": "皮外衣",
+      "line": "",
+      "effect": "保護胸口。"
+    },
+    "coat": {
+      "name": "絎縫外衣",
+      "line": "",
+      "effect": "對胸口和手臂的保護很好。"
+    },
+    "rags": {
+      "name": "破衣",
+      "line": "一條破褲子。"
+    },
+    "hose": {
+      "name": "羊毛長褲",
+      "line": "",
+      "effect": "稍微保護雙腿。"
+    },
+    "boots": {
+      "name": "舊靴子",
+      "line": "",
+      "effect": "對雙腿的保護很好。",
+      "made": {
+        "name": "皮靴"
+      }
+    },
+    "mantle": {
+      "name": "短披肩",
+      "line": "",
+      "effect": "稍微保護肩膀。"
+    },
+    "cloak": {
+      "name": "長斗篷",
+      "line": "",
+      "effect": "稍微保護胸口。"
+    },
+    "hood": {
+      "name": "深兜帽",
+      "line": "",
+      "effect": "對頭部的保護很好。"
+    },
+    "sheet": {
+      "name": "黑布",
+      "line": "一塊黑布，輕得出奇。",
+      "effect": "稍微保護胸口，追獵也要更久才能找到你。"
+    },
+    "gambeson": {
+      "name": "絎縫背心",
+      "line": "",
+      "effect": "對胸口的保護很好。"
+    },
+    "mail": {
+      "name": "鎖子甲",
+      "line": "",
+      "effect": "對胸口和手臂的保護非常好，但很重。"
+    },
+    "scales": {
+      "name": "鱗甲背心",
+      "line": "",
+      "effect": "對胸口的保護非常好，但很重。"
+    },
+    "cuirass": {
+      "name": "胸甲",
+      "line": "",
+      "effect": "對胸口的保護非常好，但非常重。"
+    },
+    "breeches": {
+      "name": "皮褲",
+      "line": "",
+      "effect": "稍微保護雙腿。"
+    },
+    "chausses": {
+      "name": "鎖甲褲",
+      "line": "",
+      "effect": "對雙腿的保護非常好，但很重。"
+    },
+    "greaves": {
+      "name": "鐵脛甲",
+      "line": "",
+      "effect": "對雙腿的保護非常好，但很重。"
+    },
+    "fur": {
+      "name": "毛皮披肩",
+      "line": "",
+      "effect": "稍微保護肩膀和胸口。"
+    },
+    "coif": {
+      "name": "鎖甲頭巾",
+      "line": "",
+      "effect": "對頭部的保護非常好，但很重。"
+    },
+    "blackmail": {
+      "name": "黑鎖甲",
+      "line": "毫無重量的黑環。",
+      "effect": "對胸口和手臂的保護勝過鐵。"
+    },
+    "blackboots": {
+      "name": "黑靴",
+      "line": "它不會在地上留下足跡。",
+      "effect": "對雙腿的保護非常好，閃身消耗的氣息也少得多。"
+    },
+    "blackhood": {
+      "name": "黑兜帽",
+      "line": "戴上它的人就沒有了臉。",
+      "effect": "對頭部的保護很好，敵人只有在近處才會發現你。"
+    },
+    "harnois": {
+      "name": "黑色全甲",
+      "line": "",
+      "effect": "對胸口和手臂的保護勝過其他鐵甲，但非常重。"
+    },
+    "epaule": {
+      "name": "肩甲",
+      "line": "",
+      "effect": "皮背心上加一塊大鐵片，保護左臂。"
+    },
+    "jambieres": {
+      "name": "板甲護腿",
+      "line": "",
+      "effect": "沒有什麼比它更能保護雙腿，但很重。"
+    },
+    "voile": {
+      "name": "長面紗",
+      "line": "",
+      "effect": "敵人發現你的距離稍短一些。"
+    },
+    "loup": {
+      "name": "狼皮",
+      "line": "",
+      "effect": "保護頭部和肩膀。"
+    },
+    "plumes": {
+      "name": "鴉羽披肩",
+      "line": "",
+      "effect": "閃身消耗的氣息更少。"
+    },
+    "blackcoat": {
+      "name": "黑大衣",
+      "line": "一件沒有半條縫線的黑色長大衣。",
+      "effect": "對胸口和手臂的保護很好，恢復氣息也更快。"
+    },
+    "toile": {
+      "name": "麻布上衣",
+      "line": "挖了三個洞的穀物袋。",
+      "effect": "幾乎保護不了胸口。"
+    },
+    "peau": {
+      "name": "生皮背心",
+      "line": "鞣製粗劣的獸皮，用筋線縫成。",
+      "effect": "稍微保護胸口。",
+      "made": {
+        "line": "厚厚的獸皮，用筋線縫成。"
+      }
+    },
+    "tablier": {
+      "name": "鐵匠圍裙",
+      "line": "皮面上布滿細小的燙痕。",
+      "effect": "稍微保護胸口和雙腿。"
+    },
+    "bouilli": {
+      "name": "煮皮胸甲",
+      "line": "用蠟煮硬的皮片。",
+      "effect": "對胸口的保護很好。"
+    },
+    "brigandine": {
+      "name": "布面甲",
+      "line": "深色布料下鉚著鐵片。",
+      "effect": "對胸口的保護很好。"
+    },
+    "haubert": {
+      "name": "生鏽的長鎖甲",
+      "line": "鐵環會在手上留下鏽跡。",
+      "effect": "對胸口保護很好，稍微保護手臂，但很重。",
+      "made": {
+        "name": "長鎖甲",
+        "line": "鐵環緊密，上油仔細。"
+      }
+    },
+    "plastron": {
+      "name": "鋼胸鎧",
+      "line": "一整塊鋼板，留著舊日的凹痕。",
+      "effect": "對胸口的保護非常好，但很重。"
+    },
+    "velours": {
+      "name": "天鵝絨緊身衣",
+      "line": "大花紋的黑天鵝絨，只有手肘略有磨損。",
+      "effect": "商人會稍微降低價格。"
+    },
+    "livree": {
+      "name": "宮廷大衣",
+      "line": "銀色的飾帶已隨歲月發黑。",
+      "effect": "你的心智磨損得稍慢一些。"
+    },
+    "demi": {
+      "name": "半身甲",
+      "line": "鎖子甲外加一塊胸甲和兩片肩甲。",
+      "effect": "保護幾乎勝過一切，但非常沉重。"
+    },
+    "guet": {
+      "name": "守夜人盔甲",
+      "line": "夜裡看守城門的人所穿。",
+      "effect": "對胸口的保護非常好，對手臂也很好，但很重。"
+    },
+    "noye": {
+      "name": "溺亡之王的胸甲",
+      "line": "提起它時，仍有黑水流出。",
+      "effect": "對胸口的保護非常好，受傷也不再打斷你的攻擊。"
+    },
+    "mille": {
+      "name": "千誓鎖甲",
+      "line": "每個鐵環上都用針尖刻著一個名字。",
+      "effect": "招架之後，下一次受傷毫無影響。"
+    },
+    "bandes": {
+      "name": "裹腿布",
+      "line": "舊床單緊緊纏在腿上。",
+      "effect": "幾乎保護不了雙腿。"
+    },
+    "guetres": {
+      "name": "皮綁腿",
+      "line": "厚皮革，蓋住小腿。",
+      "effect": "稍微保護雙腿。"
+    },
+    "cavalier": {
+      "name": "騎士長靴",
+      "line": "軟皮製的高筒靴。",
+      "effect": "閃身消耗的氣息稍少一些。"
+    },
+    "genoux": {
+      "name": "鐵護膝",
+      "line": "皮褲外加兩片鐵殼。",
+      "effect": "對雙腿的保護很好。"
+    },
+    "cuissots": {
+      "name": "腿甲",
+      "line": "兩片長甲，扣在大腿上。",
+      "effect": "對雙腿的保護非常好，但很重。"
+    },
+    "feutre": {
+      "name": "氈靴",
+      "line": "厚厚的鞋底能消去腳步聲。",
+      "effect": "敵人發現你的距離稍短一些。"
+    },
+    "acier": {
+      "name": "守衛脛甲",
+      "line": "鎖甲外加鋼片。",
+      "effect": "沒有什麼比它更能保護雙腿，但很重。"
+    },
+    "passeur": {
+      "name": "擺渡人的靴子",
+      "line": "在乾地上走了好幾天，它依然是濕的。",
+      "effect": "閃身不再消耗氣息。"
+    },
+    "braises": {
+      "name": "踏燼者的靴子",
+      "line": "縫線之間偶爾透出紅光。",
+      "effect": "在最後一刻閃身後，攻擊你的人會著火。"
+    },
+    "paille": {
+      "name": "蓑衣",
+      "line": "用稻草束紮成，用來擋雨。",
+      "effect": "幾乎保護不了肩膀。"
+    },
+    "laine": {
+      "name": "羊毛斗篷",
+      "line": "厚厚的羊毛，還帶著羊的氣味。",
+      "effect": "稍微保護胸口。"
+    },
+    "capuchon": {
+      "name": "麻布兜帽",
+      "line": "從正面剪開的麻袋。",
+      "effect": "幾乎保護不了頭部。"
+    },
+    "mouton": {
+      "name": "羊皮",
+      "line": "整張羊皮，披在肩上。",
+      "effect": "稍微保護胸口和肩膀。"
+    },
+    "pelerin": {
+      "name": "朝聖者斗篷",
+      "line": "下襬已被數百里路磨破。",
+      "effect": "你恢復氣息稍快一些。"
+    },
+    "ours": {
+      "name": "熊皮大氅",
+      "line": "深色毛皮，沉重又非常暖和。",
+      "effect": "對肩膀和胸口的保護很好。"
+    },
+    "veneur": {
+      "name": "獵人兜帽",
+      "line": "為埋伏而做的深色兜帽。",
+      "effect": "對沒看見你的敵人，攻擊更強。"
+    },
+    "zibeline": {
+      "name": "紫貂披肩",
+      "line": "昂貴的毛皮，柔軟而近乎黑色。",
+      "effect": "商人會降低價格。"
+    },
+    "deuil": {
+      "name": "喪服斗篷",
+      "line": "葬禮時穿的黑色長布。",
+      "effect": "你的心智磨損得稍慢一些。"
+    },
+    "linceul": {
+      "name": "第一夜的裹屍布",
+      "line": "第一個死者入土之前，曾裹著它沉睡。",
+      "effect": "只要你不動，敵人就不會注意到你。"
+    },
+    "corbeau": {
+      "name": "白鴉斗篷",
+      "line": "從不沾染泥土的白羽。",
+      "effect": "能擋下一次背後的攻擊，之後需要片刻恢復。"
+    },
+    "capitaine_cuirasse": {
+      "name": "隊長盔甲",
+      "line": "",
+      "effect": "對胸口和手臂的保護非常好。"
+    },
+    "soudee": {
+      "name": "焊死的胸甲",
+      "line": "必須敲開每道焊縫，才能把他弄出來。",
+      "effect": "沒有盔甲比它更能保護胸口和手臂，但會壓迫你的氣息。"
+    },
+    "robe": {
+      "name": "學者長袍",
+      "line": "聞起來有蠟和燒焦紙張的味道。",
+      "effect": "你的心智磨損得慢得多。"
+    },
+    "habit": {
+      "name": "修女服",
+      "line": "黑色羊毛長袍，手肘處縫補過。",
+      "effect": "稍微保護身體和雙腿。"
+    },
+    "jupes": {
+      "name": "治療師長裙",
+      "line": "綠色長裙、亞麻圍裙和裝草藥的袋子。",
+      "effect": "稍微保護身體和雙腿。"
+    },
+    "guimpe": {
+      "name": "頭巾與面紗",
+      "line": "黑面紗下，白布緊裹著臉。",
+      "effect": "你的心智磨損得稍慢一些。"
+    },
+    "ombre": {
+      "name": "暗影盔甲",
+      "line": "薄薄的黑甲，只為一個人打造。",
+      "effect": "對身體和手臂的保護很好。"
+    },
+    "ombre_jambes": {
+      "name": "暗影脛甲",
+      "line": "同樣的黑色金屬，幾乎沒有聲響。",
+      "effect": "對雙腿的保護很好。"
+    },
+    "crepe": {
+      "name": "黑色長紗",
+      "line": "黑鐵面具上，縐紗一直垂到腳邊。",
+      "effect": "敵人看見你的距離變短。"
+    }
+  },
+  "TAINT": {
+    "held": "握在手中會啃噬你的心智，並把虛空引來。",
+    "worn": "穿戴時會啃噬你的心智，並把虛空引來。",
+    "drawn": "穿戴時會把虛空引來。"
+  },
+  "ITEMS": {
+    "bandage": {
+      "name": "繃帶",
+      "line": "",
+      "effect": "癒合一處傷口，恢復不少生命。"
+    },
+    "herbs": {
+      "name": "苦草藥",
+      "line": "",
+      "effect": "癒合一處傷口，再慢慢恢復生命和氣息。三份草藥加一個空瓶，可製成治療藥水。"
+    },
+    "flask": {
+      "name": "治療藥水",
+      "line": "",
+      "effect": "停下來喝，能恢復一半以上的生命。"
+    },
+    "vial": {
+      "name": "空瓶",
+      "line": "",
+      "effect": "加上三份苦草藥，可製成治療藥水。"
+    },
+    "salve": {
+      "name": "藥膏罐",
+      "line": "",
+      "effect": "癒合一處傷口，並在你行走時恢復幾乎全部生命。"
+    },
+    "cordial": {
+      "name": "強心酒",
+      "line": "",
+      "effect": "恢復全部氣息，之後一段時間內氣息恢復更快。"
+    },
+    "decoction": {
+      "name": "煎藥",
+      "line": "",
+      "effect": "安定心神，並取回黑魔法奪走的一部分。"
+    }
+  },
+  "TRINKETS": {
+    "horse": {
+      "name": "木馬",
+      "line": "一個小小的木頭玩具。"
+    },
+    "spectacles": {
+      "name": "眼鏡",
+      "line": "一副鏡片刮花的眼鏡。"
+    },
+    "letter": {
+      "name": "封住的信",
+      "line": "一封蠟印未拆的信。"
+    },
+    "whistle": {
+      "name": "骨哨",
+      "line": "用骨頭刻成的小哨子。"
+    },
+    "tally": {
+      "name": "計數木棒",
+      "line": "刻著凹痕的木棒。"
+    },
+    "glove": {
+      "name": "左手手套",
+      "line": "一隻舊皮手套。"
+    },
+    "doll": {
+      "name": "破布娃娃",
+      "line": "一個沒有臉的舊娃娃。"
+    },
+    "de": {
+      "name": "頂針",
+      "line": "一枚金屬頂針。"
+    },
+    "cle": {
+      "name": "鑰匙",
+      "line": "一把舊鐵鑰匙。"
+    },
+    "dent_or": {
+      "name": "金牙",
+      "line": "一顆連著牙根的金牙。"
+    },
+    "morceau_corde": {
+      "name": "一截鐘繩",
+      "line": "一截鐘繩，被手磨得光滑。"
+    },
+    "mortier_sec": {
+      "name": "乾灰泥",
+      "line": "一塊留有指印的灰泥。"
+    },
+    "brique_mot": {
+      "name": "磚塊",
+      "line": "一塊刻著「對不起」的磚。"
+    },
+    "sel": {
+      "name": "一撮鹽",
+      "line": "摺起的書頁裡包著一點鹽。"
+    },
+    "plume_blanche": {
+      "name": "白羽毛",
+      "line": "一根長長的白羽毛。"
+    },
+    "fleur_sechee": {
+      "name": "乾燥花",
+      "line": "一朵乾燥花，仍保有顏色。"
+    },
+    "osselet": {
+      "name": "羊拐骨",
+      "line": "它總是落在同一面。"
+    },
+    "ficelle": {
+      "name": "繩子",
+      "line": "一條打了結的長繩。"
+    },
+    "semelles": {
+      "name": "鞋底",
+      "line": "曾縫在手掌上的皮鞋底。"
+    },
+    "coquillage": {
+      "name": "貝殼",
+      "line": "貼著耳朵，彷彿能聽見人聲的貝殼。"
+    },
+    "sac_dents": {
+      "name": "牙齒",
+      "line": "一小袋分揀好的牙齒。"
+    },
+    "bouton_corne": {
+      "name": "牛角鈕扣",
+      "line": "大衣上的大鈕扣，一側被咬過。"
+    },
+    "liste": {
+      "name": "清單",
+      "line": "鹽、線和蠟燭。"
+    },
+    "lettre_ouverte": {
+      "name": "拆開的信",
+      "line": "信上請他回家，其餘都在談天氣。"
+    },
+    "portrait": {
+      "name": "小肖像",
+      "line": "他長得像你，只是更疲倦。"
+    },
+    "bocal": {
+      "name": "玻璃罐",
+      "line": "一個空玻璃罐，沒有蓋子。"
+    },
+    "jeton_peage": {
+      "name": "過橋代幣",
+      "line": "用來過橋的鉛幣。"
+    },
+    "fer_cheval": {
+      "name": "馬蹄鐵",
+      "line": "磨損的舊蹄鐵，沒有釘子。"
+    },
+    "carte": {
+      "name": "半張地圖",
+      "line": "寫有地名的那一半不見了。"
+    },
+    "carnet_bal": {
+      "name": "舞會手冊",
+      "line": "每支舞都許給了同一個名字。"
+    },
+    "eventail": {
+      "name": "扇子",
+      "line": "紙扇，留了兩個眼孔。"
+    },
+    "invitation": {
+      "name": "請柬",
+      "line": "封好的信箋，邀人參加今晚的舞會。"
+    },
+    "eclat_pierre": {
+      "name": "石頭碎片",
+      "line": "一塊雕像碎片，看得出是眼角。"
+    },
+    "outre": {
+      "name": "皮囊",
+      "line": "皮製的酒囊，底部還剩一點酒。"
+    },
+    "ordre": {
+      "name": "密封的信",
+      "line": "王國的命令，寫給營地的一位隊長。"
+    },
+    "trousse": {
+      "name": "外科器具包",
+      "line": "刀、鋸子和鉗子，用皮革捲著。"
+    },
+    "voile_dame": {
+      "name": "摺好的面紗",
+      "line": "一位夫人的面紗，能保護攜帶者不受虛空侵害。"
+    },
+    "cle_pavillon": {
+      "name": "小屋鑰匙",
+      "line": "從一隻老狗的項圈上取下的鑰匙。"
+    },
+    "hanap": {
+      "name": "金杯",
+      "line": "用它喝藥，效果更好。商人會出高價收購。"
+    },
+    "cle_pendu": {
+      "name": "吊死參議的鑰匙",
+      "line": "他還掛在腰帶上。"
+    },
+    "cle_maison": {
+      "name": "自閉參議的鑰匙",
+      "line": "他把自己和鑰匙一起關在裡面。"
+    },
+    "cle_marcheur": {
+      "name": "行走參議的鑰匙",
+      "line": "他正帶著它，和其他人一起往東走。"
+    },
+    "lettre_convoi": {
+      "name": "車隊的信",
+      "line": "寫給城裡一位年輕女子，封印完好。"
+    },
+    "pommeau_brise": {
+      "name": "斷裂的劍首",
+      "line": "劍莖就在下方斷開。"
+    },
+    "garde_brisee": {
+      "name": "破碎的護手",
+      "line": "裡面還留著一點劍刃。"
+    },
+    "lame_haute": {
+      "name": "劍刃斷片",
+      "line": "較寬的一段，兩端都斷了。"
+    },
+    "lame_basse": {
+      "name": "劍尖",
+      "line": "它依然鋒利。"
+    },
+    "registre": {
+      "name": "牢房名冊",
+      "line": "最後的名字都被劃掉，只剩一個。"
+    },
+    "cle_cellule": {
+      "name": "牢房鑰匙",
+      "line": "環上打著一個小小的號碼。"
+    }
+  },
+  "PIECES": {
+    "log": {
+      "name": "木柴",
+      "line": "",
+      "effect": "加上引火柴和燧石，可以生起營火。"
+    },
+    "kindling": {
+      "name": "引火柴",
+      "line": "",
+      "effect": "加上木柴和燧石，可以生起營火。"
+    },
+    "flint": {
+      "name": "燧石",
+      "line": "",
+      "effect": "加上木柴和引火柴，可以生起營火。"
+    },
+    "campfire": {
+      "name": "營火",
+      "line": "",
+      "effect": "附近沒人時點燃它，坐在旁邊可恢復全部生命，並修理物品。"
+    }
+  },
+  "SPELLS": {
+    "lueur": {
+      "name": "火焰",
+      "line": "學者們給予的小小火焰，不會燙人。",
+      "effect": "治療你和身邊的人，照亮片刻，並使無皮者猶豫。可在營火處重新點燃。",
+      "says": "火焰留在你手中。",
+      "gone": "你讀了黑頁，火焰熄滅了。",
+      "master": [
+        "你穿過了地獄，初心依然高潔。",
+        "我感覺得到，所以能把這個託付給你。"
+      ]
+    },
+    "cautere": {
+      "name": "灼合",
+      "line": "貼在傷口上的蒼白火焰。",
+      "effect": "治療你，並癒合最嚴重的傷口。"
+    },
+    "brandon": {
+      "name": "火種",
+      "line": "能握在掌心的餘燼。",
+      "effect": "點燃一個敵人。火會蔓延到靠近他的人。"
+    },
+    "brasier": {
+      "name": "烈焰",
+      "line": "貼著地面奔竄的火。",
+      "effect": "一道火浪向前推進，點燃觸及的敵人。"
+    },
+    "tear": {
+      "name": "虛空之線",
+      "line": "一道黑線，注視它時彷彿會張開。",
+      "effect": "撕裂你面前的空氣，重傷其中的敵人。"
+    },
+    "thread": {
+      "name": "黑線",
+      "line": "一條黑線，另一端沒入虛無之中。",
+      "effect": "把一個敵人拉到你面前，使他跪下。"
+    },
+    "noon": {
+      "name": "黑色正午",
+      "line": "一輪黑日，使周圍的書頁變暗。",
+      "effect": "在地上開出一片黑暗，使其中的敵人變慢並受傷。"
+    },
+    "rubbed": {
+      "name": "塗銷",
+      "line": "一個被劃掉的名字，讀過即忘。",
+      "effect": "你會隱形片刻，下一擊貫穿一切。"
+    },
+    "cloth": {
+      "name": "夜之布",
+      "line": "黑色的布，上面閃著不知名的星。",
+      "effect": "擋下下一次攻擊，並傷及揮擊的手臂。"
+    },
+    "hush": {
+      "name": "噓",
+      "line": "一張縫起的嘴，書頁周圍一片寂靜。",
+      "effect": "近處的敵人會停住一陣，除非碰到他們。"
+    },
+    "flame": {
+      "name": "黑焰",
+      "line": "一簇照不亮書頁的黑焰。",
+      "effect": "使武器燃起黑火一段時間，攻擊會灼燒敵人。"
+    },
+    "pyre": {
+      "name": "黑色火刑",
+      "line": "一個人站在黑色火焰之中。",
+      "effect": "使一個敵人燃起黑火，並蔓延到靠近他的人。"
+    },
+    "wave": {
+      "name": "黑色波紋",
+      "line": "黑色的圓圈，彷彿在書頁上移動。",
+      "effect": "推開你周圍所有敵人。"
+    },
+    "step": {
+      "name": "空步",
+      "line": "在書頁中央中斷的腳印。",
+      "effect": "你會消失，再出現於幾步之外。"
+    },
+    "leech": {
+      "name": "寒手",
+      "line": "一隻張開的手，以霜畫成。",
+      "effect": "奪走敵人的體溫，治療你並使他變慢。"
+    },
+    "double": {
+      "name": "空影",
+      "line": "一個像你的黑色身影。",
+      "effect": "在身後留下影子吸引敵人，被碰到時便會碎裂。"
+    },
+    "knot": {
+      "name": "共傷",
+      "line": "三個身影，被同一條線繫著。",
+      "effect": "連結最多三個敵人，一人受傷，其他人也會受傷。"
+    },
+    "hands": {
+      "name": "黑手",
+      "line": "從書頁底部伸出的黑手。",
+      "effect": "地面伸出許多手，抓住敵人的腿。"
+    },
+    "psaume": {
+      "name": "日課",
+      "line": "修道院的經書，你如今已能背誦。",
+      "effect": "近處的敵人全都跪倒，片刻間毫無防備。"
+    }
+  },
+  "BONES": {
+    "bone_tear": {
+      "name": "黑肋骨",
+      "line": "冰冷的黑肋骨，比刀刃還利。",
+      "effect": "折斷它，可撕裂你面前的空氣，僅此一次。"
+    },
+    "bone_thread": {
+      "name": "黑手指",
+      "line": "發黑的手指，總是指向某個人。",
+      "effect": "折斷它，可把一個敵人拉到面前，僅此一次。"
+    },
+    "bone_noon": {
+      "name": "黑脊骨",
+      "line": "吸收光線的黑色脊骨。",
+      "effect": "折斷它，可在地上開出一片黑暗，僅此一次。"
+    },
+    "bone_rubbed": {
+      "name": "黑顎骨",
+      "line": "黑色的顎骨，握著它會低語。",
+      "effect": "折斷它，可隱形片刻，僅此一次。"
+    },
+    "bone_cloth": {
+      "name": "黑肩胛骨",
+      "line": "黑色的肩胛骨，什麼都刮不傷它。",
+      "effect": "折斷它，可擋下下一次攻擊，僅此一次。"
+    },
+    "bone_hush": {
+      "name": "黑小骨",
+      "line": "黑色小骨，會悶住周圍的聲響。",
+      "effect": "折斷它，可使近處敵人停住片刻，僅此一次。"
+    },
+    "bone_flame": {
+      "name": "黑脛骨",
+      "line": "黑色的脛骨，兩端燒焦。",
+      "effect": "折斷它，可使武器燃起黑火，僅此一次。"
+    },
+    "bone_pyre": {
+      "name": "黑頭骨",
+      "line": "黑色的頭骨，眼窩裡有煙。",
+      "effect": "打碎它，可使一個敵人燃起黑火，僅此一次。"
+    },
+    "bone_wave": {
+      "name": "黑胸骨",
+      "line": "在手中顫抖的黑胸骨。",
+      "effect": "折斷它，可推開周圍的敵人，僅此一次。"
+    },
+    "bone_step": {
+      "name": "黑跟骨",
+      "line": "黑色的跟骨，握在手裡毫無感覺。",
+      "effect": "折斷它，可消失並出現於幾步之外，僅此一次。"
+    },
+    "bone_leech": {
+      "name": "黑牙",
+      "line": "黑色的牙齒，冷得灼手。",
+      "effect": "打碎它，可奪走一個敵人的體溫，僅此一次。"
+    },
+    "bone_double": {
+      "name": "黑髖骨",
+      "line": "黑色的髖骨，投下兩道影子。",
+      "effect": "折斷它，可在身後留下影子，僅此一次。"
+    },
+    "bone_knot": {
+      "name": "黑尾骨",
+      "line": "幾塊無法分開的黑骨。",
+      "effect": "折斷它，可把敵人連結在一起，僅此一次。"
+    },
+    "bone_hands": {
+      "name": "黑手骨",
+      "line": "黑手的骨頭，正慢慢合攏。",
+      "effect": "折斷它，可使地面伸出許多手，僅此一次。"
+    },
+    "bone_split": {
+      "name": "黑股骨",
+      "line": "黑色的股骨，從頭裂到尾。",
+      "effect": "折斷它，可使武器燃起黑火，直到離開此區，僅此一次。"
+    }
+  },
+  "MIND": {
+    "lines": [
+      "它昨天比較重。",
+      "上面寫著你的名字。",
+      "你已經弄丟過它一次。",
+      "它有你家的味道。",
+      "有人移動過它。",
+      "它還是溫的。"
+    ],
+    "calls": [
+      "有人在叫你。",
+      "你答應過不再看的。",
+      "看看你身後。",
+      "有人在和你一起讀。",
+      "你很久沒有睡了。"
+    ],
+    "steps": [
+      "聲音聽起來更遠了。",
+      "你懷疑自己身上帶的東西。",
+      "有人站在那裡，沒有影子。",
+      "你的左手不再聽你使喚。"
+    ]
+  },
+  "PARTY": {
+    "seats": [
+      "J1",
+      "J2",
+      "J3"
+    ],
+    "invite": "邀請",
+    "share": "來和我一起玩 The Veil 吧。",
+    "copied": "連結已複製，傳給朋友吧。",
+    "opening": "正在開啟遊戲。",
+    "seeking": "正在尋找其他人。",
+    "seated": "等待遊戲開始。",
+    "running": "遊戲已經開始，下一局你就能加入。",
+    "nobody": "還沒有人回應。請朋友保持遊戲開啟。",
+    "full": "你們已經有三個人了。",
+    "old": "你的遊戲不是最新版本，更新後即可加入朋友。",
+    "older": "你朋友的遊戲不是最新版本，請對方更新。",
+    "relay": "網路沒有回應。",
+    "path": "這兩支手機無法連線，請改用同一個 Wi-Fi。",
+    "sees": "被{who}看見了。",
+    "wait": "等等其他人。",
+    "fallen": "他們還能扶你起來。",
+    "down": "有人倒下了，留在他身邊。",
+    "gone": "有人離開了。",
+    "fire": "有人生起了火。",
+    "chat": "輸入訊息",
+    "send": "傳送",
+    "closes": "關閉",
+    "ways": {
+      "title": "訊息",
+      "all": "所有訊息",
+      "feed": "聊天訊息",
+      "heads": "頭頂上方"
+    }
+  },
+  "BOSSES": {
+    "chevalier": "中殿守衛",
+    "noble": "城堡的黃金之劍",
+    "gardienne": "看守受詛的學者",
+    "precedent": "你從前的身體",
+    "dueliste": "她一直在等你"
+  },
+  "ENDING": {
+    "kneel": "他知道你是誰。",
+    "gone": "陰影在你身上永遠合攏。",
+    "warns": "你的這一生在此結束，什麼也留不下。若你注視，另一生會立刻開始。",
+    "writes": "他的手還在寫。"
+  },
+  "KNOWN": {
+    "leave": "離開",
+    "manteau": {
+      "show": "給他看娃娃",
+      "says": "這是她的娃娃……外套拿去吧，還能穿。"
+    },
+    "porte": {
+      "show": "給她看手套",
+      "says": "這是我丈夫的手套……戒指也拿去吧，他已經認不得了。"
+    },
+    "compteur": {
+      "show": "給他看木馬",
+      "says": "這是最小那個孩子的馬……這些藥拿去，本來是留給孩子們的。"
+    },
+    "aveugle": {
+      "show": "把眼鏡遞給他",
+      "says": "我認得這道刮痕，它是我的……我的黑頁拿去吧，我不想要了。"
+    },
+    "couturiere": {
+      "show": "給她頂針",
+      "says": "她戴上頂針，替你縫好傷口，沒有碰你的嘴唇。"
+    },
+    "osselets": {
+      "show": "擲你的羊拐骨",
+      "says": "它落在對的那一面，他們的錢幣全歸你。"
+    },
+    "dernier_fossoyeur": {
+      "show": "給他金牙",
+      "says": "他認出那是他某位死者的牙，答應給你一座墳作為交換。"
+    },
+    "nourrice": {
+      "show": "給她娃娃",
+      "says": "她讓娃娃躺在石頭之間，遞給你藏在底下的一件東西。"
+    },
+    "erudit_mourant": {
+      "show": "給他信",
+      "says": "信是寫給他的。他讀完後，把他的書頁和眼鏡給了你。"
+    },
+    "femme_fenetre": {
+      "show": "給她看小肖像",
+      "says": "是他……就是昨天那個人。他的東西拿去吧，你也許會遇見他。"
+    },
+    "garde_adosse": {
+      "show": "給他看請柬",
+      "says": "有人在等您……這把鑰匙是留給您的。"
+    },
+    "garde_affale": {
+      "show": "給他看拆開的信",
+      "says": "是她的字……我的武器你留著吧，回家用不上。"
+    },
+    "camp_garde": {
+      "show": "給他皮囊",
+      "says": "謝謝……我的軍餉在車輪下，我已經沒有東西要買了。"
+    }
+  },
+  "VOICES": {
+    "compteur": {
+      "name": "憂心的老人",
+      "line": "一個老人焦躁不安地動來動去。",
+      "talk": [
+        {
+          "answers": [
+            {
+              "id": "apq2wgr",
+              "text": "什麼都不說",
+              "to": "rr80olq"
+            }
+          ],
+          "id": "robzum1",
+          "says": "……二、三、四……數目不對。"
+        },
+        {
+          "answers": [
+            {
+              "id": "alre4cd",
+              "text": "什麼都不說",
+              "to": "r99epi1"
+            },
+            {
+              "id": "ayso3pj",
+              "text": "讓老人獨處",
+              "to": "end"
+            }
+          ],
+          "id": "rr80olq",
+          "says": "……八、九。原本是十個，對吧？"
+        },
+        {
+          "answers": [],
+          "id": "r99epi1",
+          "says": "但願……要是你找到他們……或是他們先找到你……可憐的孩子們……"
+        }
+      ]
+    },
+    "porte": {
+      "name": "驚恐的女子",
+      "line": "一個女人用背抵著門。",
+      "talk": [
+        {
+          "id": "porte1",
+          "says": "別過來……這扇門不能開。",
+          "answers": [
+            {
+              "id": "porte1_1",
+              "text": "門後面是什麼？",
+              "to": "porte2"
+            },
+            {
+              "id": "porte1_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte2",
+          "says": "我丈夫。天空變黑以後，他就不一樣了。",
+          "answers": [
+            {
+              "id": "porte2_1",
+              "text": "他危險嗎？",
+              "to": "porte3"
+            },
+            {
+              "id": "porte2_2",
+              "text": "讓我進去。",
+              "to": "porte4"
+            }
+          ]
+        },
+        {
+          "id": "porte3",
+          "says": "他整夜抓門……到了早上，又叫我的名字。",
+          "answers": [
+            {
+              "id": "porte3_1",
+              "text": "你得離開這裡。",
+              "to": "porte5"
+            },
+            {
+              "id": "porte3_2",
+              "text": "什麼都不說",
+              "to": "porte5"
+            }
+          ]
+        },
+        {
+          "id": "porte4",
+          "says": "不行。你帶著武器，我知道你會對他做什麼。",
+          "answers": [
+            {
+              "id": "porte4_1",
+              "text": "他在受苦。",
+              "to": "porte5"
+            },
+            {
+              "id": "porte4_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte5",
+          "says": "我走了，他會孤單死去……我開門，他會殺了我。",
+          "answers": [
+            {
+              "id": "porte5_1",
+              "text": "什麼都不說",
+              "to": "porte6"
+            },
+            {
+              "id": "porte5_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte6",
+          "says": "快走吧。他不抓門了，他在聽我們說話。",
+          "answers": [
+            {
+              "id": "porte6_1",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "aveugle": {
+      "name": "蒙眼的學者",
+      "line": "一個蒙著眼的男人，手持點燃的蠟燭。",
+      "talk": [
+        {
+          "id": "aveugle1",
+          "says": "有人在嗎？小心蠟燭，我看不見它。",
+          "answers": [
+            {
+              "id": "aveugle1_1",
+              "text": "為什麼點著它？",
+              "to": "aveugle2"
+            },
+            {
+              "id": "aveugle1_2",
+              "text": "你的眼睛怎麼了？",
+              "to": "aveugle3"
+            }
+          ]
+        },
+        {
+          "id": "aveugle2",
+          "says": "為了知道黑暗何時靠近……我能感覺到熱氣變弱。",
+          "answers": [
+            {
+              "id": "aveugle2_1",
+              "text": "你的眼睛怎麼了？",
+              "to": "aveugle3"
+            },
+            {
+              "id": "aveugle2_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle3",
+          "says": "沒事，眼睛好好的。我讀了一張黑頁，就再也停不下來。",
+          "answers": [
+            {
+              "id": "aveugle3_1",
+              "text": "上面寫了什麼？",
+              "to": "aveugle4"
+            },
+            {
+              "id": "aveugle3_2",
+              "text": "我也找到了一張。",
+              "to": "aveugle5"
+            }
+          ]
+        },
+        {
+          "id": "aveugle4",
+          "says": "我不記得了……我曾是學者，如今只記得那一頁。",
+          "answers": [
+            {
+              "id": "aveugle4_1",
+              "text": "我也找到了一張。",
+              "to": "aveugle5"
+            },
+            {
+              "id": "aveugle4_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle5",
+          "says": "那就燒掉它，如果你還做得到。我留下了我的。",
+          "answers": [
+            {
+              "id": "aveugle5_1",
+              "text": "什麼都不說",
+              "to": "aveugle6"
+            },
+            {
+              "id": "aveugle5_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle6",
+          "says": "走之前……告訴我蠟燭還亮著嗎。",
+          "answers": [
+            {
+              "id": "aveugle6_1",
+              "text": "還亮著。",
+              "to": "end"
+            },
+            {
+              "id": "aveugle6_2",
+              "text": "什麼都不說",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "manteau": {
+      "name": "抱外套的男人",
+      "line": "一個男人緊抱著空蕩蕩的外套。",
+      "talk": [
+        {
+          "id": "manteau1",
+          "says": "小聲點……她剛睡著。",
+          "answers": [
+            {
+              "id": "manteau1_1",
+              "text": "外套裡沒有人。",
+              "to": "manteau2"
+            },
+            {
+              "id": "manteau1_2",
+              "text": "她是誰？",
+              "to": "manteau3"
+            }
+          ]
+        },
+        {
+          "id": "manteau2",
+          "says": "我知道……再給我一點時間。",
+          "answers": [
+            {
+              "id": "manteau2_1",
+              "text": "她是什麼人？",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau2_2",
+              "text": "讓他獨處",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau3",
+          "says": "我女兒。她冷，我就把外套給了她。",
+          "answers": [
+            {
+              "id": "manteau3_1",
+              "text": "她在哪裡？",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau3_2",
+              "text": "讓他獨處",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau4",
+          "says": "天空變黑時，我正抱著女兒趕路……之後就只剩下外套了。",
+          "answers": [
+            {
+              "id": "manteau4_1",
+              "text": "她也許還活著。",
+              "to": "manteau5"
+            },
+            {
+              "id": "manteau4_2",
+              "text": "什麼都不說",
+              "to": "manteau6"
+            }
+          ]
+        },
+        {
+          "id": "manteau5",
+          "says": "那她就跟他們走在一起了……我寧可相信她在睡覺。",
+          "answers": [
+            {
+              "id": "manteau5_1",
+              "text": "什麼都不說",
+              "to": "manteau6"
+            },
+            {
+              "id": "manteau5_2",
+              "text": "讓他獨處",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau6",
+          "says": "夜裡很冷。如果你遇見她，告訴她我在這裡等她。",
+          "answers": [
+            {
+              "id": "manteau6_1",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "femme_fenetre": {
+      "name": "窗邊的女子",
+      "line": "一個女人站在破窗後，身旁有一根蠟燭。",
+      "talk": [
+        {
+          "id": "fenetre1",
+          "says": "是誰？靠近燭光一點，我眼睛不太好了。",
+          "answers": [
+            {
+              "id": "fenetre1_1",
+              "text": "我只是路過。",
+              "to": "fenetre2"
+            },
+            {
+              "id": "fenetre1_2",
+              "text": "你在窗邊做什麼？",
+              "to": "fenetre2"
+            }
+          ]
+        },
+        {
+          "id": "fenetre2",
+          "says": "我在等人。他會從這條街回來，可是我忘了他的長相。",
+          "answers": [
+            {
+              "id": "fenetre2_1",
+              "text": "你在等誰？",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre2_2",
+              "text": "你等多久了？",
+              "to": "fenetre4"
+            }
+          ]
+        },
+        {
+          "id": "fenetre3",
+          "says": "應該是我兒子。昨天有人敲門，我把他趕走了，我怕那就是他。",
+          "answers": [
+            {
+              "id": "fenetre3_1",
+              "text": "他說了什麼？",
+              "to": "fenetre5"
+            },
+            {
+              "id": "fenetre3_2",
+              "text": "你的蠟燭快燒完了。",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre4",
+          "says": "剛開始等的時候，我有一整箱蠟燭。",
+          "answers": [
+            {
+              "id": "fenetre4_1",
+              "text": "你在等誰？",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre4_2",
+              "text": "這根也快沒了。",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre5",
+          "says": "他叫我媽媽，和其他人一樣。",
+          "answers": [
+            {
+              "id": "fenetre5_1",
+              "text": "你的蠟燭快燒完了。",
+              "to": "fenetre6"
+            },
+            {
+              "id": "fenetre5_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "fenetre6",
+          "says": "是你……你瘦了。",
+          "answers": [
+            {
+              "id": "fenetre6_1",
+              "text": "對，是我。",
+              "to": "fenetre_oui"
+            },
+            {
+              "id": "fenetre6_2",
+              "text": "我不是他。",
+              "to": "fenetre_non"
+            }
+          ]
+        },
+        {
+          "id": "fenetre_oui",
+          "says": "你的東西我都收在乾的地方。別待在街上，傍晚他們會經過。",
+          "answers": []
+        },
+        {
+          "id": "fenetre_non",
+          "says": "對不起，是光線的關係。他們要是找你，我就說你往另一邊去了。",
+          "answers": []
+        }
+      ]
+    },
+    "gabriel": {
+      "name": "加百列，可畏的戰士",
+      "line": "一名騎士坐在無皮者的屍堆上，望著遠方。",
+      "talk": [
+        {
+          "id": "gabriel1",
+          "says": "",
+          "answers": [
+            {
+              "id": "gabriel1_1",
+              "text": "你還好嗎？",
+              "to": "gabriel2"
+            },
+            {
+              "id": "gabriel1_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "gabriel2",
+          "says": "我什麼都見過，什麼都打過。現在休息一下。",
+          "answers": [
+            {
+              "id": "gabriel2_1",
+              "text": "離開可畏的騎士",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "garde_adosse": {
+      "name": "疲憊的衛兵",
+      "line": "一名衛兵靠著牆，望著天空。",
+      "talk": [
+        {
+          "id": "soupe1",
+          "says": "我為逃難的人開了門，他們很冷。",
+          "answers": [
+            {
+              "id": "soupe1_1",
+              "text": "你做得對。",
+              "to": "soupe2"
+            },
+            {
+              "id": "soupe1_2",
+              "text": "他們在哪裡？",
+              "to": "soupe2"
+            }
+          ]
+        },
+        {
+          "id": "soupe2",
+          "says": "我把他們安頓在大廳。到了早上，他們坐在原位，卻都沒了皮。",
+          "answers": [
+            {
+              "id": "soupe2_1",
+              "text": "是誰做的？",
+              "to": "soupe3"
+            },
+            {
+              "id": "soupe2_2",
+              "text": "那你呢？",
+              "to": "soupe4"
+            }
+          ]
+        },
+        {
+          "id": "soupe3",
+          "says": "沒有人進去，我整夜守著門。",
+          "answers": [
+            {
+              "id": "soupe3_1",
+              "text": "那你呢？",
+              "to": "soupe4"
+            },
+            {
+              "id": "soupe3_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "soupe4",
+          "says": "他們向我道謝，還問有沒有剩下的湯。",
+          "answers": [
+            {
+              "id": "soupe4_1",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve1",
+          "says": "本來天亮就該有人來換班。",
+          "answers": [
+            {
+              "id": "releve1_1",
+              "text": "沒有人來嗎？",
+              "to": "releve2"
+            },
+            {
+              "id": "releve1_2",
+              "text": "你在這裡多久了？",
+              "to": "releve2"
+            }
+          ]
+        },
+        {
+          "id": "releve2",
+          "says": "他準時來了，帶著長矛和斗篷。他沒有了臉，卻說出了口令。",
+          "answers": [
+            {
+              "id": "releve2_1",
+              "text": "你怎麼做？",
+              "to": "releve3"
+            },
+            {
+              "id": "releve2_2",
+              "text": "你確定是他？",
+              "to": "releve4"
+            }
+          ]
+        },
+        {
+          "id": "releve3",
+          "says": "我把崗位讓給他了，畢竟他知道口令。",
+          "answers": [
+            {
+              "id": "releve3_1",
+              "text": "你確定是他？",
+              "to": "releve4"
+            },
+            {
+              "id": "releve3_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve4",
+          "says": "他跛腳的樣子跟他一樣。",
+          "answers": [
+            {
+              "id": "releve4_1",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde1",
+          "says": "我們用繩子把最年輕的從牆頭放下去，讓他去看看。",
+          "answers": [
+            {
+              "id": "corde1_1",
+              "text": "看什麼？",
+              "to": "corde2"
+            },
+            {
+              "id": "corde1_2",
+              "text": "他回來了嗎？",
+              "to": "corde3"
+            }
+          ]
+        },
+        {
+          "id": "corde2",
+          "says": "看村子還剩下什麼。",
+          "answers": [
+            {
+              "id": "corde2_1",
+              "text": "他回來了嗎？",
+              "to": "corde3"
+            },
+            {
+              "id": "corde2_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde3",
+          "says": "他朝我們喊，說一切都好，可以下去了。我們拉起繩子，另一頭卻沒有人。",
+          "answers": [
+            {
+              "id": "corde3_1",
+              "text": "你們下去了嗎？",
+              "to": "corde4"
+            },
+            {
+              "id": "corde3_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde4",
+          "says": "其他人下去了。他一個個叫著他們的名字。",
+          "answers": [
+            {
+              "id": "corde4_1",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four1",
+          "says": "麵包師傅在第二天晚上死了，隔天他的爐子卻點著火。",
+          "answers": [
+            {
+              "id": "four1_1",
+              "text": "是誰點的？",
+              "to": "four2"
+            },
+            {
+              "id": "four1_2",
+              "text": "你去看了嗎？",
+              "to": "four2"
+            }
+          ]
+        },
+        {
+          "id": "four2",
+          "says": "是他自己。他照常背對著門工作，叫我們等一下。",
+          "answers": [
+            {
+              "id": "four2_1",
+              "text": "你們等了嗎？",
+              "to": "four3"
+            },
+            {
+              "id": "four2_2",
+              "text": "爐子裡有什麼？",
+              "to": "four4"
+            }
+          ]
+        },
+        {
+          "id": "four3",
+          "says": "我們三天沒吃東西了。",
+          "answers": [
+            {
+              "id": "four3_1",
+              "text": "爐子裡有什麼？",
+              "to": "four4"
+            },
+            {
+              "id": "four3_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four4",
+          "says": "我沒有問。是熱的。",
+          "answers": [
+            {
+              "id": "four4_1",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "garde_affale": {
+      "name": "自言自語的衛兵",
+      "line": "一名衛兵癱靠在牆邊，閉著眼睛說話。",
+      "talk": [
+        {
+          "id": "poterne1",
+          "says": "一切正常。",
+          "answers": [
+            {
+              "id": "poterne1_1",
+              "text": "你沒事吧？",
+              "to": "poterne2"
+            },
+            {
+              "id": "poterne1_2",
+              "text": "這裡發生了什麼事？",
+              "to": "poterne2"
+            }
+          ]
+        },
+        {
+          "id": "poterne2",
+          "says": "夜裡很平靜。他們從側門進來，一點聲音也沒有。",
+          "answers": [
+            {
+              "id": "poterne2_1",
+              "text": "誰進來了？",
+              "to": "poterne3"
+            },
+            {
+              "id": "poterne2_2",
+              "text": "你聽得見我嗎？",
+              "to": "poterne3"
+            }
+          ]
+        },
+        {
+          "id": "poterne3",
+          "says": "我看見他們的臉在地上，沿著牆排好。一切正常。",
+          "answers": [
+            {
+              "id": "poterne3_1",
+              "text": "誰的臉？",
+              "to": "poterne4"
+            },
+            {
+              "id": "poterne3_2",
+              "text": "站起來。",
+              "to": "poterne4"
+            }
+          ]
+        },
+        {
+          "id": "poterne4",
+          "says": "天亮就有人換班。",
+          "answers": [
+            {
+              "id": "poterne4_1",
+              "text": "天已經亮過了。",
+              "to": "poterne5"
+            },
+            {
+              "id": "poterne4_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "poterne5",
+          "says": "一切正常。",
+          "answers": [
+            {
+              "id": "poterne5_1",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "volets1",
+          "says": "窗板、門閂、蠟燭。",
+          "answers": [
+            {
+              "id": "volets1_1",
+              "text": "你在說什麼？",
+              "to": "volets2"
+            },
+            {
+              "id": "volets1_2",
+              "text": "你受傷了嗎？",
+              "to": "volets2"
+            }
+          ]
+        },
+        {
+          "id": "volets2",
+          "says": "我全都關好了，那孩子睡在廚房樓上。",
+          "answers": [
+            {
+              "id": "volets2_1",
+              "text": "哪個孩子？",
+              "to": "volets3"
+            },
+            {
+              "id": "volets2_2",
+              "text": "看著我。",
+              "to": "volets3"
+            }
+          ]
+        },
+        {
+          "id": "volets3",
+          "says": "一個男人走下來，肩上披著那孩子的外套。",
+          "answers": [
+            {
+              "id": "volets3_1",
+              "text": "你怎麼做？",
+              "to": "volets4"
+            },
+            {
+              "id": "volets3_2",
+              "text": "你聽得見我嗎？",
+              "to": "volets4"
+            }
+          ]
+        },
+        {
+          "id": "volets4",
+          "says": "窗板、門閂、蠟燭。",
+          "answers": [
+            {
+              "id": "volets4_1",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "camp_garde": {
+      "name": "倚著車輪的衛兵",
+      "line": "一名沒戴頭盔的衛兵癱靠著車輪，自言自語。",
+      "talk": [
+        {
+          "id": "nuit1",
+          "says": "我們把木樁朝著西邊打。",
+          "answers": [
+            {
+              "id": "nuit1_1",
+              "text": "防什麼？",
+              "to": "nuit2"
+            },
+            {
+              "id": "nuit1_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "nuit2",
+          "says": "那股浪潮從背後來，毫無聲響。走在最前面的是我們自己人。",
+          "answers": [
+            {
+              "id": "nuit2_1",
+              "text": "那弓箭手呢？",
+              "to": "archers"
+            },
+            {
+              "id": "nuit2_2",
+              "text": "你怎麼做？",
+              "to": "nuit3"
+            }
+          ]
+        },
+        {
+          "id": "nuit3",
+          "says": "我脫下頭盔想聽命令，已經沒有命令了。",
+          "answers": [
+            {
+              "id": "nuit3_1",
+              "text": "那弓箭手呢？",
+              "to": "archers"
+            },
+            {
+              "id": "nuit3_2",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "archers",
+          "says": "他們還在射一切發出聲音的東西。我知道箭落在哪裡，我數過。",
+          "answers": [
+            {
+              "id": "archers_1",
+              "text": "離開",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ENCOUNTERS": {
+    "anneau": {
+      "name": "蒼白的手",
+      "line": "一隻白手從泥裡伸出，遞來一枚黑戒指。",
+      "yes": "收下",
+      "no": "算了",
+      "taken": "那隻手握住你的手，然後鬆開。",
+      "left": "手指收攏，握住了戒指。"
+    },
+    "dague": {
+      "name": "持匕首的男人",
+      "line": "一個衣衫襤褸的男人，用顫抖的雙手遞來匕首。",
+      "yes": "收下",
+      "no": "拒絕",
+      "taken": "他向你道謝，然後頭也不回地離開。",
+      "left": "他垂下眼，把匕首收了回去。"
+    },
+    "porte_qui_frappe": {
+      "name": "新砌的石牆",
+      "line": "有人在新砌的石牆後面敲打。",
+      "yes": "打開",
+      "no": "回應",
+      "taken": "石塊落下，有人站在後面。",
+      "left": "聲音停了，有東西從牆底滑了出來。"
+    },
+    "couturiere": {
+      "name": "女裁縫",
+      "line": "一個老婦人正在縫一張臉，示意你坐上凳子。",
+      "yes": "坐下",
+      "no": "後退",
+      "taken": "她縫好你的傷口，接著縫上你的嘴唇。",
+      "left": "她點點頭，繼續手上的工作。"
+    },
+    "miroir_voile": {
+      "name": "蓋住的鏡子",
+      "line": "黑布蓋著一面鏡子，後面有東西在呼吸。",
+      "yes": "觀看",
+      "no": "拿走黑布",
+      "taken": "你在鏡中看見自己死去，身上插著武器。",
+      "left": "你沒有看鏡子，把布披在肩上。"
+    },
+    "nourrice": {
+      "name": "搖籃旁的女子",
+      "line": "一個女人搖著滿是石頭的搖籃，低聲唱歌。",
+      "yes": "坐下",
+      "no": "偷走一塊石頭",
+      "taken": "你聽她唱歌，力氣慢慢恢復。",
+      "left": "她轉過身來，少了半張臉。"
+    },
+    "dame_eau": {
+      "name": "水上的白手",
+      "line": "水是黑的，紋絲不動。",
+      "yes": "把手伸進水裡",
+      "no": "後退",
+      "hers": "一隻白手觸到水面，緊挨著你的手。",
+      "stays": "讓她靠近",
+      "pulls": "把手收回",
+      "left": "已經沒有人了。"
+    },
+    "anneau_oeil": {
+      "name": "石上的戒指",
+      "line": "石頭上放著一枚黑戒指。",
+      "yes": "收下",
+      "no": "算了",
+      "taken": "它比看起來重。",
+      "left": "你把它留在原處。"
+    },
+    "homme_racines": {
+      "name": "被樹根纏住的男人",
+      "line": "樹根緊緊纏住一個還活著的老人。",
+      "yes": "砍斷",
+      "no": "給他水喝",
+      "taken": "他向你道謝，手裡握著鑰匙死去。",
+      "left": "他喝了水，告訴你一個可以休息的地方。"
+    },
+    "noble_cape": {
+      "name": "蒙紗貴族",
+      "line": "一位蒙紗貴族坐在路邊，敞開斗篷要為你遮蔽。",
+      "yes": "躲進去",
+      "no": "走過去",
+      "taken": "斗篷合攏，再也沒有人看得見你。",
+      "left": "他久久看著你的臉，什麼也沒說。"
+    },
+    "soldat_debout": {
+      "name": "死去的衛兵",
+      "line": "一名衛兵倚著長矛站著死去，手裡拿著口令。",
+      "yes": "拿走長矛",
+      "no": "說出口令",
+      "taken": "他倒了下去，長矛是你的了。",
+      "left": "他依然站著，守住你身後的路。"
+    },
+    "moine_brule": {
+      "name": "雙手燒傷的學者",
+      "line": "一位老學者用雙手護著小小的火焰，然後遞給你。",
+      "yes": "收下",
+      "no": "吹熄它",
+      "taken": "火焰不燙手，你的力氣恢復了。",
+      "left": "火焰熄滅，他跪在地上找木柴。"
+    },
+    "cocher": {
+      "name": "損壞的馬車",
+      "line": "馬車緊閉的簾子後，一個男人咳嗽著，向你要草藥。",
+      "yes": "給他",
+      "no": "走過去",
+      "taken": "他向你道謝，祝你好運。",
+      "left": "你走遠時，還聽得見他的咳嗽聲。"
+    },
+    "oiseau_main": {
+      "name": "捧鳥的女子",
+      "line": "一個死去的女人，手中捧著活生生的鳥。",
+      "yes": "打開她的手",
+      "no": "什麼都不做",
+      "taken": "鳥飛走了，好運與你同行。",
+      "left": "鳥飛走了。"
+    },
+    "chien_garde": {
+      "name": "瘦狗",
+      "line": "一隻狗趴在主人身上，把死者的手推向你。",
+      "yes": "跪下",
+      "no": "搜死者的身",
+      "taken": "狗站起來，跟著你走。",
+      "left": "你拿走他的錢幣，狗留在他身邊。"
+    },
+    "bouche_cousue": {
+      "name": "嘴被縫住的男人",
+      "line": "一個嘴被縫住的年輕人，遞給你一把刀。",
+      "yes": "割斷縫線",
+      "no": "拒絕",
+      "taken": "他尖叫起來，有東西聽見了。",
+      "left": "他在地上寫下一件物品的名字。"
+    },
+    "bougies_corps": {
+      "name": "守靈的遺體",
+      "line": "一具遺體蓋著布，周圍點著蠟燭，有一根熄了。",
+      "yes": "點燃它",
+      "no": "掀開布",
+      "taken": "蠟燭亮起，你覺得自己更有力了。",
+      "left": "布底下什麼也沒有。"
+    },
+    "osselets": {
+      "name": "擲骨的玩家",
+      "line": "兩個死人坐在一副羊拐骨前。",
+      "yes": "玩一局",
+      "no": "走過去",
+      "taken": "你贏了，他們的錢幣歸你。",
+      "left": "第三個玩家從暗處走出，向你襲來。",
+      "lost": "你輸了，死人站了起來。"
+    },
+    "dernier_fossoyeur": {
+      "name": "最後的掘墓人",
+      "line": "埋葬了全村人的老人，倚著鏟子看著你。",
+      "yes": "為自己的墳付錢",
+      "no": "拒絕",
+      "taken": "他用鏟子量了你的身長，說墳會準備好。",
+      "left": "他聳聳肩，又開始挖。"
+    },
+    "compte_vivants": {
+      "name": "計數的人",
+      "line": "一個男人用粉筆清點活人，寫滿了牆，也寫上自己的手臂。",
+      "yes": "讓他算進去",
+      "no": "走過去",
+      "taken": "他為你畫上一筆，便先去清點等著你的那些人。",
+      "left": "他繼續低聲數著。"
+    },
+    "erudit_mourant": {
+      "name": "垂死的學者",
+      "line": "長袍燒焦的學者靠著石頭，藏起雙手。",
+      "yes": "看他的手",
+      "no": "陪著他",
+      "taken": "手被墨水染黑，他把唯一抄下的一行字給了你。",
+      "left": "他一言不發地死去，你撿起他的眼鏡。"
+    },
+    "deux_tasses": {
+      "name": "崖邊的男人",
+      "line": "一個男人坐在懸崖邊看海，身旁放著兩只杯子。",
+      "yes": "坐下",
+      "no": "走過去",
+      "taken": "他生起火，遞給你一杯，再把繩子繫在你腰上。",
+      "left": "他又轉頭看海。"
+    },
+    "chirurgienne": {
+      "name": "女外科醫生",
+      "line": "一個繫著圍裙的女人，在空床前整理器械。",
+      "has": "她認出你帶著的器具包。",
+      "after": "她的器械都齊了，她還在數。",
+      "dear": "她看了看你的傷口，說需要草藥或一個小瓶。",
+      "heal": "讓她縫合",
+      "ask": "問她缺了什麼",
+      "back": "歸還器具包",
+      "no": "離開",
+      "healed": "她默默清洗傷口，把它縫合。",
+      "told": "她的助手帶著最好的器械逃走了。他在木樁上掛了繃帶，好認得回來的路。",
+      "returned": "她讓你躺下，為你動了手術。你能撐得更久。",
+      "left": "她又開始整理。"
+    },
+    "jardinier": {
+      "name": "老園丁",
+      "line": "一個老人總是修剪同一道樹籬，雙手滿是割傷。",
+      "hunted": "他聽見狗聲，撥開了枝葉。",
+      "after": "他修剪著你鑽過的地方。",
+      "hide": "鑽進樹籬",
+      "ask": "問他狗舍的事",
+      "no": "離開",
+      "hid": "他在你身後合上樹籬，狗群跑了過去。",
+      "told": "最老的那隻狗戴著小屋的鑰匙。牠只聽自己的名字，名字都刻在狗舍裡。",
+      "left": "他繼續修剪。"
+    },
+    "logeuse": {
+      "name": "女房東",
+      "line": "老婦人膝上放著一串鑰匙。街上有三棟房子是她的，她願意借你一棟。",
+      "after": "她用下巴指了指街道。這把鑰匙能開三棟中任何一棟。",
+      "spent": "她重新數著剩下的鑰匙。",
+      "yes": "拿一把鑰匙",
+      "no": "離開",
+      "taken": "她勸你開門之前先貼在門上聽聽。",
+      "left": "她的手一直按著鑰匙。"
+    },
+    "preteur": {
+      "name": "當鋪老闆",
+      "line": "瘦男人在柵欄後面放款。他留下物品，並把你的名字寫在標籤上。",
+      "theirs": "他取下一件物品，標籤上是你認得的名字：{thing}。",
+      "refused": "有張標籤上是你認得的名字：{thing}。他拒絕還給你。",
+      "yours": "你的東西和其他物品放在一起。你走了以後，它還會在那裡。",
+      "nothing": "他看看你帶的東西，搖了搖頭。",
+      "lend": "典當{thing}，換{coins}枚錢幣",
+      "back": "贖回{thing}",
+      "no": "離開",
+      "lent": "他數好錢幣，把你的名字寫在標籤上。",
+      "returned": "他撕下標籤，把東西還給你。",
+      "left": "他熄了燈。"
+    },
+    "maitre": {
+      "name": "鍛造大師",
+      "line": "火焰燒白了大師的雙眼。他一摸就認出你的武器，願意為你重鍛一次。",
+      "hammer": "他認出你帶著的鐵錘。那是他的，當年被學徒帶走了。",
+      "again": "他找回了鐵錘，可以再為你工作一次。",
+      "spent": "他在刃上打了記號，不會再碰它了。",
+      "none": "他伸出雙手，你卻沒有鐵器能給他。",
+      "edge": "重磨刃口",
+      "weight": "減輕刃身",
+      "solid": "使它更堅固",
+      "cover": "強化你的衣甲",
+      "back": "把鐵錘還給他",
+      "no": "離開",
+      "edged": "直到旅途結束，它都會更鋒利。",
+      "weighed": "直到旅途結束，它都會更輕。",
+      "steadied": "它會耐用得多。",
+      "covered": "他在布料下鉚了鐵片。",
+      "returned": "他掂了掂重量，願意再為你工作。",
+      "left": "他又開始敲打。"
+    },
+    "porteuse": {
+      "name": "運炭婦",
+      "line": "運炭婦的背簍底還留著餘燼。用木柴可以跟她換。",
+      "none": "運炭婦的背簍底還留著餘燼。用木柴可以跟她換，但你沒有。",
+      "after": "她指向熄滅的爐灶。餘燼能重新點燃其中一座。",
+      "give": "給她木柴",
+      "ask": "問儲藏處在哪",
+      "no": "離開",
+      "given": "她倒了一把餘燼到罐子裡，能點燃你選的爐灶。",
+      "told": "工人們把東西藏在前方一座熄滅的爐灶後面。",
+      "left": "她把背簍往上提了提。"
+    },
+    "herboriste": {
+      "name": "草藥師",
+      "line": "一位老修士在死者周圍拔草。用兩束草藥，可換一份你選的藥。",
+      "none": "一位老修士在死者周圍拔草。兩束草藥可換一份藥，他的園子裡到處都是。",
+      "which": "他只會教你一種。",
+      "wounds": "治傷的藥水",
+      "breath": "補氣息的強心酒",
+      "mind": "安神的煎藥",
+      "teach": "請他教一種配方",
+      "learn_wounds": "治療藥水",
+      "learn_breath": "強心酒",
+      "learn_mind": "煎藥",
+      "no": "離開",
+      "given": "他從架上挑了一個小瓶。",
+      "shows": "他在你面前攤開三種植物。",
+      "taught": "直到旅途結束，你都能用兩束草藥和一個空瓶調製它。",
+      "left": "他繼續手上的工作。"
+    },
+    "relieur": {
+      "name": "裝訂匠",
+      "line": "裝訂匠縫書卻從不讀它。他能把你的兩張黑頁裝訂起來，一個手勢就放出兩道法術。眼會更注意你。",
+      "none": "裝訂匠縫書卻從不讀它。他能把兩張黑頁訂成一張，但你的不夠。",
+      "after": "他闔上了針盒。",
+      "bind": "裝訂{one}和{other}",
+      "no": "離開",
+      "bound": "他別過頭，把兩頁縫在一起。你還能再帶一道法術。",
+      "left": "他又拿起線。"
+    },
+    "dame_banc": {
+      "name": "摺著面紗的夫人",
+      "line": "一位穿喪服的夫人坐在長椅上，摺好的面紗放在膝上。",
+      "has": "她看著你斗篷下的面紗。",
+      "after": "她在等人，不再看你。",
+      "sit": "坐在她旁邊",
+      "take": "問面紗是誰的",
+      "no": "離開",
+      "sat": "獵人們經過，沒看見她，也沒看見你。",
+      "told": "她的丈夫在林苑打獵，戴著和她相同的戒指。她把面紗交給你，他會明白的。",
+      "left": "她用手掌撫平面紗。"
+    }
+  },
+  "SONG": {
+    "listen": "聆聽",
+    "choose": "選擇音樂",
+    "bad": "無法播放，請選另一首",
+    "off": "聲音已關閉",
+    "plays": "正在播放{name}",
+    "touch": "輕觸即可聆聽"
+  },
+  "FEATS": {
+    "kills_1": {
+      "name": "初血",
+      "line": "殺死一個敵人。"
+    },
+    "kills_50": {
+      "name": "漸漸熟手",
+      "line": "殺死{n}個敵人。"
+    },
+    "kills_250": {
+      "name": "掘墓人",
+      "line": "殺死{n}個敵人。"
+    },
+    "kills_1000": {
+      "name": "倒伏的原野",
+      "line": "殺死{n}個敵人。"
+    },
+    "kills_5000": {
+      "name": "無人站立",
+      "line": "殺死{n}個敵人。"
+    },
+    "life_30": {
+      "name": "長夜",
+      "line": "在一生中殺死{n}個敵人。"
+    },
+    "life_60": {
+      "name": "無眠之夜",
+      "line": "在一生中殺死{n}個敵人。"
+    },
+    "chain_3": {
+      "name": "一口氣",
+      "line": "在六秒內殺死{n}個敵人。"
+    },
+    "chain_5": {
+      "name": "清出空地",
+      "line": "在六秒內殺死{n}個敵人。"
+    },
+    "parry_10": {
+      "name": "鐵碰鐵",
+      "line": "招架{n}次攻擊。"
+    },
+    "parry_100": {
+      "name": "穩健的手腕",
+      "line": "招架{n}次攻擊。"
+    },
+    "parry_500": {
+      "name": "滴水不漏",
+      "line": "招架{n}次攻擊。"
+    },
+    "parry_life_20": {
+      "name": "高架勢",
+      "line": "在一生中招架{n}次攻擊。"
+    },
+    "stop_10": {
+      "name": "撐住",
+      "line": "招架{n}次極重的攻擊。"
+    },
+    "aside_10": {
+      "name": "閃身",
+      "line": "在最後一刻閃開{n}次攻擊。"
+    },
+    "aside_100": {
+      "name": "遙不可及",
+      "line": "在最後一刻閃開{n}次攻擊。"
+    },
+    "clean_1": {
+      "name": "毫髮無傷",
+      "line": "不受傷清空一個地方。"
+    },
+    "clean_25": {
+      "name": "完好的皮膚",
+      "line": "不受傷清空{n}個地方。"
+    },
+    "clean_row_5": {
+      "name": "無人能觸",
+      "line": "不受傷連續清空{n}個地方。"
+    },
+    "brink_1": {
+      "name": "最後的微光",
+      "line": "在生命幾乎耗盡時殺死一個敵人。"
+    },
+    "brink_25": {
+      "name": "生死邊緣",
+      "line": "在生命幾乎耗盡時殺死{n}個敵人。"
+    },
+    "unseen_1": {
+      "name": "從背後",
+      "line": "殺死一個沒看見你的敵人。"
+    },
+    "unseen_25": {
+      "name": "躡手躡腳",
+      "line": "殺死{n}個沒看見你的敵人。"
+    },
+    "unseen_100": {
+      "name": "影子",
+      "line": "殺死{n}個沒看見你的敵人。"
+    },
+    "unseen_end": {
+      "name": "沒有目擊者",
+      "line": "殺死{n}個沒看見你的敵人，並完成一局。"
+    },
+    "trap_1": {
+      "name": "捕狼夾",
+      "line": "把一個無皮者引進陷阱。"
+    },
+    "damage_100": {
+      "name": "最初的傷口",
+      "line": "造成{n}點傷害。"
+    },
+    "damage_1000": {
+      "name": "沉重的手臂",
+      "line": "造成{n}點傷害。"
+    },
+    "damage_10000": {
+      "name": "蹂躪",
+      "line": "造成{n}點傷害。"
+    },
+    "blow_5": {
+      "name": "重錘一擊",
+      "line": "一擊造成{n}點傷害。"
+    },
+    "blow_10": {
+      "name": "僅此一擊",
+      "line": "一擊造成{n}點傷害。"
+    },
+    "truth_10": {
+      "name": "準確一擊",
+      "line": "打出{n}次完美的一擊。"
+    },
+    "truth_100": {
+      "name": "眼與手",
+      "line": "打出{n}次完美的一擊。"
+    },
+    "truth_1000": {
+      "name": "各有其法",
+      "line": "打出{n}次完美的一擊。"
+    },
+    "heavy_50": {
+      "name": "全身之力",
+      "line": "以蓄力一擊命中{n}次。"
+    },
+    "heavy_500": {
+      "name": "出手之時",
+      "line": "以蓄力一擊命中{n}次。"
+    },
+    "sever_1": {
+      "name": "少了一臂",
+      "line": "砍下一個肢體。"
+    },
+    "sever_100": {
+      "name": "屠宰場",
+      "line": "砍下{n}個肢體。"
+    },
+    "heads_10": {
+      "name": "人頭落地",
+      "line": "砍下{n}顆頭。"
+    },
+    "heads_100": {
+      "name": "劊子手",
+      "line": "砍下{n}顆頭。"
+    },
+    "wounds_10": {
+      "name": "傷疤",
+      "line": "受傷{n}次而存活。"
+    },
+    "wounds_100": {
+      "name": "皮糙肉厚",
+      "line": "受傷{n}次而存活。"
+    },
+    "healed_10": {
+      "name": "縫合",
+      "line": "癒合{n}處傷口。"
+    },
+    "healed_100": {
+      "name": "滿身補丁",
+      "line": "癒合{n}處傷口。"
+    },
+    "sword_50": {
+      "name": "劍",
+      "line": "用劍殺死{n}個敵人。"
+    },
+    "sword_250": {
+      "name": "劍術大師",
+      "line": "用劍殺死{n}個敵人。"
+    },
+    "dagger_50": {
+      "name": "短刃",
+      "line": "用匕首殺死{n}個敵人。"
+    },
+    "dagger_250": {
+      "name": "貼身",
+      "line": "用匕首殺死{n}個敵人。"
+    },
+    "spear_50": {
+      "name": "長柄",
+      "line": "用長柄武器殺死{n}個敵人。"
+    },
+    "spear_250": {
+      "name": "保持距離",
+      "line": "用長柄武器殺死{n}個敵人。"
+    },
+    "axe_50": {
+      "name": "伐木之斧",
+      "line": "用斧或錘殺死{n}個敵人。"
+    },
+    "axe_250": {
+      "name": "枯木",
+      "line": "用斧或錘殺死{n}個敵人。"
+    },
+    "hand_5": {
+      "name": "赤手空拳",
+      "line": "不用武器殺死{n}個敵人。"
+    },
+    "tool_50": {
+      "name": "農具",
+      "line": "用工具或斷刃殺死{n}個敵人。"
+    },
+    "black_50": {
+      "name": "黑鐵",
+      "line": "用虛空的武器殺死{n}個敵人。"
+    },
+    "broke_10": {
+      "name": "失去的刀刃",
+      "line": "弄壞{n}把武器。"
+    },
+    "arms_10": {
+      "name": "兵器架",
+      "line": "找到{n}種不同的武器。"
+    },
+    "arms_20": {
+      "name": "兵器庫",
+      "line": "找到{n}種不同的武器。"
+    },
+    "arms_all": {
+      "name": "軍械庫",
+      "line": "找到所有武器。"
+    },
+    "ancien_25": {
+      "name": "老骨頭",
+      "line": "殺死{n}個年老的無皮者。"
+    },
+    "garde_10": {
+      "name": "衛兵換班",
+      "line": "殺死{n}個昔日的衛兵。"
+    },
+    "courtisan_10": {
+      "name": "王朝末日",
+      "line": "殺死{n}個廷臣。"
+    },
+    "assise_1": {
+      "name": "未完的活計",
+      "line": "殺死縫紉的女人。"
+    },
+    "planche_10": {
+      "name": "破木板",
+      "line": "殺死{n}個拿木板的男人。"
+    },
+    "enchaine_10": {
+      "name": "手腕相連",
+      "line": "殺死{n}個被鎖住的人。"
+    },
+    "seigneur_1": {
+      "name": "回禮",
+      "line": "殺死一名夜之貴族。"
+    },
+    "chien_10": {
+      "name": "野狗",
+      "line": "殺死{n}隻野狗。"
+    },
+    "loup_5": {
+      "name": "老狼",
+      "line": "殺死{n}隻狼。"
+    },
+    "sanglier_5": {
+      "name": "圍獵野豬",
+      "line": "殺死{n}頭野豬。"
+    },
+    "abomination_1": {
+      "name": "比你更龐大",
+      "line": "殺死一隻穢物。"
+    },
+    "abomination_10": {
+      "name": "放倒巨物",
+      "line": "殺死{n}隻穢物。"
+    },
+    "geant_1": {
+      "name": "撕裂的襯衫",
+      "line": "殺死巨大的村民。"
+    },
+    "longues_1": {
+      "name": "長手",
+      "line": "殺死雙手垂地的那個。"
+    },
+    "gueule_1": {
+      "name": "飢餓",
+      "line": "殺死飢餓者。"
+    },
+    "masse_1": {
+      "name": "太沉重",
+      "line": "殺死臃腫者。"
+    },
+    "jumeaux_1": {
+      "name": "誰也不是",
+      "line": "殺死黏在一起的兩人。"
+    },
+    "multiple_1": {
+      "name": "那麼多手",
+      "line": "殺死多臂者。"
+    },
+    "maudit_1": {
+      "name": "沒落的貴族",
+      "line": "殺死受詛的貴族。"
+    },
+    "voile_2": {
+      "name": "迷途者",
+      "line": "殺死{n}個尋找城堡的貴族。"
+    },
+    "chevalier_1": {
+      "name": "腐化騎士",
+      "line": "擊敗中殿守衛，腐化騎士。"
+    },
+    "chevalier_10": {
+      "name": "老相識",
+      "line": "擊敗腐化騎士{n}次。"
+    },
+    "precedent_1": {
+      "name": "面對自己",
+      "line": "擊敗墮落還魂者，你從前的身體。"
+    },
+    "precedent_10": {
+      "name": "這麼多次人生",
+      "line": "擊敗{n}個墮落還魂者。"
+    },
+    "noble_1": {
+      "name": "面紗之下",
+      "line": "擊敗蒙紗貴族。"
+    },
+    "noble_3": {
+      "name": "城堡常客",
+      "line": "擊敗蒙紗貴族{n}次。"
+    },
+    "noble_10": {
+      "name": "覲見結束",
+      "line": "擊敗蒙紗貴族{n}次。"
+    },
+    "foes_all": {
+      "name": "怪物圖鑑",
+      "line": "遇見所有敵人。"
+    },
+    "level_3": {
+      "name": "初步進展",
+      "line": "在一生中達到等級{n}。"
+    },
+    "level_6": {
+      "name": "歷練",
+      "line": "在一生中達到等級{n}。"
+    },
+    "level_10": {
+      "name": "堅忍",
+      "line": "在一生中達到等級{n}。"
+    },
+    "level_15": {
+      "name": "倖存者",
+      "line": "在一生中達到等級{n}。"
+    },
+    "levels_100": {
+      "name": "重新學起",
+      "line": "總共提升{n}級。"
+    },
+    "rank_10": {
+      "name": "手藝",
+      "line": "把一項技能提升到{n}。"
+    },
+    "rank_20": {
+      "name": "精通",
+      "line": "把一項技能提升到{n}。"
+    },
+    "same_3": {
+      "name": "唯一的路",
+      "line": "擁有{n}張同一技能的卡牌。"
+    },
+    "same_5": {
+      "name": "走到底",
+      "line": "擁有{n}張同一技能的卡牌。"
+    },
+    "last_1": {
+      "name": "圓滿的卡牌",
+      "line": "把一張卡牌強化到底。"
+    },
+    "rare_10": {
+      "name": "一手好牌",
+      "line": "取得{n}張稀有卡牌。"
+    },
+    "cards_15": {
+      "name": "幾張卡牌",
+      "line": "找到{n}張不同的卡牌。"
+    },
+    "cards_30": {
+      "name": "一疊牌",
+      "line": "找到{n}張不同的卡牌。"
+    },
+    "cards_all": {
+      "name": "完整牌組",
+      "line": "找到所有卡牌。"
+    },
+    "deaths_1": {
+      "name": "第一座墳",
+      "line": "死去。"
+    },
+    "deaths_10": {
+      "name": "習以為常",
+      "line": "死去{n}次。"
+    },
+    "deaths_50": {
+      "name": "墓園",
+      "line": "死去{n}次。"
+    },
+    "deaths_100": {
+      "name": "再來",
+      "line": "死去{n}次。"
+    },
+    "step_3": {
+      "name": "村子之外",
+      "line": "抵達旅途的第{n}段。"
+    },
+    "step_5": {
+      "name": "半途",
+      "line": "抵達旅途的第{n}段。"
+    },
+    "step_7": {
+      "name": "牆邊",
+      "line": "抵達旅途的第{n}段。"
+    },
+    "step_9": {
+      "name": "城門前",
+      "line": "抵達旅途的最後一段。"
+    },
+    "ends_1": {
+      "name": "路的盡頭",
+      "line": "完成一局。"
+    },
+    "ends_5": {
+      "name": "熟悉的路",
+      "line": "完成{n}局。"
+    },
+    "ends_20": {
+      "name": "朝聖者",
+      "line": "完成{n}局。"
+    },
+    "deep_3": {
+      "name": "更深處",
+      "line": "連續完成{n}局，期間不死。"
+    },
+    "places_50": {
+      "name": "步行",
+      "line": "穿越{n}個地方。"
+    },
+    "places_500": {
+      "name": "漫長步行",
+      "line": "穿越{n}個地方。"
+    },
+    "metres_10": {
+      "name": "磨損的鞋底",
+      "line": "步行{n}公里。"
+    },
+    "metres_100": {
+      "name": "赤腳",
+      "line": "步行{n}公里。"
+    },
+    "hours_1": {
+      "name": "夜裡一小時",
+      "line": "總共存活一小時。"
+    },
+    "hours_10": {
+      "name": "守夜人",
+      "line": "總共存活{n}小時。"
+    },
+    "hours_50": {
+      "name": "失眠",
+      "line": "總共存活{n}小時。"
+    },
+    "days_7": {
+      "name": "再度歸來",
+      "line": "在{n}個不同的日子遊玩。"
+    },
+    "days_30": {
+      "name": "忠誠",
+      "line": "在{n}個不同的日子遊玩。"
+    },
+    "hunts_1": {
+      "name": "被追獵者",
+      "line": "從一次追獵中存活。"
+    },
+    "hunts_25": {
+      "name": "老獵物",
+      "line": "從{n}次追獵中存活。"
+    },
+    "quiet_3": {
+      "name": "悄無聲息",
+      "line": "連續穿越{n}個有人看守的地方，不殺任何人。"
+    },
+    "row_1": {
+      "name": "在她們背後",
+      "line": "不被發現地穿過一排撿拾的女人。"
+    },
+    "foret_all": {
+      "name": "森林",
+      "line": "看過森林的所有地方。"
+    },
+    "village_all": {
+      "name": "村莊",
+      "line": "看過村莊的所有地方。"
+    },
+    "falaises_all": {
+      "name": "斷崖",
+      "line": "看過斷崖的所有地方。"
+    },
+    "crypte_all": {
+      "name": "地下墓室",
+      "line": "看過地下墓室的所有地方。"
+    },
+    "cavernes_all": {
+      "name": "洞窟",
+      "line": "看過洞窟的所有地方。"
+    },
+    "greve_all": {
+      "name": "退潮",
+      "line": "看過海灘的所有地方。"
+    },
+    "ruines_all": {
+      "name": "廢墟",
+      "line": "看過廢墟的所有地方。"
+    },
+    "cour_all": {
+      "name": "城堡",
+      "line": "看過城堡的所有地方。"
+    },
+    "feux_all": {
+      "name": "所有的火",
+      "line": "看過所有宿營地。"
+    },
+    "fires_1": {
+      "name": "坐一會兒",
+      "line": "在火邊休息。"
+    },
+    "fires_25": {
+      "name": "暖和的手",
+      "line": "在火邊休息{n}次。"
+    },
+    "camp_1": {
+      "name": "引火柴",
+      "line": "點燃一堆營火。"
+    },
+    "camp_25": {
+      "name": "守火人",
+      "line": "點燃{n}堆營火。"
+    },
+    "chests_10": {
+      "name": "箱蓋",
+      "line": "打開{n}個箱子、袋子或木桶。"
+    },
+    "chests_100": {
+      "name": "掠奪者",
+      "line": "打開{n}個箱子、袋子或木桶。"
+    },
+    "stashes_5": {
+      "name": "石頭底下",
+      "line": "找到{n}處隱藏點。"
+    },
+    "stashes_50": {
+      "name": "無所遁藏",
+      "line": "找到{n}處隱藏點。"
+    },
+    "searched_25": {
+      "name": "死人的口袋",
+      "line": "搜{n}個死者的身。"
+    },
+    "searched_250": {
+      "name": "毫無顧忌",
+      "line": "搜{n}個死者的身。"
+    },
+    "met_1": {
+      "name": "某個人",
+      "line": "遇見一個人。"
+    },
+    "met_25": {
+      "name": "旅途同伴",
+      "line": "有過{n}次相遇。"
+    },
+    "people_all": {
+      "name": "所有面孔",
+      "line": "遇見所有人。"
+    },
+    "dog_1": {
+      "name": "瘦狗",
+      "line": "讓狗跟隨你。"
+    },
+    "dog_end": {
+      "name": "直到庭院",
+      "line": "和狗一起抵達最後一段。"
+    },
+    "dame_1": {
+      "name": "白衣夫人",
+      "line": "瞥見白衣夫人。"
+    },
+    "dame_eau": {
+      "name": "水上的手",
+      "line": "把手伸進黑湖的水中。"
+    },
+    "passant_1": {
+      "name": "逆向而行",
+      "line": "與匆忙的男人擦身而過。"
+    },
+    "fresque_1": {
+      "name": "刮掉的圓",
+      "line": "找到壁畫。"
+    },
+    "porte_1": {
+      "name": "門後",
+      "line": "和擋住門的女人說話。"
+    },
+    "manteau_1": {
+      "name": "空外套",
+      "line": "和抱外套的男人說話。"
+    },
+    "moine_1": {
+      "name": "小小的火焰",
+      "line": "遇見雙手燒傷的學者。"
+    },
+    "osselets_1": {
+      "name": "一局",
+      "line": "找到擲骨的玩家。"
+    },
+    "buys_1": {
+      "name": "第一筆交易",
+      "line": "向商人購買。"
+    },
+    "buys_25": {
+      "name": "好顧客",
+      "line": "購買{n}件物品。"
+    },
+    "sells_25": {
+      "name": "銷贓者",
+      "line": "出售{n}件物品。"
+    },
+    "purse_50": {
+      "name": "滿滿的錢袋",
+      "line": "身上有{n}枚錢幣。"
+    },
+    "coins_1000": {
+      "name": "死人的金子",
+      "line": "總共撿起{n}枚錢幣。"
+    },
+    "spell_1": {
+      "name": "黑頁",
+      "line": "學會一道法術。"
+    },
+    "spells_7": {
+      "name": "讀者",
+      "line": "學會{n}道不同的法術。"
+    },
+    "spells_all": {
+      "name": "所有符號",
+      "line": "學會所有法術。"
+    },
+    "cast_25": {
+      "name": "黑手骨",
+      "line": "施放{n}次法術。"
+    },
+    "cast_250": {
+      "name": "直到手肘",
+      "line": "施放{n}次法術。"
+    },
+    "bones_10": {
+      "name": "碎骨",
+      "line": "折斷{n}根黑骨。"
+    },
+    "bones_all": {
+      "name": "黑色骷髏",
+      "line": "找到所有黑骨。"
+    },
+    "magic_25": {
+      "name": "無須觸碰",
+      "line": "用法術殺死{n}個敵人。"
+    },
+    "burn_10": {
+      "name": "以火",
+      "line": "用火殺死{n}個敵人。"
+    },
+    "burn_100": {
+      "name": "灰燼",
+      "line": "用火殺死{n}個敵人。"
+    },
+    "look_lost": {
+      "name": "不祥的目光",
+      "line": "讀黑頁時引來某種存在。"
+    },
+    "refused_1": {
+      "name": "垂下眼",
+      "line": "拒絕看黑頁。"
+    },
+    "looks_4": {
+      "name": "再一頁",
+      "line": "在一生中讀{n}張黑頁。"
+    },
+    "rift_1": {
+      "name": "地面塌陷",
+      "line": "看見一道裂隙張開。"
+    },
+    "rift_25": {
+      "name": "龜裂的大地",
+      "line": "看見{n}道裂隙張開。"
+    },
+    "hand_black": {
+      "name": "直到手腕",
+      "line": "把手伸進裂隙。"
+    },
+    "cape_black": {
+      "name": "黑羊毛",
+      "line": "把斗篷浸入裂隙。"
+    },
+    "void_1": {
+      "name": "虛空之物",
+      "line": "穿戴一件虛空之物。"
+    },
+    "void_4": {
+      "name": "一身黑",
+      "line": "同時穿戴{n}件虛空之物。"
+    },
+    "watched_1": {
+      "name": "被看見",
+      "line": "看見眼在路上睜開。"
+    },
+    "regard_9": {
+      "name": "注視之下",
+      "line": "引來虛空的全部注意。"
+    },
+    "gear_10": {
+      "name": "衣帽間",
+      "line": "找到{n}件衣物或盔甲。"
+    },
+    "gear_all": {
+      "name": "全副行頭",
+      "line": "找到所有衣物和盔甲。"
+    },
+    "relics_10": {
+      "name": "首飾盒",
+      "line": "找到{n}件首飾和聖物。"
+    },
+    "relics_20": {
+      "name": "聖物匣",
+      "line": "找到{n}件首飾和聖物。"
+    },
+    "relics_all": {
+      "name": "寶藏",
+      "line": "找到所有首飾和聖物。"
+    },
+    "items_all": {
+      "name": "口袋底",
+      "line": "找到所有小物件。"
+    },
+    "iron_12": {
+      "name": "馱獸",
+      "line": "背負重量{n}。"
+    },
+    "used_50": {
+      "name": "藥品",
+      "line": "使用{n}份藥品。"
+    },
+    "with_1": {
+      "name": "結伴",
+      "line": "和另一名玩家穿越一個地方。"
+    },
+    "with_50": {
+      "name": "老夥伴",
+      "line": "和其他玩家穿越{n}個地方。"
+    },
+    "raise_1": {
+      "name": "伸出援手",
+      "line": "扶起另一名玩家。"
+    },
+    "raise_10": {
+      "name": "站起來",
+      "line": "扶起其他玩家{n}次。"
+    },
+    "end_with": {
+      "name": "一同抵達",
+      "line": "和其他人一起完成一局。"
+    },
+    "pages_25": {
+      "name": "最初幾頁",
+      "line": "填滿魔導書的{n}頁。"
+    },
+    "pages_100": {
+      "name": "書越來越厚",
+      "line": "填滿魔導書的{n}頁。"
+    },
+    "pages_200": {
+      "name": "抄寫員",
+      "line": "填滿魔導書的{n}頁。"
+    },
+    "jewels_all": {
+      "name": "腐化者",
+      "line": "找到所有腐化首飾。"
+    },
+    "bell_1": {
+      "name": "警鐘",
+      "line": "敲響村裡的鐘。"
+    },
+    "bras_1": {
+      "name": "屍堆之劍",
+      "line": "帶著劍離開死者之野。"
+    },
+    "bras_end": {
+      "name": "死者之野",
+      "line": "擊敗所有在那裡站起來的人。"
+    },
+    "purse": {
+      "name": "死人的錢袋",
+      "line": "拿走坐在路邊那人的錢袋。"
+    },
+    "purse_kept": {
+      "name": "始終領先",
+      "line": "不被他碰到而抵達火邊。"
+    },
+    "corde": {
+      "name": "船上的箱子",
+      "line": "拉起繩子末端的東西。"
+    },
+    "corde_end": {
+      "name": "攀附在下",
+      "line": "擊敗跟著箱子上來的傢伙。"
+    },
+    "pont": {
+      "name": "上鎖鏈的箱子",
+      "line": "打開橋中央的箱子。"
+    },
+    "pont_end": {
+      "name": "守住橋",
+      "line": "擊敗所有過橋的人。"
+    },
+    "pont_cut": {
+      "name": "兩根柱子",
+      "line": "砍斷橋。"
+    },
+    "bell_end": {
+      "name": "整個村子",
+      "line": "在鐘聲召來的所有人手中存活。"
+    },
+    "donjon_1": {
+      "name": "最深處",
+      "line": "打開地城盡頭的箱子。"
+    },
+    "donjon_10": {
+      "name": "大地之下",
+      "line": "打開{n}個地城盡頭的箱子。"
+    },
+    "sleepers_1": {
+      "name": "一聲不響",
+      "line": "打開地窖深處的箱子。"
+    },
+    "vigil_1": {
+      "name": "只要它還燃著",
+      "line": "把蠟燭帶到迴廊盡頭。"
+    },
+    "traces_1": {
+      "name": "走到底",
+      "line": "循著雪中的足跡，取回被帶走的東西。"
+    },
+    "plateau_1": {
+      "name": "無所遮蔽",
+      "line": "打開荒涼高原上的箱子。"
+    },
+    "seau_1": {
+      "name": "上面有人",
+      "line": "拿走從瞭望台放下來的東西。"
+    },
+    "crown_1": {
+      "name": "金環",
+      "line": "拿走空王座上的東西。"
+    },
+    "crown_end": {
+      "name": "沒有王國",
+      "line": "帶走金環。"
+    },
+    "tree_1": {
+      "name": "繩索",
+      "line": "割斷一個吊死者的繩子。"
+    },
+    "tree_end": {
+      "name": "最高的那個",
+      "line": "殺死吊在橡樹最頂端的那個。"
+    },
+    "cage_1": {
+      "name": "籠門",
+      "line": "打開那隻生物的籠子。"
+    },
+    "cage_end": {
+      "name": "孤立無援",
+      "line": "殺死所有衛兵，再殺死籠中的生物。"
+    },
+    "gardienne_1": {
+      "name": "守護者",
+      "line": "擊敗守護者。"
+    },
+    "camp_all": {
+      "name": "最後的營地",
+      "line": "看過營地的所有地方。"
+    },
+    "domaine_all": {
+      "name": "莊園",
+      "line": "看過莊園的所有地方。"
+    },
+    "volley_1": {
+      "name": "聲響",
+      "line": "讓死去弓箭手的箭落在敵人身上。"
+    },
+    "camp_order": {
+      "name": "解散",
+      "line": "把密封的命令交給隊長。"
+    },
+    "camp_seal": {
+      "name": "拆開的封印",
+      "line": "打開王國的命令。"
+    },
+    "camp_case": {
+      "name": "數目齊了",
+      "line": "把器械還給女外科醫生。"
+    },
+    "camp_saw": {
+      "name": "鋸子",
+      "line": "留下女外科醫生的鋸子。"
+    },
+    "camp_banner": {
+      "name": "旗幟之後",
+      "line": "拿起死者的軍旗。"
+    },
+    "camp_planted": {
+      "name": "小丘上",
+      "line": "把軍旗插在營地出口。"
+    },
+    "camp_stones": {
+      "name": "三塊石頭",
+      "line": "擊中路上的生物三次。"
+    },
+    "camp_tide": {
+      "name": "比帳篷更高",
+      "line": "殺死路上的生物。"
+    },
+    "park_veil": {
+      "name": "歸還的面紗",
+      "line": "把面紗帶給夫人的丈夫。"
+    },
+    "park_kept": {
+      "name": "斗篷之下",
+      "line": "留下夫人的面紗。"
+    },
+    "park_name": {
+      "name": "正確的名字",
+      "line": "叫出老狗的名字。"
+    },
+    "park_silent": {
+      "name": "號角之前",
+      "line": "在趕獵人吹響號角前殺死他。"
+    },
+    "park_hedge": {
+      "name": "樹籬之中",
+      "line": "從樹籬中現身，突襲敵人。"
+    },
+    "park_gate": {
+      "name": "另一道柵門",
+      "line": "在狩獵期間抵達林苑的另一道柵門。"
+    },
+    "park_five": {
+      "name": "五把劍",
+      "line": "殺死狩獵的五名貴族。"
+    },
+    "park_cup": {
+      "name": "杯子",
+      "line": "帶著杯子走出迷宮。"
+    },
+    "ville_all": {
+      "name": "封閉之城",
+      "line": "看過城裡的所有地方。"
+    },
+    "forges_all": {
+      "name": "原初熔爐",
+      "line": "看過原初熔爐的所有地方。"
+    },
+    "abbaye_all": {
+      "name": "修道院",
+      "line": "看過修道院的所有地方。"
+    },
+    "ville_door": {
+      "name": "緊閉的門",
+      "line": "在追兵面前把門閂上。"
+    },
+    "ville_bed": {
+      "name": "屋簷下的一夜",
+      "line": "在女房東的房間過夜。"
+    },
+    "ville_key": {
+      "name": "女房東的鑰匙",
+      "line": "接受女房東的鑰匙。"
+    },
+    "ville_pawn": {
+      "name": "贖回",
+      "line": "贖回另一位倖存者典當的東西。"
+    },
+    "ville_keys": {
+      "name": "三位參議",
+      "line": "找到三位參議的鑰匙。"
+    },
+    "ville_treasury": {
+      "name": "寶庫",
+      "line": "用三把鑰匙打開寶庫。"
+    },
+    "ville_forced": {
+      "name": "少了最後一把鑰匙",
+      "line": "撬開寶庫的鎖。"
+    },
+    "ville_letter": {
+      "name": "給她的信",
+      "line": "把信帶給最後車隊的那個女孩。"
+    },
+    "ville_cart": {
+      "name": "夾層",
+      "line": "打開貨車的夾層。"
+    },
+    "ville_roofs": {
+      "name": "走屋頂",
+      "line": "從屋頂穿越城市。"
+    },
+    "ville_scaffold": {
+      "name": "斷頭台",
+      "line": "在人群面前擊敗劊子手。"
+    },
+    "ville_saved": {
+      "name": "死囚",
+      "line": "在斧頭落下前擊敗劊子手。"
+    },
+    "forges_heat": {
+      "name": "紅刃",
+      "line": "在爐中燒熱你的刀刃。"
+    },
+    "forges_metal": {
+      "name": "墜入鐵水",
+      "line": "把敵人推進熔化的金屬。"
+    },
+    "forges_smith": {
+      "name": "鍛造大師",
+      "line": "讓鍛造大師處理一件武器。"
+    },
+    "forges_embers": {
+      "name": "餘燼",
+      "line": "用運炭婦的餘燼重燃一座爐灶。"
+    },
+    "forges_store": {
+      "name": "炭袋",
+      "line": "找到運炭婦說的儲藏處。"
+    },
+    "forges_sword": {
+      "name": "未完成的劍",
+      "line": "完成別人的劍。"
+    },
+    "forges_apprentice": {
+      "name": "最後的學徒",
+      "line": "擊敗仍在敲打的學徒。"
+    },
+    "forges_casting": {
+      "name": "閘門",
+      "line": "打開鐵水的閘門。"
+    },
+    "forges_poured": {
+      "name": "鐵流",
+      "line": "一次鐵流吞沒四個敵人。"
+    },
+    "forges_welded": {
+      "name": "焊死的人",
+      "line": "擊敗被焊在盔甲裡的人。"
+    },
+    "forges_pieces": {
+      "name": "四塊碎片",
+      "line": "集齊斷劍的四塊碎片。"
+    },
+    "forges_giant": {
+      "name": "初火",
+      "line": "在巨大的熔爐中重鑄一件武器。"
+    },
+    "abbaye_light": {
+      "name": "彩窗之下",
+      "line": "踏入彩窗的光中，逼退敵人。"
+    },
+    "abbaye_window": {
+      "name": "光回來了",
+      "line": "拆下彩窗上的木板。"
+    },
+    "abbaye_slab": {
+      "name": "三道光",
+      "line": "掀開三道光交會處的石板。"
+    },
+    "abbaye_register": {
+      "name": "病患名冊",
+      "line": "讀病患名冊的最後一頁。"
+    },
+    "abbaye_cured": {
+      "name": "痊癒",
+      "line": "打開痊癒之人的牢房。"
+    },
+    "abbaye_patient": {
+      "name": "未痊癒",
+      "line": "擊敗最後一間牢房關著的東西。"
+    },
+    "abbaye_office": {
+      "name": "代他誦讀",
+      "line": "在跪著的修士面前拿走學者的書。"
+    },
+    "abbaye_book": {
+      "name": "直到門口",
+      "line": "一路誦讀不停，走出禮拜。"
+    },
+    "abbaye_tower": {
+      "name": "塔樓",
+      "line": "登上修道院塔樓的二樓。"
+    },
+    "abbaye_top": {
+      "name": "最高層",
+      "line": "在塔頂擊敗長老。"
+    },
+    "abbaye_herbs": {
+      "name": "兩束草藥",
+      "line": "用草藥換一份藥。"
+    },
+    "abbaye_recipe": {
+      "name": "園中的學生",
+      "line": "向草藥師學一種配方。"
+    },
+    "abbaye_bound": {
+      "name": "兩頁合一",
+      "line": "請人把兩道法術訂在一起。"
+    },
+    "hand_1": {
+      "name": "斷手",
+      "line": "阻止那書寫之物。"
+    },
+    "oath_page": {
+      "name": "閉上雙眼",
+      "line": "立誓後，不讀黑頁完成一局。"
+    },
+    "oath_armure": {
+      "name": "只穿襯衫",
+      "line": "立誓後，不穿盔甲完成一局。"
+    },
+    "oath_arme": {
+      "name": "同一把刀刃",
+      "line": "立誓後，只用一件武器完成一局。"
+    },
+    "oath_remede": {
+      "name": "只有火",
+      "line": "立誓後，不用藥品完成一局。"
+    },
+    "oath_nuit": {
+      "name": "漫漫長夜",
+      "line": "在漫漫長夜中完成一局。"
+    },
+    "oath_3": {
+      "name": "三個誓言",
+      "line": "在同一局中遵守{n}個誓言。"
+    },
+    "oath_5": {
+      "name": "守信之人",
+      "line": "在同一局中遵守{n}個誓言。"
+    },
+    "leaves_1": {
+      "name": "撕破的紙",
+      "line": "找到一張受詛學者的手稿。"
+    },
+    "leaves_3": {
+      "name": "學者",
+      "line": "找到{n}張手稿。"
+    },
+    "leaves_6": {
+      "name": "眼",
+      "line": "找到{n}張手稿。"
+    },
+    "leaves_9": {
+      "name": "帷幕",
+      "line": "找到{n}張手稿。"
+    },
+    "leaves_12": {
+      "name": "受詛學者的手",
+      "line": "找到{n}張手稿。"
+    },
+    "grace_1": {
+      "name": "請求",
+      "line": "向白衣夫人請求一項恩典。"
+    },
+    "graces_all": {
+      "name": "求盡一切",
+      "line": "每項恩典各請求一次。"
+    },
+    "gauge_90": {
+      "name": "三道封印",
+      "line": "帶著{n}點恩典啟程。"
+    },
+    "gauge_150": {
+      "name": "滿溢",
+      "line": "帶著{n}點恩典啟程。"
+    },
+    "glow_500": {
+      "name": "聖痕的承載者",
+      "line": "帶回{n}個聖痕。"
+    },
+    "daily_1": {
+      "name": "眾人之路",
+      "line": "挑戰每日試煉。"
+    },
+    "daily_7": {
+      "name": "七個清晨",
+      "line": "挑戰{n}次每日試煉。"
+    }
+  },
+  "BOOK": {
+    "places": {
+      "foret_maison": "燒毀的房子",
+      "foret_grotte": "遇襲的道路",
+      "foret_camp": "黎明的營地",
+      "foret_cage": "籠子",
+      "foret_lac": "黑湖",
+      "foret_chene": "大橡樹",
+      "foret_tombes": "一人一墳",
+      "foret_dedans": "敞開的墳",
+      "foret_charrette": "滿載的貨車",
+      "foret_coupe": "伐木地",
+      "foret_cercle": "圓圈",
+      "foret_steles": "立石",
+      "foret_gibet": "路旁的籠子",
+      "foret_voile": "面紗下的女子",
+      "foret_genoux": "林間空地",
+      "foret_puits": "林中的井",
+      "foret_repas": "擺好的飯菜",
+      "foret_linge": "晾著的衣物",
+      "foret_bord": "泥上的小船",
+      "foret_gue": "淺灘",
+      "foret_souliers": "掛鞋的樹",
+      "foret_deux": "兩人相爭",
+      "foret_affut": "瞭望台",
+      "foret_ecorces": "樹皮上的名字",
+      "foret_piege": "捕狼夾",
+      "foret_echelles": "三把梯子",
+      "foret_arrache": "拔起的橡樹",
+      "foret_pupitre": "牆邊的誦讀",
+      "foret_absents": "裹起的死者",
+      "foret_traces": "雪中足跡",
+      "village_puits": "村裡的井",
+      "village_seaux": "一排水桶",
+      "village_cave": "上鎖的地窖",
+      "village_porte": "釘死的門",
+      "village_brasier": "著火的房子",
+      "village_toit": "塌落的屋頂",
+      "village_charrettes": "貨車",
+      "village_cheminees": "三根煙囪",
+      "village_table": "沒有屋頂的房子",
+      "village_cloche": "村裡的鐘",
+      "village_enclos": "圍欄",
+      "village_forge": "村裡的鐵匠鋪",
+      "village_jardin": "庭院裡的墳",
+      "village_pupitre": "書案上的書頁",
+      "falaises_sentier": "崖邊小徑",
+      "falaises_chapelle": "溺者禮拜堂",
+      "falaises_vigie": "望遠鏡",
+      "falaises_corde": "繃緊的繩子",
+      "falaises_manteaux": "崖邊的外套",
+      "falaises_cairn": "大石堆",
+      "falaises_dents": "白色小石堆",
+      "falaises_guet": "瞭望哨",
+      "falaises_epine": "山楂樹",
+      "falaises_bergerie": "羊圈",
+      "falaises_abri": "石屋",
+      "falaises_charrette": "崖邊的貨車",
+      "falaises_marches": "岩壁的階梯",
+      "falaises_dos": "草地上的印子",
+      "falaises_pupitre": "風中的誦讀",
+      "falaises_treuil": "繩索",
+      "falaises_plateau": "荒涼高原",
+      "falaises_epee": "第二把劍",
+      "crypte_gisants": "臥像",
+      "crypte_cierges": "燭室",
+      "crypte_ossuaire": "藏骨堂",
+      "crypte_dalle": "抓痕的石板",
+      "crypte_bieres": "棺木",
+      "crypte_linceuls": "裹屍布",
+      "crypte_urnes": "骨灰甕",
+      "crypte_racines": "樹根",
+      "crypte_grille": "鐵柵門",
+      "crypte_pelle": "鏟子與提燈",
+      "crypte_refuge": "地下避難處",
+      "crypte_muree": "砌死的門",
+      "crypte_chapelle": "低矮的禮拜堂",
+      "crypte_eboulis": "塌落的拱頂",
+      "crypte_fosse": "淺淺的墓穴",
+      "crypte_pupitre": "地下的誦讀",
+      "crypte_tombe": "掘墓人的墳",
+      "crypte_cierge": "燭光迴廊",
+      "crypte_cellier": "儲藏窖",
+      "crypte_souterrain": "地道",
+      "crypte_tombeau": "深處的墓室",
+      "cavernes_gouffre": "深淵",
+      "cavernes_lac": "黑湖",
+      "cavernes_noye": "水邊的男人",
+      "cavernes_fond": "淹沒的深處",
+      "cavernes_pioches": "十字鎬",
+      "cavernes_percee": "鑿穿的洞",
+      "cavernes_pierre": "石頭女子",
+      "cavernes_wagonnet": "礦車",
+      "cavernes_vasques": "水池",
+      "cavernes_seau": "礦井",
+      "cavernes_champignons": "蒼白的蕈菇",
+      "cavernes_jour": "日光",
+      "cavernes_eboulement": "坍方",
+      "cavernes_pupitre": "岩下的誦讀",
+      "greve_rames": "船槳",
+      "greve_poissons": "擱淺的魚",
+      "greve_lanternes": "提燈之船",
+      "greve_amarres": "繫船的纜繩",
+      "greve_jetee": "碼頭",
+      "greve_casiers": "捕魚籠",
+      "greve_rochers": "礁石",
+      "greve_mat": "桅杆",
+      "greve_cargaison": "船貨",
+      "greve_pupitre": "沙上的誦讀",
+      "greve_barque": "小船",
+      "ruines_colonnade": "柱廊",
+      "ruines_tour": "半座塔",
+      "ruines_ronde": "衛兵塔",
+      "ruines_table": "六人餐桌",
+      "ruines_crypte": "墓室",
+      "ruines_autel": "祭壇",
+      "ruines_fosse": "坑",
+      "ruines_puits": "荒地孤井",
+      "ruines_cloitre": "迴廊庭院",
+      "ruines_gouffre": "深淵大廳",
+      "ruines_souliers": "深淵邊的鞋",
+      "ruines_metier": "織布機",
+      "ruines_maison": "閂上的門",
+      "ruines_gibets": "籠子",
+      "ruines_escalier": "露台下的階梯",
+      "ruines_rebord": "岩架",
+      "ruines_tete": "石頭像",
+      "ruines_bras": "舉起的手臂",
+      "ruines_derriere": "走在身後的人",
+      "ruines_pont": "守住橋",
+      "ruines_cortege": "行列",
+      "ruines_cloche": "墜落的鐘",
+      "ruines_main": "石手",
+      "ruines_pupitre": "廢墟中的誦讀",
+      "cour_garde": "最後的守衛",
+      "cour_auge": "飲水槽",
+      "cour_banquet": "宴席",
+      "cour_audience": "覲見",
+      "cour_trone": "空王座",
+      "foret_pendus": "吊死者的橡樹",
+      "cour_bete": "籠子",
+      "cour_lustre": "吊燈",
+      "cour_metier": "宮廷織布機",
+      "cour_supplice": "斬首墩",
+      "cour_forge": "鐵匠鋪",
+      "cour_escalier": "庭院裡的階梯",
+      "cour_cercueils": "棺木",
+      "cour_chantier": "正在砌上的牆",
+      "cour_releve": "衛兵哨所",
+      "cour_ecuries": "馬廄",
+      "cour_chapelle": "小禮拜堂",
+      "cour_citerne": "蓄水池",
+      "cour_arbre": "庭院裡的樹",
+      "cour_pupitre": "書案",
+      "cour_plis": "長椅",
+      "feu_halte": "路上的火",
+      "feu_dos": "三個座位",
+      "feu_garde": "衛兵的火",
+      "feu_repas": "火邊的餐桌",
+      "feu_manteaux": "火邊的衣物",
+      "feu_veillee": "守夜",
+      "feu_cage": "火邊的籠子",
+      "feu_fuite": "動身",
+      "feu_fossoyeur": "歇息的掘墓人",
+      "feu_bucherons": "三個樹樁",
+      "feu_colonne": "塔中的火",
+      "feu_statue": "雕像旁的火",
+      "feu_marmite": "鍋子",
+      "feu_abri": "石屋旁的火",
+      "feu_vigie": "瞭望者的火",
+      "feu_planches": "木板火堆",
+      "feu_boiseries": "壁板火堆",
+      "feu_coque": "船殼旁的火",
+      "feu_epaves": "漂流木火堆",
+      "feu_tombes": "墳間的火",
+      "cour_boss": "最後的庭院",
+      "village_tocsin": "警鐘",
+      "village_dormeurs": "沉睡者",
+      "village_vivants": "兩個活人",
+      "foret_loups": "狼與巨人",
+      "erudits_neige": "雪崖窄道",
+      "erudits_montee": "迷途的貴族",
+      "erudits_chateau": "大門",
+      "erudits_salle": "大廳",
+      "erudits_lueur": "火焰",
+      "camp_tentes": "營地",
+      "camp_pieux": "木樁",
+      "camp_fleches": "箭之原野",
+      "camp_machines": "攻城器械",
+      "camp_infirmerie": "救護所",
+      "camp_tambour": "戰鼓",
+      "camp_bannieres": "旗幟",
+      "camp_fosse": "坑",
+      "camp_palissade": "木柵",
+      "camp_pont": "營地的橋",
+      "camp_rangs": "隊列",
+      "camp_chevet": "乾淨的帳篷",
+      "camp_tranchee": "壕溝",
+      "camp_etendard": "軍旗",
+      "camp_machine": "三塊石頭",
+      "camp_charrette": "死者的貨車",
+      "camp_ordres": "命令帳篷",
+      "domaine_allee": "林蔭大道",
+      "domaine_bassin": "黑池",
+      "domaine_statues": "蒙紗雕像",
+      "domaine_topiaires": "修剪過的樹",
+      "domaine_terrasse": "露台",
+      "domaine_curee": "分配獵物",
+      "domaine_manoir": "宅邸",
+      "domaine_rond": "狩獵圓場",
+      "domaine_banc": "長椅",
+      "domaine_chasseur": "戴戒指的男人",
+      "domaine_jardinier": "修剪過的樹籬",
+      "domaine_chenil": "狗舍",
+      "domaine_pavillon": "狩獵小屋",
+      "domaine_chasse": "沙漏",
+      "domaine_grille": "另一道柵門",
+      "domaine_labyrinthe": "迷宮",
+      "domaine_armoire": "衣櫃",
+      "domaine_billet": "涼亭",
+      "ville_fontaine": "噴泉",
+      "ville_marche": "市集",
+      "ville_barricade": "街壘",
+      "ville_pilori": "示眾柱",
+      "ville_cordonnier": "鞋匠",
+      "ville_marches": "階梯",
+      "ville_paille": "鋪滿稻草的街",
+      "ville_porte": "城門",
+      "ville_chaises": "椅子",
+      "ville_loges": "住所",
+      "ville_pendu": "吊死的參議",
+      "ville_conseil": "議事廳",
+      "ville_tresor": "寶庫",
+      "ville_convoi": "車隊",
+      "ville_noms": "門上的名字",
+      "ville_charrette": "空貨車",
+      "ville_toits": "屋頂",
+      "ville_echafaud": "斷頭台",
+      "ville_registre": "城市名冊",
+      "forges_enclume": "鐵砧",
+      "forges_roue": "水輪",
+      "forges_soufflets": "風箱",
+      "forges_lingots": "鐵錠",
+      "forges_creuset": "坩堝",
+      "forges_charbon": "煤炭",
+      "forges_crochets": "鐵鉤",
+      "forges_confluent": "鐵流交會處",
+      "forges_commandes": "訂單簿",
+      "forges_lame": "未完成的劍刃",
+      "forges_pommeaux": "劍首",
+      "forges_bassin": "淬火池",
+      "forges_coups": "錘擊聲",
+      "forges_apprenti": "學徒",
+      "forges_geante": "巨大熔爐",
+      "forges_coulee": "鐵流",
+      "forges_fer": "焊死的人",
+      "abbaye_simples": "藥草園",
+      "abbaye_dortoir": "寢室",
+      "abbaye_vitrail": "大彩窗",
+      "abbaye_refectoire": "食堂",
+      "abbaye_puits": "迴廊庭院的井",
+      "abbaye_copistes": "抄寫室",
+      "abbaye_apothicairerie": "藥房",
+      "abbaye_autel": "祭壇",
+      "abbaye_malades": "病房",
+      "abbaye_portier": "守門修士",
+      "abbaye_cellule": "最後的牢房",
+      "abbaye_fenetre": "釘死的窗",
+      "abbaye_dalle": "石板",
+      "abbaye_office": "禮拜",
+      "abbaye_tour": "塔樓",
+      "abbaye_lutrin": "誦經台",
+      "crypte_clocher": "塔樓各層",
+      "feu_barricades": "街壘的火",
+      "feu_etal": "攤位下的火",
+      "feu_equipe": "工人的火",
+      "feu_trempe": "淬火池旁的火",
+      "feu_matines": "早晨的火",
+      "feu_tisane": "煮草藥的火",
+      "village_sillon": "犁溝",
+      "village_renversee": "翻倒的貨車",
+      "feu_grange": "穀倉的火",
+      "foret_nef": "消失的禮拜堂",
+      "foret_borne": "里程碑",
+      "foret_etoile": "熄滅的火",
+      "foret_corbeaux": "烏鴉圍成的圈",
+      "ruines_tailleur": "石匠",
+      "ruines_rubans": "布條之橋"
+    },
+    "title": "魔導書",
+    "profile": "個人檔案",
+    "feats": "成就",
+    "contents": "目錄",
+    "nameless": "無名",
+    "rename": "修改",
+    "unknown": "塗黑的書頁",
+    "open": "打開魔導書",
+    "shut": "關閉",
+    "next": "下一頁",
+    "back": "上一頁",
+    "appeared": "可在遊戲中找到。",
+    "found": "{date}找到",
+    "done": "{date}達成",
+    "fallen": "擊殺",
+    "pages": "新頁面",
+    "stats": {
+      "pages": "頁數",
+      "feats": "成就",
+      "lives": "生命數",
+      "ends": "完成局數",
+      "kills": "擊殺",
+      "parries": "招架次數",
+      "time": "時間",
+      "walked": "距離",
+      "level": "最高等級",
+      "arm": "最愛武器"
+    },
+    "chapters": {
+      "foret": "森林",
+      "village": "村莊",
+      "falaises": "斷崖",
+      "crypte": "地下墓室",
+      "cavernes": "洞窟",
+      "greve": "退潮",
+      "ruines": "廢墟",
+      "cour": "城堡",
+      "fires": "火",
+      "people": "相遇",
+      "foes": "敵人",
+      "beasts": "動物",
+      "bosses": "頭目",
+      "arms": "武器",
+      "gear": "盔甲與衣物",
+      "relics": "首飾與聖物",
+      "jewels": "腐化首飾",
+      "items": "小物件",
+      "spells": "法術",
+      "bones": "黑骨",
+      "cards": "卡牌",
+      "erudits": "火焰",
+      "camp": "最後的營地",
+      "domaine": "莊園",
+      "ville": "封閉之城",
+      "forges": "原初熔爐",
+      "abbaye": "修道院",
+      "survivors": "倖存者",
+      "oaths": "誓言",
+      "leaves": "手稿",
+      "graces": "恩典"
+    },
+    "kins": {
+      "combat": "戰鬥",
+      "blows": "攻擊與傷口",
+      "arms": "武器",
+      "foes": "敵人",
+      "levels": "等級與卡牌",
+      "road": "旅途",
+      "places": "地點與搜索",
+      "people": "相遇",
+      "magic": "魔法與虛空",
+      "things": "物品",
+      "others": "結伴",
+      "book": "魔導書",
+      "oaths": "誓言",
+      "leaves": "手稿",
+      "graces": "恩典"
+    },
+    "foes": {
+      "frais": {
+        "name": "無皮者",
+        "line": "他把自己抓到見骨。行動緩慢，用雙手攻擊。"
+      },
+      "frais_f": {
+        "name": "無皮女",
+        "line": "她把自己抓到見骨。行動緩慢，用雙手攻擊。"
+      },
+      "gueux": {
+        "name": "無皮村民",
+        "line": "他還拿著工作時的工具。"
+      },
+      "bouclier": {
+        "name": "持盾的男人",
+        "line": "他用半面盾牌推撞，連續攻擊終能把它打碎。"
+      },
+      "moignon": {
+        "name": "刀刃男子",
+        "line": "前臂上插著一截斷刃，取代了手。"
+      },
+      "courtisan": {
+        "name": "廷臣",
+        "line": "面容毀損的宮廷中人，仍戴著項鍊和小劍。"
+      },
+      "ancien": {
+        "name": "年老的無皮者",
+        "line": "他只剩下骨頭和一把生鏽的武器。"
+      },
+      "garde": {
+        "name": "昔日的衛兵",
+        "line": "他舉著劍，等對方上前。"
+      },
+      "creuseur": {
+        "name": "掘土者",
+        "line": "他用鏟面把你打倒，然後在你身旁挖洞。"
+      },
+      "rampant": {
+        "name": "匍匐者",
+        "line": "他沒有雙腿，會抓住路過者的腳踝。"
+      },
+      "ramasseuse": {
+        "name": "撿拾者",
+        "line": "她在沙裡找牙齒，只看得見從面前經過的人。她用鉗子夾住你，其他人便會趕來。"
+      },
+      "abomination": {
+        "name": "穢物",
+        "line": "腫脹縫合的軀體，重擊地面時力道太強，無法招架。"
+      },
+      "geant": {
+        "name": "巨大的村民",
+        "line": "將近三公尺高的男人，拳中緊握黃金，所經之處盡數破壞。"
+      },
+      "masse": {
+        "name": "臃腫者",
+        "line": "他的手臂比身體還重。揮空時，他會跟著倒下。"
+      },
+      "jumeaux": {
+        "name": "黏合的兩人",
+        "line": "一個哀求，另一個攻擊。前者只有腰部還連著。"
+      },
+      "multiple": {
+        "name": "多臂者",
+        "line": "他奪走別人的手臂，用最長的那條走路。他會一直向前衝，直到力竭。"
+      },
+      "longues": {
+        "name": "長手",
+        "line": "他的手指觸及地面，走路無聲。近身時很弱。"
+      },
+      "fossoyeur": {
+        "name": "掘墓人",
+        "line": "他是最後一個還活著的。他親手埋葬妻子，死者攻擊時也不抵抗。"
+      },
+      "decharne": {
+        "name": "枯瘦的巨人",
+        "line": "虛空把他拉長，直到高過低處的樹枝。狼一旦發現他，就不再攻擊別的。"
+      },
+      "gueule": {
+        "name": "飢餓者",
+        "line": "他慢慢靠近，再張開大口撲來。"
+      },
+      "maudit": {
+        "name": "受詛的貴族",
+        "line": "盔甲再也脫不下來，黃金之劍也變黑了。"
+      },
+      "voile": {
+        "name": "迷途的貴族",
+        "line": "他在尋找學者的城堡，黑斗篷卻使他看不見它。"
+      },
+      "suiveur": {
+        "name": "走在身後的人",
+        "line": "他跟著拿走錢袋的人。他從不奔跑，也沒有任何攻擊能殺死他。"
+      },
+      "assise": {
+        "name": "縫紉的女人",
+        "line": "她背對著路坐在路邊，等你走過才站起來。"
+      },
+      "planche": {
+        "name": "拿木板的男人",
+        "line": "他用門板或椅板緩慢揮擊，木板很快折斷，手裡只剩一截尖樁。"
+      },
+      "enchaine": {
+        "name": "被鎖住的人",
+        "line": "兩個手腕相連的無皮者。他們用鎖鏈掃腿，一個死了，另一個只得拖著他。"
+      },
+      "seigneur": {
+        "name": "夜之貴族",
+        "line": "仍然活著的貴族男子或女子。會向你致意，等你準備好，而且比你善戰。"
+      },
+      "chien": {
+        "name": "野狗",
+        "line": "牠和狗群遠遠跟著，等你流血就攻擊。打傷第一隻，其他就會逃走。"
+      },
+      "loup": {
+        "name": "老狼",
+        "line": "牠繞著你轉，撲一次就逃走。"
+      },
+      "sanglier": {
+        "name": "野豬",
+        "line": "牠筆直衝撞，連無皮者也會撞倒。"
+      },
+      "chevalier": {
+        "name": "腐化騎士",
+        "line": "他跪在荒廢的中殿，任無皮者經過，見到活人便站起來。"
+      },
+      "precedent": {
+        "name": "墮落還魂者",
+        "line": "你從前的身體。它會讓你通過，除非你拿走它的物品或攻擊它。"
+      },
+      "dueliste": {
+        "name": "決鬥者",
+        "line": "一位跪著的貴族女子，等人拿起她的第二把劍。"
+      },
+      "vivant": {
+        "name": "精疲力竭的男人",
+        "line": "他還是人類，正為一口箱子和同行者打鬥。"
+      },
+      "noble": {
+        "name": "蒙紗貴族",
+        "line": "他手握黃金之劍，在路的盡頭等候。"
+      },
+      "gardienne": {
+        "name": "守護者",
+        "line": "她四肢著地，伏在劍上沉睡，身後是她守護的人。"
+      },
+      "archer": {
+        "name": "弓箭手",
+        "line": "他從遠處射箭，近身時毫無用處。"
+      },
+      "etendard": {
+        "name": "旗手",
+        "line": "只要他的旗幟還立著，周圍的士兵就會再站起來。"
+      },
+      "compagnon": {
+        "name": "同伴",
+        "line": "他跟隨旗幟，以及舉旗的人。"
+      },
+      "colosse": {
+        "name": "路上那個",
+        "line": "他比帳篷還高，正朝你走來。"
+      },
+      "rabatteur": {
+        "name": "趕獵人",
+        "line": "他用棍子搜查樹籬，身上帶著號角。"
+      },
+      "veilleur": {
+        "name": "巡夜人",
+        "line": "他仍在巡邏。你會先看見他的提燈，才看見他。"
+      },
+      "fondeur": {
+        "name": "鑄工",
+        "line": "他把勺中的鐵水向前潑。動作緩慢，之後地面會燃燒。"
+      },
+      "erudit": {
+        "name": "腐化學者",
+        "line": "他低聲誦讀黑色法術，一擊就能打斷。"
+      },
+      "doyen": {
+        "name": "長老",
+        "line": "他守著塔樓最高層，會不只一道法術。挨打太多時，他會換位置。"
+      },
+      "sauve": {
+        "name": "斷頭台上的男人",
+        "line": "他本要在全城人面前死去。他會跟著你走到出口。"
+      },
+      "bourreau": {
+        "name": "劊子手",
+        "line": "他在一群不再動彈的人面前，繼續他的工作。"
+      },
+      "apprenti": {
+        "name": "學徒",
+        "line": "他曾在這裡學藝。虛空改變了他，他仍留著鐵錘。"
+      },
+      "soude": {
+        "name": "焊死的人",
+        "line": "他全身被焊上鐵片。冷水會使這些鐵變脆。"
+      }
+    },
+    "people": {
+      "marchand": {
+        "name": "流動商人",
+        "line": "一個老人坐在鋪地的布後面買賣東西。"
+      },
+      "chevalier_brule": {
+        "name": "焦灼的騎士",
+        "line": "他一言不發地販賣黑骨，然後消散。"
+      },
+      "dame": {
+        "name": "白衣夫人",
+        "line": "一個白色的女子俯身看著沉睡的人，然後消失。"
+      },
+      "chien": {
+        "name": "瘦狗",
+        "line": "牠跟著你，有人靠近時就低吼。"
+      },
+      "passant": {
+        "name": "匆忙的男人",
+        "line": "他往反方向走，不回答。"
+      },
+      "fresque": {
+        "name": "壁畫",
+        "line": "一群人跪在一個圓前，圓心被刮掉了。"
+      },
+      "malthaus": {
+        "name": "受詛學者",
+        "line": "他在守護者身後，頭也不抬地在黑紙上書寫。"
+      }
+    },
+    "tabs": {
+      "places": "地點"
+    },
+    "account": {
+      "enter": "使用 Google 登入",
+      "without": "不登入，繼續",
+      "busy": "登入中…",
+      "signed": "已連結 Google 帳號",
+      "lost": "無法連上帳號，資料都保存在這裡",
+      "leave": "登出",
+      "refused": "登入失敗，資料都保存在這支手機上。"
+    },
+    "past": {
+      "title": "過去的生命",
+      "land": "地點",
+      "by": "死於",
+      "arm": "武器",
+      "body": "遺體",
+      "lies": "在路上",
+      "taken": "被虛空帶走",
+      "back": "已取回",
+      "lost": "已消失",
+      "won": "抵達終點",
+      "date": "死於{date}",
+      "end": "{date}"
+    }
+  },
+  "MAGIC": {
+    "place": "讀黑頁來學會法術。",
+    "recharge": "冷卻：{n}秒",
+    "bones": "黑骨，只能用一次",
+    "thumb": "用右手拇指輕觸兩下，施放亮起的法術。",
+    "two": "{one}和{other}"
+  },
+  "RARITY": [
+    "粗製",
+    "匠製",
+    "名匠製",
+    "傳說",
+    "初火"
+  ],
+  "QUEST": {
+    "courier": {
+      "line": "一名信使死在橋前，手裡還握著一封寫給隊長的密信。",
+      "ways": {
+        "take": "拿走信",
+        "open": "打開信",
+        "leave": "把信留給他"
+      },
+      "ends": {
+        "take": "隊長在營地更深處，和他的部下在一起。",
+        "open": "王國命令軍隊返回。"
+      }
+    },
+    "captain": {
+      "sees": "一名隊長在部下面前等候。",
+      "line": "隊長看著你帶來的信。",
+      "ways": {
+        "give": "把信給他",
+        "leave": "後退"
+      },
+      "ends": {
+        "give": "他讀了兩遍，遣散部下，把自己的劍遞給你。"
+      }
+    },
+    "captain_open": {
+      "line": "隊長在等一道命令，而你手上那封已經沒有封印。",
+      "ways": {
+        "tell": "叫他回家",
+        "leave": "後退"
+      },
+      "ends": {
+        "tell": "他看著拆開的封印，拔出了劍。"
+      }
+    },
+    "case": {
+      "line": "助手帶走了女外科醫生的器械。",
+      "ways": {
+        "take": "拿走器具包",
+        "saw": "留下鋸子",
+        "leave": "全部留下"
+      },
+      "ends": {
+        "take": "一件不缺。",
+        "saw": "少了它，其餘的毫無價值。"
+      }
+    },
+    "standard": {
+      "line": "披甲的士兵死成一堆，手還握著旗桿。",
+      "ways": {
+        "take": "拿起旗幟",
+        "leave": "留在原處"
+      },
+      "ends": {
+        "take": "他們鬆開手，站了起來。"
+      },
+      "up": "他們跟隨著旗幟。",
+      "alone": "你身後已經沒有人了。"
+    },
+    "plant": {
+      "line": "營地到這座小丘為止。",
+      "ways": {
+        "plant": "插下旗幟",
+        "leave": "留著它"
+      },
+      "ends": {
+        "plant": "他們圍著旗幟躺下。"
+      }
+    },
+    "machine": {
+      "comes": "有東西走在路上，比帳篷還高。"
+    },
+    "ring": {
+      "line": "一名獵人戴著和長椅上那位夫人相同的戒指。",
+      "ways": {
+        "show": "給他看面紗",
+        "keep": "自己留著",
+        "leave": "後退"
+      },
+      "ends": {
+        "show": "他接過面紗，停止狩獵，把劍放在你面前。",
+        "keep": "他看見了你斗篷下的面紗。"
+      }
+    },
+    "kennel": {
+      "line": "狗屋上方刻著名字：{names}。只有{name}下方的石頭磨損得特別厲害。",
+      "ways": {
+        "leave": "離開"
+      },
+      "ends": {}
+    },
+    "hound": {
+      "line": "最老的那隻狗停在你面前，項圈上有一把鑰匙。",
+      "ways": {
+        "call": "叫{name}",
+        "leave": "不出聲"
+      },
+      "ends": {
+        "right": "牠坐下來，讓你拿走鑰匙。",
+        "wrong": "那不是牠的名字。"
+      },
+      "names": [
+        "米洛",
+        "布里佛",
+        "克雷洛",
+        "隆弗",
+        "塔帕",
+        "芳法"
+      ]
+    },
+    "lodge": {
+      "line": "狩獵小屋上了鎖。",
+      "ways": {
+        "open": "打開",
+        "leave": "離開"
+      },
+      "ends": {
+        "open": "牆上還留著兩把武器。"
+      }
+    },
+    "hunt": {
+      "line": "五名貴族在柵門邊等你。其中一人把沙漏放在牆上，指向林苑的另一端。",
+      "ways": {
+        "run": "跑",
+        "leave": "拒絕"
+      },
+      "ends": {
+        "run": "他們轉身面向牆，讓你先跑一段。",
+        "leave": "他們笑了，任由你走別的路。"
+      },
+      "sand": "沙漏空了。",
+      "end": "你抵達了另一道柵門。",
+      "hand": "你砍斷了那隻手。"
+    },
+    "maze": {
+      "line": "迷宮中央放著一只金杯。",
+      "ways": {
+        "take": "拿走杯子",
+        "leave": "留在原處"
+      },
+      "ends": {
+        "take": "入口處有一盞提燈熄滅了。"
+      },
+      "out": "有人進了迷宮。"
+    },
+    "door": {
+      "shut": "兩扇門都撐住了。",
+      "breaks": "門被撞開了。"
+    },
+    "room": {
+      "line": "門鎖著。",
+      "ways": {
+        "listen": "貼門傾聽",
+        "open": "用鑰匙打開",
+        "leave": "離開"
+      },
+      "ends": {},
+      "key": "老婦人的鑰匙插得進這把鎖。它只能用一次。",
+      "hears": {
+        "bed": "你什麼也沒聽見，門縫下飄來乾淨床單的氣味。",
+        "store": "一隻老鼠跑過木板，接著瓶子叮噹作響。",
+        "fight": "有東西緩緩刮著地板。"
+      },
+      "slept": "你睡了一覺，沒有人進來。"
+    },
+    "hanged": {
+      "line": "一名參議吊在廣場上方，腰帶上掛著鑰匙。",
+      "ways": {
+        "take": "割斷繩子",
+        "leave": "離開"
+      },
+      "ends": {
+        "take": "他連同鑰匙摔在石板路上。"
+      }
+    },
+    "council": {
+      "line": "一名參議把自己關在這棟屋裡，還在門後走動。",
+      "ways": {
+        "open": "撞開門",
+        "leave": "離開"
+      },
+      "ends": {
+        "open": "他脖子上還掛著鑰匙。"
+      }
+    },
+    "treasury": {
+      "line": "三位參議的鑰匙能打開寶庫。",
+      "ways": {
+        "open": "打開寶庫",
+        "force": "撬開最後一道鎖",
+        "leave": "離開"
+      },
+      "ends": {
+        "force": "鎖開了，整條街都聽見了。"
+      },
+      "none": "這扇門有三道鎖，城裡每位參議各掌一道。",
+      "one": "三把鑰匙你只有一把，門一動也不動。",
+      "two": "你有兩把鑰匙。最後一道鎖或許撬得開，但整條街都會聽見。",
+      "heard": "整條街都傳來腳步聲。"
+    },
+    "treasure": {
+      "line": "城裡存著黃金和幾件貴重物品。你只能帶走一件。",
+      "ways": {
+        "leave": "再想想"
+      },
+      "ends": {}
+    },
+    "convoy": {
+      "line": "這個人帶領最後的車隊，手裡握著寫給城裡女兒的信。",
+      "ways": {
+        "take": "拿走信",
+        "leave": "把信留給他"
+      },
+      "ends": {
+        "take": "上面寫著她的名字，還有她住的街道。"
+      }
+    },
+    "name": {
+      "line": "門上刻著她的名字。",
+      "ways": {
+        "knock": "敲門",
+        "slip": "把信塞進門縫",
+        "leave": "離開"
+      },
+      "ends": {},
+      "hers": "門上刻著她的名字，閣樓的窗板從裡面關著。",
+      "others": [
+        "門上刻著她的名字，還有爪痕。",
+        "門上刻著她的名字。門檻上有乾掉的血。"
+      ],
+      "hush": "樓上有人屏住呼吸，沒有人回答。",
+      "wakes": "門的另一邊傳來指甲的回應。",
+      "takes": "信消失在門縫下。"
+    },
+    "daughter": {
+      "line": "她把窗板打開一條縫。她父親總把東西藏在貨車的夾層裡，車就在城裡不遠處。",
+      "ways": {
+        "thanks": "向她道謝"
+      },
+      "ends": {
+        "thanks": "她關上窗板，不再說話。"
+      }
+    },
+    "cart": {
+      "line": "街邊停著一輛空貨車。",
+      "ways": {
+        "open": "掀開夾層",
+        "leave": "離開"
+      },
+      "ends": {
+        "open": "他備好了兩人旅行所需的東西。"
+      },
+      "told": "這是她父親的貨車，座位底下有他的名字。"
+    },
+    "roofs": {
+      "gone": "你身後的木板塌了。",
+      "below": "下方的街道漸漸擠滿。"
+    },
+    "scaffold": {
+      "line": "劊子手提著斧頭等候，跪在他面前的人還活著。",
+      "ways": {
+        "up": "挑戰劊子手",
+        "leave": "後退"
+      },
+      "ends": {
+        "up": "人群看著你，一動也不動。"
+      },
+      "sees": "人群一動不動地望著斷頭台。",
+      "won": "人群散去。",
+      "lost": "你離開了圈子，人群合攏過來。",
+      "over": "斧頭已經落下。人群轉向了你。"
+    },
+    "saved": {
+      "last": "斷頭台上的男人會在出城時離開你。"
+    },
+    "hearth": {
+      "hot": "刀刃燒紅了。只要還熱著，攻擊就會灼燒。"
+    },
+    "bare": {
+      "line": "鐵砧上有一把裸刃，非常美，卻從未完成。還缺護手、劍首和淬火。",
+      "ways": {
+        "leave": "離開"
+      },
+      "ends": {}
+    },
+    "guards": {
+      "line": "這把刃鑄了兩個護手。拿走一個，就連刃一起帶走。",
+      "ways": {
+        "large": "寬護手，攻擊更強",
+        "thin": "細護手，攻擊更快",
+        "leave": "離開"
+      },
+      "ends": {
+        "large": "還得找到劍首，然後是水。",
+        "thin": "還得找到劍首，然後是水。"
+      }
+    },
+    "pommels": {
+      "line": "水槽邊上留著兩個劍首。",
+      "ways": {
+        "heavy": "實心劍首，增添重量",
+        "hollow": "空心劍首，節省氣息",
+        "leave": "離開"
+      },
+      "ends": {
+        "heavy": "只差淬火了。",
+        "hollow": "只差淬火了。"
+      },
+      "none": "水槽邊上留著兩個劍首，你卻沒有相配的劍刃。"
+    },
+    "heating": {
+      "line": "爐火夠熱，能燒紅劍刃。得趁它還紅著，帶到另一側的水池。",
+      "ways": {
+        "heat": "燒熱劍刃",
+        "leave": "離開"
+      },
+      "ends": {},
+      "none": "爐火夠熱，足以為劍刃淬火，水池在另一側。",
+      "carry": "趁它冷卻之前帶到水池。",
+      "cools": "劍刃漸漸變暗。",
+      "cold": "劍刃冷了，必須重新加熱。",
+      "named": "師傅為它取的名字浮現在劍刃上。"
+    },
+    "blows": {
+      "line": "有人用鐵錘敲打牆壁，位置越來越高。那是鍛造大師的鐵錘，被他的學徒帶走了。",
+      "ways": {
+        "leave": "循著錘痕走"
+      },
+      "ends": {}
+    },
+    "embers": {
+      "line": "這座爐灶熄了，要有餘燼才能重新點燃。",
+      "ways": {
+        "light": "點燃它並坐下",
+        "leave": "離開"
+      },
+      "ends": {},
+      "has": "這座爐灶熄了。運炭婦的餘燼足夠點燃一座。",
+      "rested": "火撐到了你休息完。"
+    },
+    "giant": {
+      "line": "原初熔爐熄滅了。它的火在王國之前就在燃燒，一把斷成四截的劍在此等待重鑄。",
+      "ways": {
+        "light": "放下碎片，點燃熔爐",
+        "leave": "離開"
+      },
+      "ends": {
+        "light": "這聲響會傳遍整片土地。"
+      },
+      "some": "原初熔爐熄滅了。劍的碎片還沒集齊。",
+      "all": "四塊劍的碎片都在你手上，熔爐可以重新點燃了。",
+      "piece": "斷劍的一塊碎片。其餘的由此地最強的人看守。",
+      "four": "四塊碎片都齊了。巨大的熔爐在這片土地的盡頭。",
+      "lit": "熔爐會自行運作，撐到它完工。",
+      "ready": "劍完成了。"
+    },
+    "forged": {
+      "line": "劍重鑄完成，初火留在其中。",
+      "ways": {
+        "take": "拿起它",
+        "leave": "離開"
+      },
+      "ends": {}
+    },
+    "point": {
+      "line": "一座鑄鐵轉轍器。",
+      "ways": {
+        "turn": "扳動它",
+        "leave": "離開"
+      },
+      "ends": {},
+      "left": "鐵水會流向左邊。",
+      "right": "鐵水會流向右邊。",
+      "wall": "走這一側，鐵水會沿著牆流。",
+      "middle": "走這一側，鐵水會穿過大廳中央，也就是箱子所在處。"
+    },
+    "valve": {
+      "line": "熔爐滿了。打開閘門，鐵水會全部流進溝槽。",
+      "ways": {
+        "open": "打開閘門",
+        "leave": "離開"
+      },
+      "ends": {},
+      "heard": "剩下的那些聽見你了。",
+      "melts": "箱子熔化了。"
+    },
+    "welded": {
+      "hot": "他的盔甲燒得通紅，攻擊全被彈開。水輪的水或許能使它冷卻。",
+      "cold": "鐵冷卻下來，變脆了。",
+      "bare": "他身上已經沒有鐵了。"
+    },
+    "boards": {
+      "line": "有人從裡面用木板釘住了這扇彩窗。",
+      "ways": {
+        "tear": "拆下木板",
+        "leave": "離開"
+      },
+      "ends": {},
+      "last": "這是三扇封住的彩窗中最後一扇。它和另外兩扇照向同一塊石板。",
+      "light": "光漸漸擴散，聲響也傳得很遠。"
+    },
+    "slab": {
+      "line": "三道光在這塊石板上交會，四周浮現一條線。",
+      "ways": {
+        "lift": "掀開石板",
+        "leave": "離開"
+      },
+      "ends": {},
+      "dark": "中殿中央有一大塊石板。原本照亮它的彩窗還封著。",
+      "missing": "照在石板上的光還不夠。修道院有一扇彩窗仍然封著。",
+      "flame": "底下還燃著學者的火焰。它跟隨著你，指出通往他們城堡的路。"
+    },
+    "register": {
+      "line": "病患名冊翻開在最後一頁。",
+      "ways": {
+        "leave": "闔上名冊"
+      },
+      "ends": {},
+      "nails": "名冊上最後一名病患在迴廊的牢房裡。他來的時候指甲發黑，要求從外面把他鎖起來。",
+      "eyes": "名冊上最後一名病患在迴廊的牢房裡。他來的時候已經不會眨眼，要求從外面把他鎖起來。",
+      "shadow": "名冊上最後一名病患在迴廊的牢房裡。他來的時候已經沒有影子，要求從外面把他鎖起來。"
+    },
+    "porter": {
+      "line": "守門修士死在病床之間，手裡握著鑰匙。",
+      "ways": {
+        "take": "拿走鑰匙",
+        "leave": "離開"
+      },
+      "ends": {}
+    },
+    "cell": {
+      "line": "一個被關著的人要求出來。他說自己早就痊癒了。",
+      "ways": {
+        "look": "查證名冊所寫的",
+        "open": "打開牢房",
+        "leave": "離開"
+      },
+      "ends": {},
+      "shut": "一個被關著的人要求出來，說自己痊癒了。鑰匙在守門人那裡。",
+      "nails_well": "他把雙手伸出小窗，指甲是粉紅色的。",
+      "nails_ill": "他不肯伸出手來。",
+      "eyes_well": "他把臉湊近小窗，被光照得眨了眨眼。",
+      "eyes_ill": "他隔著小窗久久看著你，一次也沒眨眼。",
+      "shadow_well": "你舉起蠟燭，牆上的影子隨他移動。",
+      "shadow_ill": "你舉起蠟燭，他身後的牆上空空如也。",
+      "thanks": "他把身上的東西全給了你，並指出修士們使用的暗門。",
+      "ill": "走出來的已經完全不是人了。"
+    },
+    "office": {
+      "line": "一名腐化學者在跪著的修士面前高聲誦讀。只要有人在讀，他們就會一直跪著。",
+      "ways": {
+        "take": "拿走他的書，代他誦讀",
+        "leave": "離開"
+      },
+      "ends": {
+        "take": "不要停，一直讀到出口。"
+      },
+      "sees": "有人在誦讀，沒有人回頭。",
+      "hold": "按住右側來誦讀，並走向出口。",
+      "up": "誦讀中斷了。他們站了起來。",
+      "learnt": "書中所言，你已牢記在心。"
+    },
+    "belfry": {
+      "clear": "這一層很平靜。打開這口箱子後下樓，或者不開它，往上找更好的。",
+      "shut": "通往上層的暗門關上了。你只能下樓。",
+      "top": "上面什麼也沒有了。這是塔裡最好的箱子。"
+    }
+  },
+  "SURVIVORS": {
+    "ask": "選擇一名倖存者",
+    "choose": "選擇",
+    "opens": "甦醒條件：{name}",
+    "vagabond": {
+      "name": "流浪者",
+      "gift": "武器和衣物皆為隨機。",
+      "lack": ""
+    },
+    "nonne": {
+      "name": "修女",
+      "gift": "她的心智磨損慢了將近一半，殺敵恢復的生命也更多。",
+      "lack": "她的攻擊較弱。"
+    },
+    "guerisseuse": {
+      "name": "治療師",
+      "gift": "她帶著更多草藥，治療更快，藥品也更有效。",
+      "lack": "她的生命稍少。"
+    },
+    "chasseur": {
+      "name": "獵人",
+      "gift": "敵人看見他的距離較短。",
+      "lack": "他的生命較少。"
+    },
+    "fossoyeur": {
+      "name": "掘墓人",
+      "gift": "他能從更遠處發現隱藏點。",
+      "lack": "他的鏟子磨損得快。"
+    },
+    "moine": {
+      "name": "修士",
+      "gift": "他的生命較多，治療也更有效。",
+      "lack": "他拒絕黑頁。"
+    },
+    "soldat": {
+      "name": "士兵",
+      "gift": "一把手半劍和一件鎖子甲。",
+      "lack": "敵人從更遠處就會發現他。"
+    },
+    "erudit": {
+      "name": "抄寫員",
+      "gift": "他已經會一道法術。",
+      "lack": "他已經失去一部分心智。"
+    },
+    "noble": {
+      "name": "沒落貴族",
+      "gift": "他的錢袋是滿的。",
+      "lack": "他很快就喘。"
+    },
+    "forgeron": {
+      "name": "鐵匠",
+      "gift": "他的武器磨損速度減半。",
+      "lack": "他的攻擊較慢。"
+    },
+    "chevalier": {
+      "name": "騎士",
+      "gift": "板甲、封閉頭盔和長劍。他的生命較多。",
+      "lack": "盔甲使他很快就喘。"
+    },
+    "revenant": {
+      "name": "還魂者",
+      "gift": "仍保有意識的虛空無皮者。無皮者幾乎不會注意他，生命也多得多。",
+      "lack": "藥品對他只有一半效果。"
+    },
+    "masque": {
+      "name": "貴族",
+      "gift": "全套盔甲、黑色金屬面具，以及永不斷裂的黃金之劍。",
+      "lack": "劍會磨損他的心智。"
+    },
+    "assassine": {
+      "name": "貴族刺客",
+      "gift": "黑色盔甲、鐵面具和長面紗。敵人看見她的距離短得多，突襲也強得多。",
+      "lack": "她的生命較少。"
+    },
+    "maitre": {
+      "name": "學者",
+      "gift": "他會三道火焰法術，反覆施放也不會損耗心智。",
+      "lack": "他的生命較少，而且只有一把小刀。"
+    },
+    "refuses": "修士拒絕閱讀羊皮紙。",
+    "opened": "甦醒的倖存者",
+    "woke": "{date}甦醒"
+  },
+  "STIGMATA": {
+    "title": "聖痕",
+    "bank": "{n}個聖痕",
+    "bank1": "{n}個聖痕",
+    "choose": "倖存者",
+    "level": "等級 {n}",
+    "raise": "花{n}刻印",
+    "touch": "輕觸印記來閱讀。",
+    "first": "死過一次，就會帶回聖痕。",
+    "far": "請先刻下相鄰的印記。",
+    "dear": "你還缺{n}個聖痕。",
+    "full": "這個印記已完成。",
+    "next": "接著：{line}",
+    "clear": "全部抹去",
+    "clears": "要抹去這名倖存者的所有印記嗎？{n}個聖痕會歸還給你。",
+    "yes": "抹去",
+    "no": "收下",
+    "marks": {
+      "force": {
+        "name": "力量",
+        "line": "傷害提高{n}%。"
+      },
+      "poigne": {
+        "name": "握力",
+        "line": "蓄力一擊提早{n}%就緒。"
+      },
+      "carrure": {
+        "name": "寬背",
+        "line": "你能背更多東西，才會被重量拖慢。"
+      },
+      "main": {
+        "name": "巧手",
+        "line": "你的攻擊快{n}%。"
+      },
+      "esquive": {
+        "name": "輕盈步伐",
+        "line": "閃身消耗的氣息減少{n}%。"
+      },
+      "garde": {
+        "name": "架勢",
+        "line": "招架的時間增加{n}%。"
+      },
+      "poumons": {
+        "name": "胸膛",
+        "line": "一切動作消耗的氣息減少{n}%。"
+      },
+      "reprise": {
+        "name": "回氣",
+        "line": "氣息恢復快{n}%。"
+      },
+      "fond": {
+        "name": "最後一口氣",
+        "line": "喘不過氣的時間縮短{n}%。"
+      },
+      "vie": {
+        "name": "活力",
+        "line": "生命提高{n}%。"
+      },
+      "cuir": {
+        "name": "硬皮",
+        "line": "受傷失去的生命減少{n}%。"
+      },
+      "baume": {
+        "name": "香膏",
+        "line": "治療恢復的生命增加{n}%。"
+      },
+      "cierge": {
+        "name": "祭燭",
+        "line": "殺敵恢復的生命增加{n}%。"
+      },
+      "ombre": {
+        "name": "影子",
+        "line": "敵人看見你的距離縮短{n}%。"
+      },
+      "surprise": {
+        "name": "突襲",
+        "line": "對沒看見你的敵人，傷害提高{n}%。"
+      },
+      "flair": {
+        "name": "敏銳",
+        "line": "發現隱藏點的距離增加{n}%。"
+      },
+      "encre": {
+        "name": "黑墨",
+        "line": "你的魔法強{n}%。"
+      },
+      "rappel": {
+        "name": "召回",
+        "line": "法術提早{n}%就緒。"
+      },
+      "moelle": {
+        "name": "骨髓",
+        "line": "黑骨強{n}%。"
+      },
+      "bourse": {
+        "name": "錢袋",
+        "line": "找到的錢幣增加{n}%。"
+      },
+      "glane": {
+        "name": "死者的記憶",
+        "line": "帶回的聖痕增加{n}%。"
+      },
+      "chance": {
+        "name": "運氣",
+        "line": "稀有卡牌和好東西更常出現。"
+      },
+      "aubaine": {
+        "name": "意外之財",
+        "line": [
+          "你的第一口箱子多一把武器，至少為匠製。",
+          "你的第一口箱子多一把名匠製的武器。"
+        ]
+      },
+      "fortune": {
+        "name": "將就著用",
+        "line": "粗製武器的傷害提高{n}%。"
+      },
+      "gisant": {
+        "name": "裝死",
+        "line": "每局一次，致命的攻擊不會殺死你，敵人會以為你死了5秒。"
+      },
+      "memoire": {
+        "name": "路途的記憶",
+        "line": "每局開始時，先選一張卡牌。"
+      },
+      "entretien": {
+        "name": "保養",
+        "line": "武器磨損減慢{n}%。"
+      },
+      "proie": {
+        "name": "獵物",
+        "line": "對動物的傷害提高{n}%。"
+      },
+      "premier": {
+        "name": "第一道傷",
+        "line": "對每個敵人的第一擊，傷害提高{n}%。"
+      },
+      "depecer": {
+        "name": "剝皮",
+        "line": "殺死動物會恢復你{n}%的生命。"
+      },
+      "dents": {
+        "name": "金牙",
+        "line": [
+          "每6個死者中，有一個身上帶著兩枚錢幣。",
+          "每4個死者中，有一個身上帶著兩枚錢幣。"
+        ]
+      },
+      "repos": {
+        "name": "死者的安息",
+        "line": "每殺一個敵人，生命增加1%，直到本局結束，最多20%。"
+      },
+      "compte": {
+        "name": "第十座墳",
+        "line": "每殺死10個敵人，恢復30%生命和全部氣息。"
+      },
+      "voeu": {
+        "name": "誓願",
+        "line": "只要在一個地方還沒受傷，攻擊傷害就提高{n}%。"
+      },
+      "priere": {
+        "name": "祈禱",
+        "line": "在每個地方一次，瀕死時恢復{n}%的生命。"
+      },
+      "rempart": {
+        "name": "壁壘",
+        "line": "每次招架恢復{n}%的氣息。"
+      },
+      "veteran": {
+        "name": "老兵",
+        "line": "對最強大的敵人，傷害提高{n}%。"
+      },
+      "second": {
+        "name": "第二頁",
+        "line": "你一開始就多會一道法術。"
+      },
+      "haleine": {
+        "name": "黑色吐息",
+        "line": "每次施法恢復{n}%的氣息。"
+      },
+      "rente": {
+        "name": "年金",
+        "line": "開始時多帶{n}枚錢幣。"
+      },
+      "bijou": {
+        "name": "傳家首飾",
+        "line": "你的第一口箱子還有一件首飾。"
+      },
+      "rang": {
+        "name": "身分",
+        "line": "在每個地方，第一次受傷只失去一半生命。"
+      },
+      "oeuvre": {
+        "name": "傑作",
+        "line": "你起始的武器是名匠製。"
+      },
+      "ferrouge": {
+        "name": "燒紅的鐵",
+        "line": "平均每6擊有一擊會點燃敵人。"
+      },
+      "contre": {
+        "name": "沉重回擊",
+        "line": "招架或在最後一刻閃身後，蓄力一擊的傷害提高{n}%。"
+      },
+      "fer_souffle": {
+        "name": "吐氣",
+        "line": "蓄力一擊命中時恢復{n}%的氣息。"
+      },
+      "os_muscle": {
+        "name": "骨與肉",
+        "line": "生命接近全滿時，傷害提高{n}%。"
+      },
+      "ombre_lourde": {
+        "name": "沉重的影子",
+        "line": "對沒看見你的敵人，蓄力一擊的傷害提高{n}%。"
+      },
+      "fer_noir": {
+        "name": "黑鐵",
+        "line": "施法後5秒內，攻擊傷害提高{n}%。"
+      },
+      "butin": {
+        "name": "戰利品",
+        "line": "以蓄力一擊殺敵可得錢幣：{n}。"
+      },
+      "cadence": {
+        "name": "節奏",
+        "line": "招架或在最後一刻閃身，恢復{n}%的氣息。"
+      },
+      "souplesse": {
+        "name": "柔韌",
+        "line": "招架或在最後一刻閃身，恢復{n}%的生命。"
+      },
+      "lame_basse": {
+        "name": "低刃",
+        "line": [
+          "在最後一刻閃身後，敵人會短暫失去你的蹤影。",
+          "在最後一刻閃身後，敵人失去你蹤影的時間更長。"
+        ]
+      },
+      "doigts_encre": {
+        "name": "墨染的手指",
+        "line": "招架或在最後一刻閃身，法術提早{n}秒就緒。"
+      },
+      "doigts_agiles": {
+        "name": "靈活的手指",
+        "line": [
+          "平均每5次招架，有一次會掉出兩枚錢幣。",
+          "平均每3次招架，有一次會掉出兩枚錢幣。"
+        ]
+      },
+      "second_sang": {
+        "name": "平靜的血",
+        "line": "氣息接近全滿時，受傷失去的生命減少{n}%。"
+      },
+      "pas_feutre": {
+        "name": "無聲腳步",
+        "line": "被看見的距離縮短{n}%，閃身消耗的氣息減少{n}%。"
+      },
+      "poumon_noir": {
+        "name": "黑肺",
+        "line": "每次施法恢復{n}%的氣息。"
+      },
+      "marcheur": {
+        "name": "行者",
+        "line": "氣息恢復快{n}%，發現隱藏點的距離增加{n}%。"
+      },
+      "sang_froid": {
+        "name": "冷血",
+        "line": "殺死沒看見你的敵人，恢復{n}%的生命。"
+      },
+      "chair_noire": {
+        "name": "黑色血肉",
+        "line": "每次施法恢復{n}%的生命。"
+      },
+      "avare": {
+        "name": "貪婪",
+        "line": "生命提高{n}%，錢幣增加{n}%。"
+      },
+      "voile_noir": {
+        "name": "黑面紗",
+        "line": "被看見的距離縮短{n}%，魔法強{n}%。"
+      },
+      "detrousseur": {
+        "name": "扒手",
+        "line": "殺死沒看見你的敵人可得錢幣：{n}。"
+      },
+      "pacte": {
+        "name": "黑市",
+        "line": "魔法強{n}%，帶回的聖痕增加{n}%。"
+      },
+      "haute_garde": {
+        "name": "高架勢",
+        "line": "招架後4秒內，受傷失去的生命減少{n}%。"
+      },
+      "sangles": {
+        "name": "合身的盔甲",
+        "line": "盔甲不再使你氣喘。"
+      },
+      "ecorche": {
+        "name": "同源血肉",
+        "line": "殺死無皮者恢復{n}%的生命。"
+      },
+      "recousue": {
+        "name": "縫合的血肉",
+        "line": "治療效果和其他倖存者相同。"
+      },
+      "gantelet": {
+        "name": "加襯的護手",
+        "line": "黃金之劍和虛空之物對心智的磨損減慢{n}%。"
+      },
+      "sans_visage": {
+        "name": "無面者",
+        "line": "殺死敵人後4秒內，受傷只失去一半生命。"
+      },
+      "cautere": {
+        "name": "更熱的鐵",
+        "line": "「灼合」恢復的生命增加{n}%。"
+      },
+      "brandon": {
+        "name": "火花",
+        "line": [
+          "「火種」多點燃一個近處的敵人。",
+          "「火種」多點燃兩個近處的敵人。"
+        ]
+      },
+      "brasier": {
+        "name": "東風",
+        "line": "「烈焰」的距離增加{n}%。"
+      },
+      "foyer": {
+        "name": "爐火",
+        "line": "著火的敵人死去時，法術提早{n}秒就緒。"
+      },
+      "ecran": {
+        "name": "熱幕",
+        "line": "施法後4秒內，受傷失去的生命減少{n}%。"
+      },
+      "litanie": {
+        "name": "連禱",
+        "line": "心智磨損減慢{n}%。"
+      },
+      "absolution": {
+        "name": "赦罪",
+        "line": "殺死無皮者恢復{n}%的心智。"
+      },
+      "vigile": {
+        "name": "守夜禱告",
+        "line": "生命提高10%，殺敵恢復的生命增加50%。"
+      },
+      "onguent": {
+        "name": "備好的藥膏",
+        "line": "使用藥品快{n}%。"
+      },
+      "tisane": {
+        "name": "苦藥茶",
+        "line": "每份藥品也會恢復全部氣息。"
+      },
+      "cataplasme": {
+        "name": "敷藥",
+        "line": "使用藥品後8秒內，受傷失去的生命減少{n}%。"
+      },
+      "lame_fine": {
+        "name": "薄刃",
+        "line": "你的攻擊快{n}%。"
+      },
+      "execution": {
+        "name": "處決",
+        "line": "對沒看見你的敵人，傷害提高{n}%，最強大的敵人除外。"
+      },
+      "disparue": {
+        "name": "消失",
+        "line": "殺死沒看見你的敵人時，其他敵人會失去你的蹤影{n}秒。"
+      }
+    },
+    "then": "接著：{n}%。"
+  },
+  "OATHS": {
+    "refuses": "你的誓言不允許。",
+    "kept": "{date}守住",
+    "open": "誓言要守到最後。",
+    "page": {
+      "name": "不讀黑頁",
+      "line": "你不讀任何黑頁。"
+    },
+    "armure": {
+      "name": "不穿盔甲",
+      "line": "你只穿輕便的衣物。"
+    },
+    "arme": {
+      "name": "唯一的武器",
+      "line": "你保留第一把武器，它不會損壞。"
+    },
+    "remede": {
+      "name": "不用藥品",
+      "line": "只有營火能治療你。"
+    },
+    "nuit": {
+      "name": "漫漫長夜",
+      "line": "敵人從一開始就更強。"
+    }
+  },
+  "LEAVES": {
+    "title": "受詛學者的手稿",
+    "sign": "莫霍特",
+    "shut": "闔上",
+    "erudit": "學者",
+    "oeil": "眼",
+    "voile": "帷幕",
+    "sort": "他的命運",
+    "l1": "先輩們用火來治病，並以此為滿足。我問火若用在城牆上會如何，他們要我閉嘴。",
+    "l2": "我抄了三十年他們的書，沒有一本說明我們為何隱居。今早他們選出新的長老，選的不是我。",
+    "l3": "屋裡的老井被砌死了。我帶著繩子獨自下去，把他們藏在井底的東西拉了上來。",
+    "l4": "那是某個圓形之物的一半，重如石，冷如鐵。我無法久視，所以背對著它工作。",
+    "l5": "它在夜裡低語。我一個字也不懂，手卻開始書寫。到了早上已有四頁，墨水還在動。",
+    "l6": "替我送麵包的人碰了其中一頁。我得另外找人送麵包了。",
+    "l7": "我的符號一天比一天準確。村裡的人不再睡覺，整夜站在街上。我沒空管這件事。",
+    "l8": "今晚我完成了偉大的符號。屋頂上的天空開了，比夜還黑。在我之前，沒有人做到過。",
+    "l9": "從今早起，一個白衣女子站在田地盡頭。她從一個死者走到另一個，逐一俯身查看。",
+    "l10": "我還缺另一半。有人告訴我它在城堡底下，是誰說的，我已經不記得了。",
+    "l11": "一頭野獸趴在我門前，不讓任何人進來。我想牠在守著我。我不再進食，也不覺得餓。",
+    "l12": "今天我想放下筆。我的手卻自己繼續寫。"
+  },
+  "GRACES": {
+    "title": "恩典",
+    "glow": "{n}個聖痕",
+    "glow1": "{n}個聖痕",
+    "leave": "出發",
+    "bare": "不帶恩典啟程",
+    "asks": "再立{n}個誓言",
+    "asks_n": "再立{n}個誓言",
+    "touch": "輕觸一項恩典來請求。",
+    "dear": "你還缺{n}個聖痕。",
+    "roof": "殺死腐化騎士，才能請求更多。",
+    "full": "已經滿了。",
+    "clash": "你的誓言不允許。",
+    "first": "頭目帶來最多聖痕。",
+    "had": "{date}請求",
+    "seen": "白衣夫人可以賜予你。",
+    "waits": "條件：{what}",
+    "gain": "路上的聖痕：+{n}%",
+    "opens": {
+      "pas": "達到等級5",
+      "corps": "取回遺物",
+      "morts": "殺死100個敵人",
+      "voile": "殺死腐化騎士",
+      "froid": "招架50次攻擊",
+      "sort": "施放三道不同的法術",
+      "oubli": "從追獵中存活",
+      "temps": "瀕死時殺死10個敵人",
+      "relever": "殺死蒙紗貴族"
+    },
+    "main": {
+      "name": "深淵之手",
+      "line": "掉進坑洞或墜崖不再致死，每次都有一隻手把你拉上來。"
+    },
+    "noir": {
+      "name": "黑暗之光",
+      "line": "隱藏點會在遠處發出微光。"
+    },
+    "plaie": {
+      "name": "傷口的裹屍布",
+      "line": "每到一個新地方，就癒合一處傷口。"
+    },
+    "pas": {
+      "name": "霧中步",
+      "line": "在每個地方，十秒內沒有人看得見你，除非你出手。"
+    },
+    "corps": {
+      "name": "亡者的呼喚",
+      "line": "墮落還魂者，你從前的身體，會在最初幾個地方等你。"
+    },
+    "morts": {
+      "name": "死者的氣息",
+      "line": "殺敵恢復更多生命。"
+    },
+    "voile": {
+      "name": "夫人的面紗",
+      "line": "在每個地方，第一次挨打毫無影響。"
+    },
+    "froid": {
+      "name": "墓中之霜",
+      "line": "傷害你的敵人會僵住片刻。"
+    },
+    "sort": {
+      "name": "學者的低語",
+      "line": "你一開始就會一道法術。"
+    },
+    "oubli": {
+      "name": "虛空的遺忘",
+      "line": "虛空要花兩倍時間才會追獵你。"
+    },
+    "temps": {
+      "name": "臨終的寬限",
+      "line": "在每個地方一次，瀕死時時間會變慢。"
+    },
+    "relever": {
+      "name": "臥像的甦醒",
+      "line": "僅此一次，你會站起來，而不死去。"
+    },
+    "against": "「{name}」不允許。",
+    "leads": "其他人可以請求和你一樣多的聖痕。",
+    "limit": "最多{n}個聖痕，與{who}相同",
+    "none": "{who}不帶恩典啟程",
+    "mulls": "{who}正在選擇恩典",
+    "mulls_n": "{who}還在選擇，{n}個聖痕",
+    "over": "聖痕多出{n}個，請移除一項恩典",
+    "beyond": "這會超過{who}的總數。"
+  },
+  "DAILY": {
+    "title": "每日試煉",
+    "alone": "來看看今天的試煉。你只有一次機會。",
+    "once": "來看看今天的試煉。登上世界排名的機會只有一次。",
+    "done": "你已經挑戰過今天的試煉。",
+    "next": "{time}後有新的試煉。",
+    "hours": "{h}小時{m}分",
+    "minutes": "{m}分鐘",
+    "ready": "新的試煉在等著你。",
+    "over": "你的試煉到此為止。",
+    "rank": "排名",
+    "home": "主選單",
+    "board": "世界排名",
+    "far": "距離",
+    "fell": "擊殺",
+    "first": "還沒有人啟程。",
+    "lost": "無法載入排名，需要網路連線。",
+    "sign": "登入後才能啟程。",
+    "busy": "請稍候…",
+    "leave": "出發",
+    "back": "返回",
+    "names": [
+      "灰燼之路",
+      "吊死者之路",
+      "盲者小徑",
+      "絞架之路",
+      "骨之路",
+      "寡婦之路",
+      "鐘之路",
+      "烏鴉之路",
+      "掘墓人小徑",
+      "缺席者之路",
+      "燭光之路",
+      "裹屍布之路",
+      "狼之路",
+      "痲瘋者之路",
+      "泥濘小徑",
+      "無辜者之路",
+      "修士之路",
+      "劊子手之路",
+      "溺者之路",
+      "貨車之路",
+      "荊棘小徑",
+      "飢餓之路",
+      "墳墓之路",
+      "影之路",
+      "喪鐘之路",
+      "乞丐之路",
+      "母狼小徑",
+      "十字架之路",
+      "熱病之路",
+      "低語之路",
+      "最後之火之路",
+      "無皮者之路",
+      "臥像小徑",
+      "冬之路",
+      "受詛者之路",
+      "井之路",
+      "瘋人之路"
+    ]
+  },
+  "PERSONA": {
+    "name": "你的名字",
+    "keep": "確認",
+    "short": "至少需要兩個英文字母。",
+    "waits": "你必須先在遊戲中看過這個場景。",
+    "face": "個人圖片"
+  },
+  "MENU": {
+    "title": "選單",
+    "sound": "聲音",
+    "music": "音樂",
+    "vibration": "震動",
+    "on": "是",
+    "off": "否",
+    "hand": "手",
+    "right": "右撇子",
+    "left": "左撇子",
+    "tongue": "語言",
+    "me": "名字與個人圖片",
+    "leave": "離開遊戲",
+    "closed": "你可以關閉遊戲了。",
+    "version": "版本",
+    "help": {
+      "title": "提示",
+      "show": "顯示提示",
+      "says": "第一次找到某樣東西或能做某件事時，會出現提示。",
+      "again": "重新顯示所有提示",
+      "ready": "每則提示都會再出現一次。"
+    },
+    "home": "首頁畫面",
+    "newest": "總是最新解鎖的",
+    "homes": {
+      "dame": "白衣夫人",
+      "guard": "死去的年輕人",
+      "noble": "貴族刺客",
+      "scholar": "虛空的學者"
+    },
+    "needs": "魔導書必須填滿{n}%。",
+    "anew": {
+      "says": "要抹去所有成就、已解鎖的倖存者和魔導書頁面嗎？名字、圖片、聖痕和過去的生命會保留。需要重新喚醒的倖存者，其印記會變回聖痕。",
+      "here": "未登入時，只會重置這支手機。",
+      "yes": "全部抹去",
+      "no": "不要抹去",
+      "done": "已抹去。",
+      "kept": "已從這支手機抹去。帳號會在下次登入時同步。",
+      "full": "無法抹去這支手機上的任何資料。",
+      "on": "繼續"
+    }
+  },
+  "CONTROLS": {
+    "title": "操作",
+    "moves": {
+      "title": "移動",
+      "rows": [
+        [
+          "行走",
+          "左手拇指"
+        ],
+        [
+          "慢走",
+          "左手拇指輕推"
+        ],
+        [
+          "奔跑，非戰鬥時",
+          "左手拇指推遠"
+        ],
+        [
+          "閃身，敵人靠近時",
+          "滑動左手拇指"
+        ],
+        [
+          "匕首突進，氣息全滿時",
+          "朝敵人閃身"
+        ]
+      ]
+    },
+    "fight": {
+      "title": "戰鬥",
+      "rows": [
+        [
+          "攻擊",
+          "用右手拇指畫線"
+        ],
+        [
+          "攻擊方向",
+          "畫線的方向"
+        ],
+        [
+          "攻擊幅度",
+          "畫線的長度"
+        ],
+        [
+          "連續攻擊",
+          "往反方向畫"
+        ],
+        [
+          "蓄力一擊",
+          "按住、等待、畫線"
+        ],
+        [
+          "取消蓄力一擊",
+          "不畫線直接放開"
+        ],
+        [
+          "招架",
+          "左手拇指點兩下"
+        ],
+        [
+          "技能",
+          "輕觸它的圖案"
+        ]
+      ]
+    },
+    "magic": {
+      "title": "魔法",
+      "rows": [
+        [
+          "施放選定的法術",
+          "右手拇指點兩下"
+        ],
+        [
+          "施放另一道法術",
+          "快速使用"
+        ],
+        [
+          "選擇法術",
+          "袋子，魔法"
+        ]
+      ]
+    },
+    "bag": {
+      "title": "物品",
+      "rows": [
+        [
+          "打開袋子",
+          "上方中央"
+        ],
+        [
+          "戰鬥中的袋子",
+          "同一處，短按"
+        ],
+        [
+          "快速使用",
+          "右上角"
+        ],
+        [
+          "使用物品",
+          "快速使用"
+        ],
+        [
+          "裝備、收起、丟棄",
+          "袋子，輕觸物品"
+        ],
+        [
+          "移動物品",
+          "袋子，拖曳物品"
+        ],
+        [
+          "治療自己",
+          "袋子，肉體，藥品"
+        ],
+        [
+          "留下找到的東西",
+          "輕觸物品"
+        ],
+        [
+          "放棄找到的東西",
+          "向上滑動"
+        ],
+        [
+          "替換，袋子已滿時",
+          "留下，選擇物品"
+        ],
+        [
+          "其他可賣的物品",
+          "在商人處滑動"
+        ],
+        [
+          "升級卡牌",
+          "左上角"
+        ]
+      ]
+    },
+    "world": {
+      "title": "周遭",
+      "rows": [
+        [
+          "搜索、打開、撿起",
+          "輕觸"
+        ],
+        [
+          "坐在火邊",
+          "輕觸火堆"
+        ],
+        [
+          "站起來",
+          "移動拇指"
+        ],
+        [
+          "把手伸進裂隙",
+          "輕觸黑暗處"
+        ]
+      ]
+    },
+    "party": {
+      "title": "結伴",
+      "rows": [
+        [
+          "扶起同伴",
+          "待在他身邊"
+        ],
+        [
+          "輸入訊息",
+          "右下角"
+        ],
+        [
+          "重讀訊息",
+          "輕觸聊天欄"
+        ]
+      ]
+    },
+    "keyboard": {
+      "title": "鍵盤與滑鼠",
+      "rows": [
+        [
+          "行走",
+          "WASD 或方向鍵"
+        ],
+        [
+          "慢走",
+          "Shift"
+        ],
+        [
+          "跑",
+          "R"
+        ],
+        [
+          "閃身",
+          "空白鍵"
+        ],
+        [
+          "攻擊",
+          "用滑鼠畫線，或 J"
+        ],
+        [
+          "蓄力一擊",
+          "按住滑鼠，再畫線"
+        ],
+        [
+          "招架",
+          "右鍵，或 F"
+        ],
+        [
+          "施放選定的法術",
+          "E"
+        ],
+        [
+          "施放指定法術",
+          "4, 5, 6"
+        ],
+        [
+          "快速使用",
+          "1, 2, 3"
+        ],
+        [
+          "打開袋子",
+          "Esc"
+        ]
+      ]
+    },
+    "gamepad": {
+      "title": "手把",
+      "rows": [
+        [
+          "行走",
+          "左搖桿"
+        ],
+        [
+          "跑",
+          "按下左搖桿"
+        ],
+        [
+          "閃身",
+          "A 或 B"
+        ],
+        [
+          "攻擊",
+          "右搖桿"
+        ],
+        [
+          "蓄力一擊",
+          "按住扳機，再推右搖桿"
+        ],
+        [
+          "招架",
+          "X 或 LB、RB"
+        ],
+        [
+          "施放選定的法術",
+          "Y"
+        ]
+      ]
+    }
+  }
+}

@@ -1,20 +1,23 @@
+import { tongue } from '../data/texts.js';
+import { pieces } from './cut.js';
 import { BLOOD, COLD, Sheet, glint, grid, hash, inkOrder, print, wear } from './press.js';
 
 // Blackletter, printed: the letters come from a pixel font, one pixel of the letter is one dot of the print.
 const FACES = { big: { family: 'Veil24', em: 43, up: 34, down: 10 }, small: { family: 'Veil12', em: 21, up: 17, down: 6 } };
+FACES.names = { ...FACES.small, family: 'VeilNames, Veil12' };                 // the names of the languages (tongues.js)
 const bitmaps = new Map();
 
 // Where a text is cut, in dots of its letters: as few lines as `width` allows, then as narrow as they can be without one more, so that no word is alone at the end.
 // { lines: [{ text, wide, words: [{ text, x }] }], wide }   x: from the left of its line. wide: of the longest one (it can be more than what was asked for: a word is never cut)
 export function breaks(text, width, face = 'big') {
-  const f = FACES[face], g = (breaks.g ||= document.createElement('canvas').getContext('2d')), wide = (s) => g.measureText(s).width, parts = text.replace(/ ([?!;:%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' '); g.font = `${f.em}px ${f.family}`; g.fontKerning = 'none';
-  const cut = (max) => { const out = []; let line = ''; for (const w of parts) { const next = line ? line + ' ' + w : w; if (line && wide(next) > max) { out.push(line); line = w; } else line = next; } out.push(line); return out; };
-  let lines = cut(width); if (lines.length > 1) for (let m = width * 0.96, n = lines.length; m > width * 0.4; m *= 0.96) { const l = cut(m); if (l.length > n || l.some((q) => wide(q) > width)) break; lines = l; }
-  const out = lines.map((l) => { let had = ''; return { text: l, wide: wide(l), words: l.split(' ').map((w) => { const x = Math.round(wide(had)); had += w + ' '; return { text: w, x }; }) }; }); return { lines: out, wide: Math.max(...out.map((l) => l.wide)) };
+  const f = FACES[face], g = (breaks.g ||= document.createElement('canvas').getContext('2d')), wide = (s) => g.measureText(s).width, parts = pieces(text.replace(/ ([?!;:%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')); g.font = `${f.em}px ${f.family}`; g.fontKerning = 'none';
+  const said = (l) => l.map(({ w, gap }, i) => (i ? gap : '') + w).join(''), cut = (max) => { const out = []; let line = []; for (const p of parts) { if (line.length && wide(said([...line, p])) > max) { out.push(line); line = [p]; } else line.push(p); } out.push(line); return out; };
+  let lines = cut(width); if (lines.length > 1) for (let m = width * 0.96, n = lines.length; m > width * 0.4; m *= 0.96) { const l = cut(m); if (l.length > n || l.some((q) => wide(said(q)) > width)) break; lines = l; }
+  const out = lines.map((l) => { let had = ''; return { text: said(l), wide: wide(said(l)), words: l.map(({ w, gap }, i) => { if (i) had += gap; const x = Math.round(wide(had)); had += w; return { text: w, x }; }) }; }); return { lines: out, wide: Math.max(...out.map((l) => l.wide)) };
 }
 
 function bitmap(text, face, width, left = false, lead = 0) {
-  const key = face + width + left + lead + '|' + text; if (bitmaps.has(key)) return bitmaps.get(key);
+  const key = tongue + face + width + left + lead + '|' + text; if (bitmaps.has(key)) return bitmaps.get(key);
   const f = FACES[face], c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), font = `${f.em}px ${f.family}`, laid = breaks(text, width, face), lines = laid.lines.map((l) => l.text);
   const lh = f.up + f.down - (face === 'big' ? 2 : 1) - lead, pad = 3;
   const w = Math.min(Math.ceil(laid.wide) + pad * 2, 1200), h = lh * lines.length + lead + pad * 2;

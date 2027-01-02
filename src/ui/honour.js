@@ -3,6 +3,7 @@ import { FEATS } from '../data/feats.js';
 import { JEWELS } from '../data/jewels.js';
 import { cross } from './icons.js';
 import { Mark } from './marks.js';
+import { tight } from './cut.js';
 import { maskInk } from './press.js';
 
 // Something he has done for the first time: its picture and its name at the very bottom of the screen, for a moment, between the two corners: one is that of the chat, and of the cards he uses. They wait for a quiet one, and come one after the other. Nothing is stopped, nothing has to be touched: a tap anywhere on it sends it away, its cross says so, or a finger that pushes it to one side or down.
@@ -17,8 +18,8 @@ export function honours(ui, id) {
   });
 }
 function shows(ui, id) {
-  const { texts } = ui, el = document.createElement('div'), say = document.createElement('div'), x = cross().set(0.8), m = new Mark(FEATS[id].icon, { size: ui.vw < 400 ? 40 : 52, base: ui.base }).set(1), p = (s, css) => { const e = document.createElement('p'); if (Array.isArray(s)) for (const l of s) { const q = document.createElement('span'); q.textContent = l; e.append(q, ' '); } else e.textContent = s; e.style.cssText = css; say.append(e); }; el.className = 'honour'; el.setAttribute('role', 'status');
-  p(texts.FEATS[id].name, `font-size:${ui.vw < 400 ? 17 : 21}px;color:#e6dcc2`); for (const j in JEWELS) if (JEWELS[j].deed === id) p([`${texts.RELICS[j].name}.`, texts.BOOK.appeared], `color:#a9b3a4${ui.vw < 400 ? ';font-size:13.5px' : ''}`); x.canvas.classList.add('shut'); el.append(m.canvas, say, x.canvas); maskInk(el, 0); pushed(ui, el); ui.root.insertBefore(el, ui.turn); ui.sound('page_touch', { gain: 0.35, rate: 0.75 }); return el;
+  const { texts } = ui, el = document.createElement('div'), say = document.createElement('div'), x = cross().set(0.8), m = new Mark(FEATS[id].icon, { size: ui.vw < 400 ? 40 : 52, base: ui.base }).set(1), p = (s, css) => { const e = document.createElement('p'); if (Array.isArray(s)) for (const l of s) { const q = document.createElement('span'); q.textContent = l; e.append(q, tight(l) ? '' : ' '); } else e.textContent = s; e.style.cssText = css; say.append(e); }; el.className = 'honour'; el.setAttribute('role', 'status');
+  p(texts.FEATS[id].name, `font-size:${ui.vw < 400 ? 17 : 21}px;color:#e6dcc2`); for (const j in JEWELS) if (JEWELS[j].deed === id) p([`${texts.RELICS[j].name}${tight(texts.BOOK.appeared) ? '。' : '.'}`, texts.BOOK.appeared], `color:#a9b3a4${ui.vw < 400 ? ';font-size:13.5px' : ''}`); x.canvas.classList.add('shut'); el.append(m.canvas, say, x.canvas); maskInk(el, 0); pushed(ui, el); ui.root.insertBefore(el, ui.turn); ui.sound('page_touch', { gain: 0.35, rate: 0.75 }); return el;
 }
 // Under the finger. gone: which way it leaves, -1 or 1. slides(dt): one picture of it, true once it is out of sight.
 function pushed(ui, el) {

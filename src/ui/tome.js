@@ -48,7 +48,7 @@ function drawn(leaf, g, q, k) {
       if (n.nodeType === 1) { goes(n, a); g.globalAlpha = a; continue; } if (n.nodeType !== 3 || !n.data.trim()) continue;
       // One line after the other: where the next one begins is where a word goes down.
       const r = document.createRange(), says = (from, to) => { r.setStart(n, from); r.setEnd(n, to); const [X, Y, , T] = rel(r.getBoundingClientRect()), text = n.data.slice(from, to).trimEnd(), m = g.measureText(text); g.fillText(text, X, Y + (T - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent); };
-      g.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; g.fillStyle = s.color; let from = 0, last = null; for (const w_ of n.data.matchAll(/\S+/g)) { r.setStart(n, w_.index); r.setEnd(n, w_.index + 1); const top = r.getBoundingClientRect().top; if (last !== null && top > last + 4) { says(from, w_.index); from = w_.index; } last = top; } says(from, n.data.length);
+      g.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; g.fillStyle = s.color; let from = 0, last = null; for (const w_ of n.data.matchAll(/[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]|[^\s\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]+/g)) { r.setStart(n, w_.index); r.setEnd(n, w_.index + 1); const top = r.getBoundingClientRect().top; if (last !== null && top > last + 4) { says(from, w_.index); from = w_.index; } last = top; } says(from, n.data.length);
     }
     if (clips) g.restore();
   };

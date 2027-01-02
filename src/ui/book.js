@@ -32,7 +32,7 @@ import { Word } from './word.js';
 //   A finger pushes the pages, the arrows turn them, a thing one has found is looked at from nearer (closer.js).
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), make = (tag, cls = '', css = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (text) e.textContent = text; return e; };
 const TURN = 0.72, COMES = 0.32, SHUT = 1, OPENS = 0.75, DRY = 1.1, GONE = 104, COVER = [0, 0.11, 0.36, 0.53, 0.89, 1];                              // seconds: a page, the book comes, how long one sees it shut, the lid, the ink that draws back. Degrees: where a page has left. Where the cover is cut: its corners and its band stay as they are, the leather between them gets longer
-const day = (ui, t) => new Date(t).toLocaleDateString(ui.texts.tongue, { day: 'numeric', month: 'long', year: 'numeric' });
+const day = (ui, t) => new Date(t).toLocaleDateString(ui.texts.codeOf(ui.texts.tongue), { day: 'numeric', month: 'long', year: 'numeric' });
 
 // What it is made of, fetched before anybody asks for it: it is there at the first touch.
 export const binds = (ui) => ['cover', 'open', 'corner'].map((f) => image(`${ui.base}ui/book/${f}.webp`));

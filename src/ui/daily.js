@@ -1,5 +1,6 @@
 import { boxOf } from '../core/glass.js';
 import { calledOn, left, whoOf } from '../data/daily.js';
+import { codeOf } from '../data/texts.js';
 import { ALL, SURVIVORS } from '../data/survivors.js';
 import { metres } from '../game/tally.js';
 import { Avatar } from './avatar.js';
@@ -18,7 +19,7 @@ import { Word } from './word.js';
 //   He has to be known to leave: the button of Google is there as long as he is not, and then he says what he is called (persona.js). ui.roads: null or off, and there is no list, and anybody can leave.
 //   await ranks(ui, day)                             the same on its own, when his try is over: where he stands, and the way to the first screen
 const LIT = 0.94, ROW = 46, clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), make = (tag, cls = '', css = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; e.textContent = text; return e; };
-export const written = (day, tongue) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, 12).toLocaleDateString(tongue, { day: 'numeric', month: 'long' }); };
+export const written = (day, tongue) => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d, 12).toLocaleDateString(codeOf(tongue), { day: 'numeric', month: 'long' }); };
 
 // On one line, whatever it takes: smaller, or closer together.
 const within = (w, most) => { const is = w.sheet.w * w.sheet.dot; if (is > most) { w.o.size *= Math.max(0.6, most / is); w.build(); } w.o.width = most; return w; };

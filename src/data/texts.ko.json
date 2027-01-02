@@ -1,0 +1,8414 @@
+{
+  "TITLE": "The Veil",
+  "PROLOGUE": {
+    "veil": "하늘에 검은 장막이 드리운 뒤, 정체 모를 힘이 나타나 지나는 곳마다 폐허로 만들며 북쪽으로 향했다.",
+    "left": "남은 것은 산 채로 가죽이 벗겨진 자들과 미치광이뿐이었다.",
+    "light": "희미한 빛에 이끌려 잔해 속에서 기어 나온다."
+  },
+  "PROLOGUE_NEXT": {
+    "survivor": "같은 온기의 약속에 이끌려, 또 한 사람이 어둠 속에서 일어선다."
+  },
+  "FIRST": "눈이 당신을 본다.",
+  "VOID": {
+    "ask": "공허를 들여다보겠는가?",
+    "yes": "예",
+    "no": "아니요",
+    "won": "공허도 당신을 마주 본다.",
+    "lost": "무언가 배회하지만 당신을 보지 못한다.",
+    "spent": "아무 느낌도 없다.",
+    "refused": "시선을 돌리기로 한다.",
+    "full": "기억할 수 있는 주문은 셋뿐이다. 무엇을 잊겠는가?"
+  },
+  "UI": {
+    "absent": "이 버전에서는 사용할 수 없다.",
+    "begin": "시작",
+    "rejoin": "진행 중인 게임으로 돌아가기",
+    "fresh": "새 게임",
+    "resume": "계속하기",
+    "quit": "게임 나가기",
+    "quits": "나가기",
+    "stay": "머무르기",
+    "lost": "이 게임은 사라진다.",
+    "left": "동료들이 플레이하는 동안 다시 합류할 수 있다.",
+    "again": "다시",
+    "home": "메인 화면",
+    "back": "메뉴로 돌아가기",
+    "skip": "건너뛰기",
+    "equip": "장착",
+    "stow": "넣기",
+    "drop": "버리기",
+    "brew": "조제",
+    "leave": "두고 가기",
+    "keep": "챙기기",
+    "all": "모두 챙기기",
+    "away": "버리기",
+    "swap": "이것과 바뀐다: {name}",
+    "bag": "가방이 가득 찼다. 가방을 눌러 자리를 비운다.",
+    "takes": "집기",
+    "replace": "교체",
+    "keeps": "돌아가기",
+    "packed": "가방이 가득 찼다. 대신 무엇을 두고 가겠는가?",
+    "arms": "이미 무기를 둘 지녔다. 어느 것을 두고 가겠는가?",
+    "look": "보기",
+    "sound": "소리",
+    "silence": "무음",
+    "full": "더 들어갈 자리가 없다.",
+    "near": "적이 너무 가깝다.",
+    "never": "무기 하나는 손에 들고 있어야 한다.",
+    "ground": "여기에는 불을 피울 자리가 없다.",
+    "vibration": "진동",
+    "refuses": "이 기기에서는 게임을 표시할 수 없다."
+  },
+  "BODY": {
+    "held": {
+      "name": "양손"
+    },
+    "rest": {
+      "name": "등"
+    },
+    "brow": {
+      "name": "이마"
+    },
+    "throat": {
+      "name": "목"
+    },
+    "hand": {
+      "name": "손"
+    },
+    "belt": {
+      "name": "허리"
+    },
+    "top": {
+      "name": "몸통"
+    },
+    "legs": {
+      "name": "다리"
+    },
+    "cape": {
+      "name": "어깨"
+    },
+    "quick": {
+      "name": "빠른 사용"
+    },
+    "bag": {
+      "name": "가방"
+    },
+    "coins": {
+      "name": "동전",
+      "goes": "닳아 버린 오래된 동전."
+    },
+    "none": "아무것도 없다.",
+    "sewn": {
+      "name": "입술이 꿰매져 있다."
+    },
+    "glow": {
+      "name": "미광",
+      "goes": "죽으면 하얀 여인이 그 일부를 간직한다."
+    }
+  },
+  "STATS": {
+    "life": "생명",
+    "breath": "숨",
+    "closes": "상처 하나를 아물린다",
+    "heals": "생명을 회복한다",
+    "airs": "숨을 회복한다",
+    "calms": "정신을 가라앉힌다",
+    "same": "동등함",
+    "sold": "동전 {n}개에 팔린다",
+    "known": "동전 {n}개에 팔거나 교환할 수 있다",
+    "dmg": "피해",
+    "speed": "속도",
+    "reach": "사거리",
+    "lasts": "내구도",
+    "guard": "방어",
+    "weight": "무게",
+    "window": "쳐내기",
+    "answer": "반격",
+    "bite": "받는 피해",
+    "heal": "치유",
+    "back": "숨",
+    "price": "가격",
+    "coins": "동전",
+    "force": "힘",
+    "power": "주문",
+    "far": "시야",
+    "ever": "닳지 않음",
+    "gone": "더는 쓸 수 없다: {name}",
+    "beside": "비교: {name}",
+    "aside": "비켜서기",
+    "mind": "정신 소모",
+    "seen": "눈에 띔",
+    "skill": "공격 속도",
+    "sent": "추적"
+  },
+  "PACK": {
+    "equipment": "장비",
+    "flesh": "육신",
+    "attributes": "능력치",
+    "skills": "기술",
+    "part": "몸의 한 부분을 눌러 그곳에 걸칠 것을 본다.",
+    "fits": "{name}: 지닌 물건",
+    "nofit": "이곳에 걸칠 것이 없다.",
+    "inventory": "소지품",
+    "character": "인물",
+    "close": "닫기",
+    "weapon": "무기",
+    "second": "두 번째 무기",
+    "quick": "빠른 사용",
+    "spells": "주문",
+    "bag": "가방",
+    "weight": "무게",
+    "life": "생명",
+    "use": "사용",
+    "touch": "물건을 눌러 쓰임새를 본다.",
+    "treat": "상처를 눌러 치료한다.",
+    "choose": "치료할 상처를 고른다.",
+    "nothing": "치료할 곳이 없다.",
+    "fight": "싸우는 중에는 빠른 사용으로 치료한다.",
+    "none": "약초도 붕대도 남지 않았다.",
+    "closed": "상처가 아물었다.",
+    "heavy": "짐이 너무 무거워 숨이 더디게 돌아온다.",
+    "magic": "마법",
+    "covered": "망토가 이미 얼굴을 가려 투구를 쓸 수 없다.",
+    "nohelm": "이 망토에는 투구를 쓸 수 없다.",
+    "masks": "투구와 함께 걸칠 수 없다."
+  },
+  "WOUNDS": {
+    "head": {
+      "name": "머리 부상",
+      "line": "피가 눈으로 흘러든다.",
+      "effect": "쳐낼 수 있는 시간이 짧아진다."
+    },
+    "chest": {
+      "name": "가슴 부상",
+      "line": "숨 쉬기가 힘들다.",
+      "effect": "숨이 더디게 돌아온다."
+    },
+    "arm": {
+      "name": "팔 부상",
+      "line": "손이 말을 잘 듣지 않는다.",
+      "effect": "공격에 숨이 더 든다."
+    },
+    "leg": {
+      "name": "다리 부상",
+      "line": "다리를 전다.",
+      "effect": "걸음이 느려진다."
+    }
+  },
+  "PATHS": {
+    "strength": {
+      "name": "힘",
+      "line": "세게 칠수록 자란다.",
+      "effect": "더 세게 치고 더 많이 짊어진다."
+    },
+    "dexterity": {
+      "name": "민첩",
+      "line": "쳐내거나 마지막 순간에 비켜서면 자란다.",
+      "effect": "더 수월하게 치고 쳐낸다."
+    },
+    "breath": {
+      "name": "숨",
+      "line": "힘을 다 쏟으면 자란다.",
+      "effect": "움직여도 덜 지친다."
+    },
+    "endurance": {
+      "name": "강인함",
+      "line": "다치고도 살아남으면 자란다.",
+      "effect": "공격에 덜 다친다."
+    },
+    "stealth": {
+      "name": "은신",
+      "line": "들키지 않고 적에게 다가가면 자란다.",
+      "effect": "눈에 덜 띈다."
+    },
+    "void": {
+      "name": "공허",
+      "line": "검은 마법을 쓰면 자란다.",
+      "effect": "마법이 강해진다."
+    }
+  },
+  "CARDS": {
+    "edge": {
+      "name": "숫돌",
+      "line": "",
+      "effects": [
+        "공격 피해가 8% 늘어난다.",
+        "공격 피해가 16% 늘어난다.",
+        "공격 피해가 26% 늘어난다."
+      ]
+    },
+    "ribs": {
+      "name": "부러진 갈비뼈",
+      "line": "",
+      "effects": [
+        "힘을 모은 일격이 40% 일찍 준비된다.",
+        "힘을 모은 일격이 40% 일찍 준비되고 피해가 30% 늘어난다."
+      ]
+    },
+    "woodcutter": {
+      "name": "나무꾼",
+      "line": "",
+      "effects": [
+        "이미 다친 적에게 주는 피해가 20% 늘어난다.",
+        "이미 다친 적에게 주는 피해가 35% 늘어난다."
+      ]
+    },
+    "palm": {
+      "name": "백정의 손바닥",
+      "line": "",
+      "effects": [
+        "팔다리를 자르면 숨이 30% 돌아온다.",
+        "팔다리를 자르면 숨의 절반과 약간의 생명이 돌아온다."
+      ]
+    },
+    "shoulder": {
+      "name": "갈라진 어깨",
+      "line": "",
+      "effects": [
+        "다쳐도 공격이 멈추지 않는다."
+      ]
+    },
+    "knees": {
+      "name": "무덤지기의 무릎",
+      "line": "",
+      "effects": [
+        "적을 죽이면 시체 곁에 있던 자들이 비틀거린다.",
+        "적을 죽이면 시체를 둘러싼 자들이 모두 더 오래 비틀거린다."
+      ]
+    },
+    "headsman": {
+      "name": "망나니",
+      "line": "",
+      "effects": [
+        "생명이 40% 아래인 적에게 주는 피해가 40% 늘어난다.",
+        "생명이 절반 아래인 적에게 주는 피해가 70% 늘어난다."
+      ]
+    },
+    "harvest": {
+      "name": "수확",
+      "line": "",
+      "effects": [
+        "죽일 때마다 8초 동안 피해가 12% 늘어난다. 최대 5번.",
+        "죽일 때마다 12초 동안 피해가 16% 늘어난다. 최대 6번."
+      ]
+    },
+    "trade": {
+      "name": "손해 보는 거래",
+      "line": "",
+      "effects": [
+        "지닌 힘 카드 한 장마다 피해가 5% 늘어난다."
+      ]
+    },
+    "cry": {
+      "name": "내면의 종",
+      "line": "",
+      "effects": [
+        "고함을 질러 가까이 있는 자들을 모두 비틀거리게 한다.",
+        "고함을 질러 주위의 모두를 더 오래 비틀거리게 한다."
+      ]
+    },
+    "verdict": {
+      "name": "판결",
+      "line": "",
+      "effects": [
+        "6초 안의 다음 일격이 무엇이든 꿰뚫는다.",
+        "8초 안의 다음 일격이 무엇이든 꿰뚫는다."
+      ]
+    },
+    "needle": {
+      "name": "빠른 손",
+      "line": "",
+      "effects": [
+        "공격이 8% 빨라진다.",
+        "공격이 16% 빨라진다.",
+        "공격이 25% 빨라진다."
+      ]
+    },
+    "finger": {
+      "name": "없는 손가락",
+      "line": "",
+      "effects": [
+        "쳐내기가 35% 더 오래 간다.",
+        "쳐내기가 70% 더 오래 간다."
+      ]
+    },
+    "ankle": {
+      "name": "밧줄에 쓸린 자국",
+      "line": "",
+      "effects": [
+        "비켜서는 데 드는 숨이 절반이 된다.",
+        "비켜서는 데 숨이 거의 들지 않는다."
+      ]
+    },
+    "riposte": {
+      "name": "반격",
+      "line": "",
+      "effects": [
+        "쳐낸 뒤 다음 일격의 피해가 50% 늘어난다.",
+        "쳐낸 뒤 다음 일격의 피해가 50% 늘어나고 무엇이든 꿰뚫는다."
+      ]
+    },
+    "still": {
+      "name": "고요한 물",
+      "line": "",
+      "effects": [
+        "마지막 순간에 비켜선 뒤 다음 일격의 피해가 50% 늘어난다.",
+        "마지막 순간에 비켜선 뒤 다음 일격의 피해가 두 배가 된다."
+      ]
+    },
+    "hip": {
+      "name": "허리의 묵은 상처",
+      "line": "",
+      "effects": [
+        "칼집에서 뽑은 첫 일격이 무엇이든 꿰뚫는다."
+      ]
+    },
+    "nail": {
+      "name": "관에 박는 못",
+      "line": "",
+      "effects": [
+        "가장 가까운 적이 3초 동안 땅에 못 박힌다.",
+        "가장 가까운 적이 4초 동안 땅에 못 박힌다."
+      ]
+    },
+    "held": {
+      "name": "참은 숨",
+      "line": "",
+      "effects": [
+        "모든 행동에 드는 숨이 8% 줄어든다.",
+        "모든 행동에 드는 숨이 16% 줄어든다.",
+        "모든 행동에 드는 숨이 25% 줄어든다."
+      ]
+    },
+    "lung": {
+      "name": "물에 잠긴 폐",
+      "line": "",
+      "effects": [
+        "숨이 20% 빨리 돌아오고, 바닥났을 때는 두 배 빨리 돌아온다.",
+        "숨이 40% 빨리 돌아오고, 바닥났을 때는 네 배 빨리 돌아온다."
+      ]
+    },
+    "belly": {
+      "name": "주린 배",
+      "line": "",
+      "effects": [
+        "죽일 때마다 숨이 모두 돌아온다."
+      ]
+    },
+    "heart": {
+      "name": "늦게 뛰는 심장",
+      "line": "",
+      "effects": [
+        "다친 뒤 3초 동안 무엇을 해도 숨이 들지 않는다.",
+        "다친 뒤 5초 동안 무엇을 해도 숨이 들지 않는다."
+      ]
+    },
+    "dregs": {
+      "name": "물통 바닥",
+      "line": "",
+      "effects": [
+        "숨이 모자랄 때 공격 피해가 35% 늘어난다.",
+        "숨이 모자랄 때 공격 피해가 60% 늘어난다."
+      ]
+    },
+    "lid": {
+      "name": "불탄 눈꺼풀",
+      "line": "",
+      "effects": [
+        "생명이 35% 아래이면 공격이 40% 빨라진다."
+      ]
+    },
+    "second": {
+      "name": "되찾은 숨",
+      "line": "",
+      "effects": [
+        "숨을 되찾고, 5초 동안 무엇을 해도 숨이 들지 않는다.",
+        "숨을 되찾고, 8초 동안 무엇을 해도 숨이 들지 않는다."
+      ]
+    },
+    "bleed": {
+      "name": "사혈",
+      "line": "",
+      "effects": [
+        "생명의 8%를 잃고 숨이 모두 돌아온다.",
+        "생명의 4%를 잃고 숨이 모두 돌아온다."
+      ]
+    },
+    "skin": {
+      "name": "두꺼운 살갗",
+      "line": "",
+      "effects": [
+        "상처로 잃는 생명이 8% 줄어든다.",
+        "상처로 잃는 생명이 15% 줄어든다.",
+        "상처로 잃는 생명이 23% 줄어든다."
+      ]
+    },
+    "candle": {
+      "name": "훔친 초",
+      "line": "",
+      "effects": [
+        "죽은 자가 돌려주는 생명이 40% 늘어난다.",
+        "죽은 자가 돌려주는 생명이 80% 늘어난다."
+      ]
+    },
+    "herbalist": {
+      "name": "약초꾼",
+      "line": "",
+      "effects": [
+        "약초와 붕대, 물약의 효과가 30% 늘어난다.",
+        "약초와 붕대, 물약의 효과가 60% 늘어난다."
+      ]
+    },
+    "nurse": {
+      "name": "침착한 손",
+      "line": "",
+      "effects": [
+        "약초와 붕대, 물약을 40% 빨리 쓴다.",
+        "약초와 붕대, 물약을 80% 빨리 쓴다."
+      ]
+    },
+    "mule": {
+      "name": "짐말",
+      "line": "",
+      "effects": [
+        "무게로 느려지기 전까지 더 많이 짊어진다.",
+        "무게로 느려지기 전까지 훨씬 더 많이 짊어진다."
+      ]
+    },
+    "embers": {
+      "name": "잉걸불",
+      "line": "",
+      "effects": [
+        "싸움이 없을 때 생명이 절반까지 천천히 돌아온다.",
+        "싸움이 없을 때 생명이 70%까지 돌아온다."
+      ]
+    },
+    "grudge": {
+      "name": "원한",
+      "line": "",
+      "effects": [
+        "나를 다치게 한 적에게 주는 피해가 40% 늘어난다.",
+        "나를 다치게 한 적에게 주는 피해가 80% 늘어난다."
+      ]
+    },
+    "doll": {
+      "name": "헝겊 인형",
+      "line": "",
+      "effects": [
+        "장소마다 한 번, 죽었어야 할 일격을 견뎌 낸다."
+      ]
+    },
+    "stone": {
+      "name": "돌이 되다",
+      "line": "",
+      "effects": [
+        "4초 동안 상처로 잃는 생명이 70% 줄고 다쳐도 멈추지 않는다.",
+        "6초 동안 상처로 잃는 생명이 70% 줄고 다쳐도 멈추지 않는다."
+      ]
+    },
+    "suture": {
+      "name": "봉합",
+      "line": "",
+      "effects": [
+        "가장 심한 상처를 아물리고 생명을 20% 되찾는다.",
+        "모든 상처를 아물리고 생명을 35% 되찾는다."
+      ]
+    },
+    "hood": {
+      "name": "눌러쓴 두건",
+      "line": "",
+      "effects": [
+        "적에게 보이는 거리가 12% 줄어든다.",
+        "적에게 보이는 거리가 24% 줄어든다.",
+        "적에게 보이는 거리가 38% 줄어든다."
+      ]
+    },
+    "patience": {
+      "name": "인내",
+      "line": "",
+      "effects": [
+        "2초 동안 가만히 있으면 다음 일격의 피해가 40% 늘어난다.",
+        "잠시 가만히 있으면 다음 일격의 피해가 80% 늘어난다."
+      ]
+    },
+    "throat": {
+      "name": "벌어진 목",
+      "line": "",
+      "effects": [
+        "나를 보지 못한 적을 죽이면 생명이 8% 돌아온다.",
+        "나를 보지 못한 적을 죽이면 생명이 15% 돌아온다."
+      ]
+    },
+    "lip": {
+      "name": "꿰맨 입술",
+      "line": "",
+      "effects": [
+        "나를 보지 못한 적에게 주는 피해가 두 배가 된다.",
+        "나를 보지 못한 적에게 주는 피해가 세 배가 된다."
+      ]
+    },
+    "ghost": {
+      "name": "아무도 아닌 자",
+      "line": "",
+      "effects": [
+        "은신 카드 한 장마다 적에게 보이는 거리와 비켜서는 데 드는 숨이 7% 줄어든다."
+      ]
+    },
+    "smoke": {
+      "name": "빌린 그림자",
+      "line": "",
+      "effects": [
+        "주위의 적들이 2초 동안 당신을 놓치고, 다음 일격이 무엇이든 꿰뚫는다.",
+        "주위의 적들이 3초 가까이 당신을 놓치고, 다음 일격이 무엇이든 꿰뚫는다."
+      ]
+    },
+    "tally": {
+      "name": "셈",
+      "line": "",
+      "effects": [
+        "발동 카드가 15% 일찍 준비된다.",
+        "발동 카드가 30% 일찍 준비된다."
+      ]
+    },
+    "ashes": {
+      "name": "재",
+      "line": "",
+      "effects": [
+        "불타는 적에게 주는 피해가 30% 늘어난다.",
+        "불타는 적에게 주는 피해가 60% 늘어난다."
+      ]
+    },
+    "aftermath": {
+      "name": "여파",
+      "line": "",
+      "effects": [
+        "발동 카드나 주문을 쓴 뒤 다음 일격의 피해가 50% 늘어난다.",
+        "발동 카드나 주문을 쓴 뒤 다음 일격의 피해가 90% 늘어난다."
+      ]
+    },
+    "swirl": {
+      "name": "소용돌이",
+      "line": "",
+      "effects": [
+        "죽일 때마다 발동 카드가 4초 일찍 준비된다."
+      ]
+    },
+    "watched": {
+      "name": "지켜보는 시선",
+      "line": "",
+      "effects": [
+        "지닌 공허 카드 한 장마다 피해와 마법의 힘이 6% 늘어난다."
+      ]
+    },
+    "cinder": {
+      "name": "불티",
+      "line": "",
+      "effects": [
+        "가까이 있는 자들에게 모두 불이 붙는다.",
+        "주위의 모두에게 불이 붙는다."
+      ]
+    },
+    "blackstep": {
+      "name": "검은 걸음",
+      "line": "",
+      "effects": [
+        "1초 반 동안 무엇도 당신에게 닿지 못한다.",
+        "2초 넘게 무엇도 당신에게 닿지 못한다."
+      ]
+    },
+    "tongue": {
+      "name": "다른 언어",
+      "line": "",
+      "effects": [
+        "주문이 20% 강해진다.",
+        "주문이 40% 강해진다."
+      ]
+    },
+    "wick": {
+      "name": "짧은 심지",
+      "line": "",
+      "effects": [
+        "주문을 20% 빨리 쓰고, 15% 일찍 다시 준비된다.",
+        "주문을 40% 빨리 쓰고, 30% 일찍 다시 준비된다."
+      ]
+    },
+    "marrow": {
+      "name": "검은 골수",
+      "line": "",
+      "effects": [
+        "부러뜨린 검은 뼈의 힘이 40% 강해진다.",
+        "부러뜨린 검은 뼈의 힘이 80% 강해진다."
+      ]
+    },
+    "ram": {
+      "name": "들이받기",
+      "line": "",
+      "effects": [
+        "비켜설 때 앞을 막은 자들을 밀쳐 낸다.",
+        "비켜설 때 닿은 자들을 훨씬 멀리 밀쳐 내고 더 오래 비틀거리게 한다."
+      ]
+    },
+    "quake": {
+      "name": "죽은 무게",
+      "line": "",
+      "effects": [
+        "힘을 모은 일격이 과녁 곁에 있는 자들까지 비틀거리게 한다.",
+        "힘을 모은 일격이 과녁을 둘러싼 모두를 더 오래 비틀거리게 한다."
+      ]
+    },
+    "wall": {
+      "name": "벼랑 끝",
+      "line": "",
+      "effects": [
+        "가까운 적이 하나 늘 때마다 피해가 12% 늘어난다. 최대 4명.",
+        "가까운 적이 하나 늘 때마다 피해가 20% 늘어난다. 최대 4명."
+      ]
+    },
+    "grooves": {
+      "name": "새김눈",
+      "line": "",
+      "effects": [
+        "죽일 때마다 이번 생이 끝날 때까지 피해가 1% 늘어난다. 최대 30%.",
+        "죽일 때마다 이번 생이 끝날 때까지 피해가 2% 늘어난다. 최대 50%."
+      ]
+    },
+    "hook": {
+      "name": "갈고리",
+      "line": "",
+      "effects": [
+        "7미터 안에서 가장 먼 적을 끌어와 무릎 꿇린다.",
+        "9미터 안에서 가장 먼 적을 끌어온다. 적은 더 늦게 일어난다."
+      ]
+    },
+    "offering": {
+      "name": "제물",
+      "line": "",
+      "effects": [
+        "생명의 20%를 잃고 8초 동안 공격 피해가 60% 늘어난다.",
+        "생명의 12%를 잃고 12초 동안 공격 피해가 60% 늘어난다."
+      ]
+    },
+    "mirror": {
+      "name": "천을 씌운 거울",
+      "line": "",
+      "effects": [
+        "쳐내면 공격한 자가 다친다.",
+        "쳐내면 공격한 자가 두 배로 다친다."
+      ]
+    },
+    "seam": {
+      "name": "바늘과 실",
+      "line": "",
+      "effects": [
+        "앞서 친 적이 아닌 다른 적을 치면 피해가 25% 늘어난다.",
+        "앞서 친 적이 아닌 다른 적을 치면 피해가 45% 늘어난다."
+      ]
+    },
+    "hammer": {
+      "name": "집요함",
+      "line": "",
+      "effects": [
+        "같은 적을 칠 때마다 피해가 10% 늘어난다. 최대 4번, 다치면 끊긴다.",
+        "같은 적을 칠 때마다 피해가 12% 늘어난다. 최대 6번, 다치면 끊긴다."
+      ]
+    },
+    "trick": {
+      "name": "눈속임",
+      "line": "",
+      "effects": [
+        "마지막 순간에 피한 상대가 비틀거린다.",
+        "마지막 순간에 피한 상대가 훨씬 오래 비틀거린다."
+      ]
+    },
+    "duel": {
+      "name": "일대일",
+      "line": "",
+      "effects": [
+        "가까이 있는 적이 하나뿐이면 피해가 20% 늘어난다.",
+        "가까이 있는 적이 하나뿐이면 피해가 35% 늘어난다."
+      ]
+    },
+    "fever": {
+      "name": "열병",
+      "line": "",
+      "effects": [
+        "6초 동안 공격이 40% 빨라진다.",
+        "8초 동안 공격이 50% 빨라진다."
+      ]
+    },
+    "full": {
+      "name": "가득 찬 숨",
+      "line": "",
+      "effects": [
+        "숨이 가득할 때 일격의 피해가 30% 늘어난다.",
+        "숨이 가득할 때 일격의 피해가 50% 늘어난다."
+      ]
+    },
+    "pact": {
+      "name": "피의 빚",
+      "line": "",
+      "effects": [
+        "숨이 다해도 싸울 수 있지만 움직일 때마다 생명이 조금씩 깎인다.",
+        "숨이 다해도 싸울 수 있고, 움직일 때마다 깎이는 생명이 절반으로 준다."
+      ]
+    },
+    "dash": {
+      "name": "기세",
+      "line": "",
+      "effects": [
+        "죽일 때마다 4초 동안 25% 빨리 걷는다.",
+        "죽일 때마다 7초 동안 35% 빨리 걷는다."
+      ]
+    },
+    "gust": {
+      "name": "돌풍",
+      "line": "",
+      "effects": [
+        "가까이 있는 자들을 모두 밀어낸다.",
+        "주위의 모두를 훨씬 멀리 밀어낸다."
+      ]
+    },
+    "shell": {
+      "name": "비늘",
+      "line": "",
+      "effects": [
+        "15초마다 다음 상처로 잃는 생명이 절반으로 줄어든다.",
+        "10초마다 다음 상처로 잃는 생명이 3분의 1로 줄어든다."
+      ]
+    },
+    "fang": {
+      "name": "송곳니",
+      "line": "",
+      "effects": [
+        "힘을 모은 일격이 맞을 때마다 생명이 3% 돌아온다.",
+        "힘을 모은 일격이 맞을 때마다 생명이 5% 돌아온다."
+      ]
+    },
+    "burden": {
+      "name": "무거운 짐",
+      "line": "",
+      "effects": [
+        "옷과 갑옷이 무거울수록 세게 친다. 최대 20%.",
+        "옷과 갑옷이 무거울수록 세게 친다. 최대 35%."
+      ]
+    },
+    "scars": {
+      "name": "흉터",
+      "line": "",
+      "effects": [
+        "벌어진 상처 하나마다 피해가 15% 늘어난다.",
+        "벌어진 상처 하나마다 피해가 25% 늘어난다."
+      ]
+    },
+    "watch": {
+      "name": "밤샘",
+      "line": "",
+      "effects": [
+        "새로운 장소마다 생명이 15% 돌아온다.",
+        "새로운 장소마다 생명이 30% 돌아온다."
+      ]
+    },
+    "vanish": {
+      "name": "사라진 자",
+      "line": "",
+      "effects": [
+        "나를 보지 못한 적을 죽이면 3초 동안 아무도 나를 보지 못한다.",
+        "나를 보지 못한 적을 죽이면 5초 동안 아무도 나를 보지 못한다."
+      ]
+    },
+    "venom": {
+      "name": "느린 독",
+      "line": "",
+      "effects": [
+        "공격이 4초 동안 독을 퍼뜨린다.",
+        "공격이 5초 동안 훨씬 강한 독을 퍼뜨린다."
+      ]
+    },
+    "behind": {
+      "name": "등 뒤에서",
+      "line": "",
+      "effects": [
+        "등을 치면 피해가 30% 늘어난다.",
+        "등을 치면 피해가 60% 늘어난다."
+      ]
+    },
+    "greed": {
+      "name": "탐욕",
+      "line": "",
+      "effects": [
+        "지닌 동전 4개마다 피해가 1% 늘어난다. 최대 20%.",
+        "지닌 동전 2개마다 피해가 1% 늘어난다. 최대 30%."
+      ]
+    },
+    "bundle": {
+      "name": "장작더미",
+      "line": "",
+      "effects": [
+        "불타는 적이 죽으면 가까이 있는 자들에게 불이 옮겨붙는다.",
+        "불타는 적이 죽으면 주위의 모두에게 불이 옮겨붙는다."
+      ]
+    },
+    "dice": {
+      "name": "뼈 주사위",
+      "line": "",
+      "effects": [
+        "6번에 1번꼴로 피해가 2.5배가 된다.",
+        "4번에 1번꼴로 피해가 2.5배가 된다."
+      ]
+    },
+    "twice": {
+      "name": "되풀이한 말",
+      "line": "",
+      "effects": [
+        "3번에 1번꼴로 발동 카드가 곧바로 다시 준비된다.",
+        "2번에 1번꼴로 발동 카드가 곧바로 다시 준비된다."
+      ]
+    },
+    "knell": {
+      "name": "조종",
+      "line": "",
+      "effects": [
+        "가까이 있는 자 중 생명이 25% 아래인 자가 죽는다. 가장 강한 자들은 제외.",
+        "주위에 있는 자 중 생명이 40% 아래인 자가 죽는다. 가장 강한 자들은 제외."
+      ]
+    },
+    "thirst": {
+      "name": "검은 갈증",
+      "line": "",
+      "effects": [
+        "적 가까이에서 주문을 쓰면 생명이 6% 돌아온다.",
+        "적 가까이에서 주문을 쓰면 생명이 10% 돌아온다."
+      ]
+    }
+  },
+  "SETS": {
+    "strength": [
+      "피해가 10% 늘어난다.",
+      "피해가 22% 늘어난다."
+    ],
+    "dexterity": [
+      "쳐내거나 마지막 순간에 비켜선 뒤 다음 일격의 피해가 25% 늘어난다.",
+      "쳐내거나 마지막 순간에 비켜선 뒤 다음 일격의 피해가 50% 늘어난다."
+    ],
+    "breath": [
+      "모든 행동에 드는 숨이 12% 줄어든다.",
+      "모든 행동에 드는 숨이 24% 줄어든다."
+    ],
+    "endurance": [
+      "상처로 잃는 생명이 10% 줄어든다.",
+      "상처로 잃는 생명이 20% 줄어든다."
+    ],
+    "stealth": [
+      "나를 보지 못한 적에게 주는 피해가 30% 늘어난다.",
+      "나를 보지 못한 적에게 주는 피해가 60% 늘어난다."
+    ],
+    "void": [
+      "발동 카드가 15% 일찍 준비되고 마법이 10% 강해진다.",
+      "발동 카드가 30% 일찍 준비되고 마법이 25% 강해진다."
+    ]
+  },
+  "LEVEL": {
+    "up": "레벨 상승",
+    "level": "레벨 {n}",
+    "every": "{n}초마다 사용 가능",
+    "set": "{skill} 카드 {n}장:",
+    "cards": "카드",
+    "none": "아직 카드가 없다.",
+    "touch": "카드를 눌러 효과를 본다."
+  },
+  "HINTS": {
+    "move": "왼쪽 엄지로 걷는다.",
+    "run": "왼쪽 엄지를 더 멀리 밀면 달린다.",
+    "trace": "오른쪽 엄지로 공격을 긋는다.",
+    "back": "이어서 반대쪽으로 다시 긋는다.",
+    "parry": "적이 공격하면 왼쪽 엄지로 두 번 눌러 쳐낸다.",
+    "swipe": "왼쪽 엄지를 밀면 비켜선다.",
+    "slip": "단검을 들었다면 왼쪽 엄지를 적 쪽으로 밀어 등 뒤로 돌아간다.",
+    "hold": "누르고 기다렸다가 긋는다.",
+    "use": "다쳤다. 오른쪽 위 모서리를 누르고 약을 고른다.",
+    "search": "죽은 자를 눌러 뒤진다.",
+    "tool": "바닥의 무기를 눌러 줍는다.",
+    "cast": "오른쪽 엄지로 두 번 눌러 주문을 쓴다.",
+    "wound": "가방을 열고 약을 눌러 치료한다.",
+    "rift": "검은 곳을 눌러 손을 담근다.",
+    "fire": "불을 눌러 곁에 앉는다.",
+    "crown": "관을 눌러 내던진다.",
+    "loot": "누르면 챙기고, 위로 밀면 버린다.",
+    "heal": "이 약으로 치료할 수 있다. 오른쪽 위 모서리를 누르고 약을 고른다.",
+    "gear": "가방을 눌러 소지품을 보고, 물건을 눌러 장착한다.",
+    "bone": "검은 뼈는 주문을 단 한 번 쓴다. 오른쪽 위 모서리를 누르고 뼈를 고른다.",
+    "spells": "가방의 마법 쪽에 주문이 있다. 쓰고 싶은 주문을 누른다.",
+    "level": "레벨이 올랐다. 왼쪽 위 모서리를 눌러 카드를 고른다.",
+    "power": "이 그림을 눌러 기술을 쓴다.",
+    "camp": "모닥불이 준비되었다. 오른쪽 위 모서리를 누르고 불을 고른다.",
+    "brew": "쓴 약초 셋과 빈 병 하나로 가방에서 치유의 물약을 조제한다.",
+    "piece": "통나무와 불쏘시개, 부싯돌로 모닥불을 만든다.",
+    "trinket": "작은 물건은 챙겨 둔다. 상인이나 나그네가 원할 수 있다.",
+    "coins": "동전은 상인에게 물건을 살 때 쓴다.",
+    "coffer": "궤짝을 눌러 연다.",
+    "page": "검은 쪽을 눌러 읽는다. 주문을 배울 수도 있다.",
+    "leaf": "수기를 눌러 읽는다. 나중에 마도서에서 다시 읽을 수 있다.",
+    "trader": "상인을 눌러 내놓은 물건을 본다.",
+    "meet": "이 사람을 눌러 말을 건다."
+  },
+  "SIGHTS": {
+    "foret_maison": {
+      "lines": [
+        "마룻바닥 밑에 숨어 있었다."
+      ]
+    },
+    "foret_grotte": {
+      "lines": [
+        "짐수레 행렬이 습격당하는 동안 숨어 있었다."
+      ]
+    },
+    "foret_camp": {
+      "lines": [
+        "다른 이들은 밤사이 끌려갔다."
+      ]
+    },
+    "foret_cage": {
+      "lines": [
+        "우리는 한 번도 잠긴 적이 없다."
+      ]
+    },
+    "foret_chene": {
+      "lines": []
+    },
+    "foret_tombes": {
+      "lines": [
+        "그는 모두에게 무덤을 하나씩 파 주고, 마지막 하나는 제 몫으로 팠다."
+      ]
+    },
+    "foret_dedans": {
+      "lines": []
+    },
+    "foret_charrette": {
+      "lines": []
+    },
+    "foret_coupe": {
+      "lines": []
+    },
+    "foret_steles": {
+      "lines": []
+    },
+    "foret_gibet": {
+      "lines": []
+    },
+    "foret_voile": {
+      "lines": [
+        "돌로 된 여인이 베일 아래 눈을 감고 있다."
+      ]
+    },
+    "foret_genoux": {
+      "lines": []
+    },
+    "foret_puits": {
+      "lines": []
+    },
+    "foret_repas": {
+      "lines": []
+    },
+    "foret_linge": {
+      "lines": []
+    },
+    "foret_bord": {
+      "lines": []
+    },
+    "foret_gue": {
+      "lines": []
+    },
+    "foret_souliers": {
+      "lines": [
+        "수백 켤레의 신발이 가지에 매달려 있다."
+      ]
+    },
+    "foret_deux": {
+      "lines": []
+    },
+    "foret_affut": {
+      "lines": []
+    },
+    "foret_ecorces": {
+      "lines": []
+    },
+    "foret_piege": {
+      "lines": [
+        "덫이 빈 장화를 물고 있다."
+      ]
+    },
+    "foret_echelles": {
+      "lines": [
+        "맞이은 사다리 세 개가 죽은 나무를 타고 오른다."
+      ]
+    },
+    "foret_arrache": {
+      "lines": [
+        "참나무가 뽑힌 구덩이 속으로 계단이 내려간다."
+      ]
+    },
+    "foret_pupitre": {
+      "lines": []
+    },
+    "foret_absents": {
+      "lines": []
+    },
+    "foret_traces": {
+      "lines": []
+    },
+    "village_puits": {
+      "lines": [
+        "마을이 불타는 동안 우물 속에 숨어 있었다."
+      ]
+    },
+    "village_seaux": {
+      "lines": [
+        "양동이가 우물에서 불탄 집까지 이어져 있다."
+      ]
+    },
+    "village_cave": {
+      "lines": []
+    },
+    "village_porte": {
+      "lines": [
+        "문은 밖에서 못질되어 있다."
+      ]
+    },
+    "village_brasier": {
+      "lines": []
+    },
+    "village_toit": {
+      "lines": []
+    },
+    "village_charrettes": {
+      "lines": []
+    },
+    "village_cheminees": {
+      "lines": []
+    },
+    "village_table": {
+      "lines": []
+    },
+    "village_cloche": {
+      "lines": []
+    },
+    "village_enclos": {
+      "lines": []
+    },
+    "village_forge": {
+      "lines": []
+    },
+    "village_jardin": {
+      "lines": []
+    },
+    "village_pupitre": {
+      "lines": []
+    },
+    "falaises_sentier": {
+      "lines": []
+    },
+    "falaises_chapelle": {
+      "lines": [
+        "바다에서 사라진 뱃사람마다 명패가 하나씩 있고, 마지막 것들에는 농부의 이름이 적혀 있다."
+      ]
+    },
+    "falaises_vigie": {
+      "lines": [
+        "망원경은 길 쪽을 향해 있다."
+      ]
+    },
+    "falaises_corde": {
+      "lines": []
+    },
+    "falaises_manteaux": {
+      "lines": [
+        "벼랑 끝에 외투가 개켜져 있고, 바람에 날리지 않게 저마다 돌이 얹혀 있다."
+      ]
+    },
+    "falaises_cairn": {
+      "lines": []
+    },
+    "falaises_dents": {
+      "lines": [
+        "이 작고 하얀 더미는 이빨이다."
+      ]
+    },
+    "falaises_guet": {
+      "lines": []
+    },
+    "falaises_epine": {
+      "lines": []
+    },
+    "falaises_bergerie": {
+      "lines": []
+    },
+    "falaises_abri": {
+      "lines": []
+    },
+    "falaises_charrette": {
+      "lines": []
+    },
+    "falaises_marches": {
+      "lines": []
+    },
+    "falaises_dos": {
+      "lines": []
+    },
+    "falaises_pupitre": {
+      "lines": []
+    },
+    "falaises_treuil": {
+      "lines": [
+        "낡은 권양기에서 밧줄이 허공으로 내려가 있다."
+      ]
+    },
+    "falaises_plateau": {
+      "lines": []
+    },
+    "falaises_epee": {
+      "lines": []
+    },
+    "crypte_gisants": {
+      "lines": []
+    },
+    "crypte_cierges": {
+      "lines": [
+        "마을 사람마다 초가 하나씩 있고, 셋은 아직 타고 있다."
+      ]
+    },
+    "crypte_ossuaire": {
+      "lines": [
+        "뼈는 크기대로 놓여 있고, 검은 것 몇 개는 따로 떼어 두었다."
+      ]
+    },
+    "crypte_dalle": {
+      "lines": [
+        "무덤 뚜껑이 뒤집혀 있고, 안쪽에 할퀸 자국이 있다."
+      ]
+    },
+    "crypte_bieres": {
+      "lines": []
+    },
+    "crypte_linceuls": {
+      "lines": []
+    },
+    "crypte_urnes": {
+      "lines": []
+    },
+    "crypte_racines": {
+      "lines": []
+    },
+    "crypte_grille": {
+      "lines": []
+    },
+    "crypte_pelle": {
+      "lines": []
+    },
+    "crypte_refuge": {
+      "lines": []
+    },
+    "crypte_muree": {
+      "lines": [
+        "낡은 복도에 새로 쌓은 벽이 있고, 회반죽에 손자국이 남아 있다."
+      ]
+    },
+    "crypte_chapelle": {
+      "lines": []
+    },
+    "crypte_eboulis": {
+      "lines": []
+    },
+    "crypte_fosse": {
+      "lines": [
+        "당신을 묻은 사람은 울고 있었거나, 서둘렀다."
+      ]
+    },
+    "crypte_pupitre": {
+      "lines": []
+    },
+    "crypte_tombe": {
+      "lines": []
+    },
+    "crypte_cierge": {
+      "lines": []
+    },
+    "crypte_cellier": {
+      "lines": []
+    },
+    "crypte_souterrain": {
+      "lines": []
+    },
+    "crypte_tombeau": {
+      "lines": []
+    },
+    "crypte_clocher": {
+      "lines": []
+    },
+    "cavernes_gouffre": {
+      "lines": []
+    },
+    "cavernes_lac": {
+      "lines": [
+        "건너편 물가에서 횃불이 타고 있다."
+      ]
+    },
+    "cavernes_noye": {
+      "lines": []
+    },
+    "cavernes_fond": {
+      "lines": []
+    },
+    "cavernes_pioches": {
+      "lines": [
+        "연장은 아직 쓸 만하다."
+      ]
+    },
+    "cavernes_percee": {
+      "lines": [
+        "누군가 반대편에서 파 들어왔다."
+      ]
+    },
+    "cavernes_pierre": {
+      "lines": [
+        "물이 그녀를 돌로 뒤덮었다."
+      ]
+    },
+    "cavernes_wagonnet": {
+      "lines": []
+    },
+    "cavernes_vasques": {
+      "lines": []
+    },
+    "cavernes_seau": {
+      "lines": []
+    },
+    "cavernes_champignons": {
+      "lines": []
+    },
+    "cavernes_jour": {
+      "lines": []
+    },
+    "cavernes_eboulement": {
+      "lines": []
+    },
+    "cavernes_pupitre": {
+      "lines": []
+    },
+    "greve_rames": {
+      "lines": [
+        "모래에 노가 꽂혀 있고, 저마다 모자가 하나씩 씌워져 있다."
+      ]
+    },
+    "greve_poissons": {
+      "lines": [
+        "물고기가 모두 동쪽을 향해 있다."
+      ]
+    },
+    "greve_lanternes": {
+      "lines": [
+        "누군가 꺼진 등불 수십 개를 여기에 늘어놓았다."
+      ]
+    },
+    "greve_amarres": {
+      "lines": []
+    },
+    "greve_jetee": {
+      "lines": []
+    },
+    "greve_casiers": {
+      "lines": []
+    },
+    "greve_rochers": {
+      "lines": []
+    },
+    "greve_mat": {
+      "lines": []
+    },
+    "greve_cargaison": {
+      "lines": []
+    },
+    "greve_pupitre": {
+      "lines": []
+    },
+    "greve_barque": {
+      "lines": [
+        "이곳에 바다가 있었던 것이 기억난다."
+      ]
+    },
+    "ruines_colonnade": {
+      "lines": []
+    },
+    "ruines_tour": {
+      "lines": []
+    },
+    "ruines_ronde": {
+      "lines": [
+        "밤마다 돈 순찰이 벽에 새겨져 있고, 마지막 것들은 모두 같은 손으로 그었다."
+      ]
+    },
+    "ruines_table": {
+      "lines": []
+    },
+    "ruines_crypte": {
+      "lines": []
+    },
+    "ruines_autel": {
+      "lines": []
+    },
+    "ruines_fosse": {
+      "lines": [
+        "죽은 이들을 이곳에 던져 넣었다."
+      ]
+    },
+    "ruines_puits": {
+      "lines": []
+    },
+    "ruines_cloitre": {
+      "lines": []
+    },
+    "ruines_gouffre": {
+      "lines": [
+        "이 방은 구멍을 둘러싸고 지어졌다."
+      ]
+    },
+    "ruines_souliers": {
+      "lines": []
+    },
+    "ruines_metier": {
+      "lines": []
+    },
+    "ruines_maison": {
+      "lines": []
+    },
+    "ruines_gibets": {
+      "lines": []
+    },
+    "ruines_escalier": {
+      "lines": []
+    },
+    "ruines_rebord": {
+      "lines": []
+    },
+    "ruines_tete": {
+      "lines": []
+    },
+    "ruines_bras": {
+      "lines": [
+        "시체 더미에서 팔 하나가 솟아 아직 검을 쥐고 있다."
+      ]
+    },
+    "ruines_derriere": {
+      "lines": [
+        "길가에 죽은 자가 앉아 있고, 무릎 위에 돈주머니가 열려 있다."
+      ]
+    },
+    "ruines_pont": {
+      "lines": [
+        "다리가 깊은 골을 가로지르고, 한가운데 수레가 뒤집혀 있다."
+      ]
+    },
+    "ruines_cortege": {
+      "lines": [
+        "무거운 것을 이리로 끌고 지나갔다."
+      ]
+    },
+    "ruines_cloche": {
+      "lines": [
+        "종은 떨어졌고, 땅은 아직 울리고 있다."
+      ]
+    },
+    "ruines_main": {
+      "lines": []
+    },
+    "ruines_pupitre": {
+      "lines": []
+    },
+    "cour_garde": {
+      "lines": []
+    },
+    "cour_auge": {
+      "lines": []
+    },
+    "cour_banquet": {
+      "lines": [
+        "음식은 차려졌으나 아무도 손대지 않았다."
+      ]
+    },
+    "cour_audience": {
+      "lines": []
+    },
+    "cour_trone": {
+      "lines": []
+    },
+    "foret_pendus": {
+      "lines": []
+    },
+    "cour_bete": {
+      "lines": []
+    },
+    "cour_lustre": {
+      "lines": []
+    },
+    "cour_metier": {
+      "lines": []
+    },
+    "cour_supplice": {
+      "lines": []
+    },
+    "cour_forge": {
+      "lines": []
+    },
+    "cour_escalier": {
+      "lines": []
+    },
+    "cour_cercueils": {
+      "lines": []
+    },
+    "cour_chantier": {
+      "lines": [
+        "그들은 스스로를 벽 속에 가두었다."
+      ]
+    },
+    "cour_releve": {
+      "lines": []
+    },
+    "cour_ecuries": {
+      "lines": [
+        "말들이 떠난 뒤 누군가 이 건초에서 잤다."
+      ]
+    },
+    "cour_chapelle": {
+      "lines": []
+    },
+    "cour_citerne": {
+      "lines": []
+    },
+    "cour_arbre": {
+      "lines": []
+    },
+    "cour_pupitre": {
+      "lines": []
+    },
+    "cour_plis": {
+      "lines": []
+    },
+    "feu": {
+      "lines": []
+    },
+    "feu_halte": {
+      "lines": []
+    },
+    "feu_dos": {
+      "lines": []
+    },
+    "feu_garde": {
+      "lines": []
+    },
+    "feu_repas": {
+      "lines": []
+    },
+    "feu_manteaux": {
+      "lines": []
+    },
+    "feu_veillee": {
+      "lines": []
+    },
+    "feu_cage": {
+      "lines": []
+    },
+    "feu_fuite": {
+      "lines": []
+    },
+    "feu_fossoyeur": {
+      "lines": []
+    },
+    "feu_bucherons": {
+      "lines": []
+    },
+    "feu_colonne": {
+      "lines": []
+    },
+    "feu_statue": {
+      "lines": []
+    },
+    "feu_marmite": {
+      "lines": []
+    },
+    "feu_abri": {
+      "lines": []
+    },
+    "feu_vigie": {
+      "lines": []
+    },
+    "feu_planches": {
+      "lines": []
+    },
+    "feu_boiseries": {
+      "lines": []
+    },
+    "feu_coque": {
+      "lines": []
+    },
+    "feu_epaves": {
+      "lines": []
+    },
+    "feu_tombes": {
+      "lines": []
+    },
+    "village_tocsin": {
+      "lines": []
+    },
+    "village_dormeurs": {
+      "lines": []
+    },
+    "village_vivants": {
+      "lines": []
+    },
+    "foret_loups": {
+      "lines": []
+    },
+    "camp_tentes": {
+      "lines": [
+        "왕국의 군대가 밀려드는 것을 막으려 이곳에 진을 쳤다."
+      ]
+    },
+    "camp_pieux": {
+      "lines": [
+        "말뚝은 서쪽을 향해 있다."
+      ]
+    },
+    "camp_fleches": {
+      "lines": []
+    },
+    "camp_machines": {
+      "lines": []
+    },
+    "camp_infirmerie": {
+      "lines": []
+    },
+    "camp_tambour": {
+      "lines": [
+        "아무도 퇴각의 북을 치지 않았다."
+      ]
+    },
+    "camp_bannieres": {
+      "lines": []
+    },
+    "camp_fosse": {
+      "lines": [
+        "그들을 묻기 시작한 참이었다."
+      ]
+    },
+    "camp_palissade": {
+      "lines": []
+    },
+    "camp_pont": {
+      "lines": []
+    },
+    "camp_rangs": {
+      "lines": []
+    },
+    "camp_chevet": {
+      "lines": []
+    },
+    "camp_tranchee": {
+      "lines": [
+        "말뚝에 붕대가 걸려 있다."
+      ]
+    },
+    "camp_etendard": {
+      "lines": []
+    },
+    "camp_machine": {
+      "lines": []
+    },
+    "camp_charrette": {
+      "lines": [
+        "수레 위, 시체들 사이에서 눈을 뜬다."
+      ]
+    },
+    "camp_ordres": {
+      "lines": []
+    },
+    "domaine_allee": {
+      "lines": [
+        "귀족들은 이 정원에서 사냥을 했다."
+      ]
+    },
+    "domaine_bassin": {
+      "lines": []
+    },
+    "domaine_statues": {
+      "lines": []
+    },
+    "domaine_topiaires": {
+      "lines": [
+        "정원사는 아직도 나무를 다듬는다."
+      ]
+    },
+    "domaine_terrasse": {
+      "lines": []
+    },
+    "domaine_curee": {
+      "lines": [
+        "사냥에서 잡은 것을 여기서 나누었다."
+      ]
+    },
+    "domaine_manoir": {
+      "lines": [
+        "창문 몇 개에 불이 켜져 있다."
+      ]
+    },
+    "domaine_rond": {
+      "lines": []
+    },
+    "domaine_banc": {
+      "lines": []
+    },
+    "domaine_chasseur": {
+      "lines": []
+    },
+    "domaine_jardinier": {
+      "lines": []
+    },
+    "domaine_chenil": {
+      "lines": []
+    },
+    "domaine_pavillon": {
+      "lines": []
+    },
+    "domaine_chasse": {
+      "lines": []
+    },
+    "domaine_grille": {
+      "lines": []
+    },
+    "domaine_labyrinthe": {
+      "lines": []
+    },
+    "domaine_armoire": {
+      "lines": [
+        "이 옷장 속에 숨어 있었다."
+      ]
+    },
+    "domaine_billet": {
+      "lines": []
+    },
+    "ville_fontaine": {
+      "lines": []
+    },
+    "ville_marche": {
+      "lines": [
+        "좌판에는 끝까지 물건이 차려져 있었다."
+      ]
+    },
+    "ville_barricade": {
+      "lines": [
+        "도시 안쪽을 향해 쌓여 있다."
+      ]
+    },
+    "ville_pilori": {
+      "lines": []
+    },
+    "ville_cordonnier": {
+      "lines": [
+        "그는 수십 켤레를 고쳤으나 아무도 찾으러 오지 않았다."
+      ]
+    },
+    "ville_marches": {
+      "lines": []
+    },
+    "ville_paille": {
+      "lines": [
+        "병자의 집 앞에는 바퀴 소리를 죽이려고 짚을 깐다."
+      ]
+    },
+    "ville_porte": {
+      "lines": [
+        "문의 빗장은 이쪽에 걸려 있다."
+      ]
+    },
+    "ville_chaises": {
+      "lines": [
+        "그들은 거리를 구경하려고 의자를 내놓았다."
+      ]
+    },
+    "ville_loges": {
+      "lines": []
+    },
+    "ville_pendu": {
+      "lines": []
+    },
+    "ville_conseil": {
+      "lines": [
+        "세 참사관이 이 방에서 회의를 했다."
+      ]
+    },
+    "ville_tresor": {
+      "lines": []
+    },
+    "ville_convoi": {
+      "lines": []
+    },
+    "ville_noms": {
+      "lines": []
+    },
+    "ville_charrette": {
+      "lines": []
+    },
+    "ville_toits": {
+      "lines": []
+    },
+    "ville_echafaud": {
+      "lines": []
+    },
+    "ville_registre": {
+      "lines": []
+    },
+    "forges_enclume": {
+      "lines": []
+    },
+    "forges_roue": {
+      "lines": [
+        "물은 아직도 물레바퀴를 돌린다."
+      ]
+    },
+    "forges_soufflets": {
+      "lines": []
+    },
+    "forges_lingots": {
+      "lines": [
+        "쇠는 해마다 따로 쌓여 있다."
+      ]
+    },
+    "forges_creuset": {
+      "lines": []
+    },
+    "forges_charbon": {
+      "lines": []
+    },
+    "forges_crochets": {
+      "lines": []
+    },
+    "forges_confluent": {
+      "lines": []
+    },
+    "forges_commandes": {
+      "lines": []
+    },
+    "forges_lame": {
+      "lines": []
+    },
+    "forges_pommeaux": {
+      "lines": []
+    },
+    "forges_bassin": {
+      "lines": []
+    },
+    "forges_coups": {
+      "lines": []
+    },
+    "forges_apprenti": {
+      "lines": []
+    },
+    "forges_geante": {
+      "lines": [
+        "그 불은 왕국이 생기기 전부터 타고 있었다."
+      ]
+    },
+    "forges_coulee": {
+      "lines": []
+    },
+    "forges_fer": {
+      "lines": []
+    },
+    "abbaye_simples": {
+      "lines": []
+    },
+    "abbaye_dortoir": {
+      "lines": []
+    },
+    "abbaye_vitrail": {
+      "lines": []
+    },
+    "abbaye_refectoire": {
+      "lines": [
+        "음식이 차려졌으나 아무도 손대지 않았다."
+      ]
+    },
+    "abbaye_puits": {
+      "lines": []
+    },
+    "abbaye_copistes": {
+      "lines": [
+        "모든 책상이 같은 쪽을 펼쳐 놓고 있다."
+      ]
+    },
+    "abbaye_apothicairerie": {
+      "lines": []
+    },
+    "abbaye_autel": {
+      "lines": []
+    },
+    "abbaye_malades": {
+      "lines": [
+        "수도사들은 이곳에서 병자들 사이에 누워 잤다."
+      ]
+    },
+    "abbaye_portier": {
+      "lines": []
+    },
+    "abbaye_cellule": {
+      "lines": []
+    },
+    "abbaye_fenetre": {
+      "lines": []
+    },
+    "abbaye_dalle": {
+      "lines": []
+    },
+    "abbaye_office": {
+      "lines": []
+    },
+    "abbaye_tour": {
+      "lines": []
+    },
+    "abbaye_lutrin": {
+      "lines": []
+    },
+    "feu_barricades": {
+      "lines": []
+    },
+    "feu_etal": {
+      "lines": []
+    },
+    "feu_equipe": {
+      "lines": []
+    },
+    "feu_trempe": {
+      "lines": []
+    },
+    "feu_matines": {
+      "lines": []
+    },
+    "feu_tisane": {
+      "lines": []
+    },
+    "feu_bivouac": {
+      "lines": []
+    },
+    "feu_revue": {
+      "lines": []
+    },
+    "feu_pelouse": {
+      "lines": []
+    },
+    "feu_meute": {
+      "lines": []
+    },
+    "village_sillon": {
+      "lines": []
+    },
+    "village_renversee": {
+      "lines": []
+    },
+    "feu_grange": {
+      "lines": [
+        "건초 때문에 불은 대야 안에 피웠다."
+      ]
+    },
+    "foret_nef": {
+      "lines": []
+    },
+    "foret_borne": {
+      "lines": []
+    },
+    "foret_etoile": {
+      "lines": [
+        "그들은 한꺼번에 잠들었다."
+      ]
+    },
+    "foret_corbeaux": {
+      "lines": [
+        "까마귀는 한 마리도 가운데로 가지 않는다."
+      ]
+    },
+    "ruines_tailleur": {
+      "lines": [
+        "그는 제 얼굴을 새기고 있었다."
+      ]
+    },
+    "ruines_rubans": {
+      "lines": [
+        "다리의 밧줄마다 아마포 끈이 묶여 있다."
+      ]
+    }
+  },
+  "DEEPER": [
+    "이곳에 와 본 적이 있다.",
+    "발밑에서 무언가 걷고 있다.",
+    "기다리고 있었다."
+  ],
+  "REMAINS": {
+    "noble": [
+      "베일 아래에는 아무도 없다."
+    ]
+  },
+  "FORMER": {
+    "here": [
+      "당신은 여기서 죽었다."
+    ],
+    "else": [
+      "그는 당신의 옷을 입고 있다."
+    ],
+    "void": [
+      "공허가 당신의 몸을 가져갔다."
+    ],
+    "grave": [
+      "당신은 여기 묻혀 있다."
+    ]
+  },
+  "HUNT": {
+    "signs": [
+      "새들이 사라졌다.",
+      "무언가 당신의 발자국을 따라온다.",
+      "무언가 다가온다."
+    ],
+    "below": "등 뒤에서 불꽃이 꺼져 간다.",
+    "fire": "그들은 빛 밖에서 기다린다.",
+    "knows": [
+      "그는 이 공격을 이미 안다.",
+      "이 공격은 더는 그를 놀라게 하지 못한다."
+    ]
+  },
+  "HEAP": {
+    "over": "이제 아무도 일어나지 않는다."
+  },
+  "BEHIND": {
+    "up": "그가 일어난다.",
+    "walks": "그가 당신 뒤에서 걷는다.",
+    "gone": "그는 이제 따라오지 않는다.",
+    "sits": "그가 당신 맞은편에 앉는다.",
+    "purse": {
+      "name": "죽은 자의 돈주머니",
+      "line": "동전이 가득하고, 그는 아직 그것을 쥐고 있다."
+    }
+  },
+  "WINCH": {
+    "line": "끝에 무거운 것이 매달려 있다.",
+    "holds": "무언가 아래에 매달려 있다.",
+    "worn": "밧줄이 풀려 간다.",
+    "gone": "밧줄이 끊어졌다.",
+    "climbs": "궤짝과 함께 올라왔다."
+  },
+  "ABSENT": {
+    "through": "누군가 문으로 지나가라고 한다."
+  },
+  "BRIDGE": {
+    "come": "그들이 반대편에서 온다.",
+    "moor": "다리 전체가 이 두 기둥에 매달려 있다.",
+    "cut": "다리가 무너진다."
+  },
+  "BELL": {
+    "line": "마을의 종은 아직 매달려 있다.",
+    "yes": "종을 울린다",
+    "no": "그냥 둔다",
+    "taken": "종소리가 모든 집에 들린다.",
+    "left": "종을 그대로 둔다.",
+    "over": "종소리가 그쳤다."
+  },
+  "TREE": {
+    "low": "매달린 자 아래에 서서 밧줄을 자른다.",
+    "top": "이 밧줄이 가장 높이 매달린 자를 붙들고 있다."
+  },
+  "CAGE": {
+    "key": "우리의 열쇠를 지녔다."
+  },
+  "DUEL": {
+    "line": "귀족 여인이 풀밭에 무릎을 꿇고 있고, 그 앞에 두 번째 검이 꽂혀 있다.",
+    "yes": "검을 집는다",
+    "no": "그냥 둔다",
+    "taken": "그녀가 일어선다. 주문도 물약도 없이 오직 이 검으로 싸워야 한다.",
+    "left": "그녀는 고개를 들지 않는다.",
+    "won": "그녀의 검은 당신 것이다.",
+    "lost": "그녀는 당신을 살려 두고 가장 좋은 무기를 가져간다.",
+    "spared": "그녀는 당신을 살려 두고 떠난다."
+  },
+  "BRAWL": {
+    "line": "두 사내가 열린 궤짝을 두고 싸우느라 아무도 당신을 보지 않는다.",
+    "seen": "그들이 궤짝에 넣은 당신의 손을 보았다.",
+    "shares": "그는 검을 내리고 궤짝의 절반을 남겨 준다.",
+    "betrays": "당신이 겨우 서 있는 것을 보고 그가 검을 든다."
+  },
+  "WOLVES": {
+    "line": "늑대 떼가 피 흘리는 공허의 짐승을 에워싸고 있다.",
+    "angry": "무리 전체가 당신에게 돌아선다.",
+    "tame": "무리가 당신을 받아들였고, 늑대는 더는 당신을 공격하지 않는다."
+  },
+  "DIGGER": {
+    "line": "늙은 무덤지기가 아내의 무덤을 판다. 삽 소리가 죽은 자들을 부른다.",
+    "weak": "무덤지기가 크게 다쳐 더 느리게 판다.",
+    "last": "무덤이 충분히 깊어지자 무덤지기가 삽을 내려놓는다.",
+    "dead": "무덤지기는 무덤을 다 파기 전에 죽었다.",
+    "gives": "아내가 묻혔다. 그는 무덤에 넣으려던 결혼반지를 당신에게 준다.",
+    "heals": "그는 당신의 상처 하나를 치료하고, 무덤에 넣으려던 결혼반지를 준다.",
+    "far": "무덤지기의 삽 소리가 더는 들리지 않는다."
+  },
+  "RIFT": {
+    "signs": [
+      "땅이 흔들린다.",
+      "땅 밑에서 무언가 밀고 올라온다."
+    ],
+    "opens": [
+      "땅이 갈라졌다."
+    ],
+    "wet": [
+      "발이 검은 곳으로 사라진다."
+    ],
+    "rises": [
+      "죽은 자들이 다시 일어난다."
+    ],
+    "bone": [
+      "손에 뼈가 잡힌다."
+    ],
+    "dip": {
+      "asks": "무엇을 담그겠는가?",
+      "hand": "왼손",
+      "bone": "바닥이 보이지 않는다. 손을 담그면 정신의 일부를 영영 잃는다.",
+      "cape": "공허의 눈에는 덜 띄지만, 걸치고 있는 동안 정신이 상한다.",
+      "does": "담근다"
+    },
+    "black": {
+      "line": "검은 곳에서 마르고 차가운 채로 나왔다.",
+      "effect": "공허의 눈에 덜 띄지만, 걸치고 있는 동안 정신이 상한다."
+    },
+    "cape": [
+      "망토가 검게 변해 나온다."
+    ]
+  },
+  "TRADER": {
+    "first": "둘러보시오. 사기도 하오.",
+    "again": "아직 살아 있구려. 다행이오.",
+    "short": "동전이 모자란다.",
+    "full": "가방이 가득 찼다.",
+    "empty": "그는 더 팔 것이 없다.",
+    "none": "팔 것이 없다.",
+    "gone": "그는 돌아오지 않는다.",
+    "buy": "사기",
+    "sell": "팔기",
+    "before": "이전 물건",
+    "after": "다음 물건"
+  },
+  "DEATH": {
+    "lines": [
+      "공허가 당신을 데려간다.",
+      "다시 정적이 내린다.",
+      "당신은 죽었다.",
+      "당신의 길은 여기서 끝난다.",
+      "아무도 오지 않는다.",
+      "추위가 스며든다.",
+      "당신의 몸은 여기 남는다."
+    ],
+    "walked": "거리",
+    "time": "시간",
+    "places": "장소",
+    "kills": "처치",
+    "parries": "쳐낸 횟수",
+    "coins": "동전",
+    "glow": "간직한 성흔"
+  },
+  "WEAPONS": {
+    "epee": {
+      "name": "이 빠진 검",
+      "line": "돌이라도 내리친 듯 들쭉날쭉 이가 나갔다.",
+      "made": {
+        "name": "군용 검",
+        "line": "묵직하고 잘 벼린 칼날."
+      }
+    },
+    "dague": {
+      "name": "녹슨 단검",
+      "line": "무엇보다 지닌 자에게 위험하다.",
+      "made": {
+        "name": "단검",
+        "line": "짧고 잘 갈린 칼날."
+      }
+    },
+    "lance": {
+      "name": "주목 창",
+      "line": "경비병의 긴 창."
+    },
+    "hache": {
+      "name": "나무꾼의 도끼",
+      "line": "무겁고 이가 빠진 나무꾼의 도끼."
+    },
+    "or": {
+      "name": "검게 그을린 황금 검",
+      "line": "검게 그을린 황금빛 검. 이상하리만치 가볍다.",
+      "effect": "쳐내거나 비켜선 뒤 다음 일격이 강해진다."
+    },
+    "fourche": {
+      "name": "건초 쇠스랑",
+      "line": "날 하나가 휜 농가의 쇠스랑.",
+      "worn": "자루가 갈라졌다."
+    },
+    "serpe": {
+      "name": "낫칼",
+      "line": "거듭 갈아 닳은 작고 굽은 칼날.",
+      "worn": "날이 자루 안에서 흔들린다."
+    },
+    "gourdin": {
+      "name": "못 박은 몽둥이",
+      "line": "못을 잔뜩 박은 굵은 나무토막.",
+      "worn": "나무가 갈라진다."
+    },
+    "troncon": {
+      "name": "부러진 검",
+      "line": "끝이 없는 칼날. 쓸모없다."
+    },
+    "beche": {
+      "name": "삽",
+      "line": "긴 자루 끝에 달린 납작하고 무거운 쇠.",
+      "worn": "쇠가 자루에서 흔들린다."
+    },
+    "faux": {
+      "name": "큰 낫",
+      "line": "끝은 부러졌지만 날은 아직 든다.",
+      "worn": "휘두를 때마다 자루가 휜다."
+    },
+    "epee_rouillee": {
+      "name": "녹슨 검",
+      "line": "녹에 삭은 오래된 검.",
+      "worn": "칼날에 금이 갔다."
+    },
+    "hachette": {
+      "name": "손도끼",
+      "line": "장작을 패는 작은 도끼.",
+      "worn": "도끼머리가 자루에서 밀린다."
+    },
+    "courte": {
+      "name": "짧은 검",
+      "line": "짧고 넓어 다루기 쉬운 칼날."
+    },
+    "espadon": {
+      "name": "대검",
+      "line": "두 손으로 쥐는 아주 긴 검."
+    },
+    "fauchon": {
+      "name": "펄션",
+      "line": "끝으로 갈수록 넓어지는 무거운 칼날."
+    },
+    "estoc": {
+      "name": "찌르기 검",
+      "line": "갑옷 판 사이를 찌르려고 만든 좁고 단단한 검."
+    },
+    "masse": {
+      "name": "날개 철퇴",
+      "line": "찌그러진 날개 여섯 개가 달린 쇠머리."
+    },
+    "marteau": {
+      "name": "전쟁 망치",
+      "line": "긴 물푸레나무 자루에 달린 쇳덩이."
+    },
+    "pic": {
+      "name": "전투용 곡괭이",
+      "line": "갑옷을 뚫는 굽은 강철 송곳."
+    },
+    "barbue": {
+      "name": "수염 도끼",
+      "line": "날이 자루를 따라 내려온 넓은 도끼."
+    },
+    "epieu": {
+      "name": "멧돼지 창",
+      "line": "날 아래 쇠 날개 두 개가 달린 사냥용 창."
+    },
+    "hallebarde": {
+      "name": "할버드",
+      "line": "한 자루에 도끼와 갈고리와 창끝이 달렸다."
+    },
+    "vouge": {
+      "name": "긴 자루 칼",
+      "line": "긴 자루 끝에 고정한 기다란 칼."
+    },
+    "levee": {
+      "name": "시체 더미의 검",
+      "line": "죽은 자가 다른 시체들 위로 쥐고 있던, 아직 멀쩡한 곧은 검.",
+      "effect": "넓게 휘두르면 한 몸을 지나 다음 몸까지 닿는다."
+    },
+    "dame": {
+      "name": "여인의 단검",
+      "line": "맑고 차가운 칼날. 닳은 흔적이 없다.",
+      "effect": "치명타가 정신을 맑게 한다."
+    },
+    "stylet": {
+      "name": "송곳칼",
+      "line": "날이 없는 가느다란 강철 송곳."
+    },
+    "coutelas": {
+      "name": "사냥칼",
+      "line": "뿔 자루가 닳은 사냥용 칼."
+    },
+    "obsidienne": {
+      "name": "검은 유리 검",
+      "line": "아무것도 비추지 않는 검은 유리 칼날.",
+      "effect": "갑옷이 없는 것처럼 뚫고 지나간다."
+    },
+    "echarde": {
+      "name": "검은 파편",
+      "line": "손대면 얼음 같은 검은 돌 조각.",
+      "effect": "치명타가 생명을 조금 되돌려 준다."
+    },
+    "aiguillon": {
+      "name": "속 빈 창",
+      "line": "창끝이 비어 있고, 거기서 희미한 숨이 새어 나온다.",
+      "effect": "처음 닿은 적은 잠시 멈춘다."
+    },
+    "couperet": {
+      "name": "검은 도끼",
+      "line": "소리 없이 떨어지는 검은 날.",
+      "effect": "이것으로 죽이면 가까운 적들이 비틀거린다."
+    },
+    "longue": {
+      "name": "기사의 검",
+      "line": "길고 좁은 칼날. 날밑이 칼끝 쪽으로 휘었다."
+    },
+    "serment": {
+      "name": "맹세의 검",
+      "line": "긴 결투용 검. 풀밭에 꽂혀 있던 검과 한 쌍이다.",
+      "effect": "쳐내거나 비켜선 뒤 다음 일격이 강해진다."
+    },
+    "flamberge": {
+      "name": "물결날 검",
+      "line": "칼날이 물결치는 양손 검."
+    },
+    "bourreau": {
+      "name": "처형인의 검",
+      "line": "끝이 둥근 넓은 칼날. 처형에 쓰였다."
+    },
+    "bardiche": {
+      "name": "바르디슈",
+      "line": "팔만큼 긴 칼날을 고리 두 개로 자루에 고정했다."
+    },
+    "etoile": {
+      "name": "모르겐슈테른",
+      "line": "물푸레나무 자루에 달린, 짧은 가시 돋친 쇠공."
+    },
+    "crochue": {
+      "name": "굽은 검",
+      "line": "날이 얇고 길게 굽은 칼."
+    },
+    "pertuisane": {
+      "name": "파르티잔",
+      "line": "넓은 날에 날개 두 개가 달린 경비병의 창."
+    },
+    "givre": {
+      "name": "차가운 검",
+      "line": "수수한 검은 칼날. 어느 계절이든 서리에 덮여 있다.",
+      "effect": "치명타가 생명을 조금 되돌려 준다."
+    },
+    "pieu": {
+      "name": "불에 그을린 말뚝",
+      "line": "끝을 불에 구워 단단하게 한 울타리 말뚝."
+    },
+    "massue": {
+      "name": "뼈 몽둥이",
+      "line": "짧은 자루에 동여맨 말의 넓적다리뼈."
+    },
+    "couteau": {
+      "name": "식칼",
+      "line": "여러 해 갈아 얇아진 칼날."
+    },
+    "tisonnier": {
+      "name": "부지깽이",
+      "line": "끝이 굽은 쇠막대. 아직 그을음으로 검다."
+    },
+    "maillet": {
+      "name": "통장이의 나무망치",
+      "line": "오래 써서 갈라진 너도밤나무 망치.",
+      "effect": "힘을 모은 일격이 적 하나를 쓰러뜨린다."
+    },
+    "gaffe": {
+      "name": "갈고리 장대",
+      "line": "쇠갈고리가 달린 뱃사공의 긴 장대.",
+      "effect": "적을 멀리 밀어낸다."
+    },
+    "baton": {
+      "name": "쇠테 지팡이",
+      "line": "양 끝에 쇠테를 두른 지팡이."
+    },
+    "tranchoir": {
+      "name": "백정의 칼",
+      "line": "뼈를 자르는 넓고 무거운 칼날."
+    },
+    "batarde": {
+      "name": "바스타드 소드",
+      "line": "한 손으로도 두 손으로도 쥐는 전쟁용 검."
+    },
+    "danoise": {
+      "name": "데인 도끼",
+      "line": "긴 자루 끝에 달린 넓고 얇은 도끼날."
+    },
+    "corbin": {
+      "name": "까마귀 부리",
+      "line": "한쪽은 망치, 다른 쪽은 쇠부리.",
+      "effect": "그 부리는 거의 모든 갑옷을 뚫는다."
+    },
+    "misericorde": {
+      "name": "자비의 단검",
+      "line": "갑옷 틈으로 다친 자의 숨을 끊는 좁은 칼날.",
+      "effect": "갑옷 틈으로 파고들고, 치명타가 훨씬 강하다."
+    },
+    "messer": {
+      "name": "메서",
+      "line": "외날의 커다란 전투용 칼."
+    },
+    "guisarme": {
+      "name": "기사르메",
+      "line": "포도밭 낫을 전쟁 무기로 만든 것.",
+      "effect": "옆으로 휘두르면 다리를 쓸어 버린다."
+    },
+    "gauche": {
+      "name": "왼손 단검",
+      "line": "날밑이 넓은 결투용 단검.",
+      "effect": "쳐내기가 쉬워진다."
+    },
+    "lansquenet": {
+      "name": "용병의 검",
+      "line": "뒤엉킨 싸움을 위한 짧고 넓은 검."
+    },
+    "rapiere": {
+      "name": "궁정 검",
+      "line": "세공한 날밑 아래 아주 가느다란 칼날."
+    },
+    "ivoire": {
+      "name": "상아 단검",
+      "line": "자루는 바다코끼리 엄니를 깎아 만들었다."
+    },
+    "gravee": {
+      "name": "새김 도끼",
+      "line": "쇠에 은을 박은 매듭무늬가 덮여 있다."
+    },
+    "procession": {
+      "name": "행렬의 창",
+      "line": "축일이면 성유물 앞에 들고 나섰다."
+    },
+    "mailloche": {
+      "name": "채석공의 망치",
+      "line": "돌을 쪼개는 데 쓰던 쇳덩이.",
+      "effect": "힘을 모은 일격이 적을 쓰러뜨리고, 갑옷은 그 힘의 절반만 막는다."
+    },
+    "siege": {
+      "name": "공성검",
+      "line": "무너진 성벽을 지키려고 벼린 거대한 칼날.",
+      "effect": "넓게 휘두르면 한 몸을 지나 다음 몸까지 닿는다."
+    },
+    "cavaliere": {
+      "name": "기병창",
+      "line": "걸어서 싸우려고 짧게 자른 돌격창.",
+      "effect": "적을 멀리 밀어낸다."
+    },
+    "fournaises": {
+      "name": "화로의 장검",
+      "line": "담금질한 날부터 한 번도 식지 않았다.",
+      "effect": "힘을 모은 일격이 적에게 불을 붙인다."
+    },
+    "guivre": {
+      "name": "비룡의 이빨",
+      "line": "손만큼 긴 송곳니를 뿔 자루에 끼웠다.",
+      "effect": "독이 몇 초 동안 계속 상처를 낸다."
+    },
+    "noyes": {
+      "name": "익사자들의 창",
+      "line": "아직 그것을 쥔 자들과 함께 못에서 건져 냈다.",
+      "effect": "적을 아주 멀리 밀어내고, 치명타로 비틀거리게 한다."
+    },
+    "hiver": {
+      "name": "마지막 겨울의 도끼",
+      "line": "불 곁에서도 쇠는 서리로 하얗다.",
+      "effect": "세 번에 한 번, 맞은 적을 그 자리에 얼린다."
+    },
+    "fondeur": {
+      "name": "종장이의 망치",
+      "line": "내리친 뒤에도 오래도록 울린다.",
+      "effect": "힘을 모은 일격이 가까운 적을 모두 비틀거리게 한다."
+    },
+    "veuve": {
+      "name": "잿빛 과부",
+      "line": "일곱 사내가 지녔고, 아무도 돌아오지 않았다.",
+      "effect": "적이 혼자일 때 공격이 훨씬 강하다."
+    },
+    "tombes": {
+      "name": "무덤 없는 자들의 낫",
+      "line": "아무도 찾지 않는 이름들이 새겨져 있다.",
+      "effect": "적을 죽일 때마다 숨과 생명이 조금 돌아온다."
+    },
+    "scie": {
+      "name": "외과의의 톱",
+      "line": "다루기 더디지만 팔다리를 자른다."
+    },
+    "capitaine": {
+      "name": "대장의 검",
+      "line": "균형이 잘 잡힌 전쟁용 검. 마지막 날까지 손질했다."
+    },
+    "chasse": {
+      "name": "사냥 검",
+      "line": "짐승의 숨을 끊는 좁고 빠른 칼날."
+    },
+    "supplice": {
+      "name": "처형인의 도끼",
+      "line": "재판관이 남아 있는 동안 큰 광장에서 쓰였다.",
+      "effect": "팔다리를 자르고, 쓰러진 자에게는 죽음을 내린다."
+    },
+    "masse_apprenti": {
+      "name": "도제의 망치",
+      "line": "묵직한 대장간 망치. 손때로 자루가 검다.",
+      "effect": "아주 느리다. 힘을 모은 일격이 적을 쓰러뜨리고 가까운 적을 모두 비틀거리게 한다."
+    },
+    "besogne": {
+      "name": "노역",
+      "line": "장인이 눈앞에서 완성하고 이름을 붙였다.",
+      "effect": "넓은 날밑이 쳐내기를 돕고, 속이 찬 칼머리가 공격을 무겁게 한다."
+    },
+    "patience": {
+      "name": "인내",
+      "line": "장인이 눈앞에서 완성하고 이름을 붙였다.",
+      "effect": "넓은 날밑이 쳐내기를 돕고, 속이 빈 칼머리가 숨을 아껴 준다."
+    },
+    "dette": {
+      "name": "빚",
+      "line": "장인이 눈앞에서 완성하고 이름을 붙였다.",
+      "effect": "좁은 날밑이 빠르게 하고, 속이 찬 칼머리가 공격을 무겁게 한다."
+    },
+    "depart": {
+      "name": "떠남",
+      "line": "장인이 눈앞에서 완성하고 이름을 붙였다.",
+      "effect": "좁은 날밑이 빠르게 하고, 속이 빈 칼머리가 숨을 아껴 준다."
+    },
+    "langue": {
+      "name": "재의 혀",
+      "line": "화로가 버려진 밤에 부러졌다.",
+      "effect": "힘을 모은 일격이 이따금 태초의 불을 쏟아 앞으로 퍼뜨린다."
+    },
+    "relevee": {
+      "name": "다시 일으킨 검",
+      "line": "아무도 뒤이어 지니지 못하게 여왕이 부러뜨리게 했다.",
+      "effect": "이것으로 죽이면 태초의 불이 가장 가까운 두 적에게 옮겨 간다. 숨과 생명이 돌아온다."
+    },
+    "silence": {
+      "name": "긴 침묵",
+      "line": "누구를 위해 죽이는지 끝내 말하지 않은 사내의 것이었다.",
+      "effect": "등을 맞은 적은 소리 없이 속에서부터 탄다. 당신은 훨씬 눈에 덜 띈다."
+    },
+    "sans_repos": {
+      "name": "쉼 없는 검",
+      "line": "마지막 주인은 검이 부러질 때까지 사흘을 싸웠다.",
+      "effect": "쉬지 않고 아홉 번 치면 칼날이 하얗게 달아오른다. 여섯 초 동안 모든 공격이 불타고 더 강해진다."
+    },
+    "mere": {
+      "name": "검들의 어머니",
+      "line": "왕국의 모든 검이 이것을 본떠 만들어졌다고 한다.",
+      "effect": "힘을 모은 일격이 이따금 주위에 태초의 불로 원을 연다. 넓게 휘두르면 몸들을 지나간다."
+    },
+    "verglas": {
+      "name": "살얼음",
+      "line": "얼어붙은 호수에서, 주인의 손에 쥐인 채로 꺼냈다.",
+      "effect": "세 번에 한 번 적을 얼린다. 움직이지 못하는 적을 치면 얼음이 불꽃으로 터진다."
+    },
+    "juge": {
+      "name": "마지막 재판관",
+      "line": "처형에만 쓰였기에 칼끝이 없다.",
+      "effect": "죽어 가는 적은 맞으면 터질 수 있고, 주위의 자들에게 불이 붙는다."
+    },
+    "heure": {
+      "name": "열세 번째 시각",
+      "line": "칼날에 시각마다 하나씩, 열두 눈금이 새겨져 있다.",
+      "effect": "열두 번 맞히면 다음 일격은 무시무시하고, 떨어진 자리에 태초의 불기둥이 솟는다."
+    },
+    "alene": {
+      "name": "주물장이의 바늘",
+      "line": "쇳물에 잡힌 자들의 숨을 끊어 주려고 주물장이가 아주 가늘게 벼렸다.",
+      "effect": "갑옷을 뚫고, 찔린 자의 등 뒤로 불줄기가 나와 다음 적들에게 닿는다."
+    },
+    "fendu": {
+      "name": "쪼개진 심장",
+      "line": "첫 일격에 칼날이 둘로 갈라졌지만 주인은 계속 썼다.",
+      "effect": "치명타가 땅에 태초의 불을 남겨, 밟는 자들을 태운다."
+    }
+  },
+  "RELICS": {
+    "os_noir": {
+      "name": "갈라진 검은 뼈",
+      "line": "잘 부스러지는, 얼음 같은 조각.",
+      "effect": "죽음에서 한 번 구해 주고 부서진다."
+    },
+    "bague": {
+      "name": "검은 뼈 반지",
+      "line": "윤이 나도록 닦은 검은 뼈 고리. 손가락에서도 차갑다.",
+      "effect": "마지막 순간에 비켜선 뒤 다음 일격이 무엇이든 꿰뚫는다."
+    },
+    "casque": {
+      "name": "찌그러진 투구",
+      "line": "깊은 타격에 쇠가 움푹 패었다.",
+      "effect": "장소마다 첫 상처는 세지 않는다."
+    },
+    "page": {
+      "name": "타 버린 검은 쪽",
+      "line": "부스러지는 양피지. 잉크는 보이지 않고, 탁한 표면이 빛을 빨아들이는 듯하다.",
+      "effect": "치명타가 닿은 것을 지워 버린다."
+    },
+    "fiole": {
+      "name": "흐린 약병",
+      "line": "흐린 액체가 저절로 움직이는 작은 병.",
+      "effect": "죽은 자들이 생명을 더 돌려준다."
+    },
+    "corde": {
+      "name": "삼밧줄",
+      "line": "팔찌처럼 묶은 밧줄 토막. 풀 수 없다.",
+      "effect": "무거운 것이 덜 무겁게 느껴진다."
+    },
+    "aiguille": {
+      "name": "뼈바늘",
+      "line": "긴 뼈바늘. 피가 가까우면 떨린다.",
+      "effect": "공격이 더 빨리 이어진다."
+    },
+    "dent": {
+      "name": "젖니",
+      "line": "천 조각에 싼 작은 이.",
+      "effect": "숨이 더디게 찬다."
+    },
+    "main": {
+      "name": "말린 손",
+      "line": "잘려 말라붙은 손. 밀랍이 녹지 않는 초를 쥐고 있다.",
+      "effect": "당신의 빛을 받은 적이 잠시 멈춘다."
+    },
+    "cendre": {
+      "name": "미지근한 재",
+      "line": "결코 식지 않는 재 한 줌.",
+      "effect": "치명타가 적에게 불을 붙인다."
+    },
+    "clou": {
+      "name": "쇠못",
+      "line": "휘어진 긴 쇠못. 떨어뜨리면 늘 끝이 아래로 간다.",
+      "effect": "힘을 모은 일격이 적을 그 자리에 못 박는다."
+    },
+    "cloche": {
+      "name": "추 없는 종",
+      "line": "추 없는 작은 종. 가끔 울린다.",
+      "effect": "다치면 가까운 적들이 비틀거린다."
+    },
+    "alliance": {
+      "name": "결혼반지",
+      "line": "안쪽에 당신의 이름이 새겨져 있다.",
+      "effect": "가벼운 공격이 한 번 더, 약하게 들어간다."
+    },
+    "meche": {
+      "name": "흰 머리카락 한 타래",
+      "line": "한데 묶은 흰 머리카락 몇 올. 바람 없이도 움직인다.",
+      "effect": "적이 당신을 더 늦게 알아챈다."
+    },
+    "chapel": {
+      "name": "쇠갓",
+      "line": "챙 넓은 쇠모자. 한쪽이 찌그러졌다.",
+      "effect": "머리를 아주 잘 보호한다."
+    },
+    "diademe": {
+      "name": "은 머리띠",
+      "line": "살짝 뒤틀린 가는 은띠.",
+      "effect": "정신이 더디게 닳는다."
+    },
+    "noces": {
+      "name": "무덤지기의 결혼반지",
+      "line": "아내와 함께 묻으려던 것이다.",
+      "effect": "상처로 잃는 빛이 줄고, 숨이 빨리 돌아오고, 약이 더 잘 듣는다."
+    },
+    "cercle_or": {
+      "name": "황금 관",
+      "line": "매끄럽고 무거운 황금 고리. 한쪽이 조금 휘었다.",
+      "effect": "상처로 잃는 빛이 줄어든다."
+    },
+    "lunettes": {
+      "name": "학자의 안경",
+      "line": "긁힌 유리알 두 개. 모든 것이 조금 더 멀어 보인다.",
+      "effect": "주위가 조금 더 넓게 보인다."
+    },
+    "croc": {
+      "name": "늑대 송곳니",
+      "line": "가죽끈에 꿴 누런 송곳니.",
+      "effect": "공격이 조금 강해진다."
+    },
+    "medaille": {
+      "name": "닳은 메달",
+      "line": "얼굴이 닳아 매끈해진 메달.",
+      "effect": "상처로 잃는 생명이 조금 줄어든다."
+    },
+    "collier": {
+      "name": "호박 목걸이",
+      "line": "밀랍 먹인 실에 꿴 호박 구슬.",
+      "effect": "약이 더 잘 듣는다."
+    },
+    "torque": {
+      "name": "청동 목고리",
+      "line": "앞이 트인, 꼬아 만든 굵은 청동 고리.",
+      "effect": "무거운 무기를 들기가 수월해진다."
+    },
+    "chevaliere": {
+      "name": "인장 반지",
+      "line": "큰 가문의 인장이 새겨진 금반지.",
+      "effect": "상인이 값을 깎아 준다."
+    },
+    "cuivre": {
+      "name": "구리 팔찌",
+      "line": "푸른 녹이 슨 두드린 구리 띠.",
+      "effect": "숨이 더 빨리 돌아온다."
+    },
+    "argent": {
+      "name": "은반지",
+      "line": "오래 껴서 윤이 나는 수수한 은반지.",
+      "effect": "죽은 자들이 동전을 더 지니고 있다."
+    },
+    "brassard": {
+      "name": "가죽 팔 보호대",
+      "line": "칼자국이 남은 단단한 가죽 보호대.",
+      "effect": "팔을 보호하고 쳐내기가 쉬워진다."
+    },
+    "boucle": {
+      "name": "쇠 버클",
+      "line": "넓고 두꺼운 쇠 버클.",
+      "effect": "가슴을 조금 보호한다."
+    },
+    "ceinture": {
+      "name": "넓은 허리띠",
+      "line": "고리가 여럿 달린 두꺼운 가죽 허리띠.",
+      "effect": "느려지지 않고 더 많이 짊어진다."
+    },
+    "heaume": {
+      "name": "눈먼 투구",
+      "line": "눈구멍이 없는 검은 투구. 그런데도 앞이 보인다.",
+      "effect": "머리를 이보다 잘 지키는 것은 없다."
+    },
+    "larme": {
+      "name": "검은 펜던트",
+      "line": "끝없이 떨리는 검은 방울.",
+      "effect": "주문이 강해지고 20% 일찍 준비된다."
+    },
+    "jonc": {
+      "name": "검은 팔고리",
+      "line": "손목을 죄어 오는 무거운 검은 고리.",
+      "effect": "공격이 훨씬 강해진다."
+    },
+    "coupe": {
+      "name": "검은 잔",
+      "line": "비어 있는데도 바닥에서 무언가 움직인다.",
+      "effect": "죽은 자들이 생명을 두 배로 돌려준다."
+    },
+    "oeil": {
+      "name": "타락한 반지",
+      "line": "돌이 눈을 닮은 무거운 검은 반지.",
+      "effect": "주문을 써도 정신이 닳지 않는다."
+    },
+    "bassinet": {
+      "name": "부리 투구",
+      "line": "긴 얼굴 가리개와 사슬 목 가리개가 달린 닫힌 투구.",
+      "effect": "머리를 아주 잘 보호하지만 무겁다."
+    },
+    "bandeau": {
+      "name": "타락한 머리띠",
+      "line": "이마 한가운데가 갈라진 넓은 생은 띠.",
+      "effect": "정신이 더는 닳지 않는다."
+    },
+    "pendant": {
+      "name": "타락한 귀걸이",
+      "line": "끝에 검은 돌 조각이 달린 두드린 은 조각.",
+      "effect": "쳐낼 시간이 훨씬 길어지고 반격이 훨씬 강해진다."
+    },
+    "epingle": {
+      "name": "타락한 머리핀",
+      "line": "나뭇가지처럼 뒤틀린 은 핀. 끝에 닳은 작은 해골이 있다.",
+      "effect": "당신을 다치게 한 자도 다친다."
+    },
+    "perles": {
+      "name": "타락한 구슬 목걸이",
+      "line": "얽은 은 구슬과 검은 돌. 만지면 미지근하다.",
+      "effect": "장소마다 한 번 죽음을 면하고 생명의 절반이 남는다."
+    },
+    "medaillon": {
+      "name": "타락한 메달리온",
+      "line": "검은 돌을 두른 은 원반. 한쪽이 온통 삭았다.",
+      "effect": "공격을 맞힐 때마다 생명이 조금 돌아온다."
+    },
+    "pendentif": {
+      "name": "타락한 펜던트",
+      "line": "물방울로 깎아 금에 박은 커다란 검은 다이아몬드.",
+      "effect": "적을 죽인 주문은 곧바로 돌아온다."
+    },
+    "camee": {
+      "name": "타락한 카메오",
+      "line": "검은 돌에서 겨우 드러난 베일 쓴 여인. 은 테두리가 삭았다.",
+      "effect": "두 번에 한 번, 상처가 아무 해도 주지 않는다."
+    },
+    "sceau": {
+      "name": "타락한 인장 반지",
+      "line": "문장이 없는 무거운 은반지. 판이 갈라졌다.",
+      "effect": "두 번 맞히면 다음 일격이 무엇이든 꿰뚫는다."
+    },
+    "bracelet": {
+      "name": "타락한 팔찌",
+      "line": "석류석을 박은, 검게 그을린 넓은 금팔찌.",
+      "effect": "숨이 절반만 빨리 찬다."
+    },
+    "fibule": {
+      "name": "타락한 브로치",
+      "line": "닳은 넓은 은고리에 긴 핀 하나가 꿰여 있다.",
+      "effect": "훨씬 가까이에서만 들키고, 당신을 보지 못한 적에게 두 배로 강하게 친다."
+    },
+    "chapelet": {
+      "name": "타락한 묵주",
+      "line": "작은 은 뼈를 이은 사슬. 해골은 손가락에 닳았다.",
+      "effect": "죽일 때마다 공격이 강해지고, 장소를 떠날 때까지 이어진다."
+    },
+    "calotte": {
+      "name": "가죽 모자",
+      "line": "가죽 네 조각을 꿰매고 귀덮개 둘을 달았다.",
+      "effect": "머리를 조금 보호한다."
+    },
+    "cerveliere": {
+      "name": "쇠 두개모",
+      "line": "찌그러진 쇠그릇일 뿐이다.",
+      "effect": "머리를 잘 보호한다."
+    },
+    "barbute": {
+      "name": "바르부타",
+      "line": "눈과 입만 트인 한 장의 쇠.",
+      "effect": "머리를 아주 잘 보호하지만 무겁다."
+    },
+    "salade": {
+      "name": "샐릿",
+      "line": "긴 뒷목 가리개가 어깨까지 내려온다.",
+      "effect": "머리를 아주 잘 보호한다."
+    },
+    "armet": {
+      "name": "아멧",
+      "line": "얼굴을 둘러 완전히 닫힌다.",
+      "effect": "머리를 이보다 잘 지키는 것은 없지만 아주 무겁다."
+    },
+    "lin": {
+      "name": "아마포 머리띠",
+      "line": "머리 뒤로 묶은 깨끗한 아마포 띠.",
+      "effect": "정신이 조금 더디게 닳는다."
+    },
+    "resille": {
+      "name": "진주 머리그물",
+      "line": "작은 진주를 단 금실 그물.",
+      "effect": "약이 더 잘 듣는다."
+    },
+    "creole": {
+      "name": "금 귀걸이",
+      "line": "수수한 금고리.",
+      "effect": "죽은 자들이 동전을 더 지니고 있다."
+    },
+    "plomb": {
+      "name": "납 메달",
+      "line": "얼굴이 거의 지워진 성인.",
+      "effect": "상처로 잃는 생명이 조금 줄어든다."
+    },
+    "dents": {
+      "name": "이빨 목걸이",
+      "line": "구멍을 뚫어 끈에 꿴 늑대 이빨.",
+      "effect": "공격이 조금 강해진다."
+    },
+    "sifflet": {
+      "name": "새뼈 피리",
+      "line": "불어도 아무 소리가 나지 않는다.",
+      "effect": "추적이 당신을 찾는 데 조금 더 걸린다."
+    },
+    "gorgerin": {
+      "name": "목 가리개",
+      "line": "마디마디 이어진 강철 깃.",
+      "effect": "머리와 가슴을 조금 보호한다."
+    },
+    "grenats": {
+      "name": "석류석 목걸이",
+      "line": "촘촘히 박은 검붉은 돌.",
+      "effect": "공격이 강해진다."
+    },
+    "perle": {
+      "name": "잿빛 진주",
+      "line": "가는 사슬에 매단 비뚤어진 진주.",
+      "effect": "정신이 더디게 닳는다."
+    },
+    "reliquaire": {
+      "name": "은 성유물함",
+      "line": "뼛조각 하나와 거의 지워진 이름이 들어 있다.",
+      "effect": "상처로 잃는 생명이 줄어든다."
+    },
+    "saphir": {
+      "name": "사파이어 펜던트",
+      "line": "깊은 푸른빛의 돌.",
+      "effect": "숨이 더 빨리 돌아온다."
+    },
+    "osselets": {
+      "name": "뼈 반지",
+      "line": "끼었던 자들의 손가락에 닳아 반들거린다.",
+      "effect": "공격이 조금 더 빨리 이어진다."
+    },
+    "fer": {
+      "name": "쇠반지",
+      "line": "편자 못을 구부려 만든 반지.",
+      "effect": "무거운 무기를 들기가 조금 수월해진다."
+    },
+    "gants": {
+      "name": "가죽 장갑",
+      "line": "손바닥은 두껍고 손가락은 닳았다.",
+      "effect": "팔을 조금 보호하고, 상처를 더 빨리 치료한다."
+    },
+    "gantelet": {
+      "name": "강철 건틀릿",
+      "line": "손가락마다 따라 움직이는 얇은 철판.",
+      "effect": "팔을 잘 보호한다."
+    },
+    "emeraude": {
+      "name": "에메랄드 반지",
+      "line": "한가운데 금이 간 초록빛 돌.",
+      "effect": "약이 훨씬 더 잘 듣는다."
+    },
+    "rubis": {
+      "name": "루비 반지",
+      "line": "금 발톱 네 개로 붙든 붉은 돌.",
+      "effect": "반격이 강해진다."
+    },
+    "jais": {
+      "name": "흑옥 반지",
+      "line": "빛을 전혀 돌려주지 않는 탁한 검은 돌.",
+      "effect": "적이 더 가까이에서야 알아챈다."
+    },
+    "argentier": {
+      "name": "두드린 은팔찌",
+      "line": "망치 자국 하나하나가 아직 보인다.",
+      "effect": "쳐내기가 쉬워진다."
+    },
+    "bourse": {
+      "name": "가죽 돈주머니",
+      "line": "끈을 다시 묶은 작은 주머니.",
+      "effect": "죽은 자들이 동전을 조금 더 지니고 있다."
+    },
+    "besace": {
+      "name": "바랑",
+      "line": "주머니가 둘 달린 커다란 천 가방.",
+      "effect": "느려지지 않고 훨씬 더 많이 짊어진다."
+    },
+    "patte": {
+      "name": "토끼 발",
+      "line": "문지르는 자리의 털이 닳았다.",
+      "effect": "비켜설 때 숨이 덜 든다."
+    },
+    "ceinturon": {
+      "name": "전투 허리띠",
+      "line": "쇠판을 박은 넓은 가죽.",
+      "effect": "가슴을 조금 보호한다."
+    },
+    "chatelaine": {
+      "name": "은 허리 장식",
+      "line": "가는 사슬에 매단 열쇠, 골무, 가위.",
+      "effect": "상인이 값을 깎아 준다."
+    },
+    "affiloir": {
+      "name": "숫돌",
+      "line": "여러 해 칼을 갈아 가운데가 패었다.",
+      "effect": "공격이 조금 강해진다."
+    },
+    "glacial": {
+      "name": "얼음 반지",
+      "line": "반지를 낀 손가락 둘레의 살이 하얘진다.",
+      "effect": "당신을 다치게 한 자가 그 자리에 얼어붙는다."
+    },
+    "masque": {
+      "name": "말 없는 여왕의 가면",
+      "line": "입술을 다문 은빛 얼굴.",
+      "effect": "장소마다 처음 다가온 적이 오랫동안 얼어붙는다."
+    },
+    "masque_noir": {
+      "name": "검은 쇠 가면",
+      "line": "이마가 갈라진 검게 그을린 쇠 얼굴.",
+      "effect": "머리를 잘 보호한다."
+    },
+    "braise": {
+      "name": "잉걸불 심장",
+      "line": "아주 느리게, 아직 뛰고 있다.",
+      "effect": "생명이 얼마 남지 않으면 공격이 적에게 불을 붙인다."
+    },
+    "profondeurs": {
+      "name": "깊은 곳의 소금",
+      "line": "아주 깊은 우물에서 끌어 올린 검은 소금 덩이.",
+      "effect": "싸움이 없을 때 생명이 절반까지 천천히 차오른다."
+    },
+    "clef": {
+      "name": "마지막 문의 열쇠",
+      "line": "알려진 어떤 자물쇠도 열지 못한다.",
+      "effect": "자루와 궤짝에 물건이 하나 더 들어 있을 때가 많다."
+    },
+    "sablier": {
+      "name": "눈먼 수도사의 모래시계",
+      "line": "모래가 떨어지지 않고 올라간다.",
+      "effect": "마지막 순간에 비켜서면 주문이 더 일찍 준비된다."
+    },
+    "doigt": {
+      "name": "처형인의 손가락",
+      "line": "은에 끼운 마른 손가락.",
+      "effect": "죽어 가는 적에게 공격이 세 배 강해진다."
+    }
+  },
+  "GEAR": {
+    "shirt": {
+      "name": "아마포 셔츠",
+      "line": "더러운 아마포 셔츠."
+    },
+    "jerkin": {
+      "name": "가죽 조끼",
+      "line": "",
+      "effect": "가슴을 보호한다."
+    },
+    "coat": {
+      "name": "누비 외투",
+      "line": "",
+      "effect": "가슴과 팔을 잘 보호한다."
+    },
+    "rags": {
+      "name": "누더기",
+      "line": "찢어진 바지."
+    },
+    "hose": {
+      "name": "모직 바지",
+      "line": "",
+      "effect": "다리를 조금 보호한다."
+    },
+    "boots": {
+      "name": "낡은 장화",
+      "line": "",
+      "effect": "다리를 잘 보호한다.",
+      "made": {
+        "name": "가죽 장화"
+      }
+    },
+    "mantle": {
+      "name": "어깨 망토",
+      "line": "",
+      "effect": "어깨를 조금 보호한다."
+    },
+    "cloak": {
+      "name": "긴 망토",
+      "line": "",
+      "effect": "가슴을 조금 보호한다."
+    },
+    "hood": {
+      "name": "깊은 두건",
+      "line": "",
+      "effect": "머리를 잘 보호한다."
+    },
+    "sheet": {
+      "name": "검은 천",
+      "line": "이상하리만치 가벼운 검은 천.",
+      "effect": "가슴을 조금 보호하고, 추적이 당신을 찾는 데 더 오래 걸린다."
+    },
+    "gambeson": {
+      "name": "누비 조끼",
+      "line": "",
+      "effect": "가슴을 잘 보호한다."
+    },
+    "mail": {
+      "name": "사슬 갑옷",
+      "line": "",
+      "effect": "가슴과 팔을 아주 잘 보호하지만 무겁다."
+    },
+    "scales": {
+      "name": "비늘 조끼",
+      "line": "",
+      "effect": "가슴을 아주 잘 보호하지만 무겁다."
+    },
+    "cuirass": {
+      "name": "흉갑",
+      "line": "",
+      "effect": "가슴을 아주 잘 보호하지만 아주 무겁다."
+    },
+    "breeches": {
+      "name": "가죽 바지",
+      "line": "",
+      "effect": "다리를 조금 보호한다."
+    },
+    "chausses": {
+      "name": "사슬 바지",
+      "line": "",
+      "effect": "다리를 아주 잘 보호하지만 무겁다."
+    },
+    "greaves": {
+      "name": "쇠 정강이받이",
+      "line": "",
+      "effect": "다리를 아주 잘 보호하지만 무겁다."
+    },
+    "fur": {
+      "name": "모피 어깨 망토",
+      "line": "",
+      "effect": "어깨와 가슴을 조금 보호한다."
+    },
+    "coif": {
+      "name": "사슬 두건",
+      "line": "",
+      "effect": "머리를 아주 잘 보호하지만 무겁다."
+    },
+    "blackmail": {
+      "name": "검은 사슬 갑옷",
+      "line": "무게가 없는 검은 고리.",
+      "effect": "쇠보다 가슴과 팔을 더 잘 보호한다."
+    },
+    "blackboots": {
+      "name": "검은 장화",
+      "line": "땅에 아무 자국도 남기지 않는다.",
+      "effect": "다리를 아주 잘 보호하고, 비켜설 때 숨이 훨씬 덜 든다."
+    },
+    "blackhood": {
+      "name": "검은 두건",
+      "line": "이것을 쓴 자는 얼굴이 없다.",
+      "effect": "머리를 잘 보호하고, 적은 가까이에서만 알아챈다."
+    },
+    "harnois": {
+      "name": "검은 갑주",
+      "line": "",
+      "effect": "다른 어떤 쇠보다 가슴과 팔을 잘 보호하지만 아주 무겁다."
+    },
+    "epaule": {
+      "name": "견갑",
+      "line": "",
+      "effect": "가죽 조끼 위로 커다란 철판이 왼팔을 보호한다."
+    },
+    "jambieres": {
+      "name": "판금 각반",
+      "line": "",
+      "effect": "다리를 이보다 잘 지키는 것은 없지만 무겁다."
+    },
+    "voile": {
+      "name": "긴 베일",
+      "line": "",
+      "effect": "적이 조금 더 가까이에서야 알아챈다."
+    },
+    "loup": {
+      "name": "늑대 가죽",
+      "line": "",
+      "effect": "머리와 어깨를 보호한다."
+    },
+    "plumes": {
+      "name": "까마귀 어깨 망토",
+      "line": "",
+      "effect": "비켜설 때 숨이 덜 든다."
+    },
+    "blackcoat": {
+      "name": "검은 외투",
+      "line": "솔기가 하나도 없는 긴 검은 외투.",
+      "effect": "가슴과 팔을 잘 보호하고, 숨이 더 빨리 돌아온다."
+    },
+    "toile": {
+      "name": "자루 웃옷",
+      "line": "구멍 세 개를 뚫은 곡식 자루.",
+      "effect": "가슴을 거의 보호하지 못한다."
+    },
+    "peau": {
+      "name": "생가죽 조끼",
+      "line": "힘줄로 꿰맨, 무두질이 덜 된 가죽.",
+      "effect": "가슴을 조금 보호한다.",
+      "made": {
+        "line": "힘줄로 꿰맨 두꺼운 가죽."
+      }
+    },
+    "tablier": {
+      "name": "대장장이의 앞치마",
+      "line": "가죽에 자잘한 불똥 자국이 가득하다.",
+      "effect": "가슴과 다리를 조금 보호한다."
+    },
+    "bouilli": {
+      "name": "삶은 가죽 흉갑",
+      "line": "밀랍으로 굳힌 가죽 조각.",
+      "effect": "가슴을 잘 보호한다."
+    },
+    "brigandine": {
+      "name": "브리간딘",
+      "line": "어두운 천 밑에 쇠판을 못으로 박았다.",
+      "effect": "가슴을 잘 보호한다."
+    },
+    "haubert": {
+      "name": "녹슨 긴 사슬 갑옷",
+      "line": "사슬이 손에 녹을 묻힌다.",
+      "effect": "가슴을 잘, 팔을 조금 보호하지만 무겁다.",
+      "made": {
+        "name": "긴 사슬 갑옷",
+        "line": "고리가 촘촘하고 기름칠이 잘 되어 있다."
+      }
+    },
+    "plastron": {
+      "name": "강철 가슴판",
+      "line": "오래된 타격으로 우그러진 한 장의 철판.",
+      "effect": "가슴을 아주 잘 보호하지만 무겁다."
+    },
+    "velours": {
+      "name": "벨벳 더블릿",
+      "line": "큰 꽃무늬가 있는 검은 벨벳. 팔꿈치만 조금 닳았다.",
+      "effect": "상인이 값을 조금 깎아 준다."
+    },
+    "livree": {
+      "name": "궁정 외투",
+      "line": "은빛 장식 끈이 세월에 검어졌다.",
+      "effect": "정신이 조금 더디게 닳는다."
+    },
+    "demi": {
+      "name": "반갑주",
+      "line": "사슬 갑옷 위에 가슴판과 견갑 두 개.",
+      "effect": "거의 무엇보다 잘 보호하지만 몹시 무겁다."
+    },
+    "guet": {
+      "name": "야경꾼의 갑옷",
+      "line": "밤에 성문을 지키던 자들의 것.",
+      "effect": "가슴을 아주 잘, 팔을 잘 보호하지만 무겁다."
+    },
+    "noye": {
+      "name": "익사한 왕의 흉갑",
+      "line": "들어 올리면 아직도 검은 물이 흐른다.",
+      "effect": "가슴을 아주 잘 보호하고, 상처를 입어도 공격이 끊기지 않는다."
+    },
+    "mille": {
+      "name": "천 개의 맹세 갑옷",
+      "line": "고리마다 송곳으로 새긴 이름이 있다.",
+      "effect": "쳐낸 뒤 다음 상처가 아무 해도 주지 않는다."
+    },
+    "bandes": {
+      "name": "천 각반",
+      "line": "다리에 단단히 감은 낡은 이불보.",
+      "effect": "다리를 거의 보호하지 못한다."
+    },
+    "guetres": {
+      "name": "가죽 각반",
+      "line": "종아리를 덮는 두꺼운 가죽.",
+      "effect": "다리를 조금 보호한다."
+    },
+    "cavalier": {
+      "name": "승마 장화",
+      "line": "부드러운 가죽으로 만든 목 긴 장화.",
+      "effect": "비켜설 때 숨이 조금 덜 든다."
+    },
+    "genoux": {
+      "name": "쇠 무릎 보호대",
+      "line": "가죽 바지 위에 쇠 껍데기 두 개.",
+      "effect": "다리를 잘 보호한다."
+    },
+    "cuissots": {
+      "name": "허벅지 갑옷",
+      "line": "허벅지에 버클로 채운 긴 철판 두 장.",
+      "effect": "다리를 아주 잘 보호하지만 무겁다."
+    },
+    "feutre": {
+      "name": "펠트 장화",
+      "line": "두꺼운 밑창이 발소리를 죽인다.",
+      "effect": "적이 조금 더 가까이에서야 알아챈다."
+    },
+    "acier": {
+      "name": "근위병의 정강이받이",
+      "line": "사슬 위에 덧댄 강철판.",
+      "effect": "다리를 이보다 잘 지키는 것은 없지만 무겁다."
+    },
+    "passeur": {
+      "name": "뱃사공의 장화",
+      "line": "마른 길을 며칠 걸어도 늘 젖어 있다.",
+      "effect": "비켜서도 숨이 들지 않는다."
+    },
+    "braises": {
+      "name": "잉걸불을 걷는 자의 장화",
+      "line": "이따금 솔기 사이로 붉은 빛이 지나간다.",
+      "effect": "마지막 순간에 비켜서면 공격한 자에게 불이 붙는다."
+    },
+    "paille": {
+      "name": "도롱이",
+      "line": "비를 막으려고 짚단을 엮었다.",
+      "effect": "어깨를 거의 보호하지 못한다."
+    },
+    "laine": {
+      "name": "모직 망토",
+      "line": "아직 양 냄새가 나는 두꺼운 모직.",
+      "effect": "가슴을 조금 보호한다."
+    },
+    "capuchon": {
+      "name": "삼베 두건",
+      "line": "앞을 가른 자루.",
+      "effect": "머리를 거의 보호하지 못한다."
+    },
+    "mouton": {
+      "name": "양가죽",
+      "line": "어깨에 걸친 통양털.",
+      "effect": "가슴과 어깨를 조금 보호한다."
+    },
+    "pelerin": {
+      "name": "순례자의 망토",
+      "line": "수백 리 길에 밑단이 닳았다.",
+      "effect": "숨이 조금 더 빨리 돌아온다."
+    },
+    "ours": {
+      "name": "곰 털옷",
+      "line": "무겁고 아주 따뜻한 어두운 모피.",
+      "effect": "어깨와 가슴을 잘 보호한다."
+    },
+    "veneur": {
+      "name": "사냥꾼의 두건",
+      "line": "숨어 기다리기 위한 어두운 두건.",
+      "effect": "당신을 보지 못한 적에게 공격이 강해진다."
+    },
+    "zibeline": {
+      "name": "검은담비 어깨 망토",
+      "line": "부드럽고 거의 검은, 값비싼 모피.",
+      "effect": "상인이 값을 깎아 준다."
+    },
+    "deuil": {
+      "name": "상복 망토",
+      "line": "장례 때 두르는 긴 검은 천.",
+      "effect": "정신이 조금 더디게 닳는다."
+    },
+    "linceul": {
+      "name": "첫날 밤의 수의",
+      "line": "첫 번째 죽은 자가 묻히기 전에 이것을 덮고 잤다.",
+      "effect": "움직이지 않는 동안 적이 알아채지 못한다."
+    },
+    "corbeau": {
+      "name": "흰 까마귀의 망토",
+      "line": "결코 진흙이 묻지 않는 흰 깃털.",
+      "effect": "등에 들어온 공격을 한 번 막고, 얼마간 쉬어야 한다."
+    },
+    "capitaine_cuirasse": {
+      "name": "대장의 갑옷",
+      "line": "",
+      "effect": "가슴과 팔을 아주 잘 보호한다."
+    },
+    "soudee": {
+      "name": "땜질된 흉갑",
+      "line": "그를 꺼내려면 땜질을 모두 깨야 했다.",
+      "effect": "가슴과 팔을 이보다 잘 지키는 갑옷은 없지만 숨이 무거워진다."
+    },
+    "robe": {
+      "name": "학자의 옷",
+      "line": "밀랍과 탄 종이 냄새가 난다.",
+      "effect": "정신이 훨씬 더디게 닳는다."
+    },
+    "habit": {
+      "name": "수녀복",
+      "line": "팔꿈치를 기운 검은 모직 옷.",
+      "effect": "몸과 다리를 조금 보호한다."
+    },
+    "jupes": {
+      "name": "치유사의 치마",
+      "line": "초록 옷과 아마포 앞치마, 약초 주머니.",
+      "effect": "몸과 다리를 조금 보호한다."
+    },
+    "guimpe": {
+      "name": "머릿수건과 베일",
+      "line": "검은 베일 아래 얼굴을 감싼 흰 천.",
+      "effect": "정신이 조금 더디게 닳는다."
+    },
+    "ombre": {
+      "name": "그림자 갑옷",
+      "line": "단 한 사람을 위해 만든 얇고 검은 철판.",
+      "effect": "몸과 팔을 잘 보호한다."
+    },
+    "ombre_jambes": {
+      "name": "그림자 정강이받이",
+      "line": "거의 소리가 나지 않는 같은 검은 쇠.",
+      "effect": "다리를 잘 보호한다."
+    },
+    "crepe": {
+      "name": "긴 검은 베일",
+      "line": "검은 쇠 가면 위로 발끝까지 내려오는 얇은 베일.",
+      "effect": "적의 눈에 더 가까이에서야 띈다."
+    }
+  },
+  "TAINT": {
+    "held": "손에 들면 정신을 갉아먹고 공허를 끌어들인다.",
+    "worn": "걸치면 정신을 갉아먹고 공허를 끌어들인다.",
+    "drawn": "걸치면 공허를 끌어들인다."
+  },
+  "ITEMS": {
+    "bandage": {
+      "name": "붕대",
+      "line": "",
+      "effect": "상처 하나를 아물게 하고 생명을 꽤 되돌려 준다."
+    },
+    "herbs": {
+      "name": "쓴 약초",
+      "line": "",
+      "effect": "상처 하나를 아물게 하고 생명과 숨을 천천히 되돌린다. 약초 셋과 빈 병으로 치유의 물약을 만든다."
+    },
+    "flask": {
+      "name": "치유의 물약",
+      "line": "",
+      "effect": "멈춰 서서 마시면 생명이 절반 넘게 돌아온다."
+    },
+    "vial": {
+      "name": "빈 병",
+      "line": "",
+      "effect": "쓴 약초 셋과 함께 치유의 물약을 만들 수 있다."
+    },
+    "salve": {
+      "name": "연고 단지",
+      "line": "",
+      "effect": "상처 하나를 아물게 하고, 걷는 동안 생명을 거의 다 되돌린다."
+    },
+    "cordial": {
+      "name": "강심제",
+      "line": "",
+      "effect": "숨을 모두 되돌리고, 한동안 더 빨리 차오르게 한다."
+    },
+    "decoction": {
+      "name": "탕약",
+      "line": "",
+      "effect": "정신을 가라앉히고, 검은 마술이 앗아 간 것을 일부 되돌린다."
+    }
+  },
+  "TRINKETS": {
+    "horse": {
+      "name": "나무 말",
+      "line": "나무로 만든 작은 장난감."
+    },
+    "spectacles": {
+      "name": "안경",
+      "line": "알이 긁힌 안경."
+    },
+    "letter": {
+      "name": "봉한 편지",
+      "line": "아직 밀랍 봉인이 붙어 있는 편지."
+    },
+    "whistle": {
+      "name": "뼈 호루라기",
+      "line": "뼈를 깎아 만든 작은 호루라기."
+    },
+    "tally": {
+      "name": "셈 막대",
+      "line": "눈금을 새긴 나무 막대."
+    },
+    "glove": {
+      "name": "왼쪽 장갑",
+      "line": "낡은 가죽 장갑."
+    },
+    "doll": {
+      "name": "헝겊 인형",
+      "line": "얼굴 없는 낡은 인형."
+    },
+    "de": {
+      "name": "골무",
+      "line": "쇠로 만든 골무."
+    },
+    "cle": {
+      "name": "열쇠",
+      "line": "낡은 쇠 열쇠."
+    },
+    "dent_or": {
+      "name": "금니",
+      "line": "뿌리가 붙은 금니."
+    },
+    "morceau_corde": {
+      "name": "밧줄 토막",
+      "line": "손때로 반들거리는 종 밧줄 토막."
+    },
+    "mortier_sec": {
+      "name": "마른 회반죽",
+      "line": "손가락 자국이 남은 회반죽 조각."
+    },
+    "brique_mot": {
+      "name": "벽돌",
+      "line": "‘용서’라는 말이 새겨진 벽돌."
+    },
+    "sel": {
+      "name": "소금 한 꼬집",
+      "line": "접은 종이에 싼 약간의 소금."
+    },
+    "plume_blanche": {
+      "name": "흰 깃털",
+      "line": "길고 흰 깃털."
+    },
+    "fleur_sechee": {
+      "name": "말린 꽃",
+      "line": "빛깔이 남아 있는 말린 꽃."
+    },
+    "osselet": {
+      "name": "공깃돌 뼈",
+      "line": "늘 같은 쪽으로 떨어진다."
+    },
+    "ficelle": {
+      "name": "끈",
+      "line": "매듭이 있는 긴 끈."
+    },
+    "semelles": {
+      "name": "신발 밑창",
+      "line": "손바닥에 꿰매어져 있던 가죽 밑창."
+    },
+    "coquillage": {
+      "name": "조개껍데기",
+      "line": "사람 목소리가 들리는 듯한 조개껍데기."
+    },
+    "sac_dents": {
+      "name": "이빨",
+      "line": "골라 모은 이빨이 든 작은 주머니."
+    },
+    "bouton_corne": {
+      "name": "뿔 단추",
+      "line": "한쪽이 씹힌 커다란 외투 단추."
+    },
+    "liste": {
+      "name": "목록",
+      "line": "소금, 실, 초."
+    },
+    "lettre_ouverte": {
+      "name": "뜯은 편지",
+      "line": "돌아와 달라는 말뿐, 나머지는 날씨 이야기다."
+    },
+    "portrait": {
+      "name": "작은 초상화",
+      "line": "당신을 닮았지만 더 지쳐 보인다."
+    },
+    "bocal": {
+      "name": "유리병",
+      "line": "뚜껑 없는 빈 유리병."
+    },
+    "jeton_peage": {
+      "name": "통행료 패",
+      "line": "다리를 건너는 데 쓰는 납 조각."
+    },
+    "fer_cheval": {
+      "name": "편자",
+      "line": "못이 빠진 낡고 닳은 편자."
+    },
+    "carte": {
+      "name": "반쪽 지도",
+      "line": "이름이 적힌 반쪽이 없다."
+    },
+    "carnet_bal": {
+      "name": "무도회 수첩",
+      "line": "모든 춤이 같은 이름에게 약속되어 있다."
+    },
+    "eventail": {
+      "name": "부채",
+      "line": "눈 자리에 구멍 두 개가 난 종이부채."
+    },
+    "invitation": {
+      "name": "초대장",
+      "line": "오늘 밤 무도회에 초대하는 봉한 종이."
+    },
+    "eclat_pierre": {
+      "name": "돌 조각",
+      "line": "눈꼬리가 보이는 석상 조각."
+    },
+    "outre": {
+      "name": "가죽 부대",
+      "line": "바닥에 포도주가 남은 가죽 부대."
+    },
+    "ordre": {
+      "name": "봉인된 편지",
+      "line": "진영의 대장에게 보낸 왕국의 명령서."
+    },
+    "trousse": {
+      "name": "외과 도구",
+      "line": "가죽에 만 칼과 톱과 집게."
+    },
+    "voile_dame": {
+      "name": "접은 베일",
+      "line": "어느 귀부인의 베일. 지닌 자를 공허로부터 지켜 준다."
+    },
+    "cle_pavillon": {
+      "name": "별채 열쇠",
+      "line": "늙은 개의 목걸이에서 뗀 열쇠."
+    },
+    "hanap": {
+      "name": "금잔",
+      "line": "이것으로 마시면 약이 더 잘 듣는다. 상인이라면 비싸게 살 것이다."
+    },
+    "cle_pendu": {
+      "name": "매달린 참사관의 열쇠",
+      "line": "아직 허리에 차고 있었다."
+    },
+    "cle_maison": {
+      "name": "틀어박힌 참사관의 열쇠",
+      "line": "그는 열쇠와 함께 틀어박혀 있었다."
+    },
+    "cle_marcheur": {
+      "name": "걷는 참사관의 열쇠",
+      "line": "그는 다른 이들과 함께 그것을 동쪽으로 가져가고 있었다."
+    },
+    "lettre_convoi": {
+      "name": "수레 행렬의 편지",
+      "line": "도시의 젊은 여인에게 보낸 편지. 봉인이 그대로다."
+    },
+    "pommeau_brise": {
+      "name": "부러진 칼머리",
+      "line": "바로 아래에서 슴베가 부러졌다."
+    },
+    "garde_brisee": {
+      "name": "깨진 날밑",
+      "line": "아직 칼날이 조금 남아 있다."
+    },
+    "lame_haute": {
+      "name": "칼날 조각",
+      "line": "양 끝이 부러진 넓은 부분."
+    },
+    "lame_basse": {
+      "name": "칼끝",
+      "line": "아직 든다."
+    },
+    "registre": {
+      "name": "감방 명부",
+      "line": "마지막 이름들은 하나만 빼고 지워져 있다."
+    },
+    "cle_cellule": {
+      "name": "감방 열쇠",
+      "line": "고리에 작은 숫자가 찍혀 있다."
+    }
+  },
+  "PIECES": {
+    "log": {
+      "name": "장작",
+      "line": "",
+      "effect": "불쏘시개와 부싯돌이 있으면 모닥불을 피울 수 있다."
+    },
+    "kindling": {
+      "name": "불쏘시개",
+      "line": "",
+      "effect": "장작과 부싯돌이 있으면 모닥불을 피울 수 있다."
+    },
+    "flint": {
+      "name": "부싯돌",
+      "line": "",
+      "effect": "장작과 불쏘시개가 있으면 모닥불을 피울 수 있다."
+    },
+    "campfire": {
+      "name": "모닥불",
+      "line": "",
+      "effect": "가까이 아무도 없을 때 피우고 곁에 앉으면 생명이 모두 돌아오고 물건을 고친다."
+    }
+  },
+  "SPELLS": {
+    "lueur": {
+      "name": "불꽃",
+      "line": "학자들에게서 받은, 타지 않는 작은 불꽃.",
+      "effect": "당신과 가까운 이들을 치유하고, 잠시 주위를 밝히며 가죽 없는 자들을 망설이게 한다. 모닥불에서 다시 붙는다.",
+      "says": "불꽃이 당신의 손에 남는다.",
+      "gone": "검은 쪽을 읽자 불꽃이 꺼졌다.",
+      "master": [
+        "당신은 지옥을 지나왔건만 뜻은 여전히 고결하오.",
+        "그것이 느껴지니, 이것을 맡기겠소."
+      ]
+    },
+    "cautere": {
+      "name": "지짐",
+      "line": "상처에 대는 창백한 불꽃.",
+      "effect": "당신을 치유하고 가장 심한 상처를 아물게 한다."
+    },
+    "brandon": {
+      "name": "불씨",
+      "line": "손바닥에 들어오는 잉걸불.",
+      "effect": "적 하나에게 불을 붙인다. 불은 다가오는 자들에게 옮겨 간다."
+    },
+    "brasier": {
+      "name": "불길",
+      "line": "땅을 훑으며 달리는 불.",
+      "effect": "불의 물결이 앞으로 나아가 닿은 적에게 불을 붙인다."
+    },
+    "tear": {
+      "name": "공허의 선",
+      "line": "바라보면 벌어지는 듯한 검은 선.",
+      "effect": "앞의 공기를 찢어 그곳에 있는 자들을 크게 다치게 한다."
+    },
+    "thread": {
+      "name": "검은 실",
+      "line": "다른 쪽 끝이 허공으로 사라지는 검은 실.",
+      "effect": "적 하나를 당신에게 끌어와 무릎 꿇린다."
+    },
+    "noon": {
+      "name": "검은 정오",
+      "line": "주위의 종이를 어둡게 하는 검은 해.",
+      "effect": "땅에 어두운 자리를 열어 그 안의 자들을 느리게 하고 다치게 한다."
+    },
+    "rubbed": {
+      "name": "지워진 이름",
+      "line": "읽는 순간 잊히는, 줄이 그어진 이름.",
+      "effect": "잠시 보이지 않게 되고, 다음 일격이 무엇이든 꿰뚫는다."
+    },
+    "cloth": {
+      "name": "밤의 천",
+      "line": "낯선 별들이 빛나는 검은 천.",
+      "effect": "다음 공격을 막고, 그것을 휘두른 팔을 다치게 한다."
+    },
+    "hush": {
+      "name": "쉿",
+      "line": "꿰맨 입. 종이 둘레가 고요해진다.",
+      "effect": "가까운 적들이 건드리지 않는 한 잠시 멈춘다."
+    },
+    "flame": {
+      "name": "검은 불꽃",
+      "line": "종이를 비추지 않는 검은 불꽃.",
+      "effect": "한동안 무기에 검은 불을 붙여, 공격이 적을 태운다."
+    },
+    "pyre": {
+      "name": "검은 화형",
+      "line": "검은 불길 한가운데 서 있는 사내.",
+      "effect": "적 하나에게 검은 불을 붙이고, 불은 다가오는 자들에게 옮겨 간다."
+    },
+    "wave": {
+      "name": "검은 물결",
+      "line": "종이 위에서 움직이는 듯한 검은 원들.",
+      "effect": "주위의 적을 모두 밀어낸다."
+    },
+    "step": {
+      "name": "빈 걸음",
+      "line": "종이 한가운데서 끊긴 발자국.",
+      "effect": "사라졌다가 몇 걸음 앞에 나타난다."
+    },
+    "leech": {
+      "name": "차가운 손",
+      "line": "서리로 그린 펼친 손.",
+      "effect": "적의 온기를 빼앗아 당신을 치유하고 적을 느리게 한다."
+    },
+    "double": {
+      "name": "빈 그림자",
+      "line": "당신을 닮은 검은 형체.",
+      "effect": "뒤에 그림자를 남겨 적을 끌어들이고, 적이 닿으면 찢어진다."
+    },
+    "knot": {
+      "name": "나눈 상처",
+      "line": "같은 실에 묶인 세 사람의 형체.",
+      "effect": "적을 셋까지 묶어, 하나가 입은 상처가 나머지도 해친다."
+    },
+    "hands": {
+      "name": "검은 손들",
+      "line": "종이 아래쪽에서 나오는 검은 손들.",
+      "effect": "땅에서 손들이 나와 적의 다리를 붙든다."
+    },
+    "psaume": {
+      "name": "성무일도",
+      "line": "이제는 다 외운 수도원의 책.",
+      "effect": "가까운 적이 모두 무릎을 꿇고 한동안 무방비가 된다."
+    }
+  },
+  "BONES": {
+    "bone_tear": {
+      "name": "검은 갈비뼈",
+      "line": "칼날보다 날카로운, 얼음 같은 검은 갈비뼈.",
+      "effect": "부러뜨리면 단 한 번, 앞의 공기를 찢는다."
+    },
+    "bone_thread": {
+      "name": "검은 손가락",
+      "line": "늘 누군가를 향해 도는 검게 변한 손가락.",
+      "effect": "부러뜨리면 단 한 번, 적 하나를 끌어온다."
+    },
+    "bone_noon": {
+      "name": "검은 척추뼈",
+      "line": "빛을 빨아들이는 검은 척추뼈.",
+      "effect": "부러뜨리면 단 한 번, 땅에 어두운 자리를 연다."
+    },
+    "bone_rubbed": {
+      "name": "검은 턱뼈",
+      "line": "쥐면 속삭이는 검은 턱뼈.",
+      "effect": "부러뜨리면 단 한 번, 잠시 보이지 않게 된다."
+    },
+    "bone_cloth": {
+      "name": "검은 어깨뼈",
+      "line": "무엇으로도 긁히지 않는 검은 어깨뼈.",
+      "effect": "부러뜨리면 단 한 번, 다음 공격을 막는다."
+    },
+    "bone_hush": {
+      "name": "검은 잔뼈",
+      "line": "주위의 소리를 죽이는 작은 검은 뼈.",
+      "effect": "부러뜨리면 단 한 번, 가까운 적들을 잠시 멈춘다."
+    },
+    "bone_flame": {
+      "name": "검은 정강뼈",
+      "line": "양 끝이 탄 검은 정강뼈.",
+      "effect": "부러뜨리면 단 한 번, 무기에 검은 불을 붙인다."
+    },
+    "bone_pyre": {
+      "name": "검은 머리뼈",
+      "line": "눈구멍에 연기가 도는 검은 머리뼈.",
+      "effect": "부수면 단 한 번, 적 하나에게 검은 불을 붙인다."
+    },
+    "bone_wave": {
+      "name": "검은 복장뼈",
+      "line": "손안에서 떨리는 검은 복장뼈.",
+      "effect": "부러뜨리면 단 한 번, 주위의 적을 밀어낸다."
+    },
+    "bone_step": {
+      "name": "검은 발꿈치뼈",
+      "line": "손에 쥐어도 느껴지지 않는 검은 발꿈치뼈.",
+      "effect": "부러뜨리면 단 한 번, 사라졌다가 몇 걸음 앞에 나타난다."
+    },
+    "bone_leech": {
+      "name": "검은 이",
+      "line": "너무 차가워 손가락이 데는 검은 이.",
+      "effect": "부수면 단 한 번, 적 하나의 온기를 빼앗는다."
+    },
+    "bone_double": {
+      "name": "검은 엉덩뼈",
+      "line": "그림자 둘을 드리우는 검은 엉덩뼈.",
+      "effect": "부러뜨리면 단 한 번, 뒤에 그림자를 남긴다."
+    },
+    "bone_knot": {
+      "name": "검은 꼬리뼈",
+      "line": "떼어 놓을 수 없는 검은 뼈 몇 개.",
+      "effect": "부러뜨리면 단 한 번, 적들을 서로 묶는다."
+    },
+    "bone_hands": {
+      "name": "검은 손뼈",
+      "line": "천천히 오므라드는 검은 손의 뼈.",
+      "effect": "부러뜨리면 단 한 번, 땅에서 손들이 나온다."
+    },
+    "bone_split": {
+      "name": "검은 넓적다리뼈",
+      "line": "끝에서 끝까지 갈라진 검은 넓적다리뼈.",
+      "effect": "부러뜨리면 단 한 번, 이 구역을 나갈 때까지 무기에 검은 불을 붙인다."
+    }
+  },
+  "MIND": {
+    "lines": [
+      "어제는 더 무거웠다.",
+      "당신의 이름이 적혀 있다.",
+      "이미 한 번 잃어버린 것이다.",
+      "당신 집 냄새가 난다.",
+      "누군가 옮겨 놓았다.",
+      "아직 따뜻하다."
+    ],
+    "calls": [
+      "누군가 당신을 부른다.",
+      "다시는 보지 않겠다고 약속했다.",
+      "뒤를 보라.",
+      "누군가 당신과 함께 읽고 있다.",
+      "당신은 오래 자지 못했다."
+    ],
+    "steps": [
+      "소리가 더 멀게 들린다.",
+      "지니고 있는 것이 의심스럽다.",
+      "그림자 없는 누군가가 거기 서 있다.",
+      "왼손이 더는 말을 듣지 않는다."
+    ]
+  },
+  "PARTY": {
+    "seats": [
+      "J1",
+      "J2",
+      "J3"
+    ],
+    "invite": "초대",
+    "share": "나랑 The Veil 같이 하자.",
+    "copied": "링크를 복사했다. 친구에게 보내자.",
+    "opening": "게임을 여는 중.",
+    "seeking": "다른 사람을 찾는 중.",
+    "seated": "게임 시작을 기다리는 중.",
+    "running": "게임이 이미 시작되었다. 다음 판부터 함께할 수 있다.",
+    "nobody": "아직 응답이 없다. 친구에게 게임을 켜 두라고 하자.",
+    "full": "이미 세 명이다.",
+    "old": "게임이 최신 버전이 아니다. 업데이트하면 친구와 함께할 수 있다.",
+    "older": "친구의 게임이 최신 버전이 아니다. 업데이트를 부탁하자.",
+    "relay": "네트워크가 응답하지 않는다.",
+    "path": "두 휴대전화를 연결할 수 없다. 같은 와이파이로 해 보자.",
+    "sees": "{who}에게 들켰다.",
+    "wait": "일행을 기다려라.",
+    "fallen": "일행이 아직 당신을 일으킬 수 있다.",
+    "down": "일행이 쓰러졌다. 곁에 있어라.",
+    "gone": "일행 하나가 떠났다.",
+    "fire": "일행이 불을 피웠다.",
+    "chat": "메시지 쓰기",
+    "send": "보내기",
+    "closes": "닫기",
+    "ways": {
+      "title": "메시지",
+      "all": "모든 메시지",
+      "feed": "채팅 메시지",
+      "heads": "머리 위"
+    }
+  },
+  "BOSSES": {
+    "chevalier": "회중석의 수호자",
+    "noble": "성의 황금 검",
+    "gardienne": "저주받은 학자를 지키는 자",
+    "precedent": "당신의 옛 몸",
+    "dueliste": "당신을 기다리던 여인"
+  },
+  "ENDING": {
+    "kneel": "그는 당신이 누구인지 알고 있었다.",
+    "gone": "그림자가 당신 위로 영영 닫힌다.",
+    "warns": "당신의 삶은 여기서 끝나고 아무것도 남지 않는다. 바라보면 곧바로 다른 삶이 시작된다.",
+    "writes": "그의 손은 아직도 쓰고 있다."
+  },
+  "KNOWN": {
+    "leave": "떠난다",
+    "manteau": {
+      "show": "인형을 보여 준다",
+      "says": "그 아이 인형이군…… 외투를 가져가시오, 아직 입을 만하오."
+    },
+    "porte": {
+      "show": "장갑을 보여 준다",
+      "says": "남편 장갑이네요…… 반지도 가져가세요, 그이는 이제 알아보지 못해요."
+    },
+    "compteur": {
+      "show": "나무 말을 보여 준다",
+      "says": "막내의 말이군…… 이 약을 가져가시오, 아이들 주려고 아껴 둔 것이오."
+    },
+    "aveugle": {
+      "show": "안경을 건넨다",
+      "says": "이 긁힌 자국을 아오, 내 것이었소…… 내 검은 쪽을 가져가시오, 이제 필요 없소."
+    },
+    "couturiere": {
+      "show": "골무를 준다",
+      "says": "그녀는 골무를 끼고 당신의 상처를 꿰맨다. 입술은 건드리지 않는다."
+    },
+    "osselets": {
+      "show": "뼈를 던진다",
+      "says": "좋은 쪽으로 떨어져, 그들의 동전은 모두 당신 것이다."
+    },
+    "dernier_fossoyeur": {
+      "show": "금니를 준다",
+      "says": "그는 자기가 묻은 자의 이를 알아보고, 대신 무덤 하나를 약속한다."
+    },
+    "nourrice": {
+      "show": "인형을 준다",
+      "says": "그녀는 인형을 돌들 사이에 눕히고, 밑에 숨겨 둔 물건을 건넨다."
+    },
+    "erudit_mourant": {
+      "show": "편지를 준다",
+      "says": "편지는 그에게 온 것이었다. 그는 다 읽고 자기 종이와 안경을 준다."
+    },
+    "femme_fenetre": {
+      "show": "작은 초상화를 보여 준다",
+      "says": "그 사람이에요…… 어제 그 사람이 맞아요. 짐을 가져가세요, 길에서 만날지도 모르니."
+    },
+    "garde_adosse": {
+      "show": "초대장을 보여 준다",
+      "says": "기다리고 있었소…… 당신에게 주라고 이 열쇠를 맡겼소."
+    },
+    "garde_affale": {
+      "show": "뜯은 편지를 보여 준다",
+      "says": "그녀 글씨군…… 내 무기를 가지시오, 집에 가는 데는 필요 없소."
+    },
+    "camp_garde": {
+      "show": "가죽 부대를 준다",
+      "says": "고맙소…… 내 급료는 바퀴 밑에 있소, 이제 살 것도 없소."
+    }
+  },
+  "VOICES": {
+    "compteur": {
+      "name": "근심 어린 노인",
+      "line": "노인이 안절부절못하고 있다.",
+      "talk": [
+        {
+          "answers": [
+            {
+              "id": "apq2wgr",
+              "text": "아무 말도 하지 않는다",
+              "to": "rr80olq"
+            }
+          ],
+          "id": "robzum1",
+          "says": "……둘, 셋, 넷…… 수가 맞지 않는군."
+        },
+        {
+          "answers": [
+            {
+              "id": "alre4cd",
+              "text": "아무 말도 하지 않는다",
+              "to": "r99epi1"
+            },
+            {
+              "id": "ayso3pj",
+              "text": "노인을 혼자 둔다",
+              "to": "end"
+            }
+          ],
+          "id": "rr80olq",
+          "says": "……여덟, 아홉. 열 명이었지, 그렇지?"
+        },
+        {
+          "answers": [],
+          "id": "r99epi1",
+          "says": "부디…… 자네가 아이들을 찾거든…… 아니면 아이들이 먼저 자네를 찾거든…… 불쌍한 것들……"
+        }
+      ]
+    },
+    "porte": {
+      "name": "겁에 질린 여인",
+      "line": "여인이 등으로 문을 막고 있다.",
+      "talk": [
+        {
+          "id": "porte1",
+          "says": "오지 마세요…… 이 문은 닫혀 있어야 해요.",
+          "answers": [
+            {
+              "id": "porte1_1",
+              "text": "뒤에 무엇이 있소?",
+              "to": "porte2"
+            },
+            {
+              "id": "porte1_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte2",
+          "says": "남편이에요. 하늘이 검어진 뒤로 딴사람이 됐어요.",
+          "answers": [
+            {
+              "id": "porte2_1",
+              "text": "위험하오?",
+              "to": "porte3"
+            },
+            {
+              "id": "porte2_2",
+              "text": "들여보내 주시오.",
+              "to": "porte4"
+            }
+          ]
+        },
+        {
+          "id": "porte3",
+          "says": "밤새 문을 긁다가…… 아침이면 제 이름을 불러요.",
+          "answers": [
+            {
+              "id": "porte3_1",
+              "text": "여기를 떠나야 하오.",
+              "to": "porte5"
+            },
+            {
+              "id": "porte3_2",
+              "text": "아무 말도 하지 않는다",
+              "to": "porte5"
+            }
+          ]
+        },
+        {
+          "id": "porte4",
+          "says": "안 돼요. 무기를 들었잖아요. 그이에게 무슨 짓을 할지 알아요.",
+          "answers": [
+            {
+              "id": "porte4_1",
+              "text": "그는 고통받고 있소.",
+              "to": "porte5"
+            },
+            {
+              "id": "porte4_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte5",
+          "says": "제가 떠나면 그이는 혼자 죽어요…… 문을 열면 저를 죽일 테고요.",
+          "answers": [
+            {
+              "id": "porte5_1",
+              "text": "아무 말도 하지 않는다",
+              "to": "porte6"
+            },
+            {
+              "id": "porte5_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte6",
+          "says": "이제 가세요. 긁는 소리가 멎었어요, 우리 말을 듣고 있어요.",
+          "answers": [
+            {
+              "id": "porte6_1",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "aveugle": {
+      "name": "눈을 가린 학자",
+      "line": "눈을 가린 사내가 불 켜진 초를 들고 있다.",
+      "talk": [
+        {
+          "id": "aveugle1",
+          "says": "누가 있소? 초를 조심하시오, 나는 보이지 않소.",
+          "answers": [
+            {
+              "id": "aveugle1_1",
+              "text": "왜 켜 두었소?",
+              "to": "aveugle2"
+            },
+            {
+              "id": "aveugle1_2",
+              "text": "눈은 어찌 된 거요?",
+              "to": "aveugle3"
+            }
+          ]
+        },
+        {
+          "id": "aveugle2",
+          "says": "어둠이 다가오는 걸 알려고…… 온기가 줄어드는 게 느껴지오.",
+          "answers": [
+            {
+              "id": "aveugle2_1",
+              "text": "눈은 어찌 된 거요?",
+              "to": "aveugle3"
+            },
+            {
+              "id": "aveugle2_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle3",
+          "says": "아무렇지 않소, 멀쩡하오. 검은 쪽을 읽었는데 멈출 수가 없었소.",
+          "answers": [
+            {
+              "id": "aveugle3_1",
+              "text": "뭐라고 적혀 있었소?",
+              "to": "aveugle4"
+            },
+            {
+              "id": "aveugle3_2",
+              "text": "나도 하나 찾았소.",
+              "to": "aveugle5"
+            }
+          ]
+        },
+        {
+          "id": "aveugle4",
+          "says": "이제 모르겠소…… 나는 학자였는데, 기억나는 건 그 쪽뿐이오.",
+          "answers": [
+            {
+              "id": "aveugle4_1",
+              "text": "나도 하나 찾았소.",
+              "to": "aveugle5"
+            },
+            {
+              "id": "aveugle4_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle5",
+          "says": "그럼 태우시오, 아직 할 수 있다면. 나는 간직했소.",
+          "answers": [
+            {
+              "id": "aveugle5_1",
+              "text": "아무 말도 하지 않는다",
+              "to": "aveugle6"
+            },
+            {
+              "id": "aveugle5_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle6",
+          "says": "가기 전에…… 초가 아직 타고 있는지 말해 주시오.",
+          "answers": [
+            {
+              "id": "aveugle6_1",
+              "text": "아직 타고 있소.",
+              "to": "end"
+            },
+            {
+              "id": "aveugle6_2",
+              "text": "아무 말도 하지 않는다",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "manteau": {
+      "name": "외투를 안은 사내",
+      "line": "사내가 빈 외투를 품에 안고 있다.",
+      "talk": [
+        {
+          "id": "manteau1",
+          "says": "조용히…… 막 잠들었소.",
+          "answers": [
+            {
+              "id": "manteau1_1",
+              "text": "그 외투 안에는 아무도 없소.",
+              "to": "manteau2"
+            },
+            {
+              "id": "manteau1_2",
+              "text": "누구요?",
+              "to": "manteau3"
+            }
+          ]
+        },
+        {
+          "id": "manteau2",
+          "says": "알고 있소…… 잠시만 더 이대로 두시오.",
+          "answers": [
+            {
+              "id": "manteau2_1",
+              "text": "누구였소?",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau2_2",
+              "text": "혼자 둔다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau3",
+          "says": "내 딸이오. 추워하기에 내 외투를 주었소.",
+          "answers": [
+            {
+              "id": "manteau3_1",
+              "text": "어디 있소?",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau3_2",
+              "text": "혼자 둔다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau4",
+          "says": "딸을 안고 길을 가는데 하늘이 검어졌소…… 그 뒤에는 외투만 남았소.",
+          "answers": [
+            {
+              "id": "manteau4_1",
+              "text": "살아 있을지도 모르오.",
+              "to": "manteau5"
+            },
+            {
+              "id": "manteau4_2",
+              "text": "아무 말도 하지 않는다",
+              "to": "manteau6"
+            }
+          ]
+        },
+        {
+          "id": "manteau5",
+          "says": "그럼 그것들과 함께 걷고 있겠지…… 차라리 자고 있다고 믿겠소.",
+          "answers": [
+            {
+              "id": "manteau5_1",
+              "text": "아무 말도 하지 않는다",
+              "to": "manteau6"
+            },
+            {
+              "id": "manteau5_2",
+              "text": "혼자 둔다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau6",
+          "says": "밤은 춥소. 그 애를 만나거든 내가 여기서 기다린다고 전해 주시오.",
+          "answers": [
+            {
+              "id": "manteau6_1",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "femme_fenetre": {
+      "name": "창가의 여인",
+      "line": "깨진 창 너머에 여인이 서 있고, 곁에 초가 하나 있다.",
+      "talk": [
+        {
+          "id": "fenetre1",
+          "says": "누구세요? 불빛 쪽으로 오세요, 이제 눈이 잘 안 보여요.",
+          "answers": [
+            {
+              "id": "fenetre1_1",
+              "text": "지나가는 길이오.",
+              "to": "fenetre2"
+            },
+            {
+              "id": "fenetre1_2",
+              "text": "창가에서 무얼 하오?",
+              "to": "fenetre2"
+            }
+          ]
+        },
+        {
+          "id": "fenetre2",
+          "says": "누굴 기다려요. 이 길로 돌아올 텐데 얼굴을 잊어버렸어요.",
+          "answers": [
+            {
+              "id": "fenetre2_1",
+              "text": "누구를 기다리오?",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre2_2",
+              "text": "언제부터 기다렸소?",
+              "to": "fenetre4"
+            }
+          ]
+        },
+        {
+          "id": "fenetre3",
+          "says": "아들인 것 같아요. 어제 문을 두드린 사람을 돌려보냈는데, 그 애였을까 봐 겁나요.",
+          "answers": [
+            {
+              "id": "fenetre3_1",
+              "text": "그가 뭐라고 했소?",
+              "to": "fenetre5"
+            },
+            {
+              "id": "fenetre3_2",
+              "text": "초가 다 타 가오.",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre4",
+          "says": "처음엔 초가 한 상자 가득 있었어요.",
+          "answers": [
+            {
+              "id": "fenetre4_1",
+              "text": "누구를 기다리오?",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre4_2",
+              "text": "이것도 거의 다 됐소.",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre5",
+          "says": "엄마라고 불렀어요. 다른 사람들처럼.",
+          "answers": [
+            {
+              "id": "fenetre5_1",
+              "text": "초가 다 타 가오.",
+              "to": "fenetre6"
+            },
+            {
+              "id": "fenetre5_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "fenetre6",
+          "says": "너로구나…… 많이 야위었네.",
+          "answers": [
+            {
+              "id": "fenetre6_1",
+              "text": "그래요, 저예요.",
+              "to": "fenetre_oui"
+            },
+            {
+              "id": "fenetre6_2",
+              "text": "나는 그 사람이 아니오.",
+              "to": "fenetre_non"
+            }
+          ]
+        },
+        {
+          "id": "fenetre_oui",
+          "says": "네 물건은 젖지 않게 잘 두었단다. 길에 있지 마라, 저녁이면 그것들이 지나가.",
+          "answers": []
+        },
+        {
+          "id": "fenetre_non",
+          "says": "미안해요, 불빛 때문에. 그것들이 찾으면 반대쪽으로 갔다고 할게요.",
+          "answers": []
+        }
+      ]
+    },
+    "gabriel": {
+      "name": "무서운 전사 가브리엘",
+      "line": "기사가 가죽 없는 자들의 더미에 앉아 먼 곳을 바라본다.",
+      "talk": [
+        {
+          "id": "gabriel1",
+          "says": "",
+          "answers": [
+            {
+              "id": "gabriel1_1",
+              "text": "괜찮소?",
+              "to": "gabriel2"
+            },
+            {
+              "id": "gabriel1_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "gabriel2",
+          "says": "모든 것을 보았고 모든 것과 싸웠소. 지금은 쉬는 중이오.",
+          "answers": [
+            {
+              "id": "gabriel2_1",
+              "text": "무서운 기사를 두고 간다",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "garde_adosse": {
+      "name": "지친 경비병",
+      "line": "경비병이 벽에 기대어 하늘을 본다.",
+      "talk": [
+        {
+          "id": "soupe1",
+          "says": "도망쳐 온 사람들에게 문을 열어 주었소. 추워하더군.",
+          "answers": [
+            {
+              "id": "soupe1_1",
+              "text": "잘하셨소.",
+              "to": "soupe2"
+            },
+            {
+              "id": "soupe1_2",
+              "text": "그들은 어디 있소?",
+              "to": "soupe2"
+            }
+          ]
+        },
+        {
+          "id": "soupe2",
+          "says": "큰 방에 앉혀 두었소. 아침에 보니 다들 그 자리에 앉아 있는데 가죽이 없었소.",
+          "answers": [
+            {
+              "id": "soupe2_1",
+              "text": "누가 그랬소?",
+              "to": "soupe3"
+            },
+            {
+              "id": "soupe2_2",
+              "text": "당신은?",
+              "to": "soupe4"
+            }
+          ]
+        },
+        {
+          "id": "soupe3",
+          "says": "아무도 들어오지 않았소. 밤새 내가 문을 지켰으니.",
+          "answers": [
+            {
+              "id": "soupe3_1",
+              "text": "당신은?",
+              "to": "soupe4"
+            },
+            {
+              "id": "soupe3_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "soupe4",
+          "says": "그들은 내게 고맙다고 하더니, 수프가 남았느냐고 물었소.",
+          "answers": [
+            {
+              "id": "soupe4_1",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve1",
+          "says": "새벽에 교대하기로 되어 있었소.",
+          "answers": [
+            {
+              "id": "releve1_1",
+              "text": "아무도 오지 않았소?",
+              "to": "releve2"
+            },
+            {
+              "id": "releve1_2",
+              "text": "언제부터 여기 있었소?",
+              "to": "releve2"
+            }
+          ]
+        },
+        {
+          "id": "releve2",
+          "says": "제시간에 왔소, 창을 들고 망토를 걸치고. 얼굴이 없었는데 암호는 말하더군.",
+          "answers": [
+            {
+              "id": "releve2_1",
+              "text": "어떻게 했소?",
+              "to": "releve3"
+            },
+            {
+              "id": "releve2_2",
+              "text": "정말 그였소?",
+              "to": "releve4"
+            }
+          ]
+        },
+        {
+          "id": "releve3",
+          "says": "자리를 내주었소, 암호를 알고 있었으니까.",
+          "answers": [
+            {
+              "id": "releve3_1",
+              "text": "정말 그였소?",
+              "to": "releve4"
+            },
+            {
+              "id": "releve3_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve4",
+          "says": "저는 걸음이 그와 같았소.",
+          "answers": [
+            {
+              "id": "releve4_1",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde1",
+          "says": "제일 어린 녀석을 밧줄에 매어 성벽 아래로 내려보냈소, 가서 보고 오라고.",
+          "answers": [
+            {
+              "id": "corde1_1",
+              "text": "무엇을?",
+              "to": "corde2"
+            },
+            {
+              "id": "corde1_2",
+              "text": "다시 올라왔소?",
+              "to": "corde3"
+            }
+          ]
+        },
+        {
+          "id": "corde2",
+          "says": "마을에 남은 것을.",
+          "answers": [
+            {
+              "id": "corde2_1",
+              "text": "다시 올라왔소?",
+              "to": "corde3"
+            },
+            {
+              "id": "corde2_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde3",
+          "says": "괜찮으니 내려오라고 소리치더군. 밧줄을 당겨 보니 끝에 아무도 없었소.",
+          "answers": [
+            {
+              "id": "corde3_1",
+              "text": "내려갔소?",
+              "to": "corde4"
+            },
+            {
+              "id": "corde3_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde4",
+          "says": "다른 이들은. 그 애가 하나하나 이름을 불렀거든.",
+          "answers": [
+            {
+              "id": "corde4_1",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four1",
+          "says": "둘째 날 저녁에 빵장수가 죽었는데, 다음 날 그의 화덕에 불이 피워져 있었소.",
+          "answers": [
+            {
+              "id": "four1_1",
+              "text": "누가 피웠소?",
+              "to": "four2"
+            },
+            {
+              "id": "four1_2",
+              "text": "가 보았소?",
+              "to": "four2"
+            }
+          ]
+        },
+        {
+          "id": "four2",
+          "says": "그였소. 늘 하던 대로 문을 등지고 일하면서 기다리라고 하더군.",
+          "answers": [
+            {
+              "id": "four2_1",
+              "text": "기다렸소?",
+              "to": "four3"
+            },
+            {
+              "id": "four2_2",
+              "text": "화덕에 뭐가 있었소?",
+              "to": "four4"
+            }
+          ]
+        },
+        {
+          "id": "four3",
+          "says": "사흘 동안 아무것도 먹지 못했소.",
+          "answers": [
+            {
+              "id": "four3_1",
+              "text": "화덕에 뭐가 있었소?",
+              "to": "four4"
+            },
+            {
+              "id": "four3_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four4",
+          "says": "묻지 않았소. 따뜻했소.",
+          "answers": [
+            {
+              "id": "four4_1",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "garde_affale": {
+      "name": "혼잣말하는 경비병",
+      "line": "경비병이 벽에 널브러져 눈을 감은 채 말하고 있다.",
+      "talk": [
+        {
+          "id": "poterne1",
+          "says": "이상 없음.",
+          "answers": [
+            {
+              "id": "poterne1_1",
+              "text": "괜찮소?",
+              "to": "poterne2"
+            },
+            {
+              "id": "poterne1_2",
+              "text": "여기서 무슨 일이 있었소?",
+              "to": "poterne2"
+            }
+          ]
+        },
+        {
+          "id": "poterne2",
+          "says": "조용한 밤이다. 그들은 뒷문으로 들어왔다, 소리도 없이.",
+          "answers": [
+            {
+              "id": "poterne2_1",
+              "text": "누가 들어왔소?",
+              "to": "poterne3"
+            },
+            {
+              "id": "poterne2_2",
+              "text": "내 말이 들리오?",
+              "to": "poterne3"
+            }
+          ]
+        },
+        {
+          "id": "poterne3",
+          "says": "땅에 놓인 얼굴들을 보았다, 벽을 따라 나란히. 이상 없음.",
+          "answers": [
+            {
+              "id": "poterne3_1",
+              "text": "누구의 얼굴이오?",
+              "to": "poterne4"
+            },
+            {
+              "id": "poterne3_2",
+              "text": "일어나시오.",
+              "to": "poterne4"
+            }
+          ]
+        },
+        {
+          "id": "poterne4",
+          "says": "새벽에 교대한다.",
+          "answers": [
+            {
+              "id": "poterne4_1",
+              "text": "새벽은 지났소.",
+              "to": "poterne5"
+            },
+            {
+              "id": "poterne4_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "poterne5",
+          "says": "이상 없음.",
+          "answers": [
+            {
+              "id": "poterne5_1",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "volets1",
+          "says": "덧문, 빗장, 촛불.",
+          "answers": [
+            {
+              "id": "volets1_1",
+              "text": "무슨 말이오?",
+              "to": "volets2"
+            },
+            {
+              "id": "volets1_2",
+              "text": "다쳤소?",
+              "to": "volets2"
+            }
+          ]
+        },
+        {
+          "id": "volets2",
+          "says": "다 잠갔고, 꼬마는 부엌 위에서 자고 있었다.",
+          "answers": [
+            {
+              "id": "volets2_1",
+              "text": "어떤 꼬마?",
+              "to": "volets3"
+            },
+            {
+              "id": "volets2_2",
+              "text": "나를 보시오.",
+              "to": "volets3"
+            }
+          ]
+        },
+        {
+          "id": "volets3",
+          "says": "한 사내가 내려왔다, 꼬마의 외투를 어깨에 걸치고.",
+          "answers": [
+            {
+              "id": "volets3_1",
+              "text": "어떻게 했소?",
+              "to": "volets4"
+            },
+            {
+              "id": "volets3_2",
+              "text": "내 말이 들리오?",
+              "to": "volets4"
+            }
+          ]
+        },
+        {
+          "id": "volets4",
+          "says": "덧문, 빗장, 촛불.",
+          "answers": [
+            {
+              "id": "volets4_1",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "camp_garde": {
+      "name": "바퀴에 기댄 경비병",
+      "line": "투구 없는 경비병이 수레바퀴에 널브러져 혼잣말을 한다.",
+      "talk": [
+        {
+          "id": "nuit1",
+          "says": "말뚝은 서쪽을 향해 박았소.",
+          "answers": [
+            {
+              "id": "nuit1_1",
+              "text": "무엇을 막으려고?",
+              "to": "nuit2"
+            },
+            {
+              "id": "nuit1_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "nuit2",
+          "says": "그 물결은 뒤에서 왔소, 소리도 없이. 맨 앞은 우리 편이었소.",
+          "answers": [
+            {
+              "id": "nuit2_1",
+              "text": "궁수들은?",
+              "to": "archers"
+            },
+            {
+              "id": "nuit2_2",
+              "text": "어떻게 했소?",
+              "to": "nuit3"
+            }
+          ]
+        },
+        {
+          "id": "nuit3",
+          "says": "명령을 들으려고 투구를 벗었는데, 명령이 더는 없었소.",
+          "answers": [
+            {
+              "id": "nuit3_1",
+              "text": "궁수들은?",
+              "to": "archers"
+            },
+            {
+              "id": "nuit3_2",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "archers",
+          "says": "아직도 소리 나는 것이면 무엇이든 쏘오. 화살이 어디 떨어지는지 아오, 세어 보았으니.",
+          "answers": [
+            {
+              "id": "archers_1",
+              "text": "떠난다",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ENCOUNTERS": {
+    "anneau": {
+      "name": "창백한 손",
+      "line": "진흙에서 흰 손이 나와 검은 반지를 내민다.",
+      "yes": "받는다",
+      "no": "그냥 둔다",
+      "taken": "손이 당신의 손을 꼭 쥐었다가 놓는다.",
+      "left": "손가락이 반지를 움켜쥔다."
+    },
+    "dague": {
+      "name": "단검을 든 사내",
+      "line": "누더기를 걸친 사내가 떨리는 손으로 단검을 내민다.",
+      "yes": "받는다",
+      "no": "거절한다",
+      "taken": "그는 고맙다고 하고는 돌아보지 않고 떠난다.",
+      "left": "그는 눈을 내리깔고 단검을 거둔다."
+    },
+    "porte_qui_frappe": {
+      "name": "새 돌로 쌓은 벽",
+      "line": "새 돌로 쌓은 벽 뒤에서 누군가 두드린다.",
+      "yes": "연다",
+      "no": "대답한다",
+      "taken": "돌이 무너지고, 그 뒤에 누군가 서 있다.",
+      "left": "소리가 그치고, 벽 밑으로 물건 하나가 미끄러져 나온다."
+    },
+    "couturiere": {
+      "name": "바느질하는 여인",
+      "line": "노파가 얼굴 하나를 꿰매며 걸상을 가리킨다.",
+      "yes": "앉는다",
+      "no": "물러선다",
+      "taken": "그녀는 당신의 상처를 꿰매고, 이어 입술을 꿰맨다.",
+      "left": "그녀는 고개를 끄덕이고 하던 일을 계속한다."
+    },
+    "miroir_voile": {
+      "name": "가려진 거울",
+      "line": "검은 천이 거울을 덮고 있고, 뒤에서 무언가 숨을 쉰다.",
+      "yes": "보기",
+      "no": "천을 가져간다",
+      "taken": "거울 속의 당신은 무기가 박힌 채 죽어 있다.",
+      "left": "거울을 보지 않고 천을 어깨에 두른다."
+    },
+    "nourrice": {
+      "name": "요람 곁의 여인",
+      "line": "여인이 나직이 노래하며 돌이 든 요람을 흔든다.",
+      "yes": "앉는다",
+      "no": "돌 하나를 훔친다",
+      "taken": "노래를 듣는 동안 기운이 돌아온다.",
+      "left": "그녀가 돌아본다. 얼굴 절반이 없다."
+    },
+    "dame_eau": {
+      "name": "물 위의 하얀 손",
+      "line": "물은 검고 더없이 잔잔하다.",
+      "yes": "물에 손을 담근다",
+      "no": "물러선다",
+      "hers": "당신의 손 바로 곁에서 하얀 손이 물에 닿는다.",
+      "stays": "다가오게 둔다",
+      "pulls": "손을 뺀다",
+      "left": "이제 아무도 없다."
+    },
+    "anneau_oeil": {
+      "name": "돌 위의 반지",
+      "line": "돌 위에 검은 반지가 놓여 있다.",
+      "yes": "받는다",
+      "no": "그냥 둔다",
+      "taken": "보기보다 무겁다.",
+      "left": "있던 자리에 그대로 둔다."
+    },
+    "homme_racines": {
+      "name": "뿌리에 붙잡힌 사내",
+      "line": "나무뿌리가 아직 살아 있는 노인을 죄고 있다.",
+      "yes": "자른다",
+      "no": "물을 먹인다",
+      "taken": "그는 고맙다고 하고, 손에 열쇠를 쥔 채 죽는다.",
+      "left": "그는 물을 마시고, 쉴 수 있는 곳을 알려 준다."
+    },
+    "noble_cape": {
+      "name": "베일 쓴 귀족",
+      "line": "길가에 앉은 베일 쓴 귀족이 망토를 열어 당신을 숨겨 주려 한다.",
+      "yes": "몸을 숨긴다",
+      "no": "지나간다",
+      "taken": "망토가 닫히고, 이제 아무도 당신을 보지 못한다.",
+      "left": "그는 당신의 얼굴을 오래 바라볼 뿐 아무 말도 하지 않는다."
+    },
+    "soldat_debout": {
+      "name": "죽은 경비병",
+      "line": "경비병이 창에 기댄 채 서서 죽어 있고, 손에는 암호가 적힌 쪽지가 있다.",
+      "yes": "창을 집는다",
+      "no": "암호를 말한다",
+      "taken": "그는 쓰러지고, 창은 당신 것이 된다.",
+      "left": "그는 선 채로 당신 뒤의 길을 지킨다."
+    },
+    "moine_brule": {
+      "name": "손이 탄 학자",
+      "line": "늙은 학자가 두 손으로 감싼 작은 불꽃을 당신에게 내민다.",
+      "yes": "받는다",
+      "no": "불어 끈다",
+      "taken": "불꽃은 뜨겁지 않고, 기운이 돌아온다.",
+      "left": "불꽃이 꺼지고, 그는 무릎걸음으로 나무를 찾는다."
+    },
+    "cocher": {
+      "name": "부서진 마차",
+      "line": "마차의 닫힌 휘장 뒤에서 한 사내가 기침하며 약초를 청한다.",
+      "yes": "준다",
+      "no": "지나간다",
+      "taken": "그는 고맙다며 행운을 빌어 준다.",
+      "left": "멀어지는 동안에도 기침 소리가 들린다."
+    },
+    "oiseau_main": {
+      "name": "새를 쥔 여인",
+      "line": "죽은 여인이 살아 있는 새를 두 손에 쥐고 있다.",
+      "yes": "손을 펴 준다",
+      "no": "아무것도 하지 않는다",
+      "taken": "새가 날아가고, 행운이 당신을 따른다.",
+      "left": "새가 날아간다."
+    },
+    "chien_garde": {
+      "name": "야윈 개",
+      "line": "주인 위에 엎드린 개가 죽은 이의 손을 당신 쪽으로 민다.",
+      "yes": "무릎을 꿇는다",
+      "no": "시체를 뒤진다",
+      "taken": "개가 일어나 당신을 따라온다.",
+      "left": "당신은 동전을 챙기고, 개는 주인 곁에 남는다."
+    },
+    "bouche_cousue": {
+      "name": "입이 꿰매진 사내",
+      "line": "입이 꿰매진 젊은이가 칼을 내민다.",
+      "yes": "실을 끊는다",
+      "no": "거절한다",
+      "taken": "그가 비명을 지르고, 무언가 그 소리를 들었다.",
+      "left": "그가 땅에 어떤 물건의 이름을 쓴다."
+    },
+    "bougies_corps": {
+      "name": "촛불에 둘러싸인 주검",
+      "line": "천을 덮은 주검을 초가 둘러싸고 있고, 하나가 꺼져 있다.",
+      "yes": "불을 켠다",
+      "no": "천을 들춘다",
+      "taken": "초에 불이 붙고, 힘이 솟는다.",
+      "left": "천 아래에는 아무것도 없다."
+    },
+    "osselets": {
+      "name": "공깃돌 놀이꾼들",
+      "line": "죽은 자 둘이 뼈 공깃돌 앞에 앉아 있다.",
+      "yes": "한판 한다",
+      "no": "지나간다",
+      "taken": "당신이 이기고, 그들의 동전은 당신 것이다.",
+      "left": "세 번째 놀이꾼이 어둠에서 나와 덤벼든다.",
+      "lost": "당신이 지고, 죽은 자들이 일어선다."
+    },
+    "dernier_fossoyeur": {
+      "name": "마지막 무덤지기",
+      "line": "온 마을을 묻은 노인이 삽에 기대어 당신을 바라본다.",
+      "yes": "무덤값을 치른다",
+      "no": "거절한다",
+      "taken": "그는 삽으로 당신의 키를 재고, 무덤을 준비해 두겠다고 한다.",
+      "left": "그는 어깨를 으쓱하고 다시 땅을 판다."
+    },
+    "compte_vivants": {
+      "name": "세는 사내",
+      "line": "한 사내가 벽과 제 팔에까지 분필로 산 자를 세고 있다.",
+      "yes": "세어 달라고 한다",
+      "no": "지나간다",
+      "taken": "그는 당신 몫으로 줄 하나를 긋고, 앞에서 당신을 기다리는 자들을 세러 간다.",
+      "left": "그는 나직이 계속 센다."
+    },
+    "erudit_mourant": {
+      "name": "죽어 가는 학자",
+      "line": "옷이 탄 학자가 돌에 기대어 두 손을 숨기고 있다.",
+      "yes": "손을 본다",
+      "no": "곁에 있어 준다",
+      "taken": "손은 잉크로 검고, 그는 베껴 쓴 단 한 줄을 당신에게 준다.",
+      "left": "그는 말없이 죽고, 당신은 그의 안경을 줍는다."
+    },
+    "deux_tasses": {
+      "name": "벼랑 끝의 사내",
+      "line": "한 사내가 벼랑 끝에 앉아 바다를 본다. 곁에는 잔이 둘 있다.",
+      "yes": "앉는다",
+      "no": "지나간다",
+      "taken": "그는 불을 피우고 잔을 건넨 뒤, 당신의 허리에 밧줄을 매어 준다.",
+      "left": "그는 다시 바다를 본다."
+    },
+    "chirurgienne": {
+      "name": "여자 외과의",
+      "line": "앞치마를 두른 여인이 빈 침상 앞에서 도구를 정리한다.",
+      "has": "그녀가 당신이 지닌 도구를 알아본다.",
+      "after": "도구가 다 갖추어졌는데도 그녀는 다시 센다.",
+      "dear": "그녀가 당신의 상처를 본다. 약초나 병이 있어야 한다.",
+      "heal": "꿰매 달라고 한다",
+      "ask": "없는 것을 묻는다",
+      "back": "도구를 돌려준다",
+      "no": "떠난다",
+      "healed": "그녀는 말없이 상처를 씻고 꿰맨다.",
+      "told": "조수가 가장 좋은 도구를 들고 달아났다. 돌아올 길을 찾으려고 말뚝마다 붕대를 걸어 두었다.",
+      "returned": "그녀가 당신을 눕히고 수술한다. 이제 더 오래 버틸 것이다.",
+      "left": "그녀는 다시 정리를 시작한다."
+    },
+    "jardinier": {
+      "name": "늙은 정원사",
+      "line": "노인이 늘 같은 울타리를 다듬는다. 손은 베인 상처투성이다.",
+      "hunted": "그는 개 짖는 소리를 듣고 가지를 벌린다.",
+      "after": "그는 당신이 지나간 자리를 다듬는다.",
+      "hide": "울타리 속으로 들어간다",
+      "ask": "개집에 관해 묻는다",
+      "no": "떠난다",
+      "hid": "그가 당신 뒤로 울타리를 닫고, 개들은 지나간다.",
+      "told": "가장 늙은 개가 별채 열쇠를 차고 있다. 제 이름에만 따르며, 이름은 개집에 새겨져 있다.",
+      "left": "그는 다시 가지를 다듬는다."
+    },
+    "logeuse": {
+      "name": "집주인 노파",
+      "line": "노파가 무릎에 열쇠 꾸러미를 올려 두고 있다. 거리의 집 세 채가 그녀의 것이고, 하나쯤은 빌려줄 수 있다 한다.",
+      "after": "그녀가 턱으로 거리를 가리킨다. 열쇠는 셋 중 어느 집이든 연다.",
+      "spent": "그녀가 남은 열쇠를 다시 센다.",
+      "yes": "열쇠를 받는다",
+      "no": "떠난다",
+      "taken": "그녀는 열기 전에 문에 귀를 대 보라고 일러 준다.",
+      "left": "그녀는 열쇠에서 손을 떼지 않는다."
+    },
+    "preteur": {
+      "name": "전당포 주인",
+      "line": "야윈 사내가 창살 뒤에서 돈을 빌려준다. 물건을 맡고, 꼬리표에 당신의 이름을 쓴다.",
+      "theirs": "그가 내린 물건의 꼬리표에 당신이 아는 이름이 있다: {thing}.",
+      "refused": "꼬리표에 당신이 아는 이름이 있다: {thing}. 그는 돌려주려 하지 않는다.",
+      "yours": "당신의 물건은 다른 것들과 함께 놓였다. 당신이 없어진 뒤에도 거기 있을 것이다.",
+      "nothing": "그는 당신이 지닌 것을 보고 고개를 젓는다.",
+      "lend": "{thing} 맡기고 동전 {coins}개 받기",
+      "back": "{thing} 되사기",
+      "no": "떠난다",
+      "lent": "그는 동전을 세고, 꼬리표에 당신의 이름을 쓴다.",
+      "returned": "그는 꼬리표를 떼고 물건을 돌려준다.",
+      "left": "그가 등불을 끈다."
+    },
+    "maitre": {
+      "name": "대장간 장인",
+      "line": "불이 장인의 눈을 하얗게 만들었다. 그는 만져 보고 당신의 무기를 알아보며, 딱 한 번 손봐 주겠다고 한다.",
+      "hammer": "그가 당신이 지닌 망치를 알아본다. 자기 것인데, 도제가 들고 떠났었다.",
+      "again": "그는 망치를 되찾았고, 한 번 더 일해 줄 수 있다.",
+      "spent": "그는 칼날에 표식을 새겼다. 이제 더는 손대지 않는다.",
+      "none": "그가 두 손을 내밀지만, 당신에게는 건넬 쇠가 없다.",
+      "edge": "날을 다시 세운다",
+      "weight": "날을 가볍게 한다",
+      "solid": "더 튼튼하게 한다",
+      "cover": "옷을 보강한다",
+      "back": "망치를 돌려준다",
+      "no": "떠난다",
+      "edged": "길이 끝날 때까지 더 잘 들 것이다.",
+      "weighed": "길이 끝날 때까지 더 가벼울 것이다.",
+      "steadied": "훨씬 오래갈 것이다.",
+      "covered": "그가 천 밑에 쇠를 박아 주었다.",
+      "returned": "그는 무게를 가늠해 보고, 한 번 더 일해 주겠다고 한다.",
+      "left": "그는 다시 망치질을 한다."
+    },
+    "porteuse": {
+      "name": "숯 나르는 여인",
+      "line": "숯 나르는 여인이 바구니 바닥에 불씨를 간직하고 있다. 나무를 주면 나누어 줄 것이다.",
+      "none": "숯 나르는 여인이 바구니 바닥에 불씨를 간직하고 있다. 나무를 주면 나누어 주겠지만, 당신에게는 없다.",
+      "after": "그녀가 꺼진 화로들을 가리킨다. 불씨로 그중 하나를 되살릴 수 있다.",
+      "give": "나무를 준다",
+      "ask": "창고가 어디인지 묻는다",
+      "no": "떠난다",
+      "given": "그녀가 불씨 한 줌을 단지에 옮겨 준다. 원하는 화로를 되살릴 수 있다.",
+      "told": "일꾼들은 저 앞 꺼진 화로 뒤에 물건을 숨겨 두었다 한다.",
+      "left": "그녀가 바구니를 추어올린다."
+    },
+    "herboriste": {
+      "name": "약초꾼",
+      "line": "늙은 수도사가 죽은 자 둘레의 잡초를 뽑는다. 약초 두 다발을 주면 원하는 약을 내준다.",
+      "none": "늙은 수도사가 죽은 자 둘레의 잡초를 뽑는다. 약초 두 다발을 주면 약을 내주는데, 그의 뜰에 약초가 가득하다.",
+      "which": "그는 하나만 가르쳐 줄 것이다.",
+      "wounds": "상처에 쓰는 물약",
+      "breath": "숨을 돋우는 강심제",
+      "mind": "정신에 쓰는 탕약",
+      "teach": "만드는 법을 배운다",
+      "learn_wounds": "치유의 물약",
+      "learn_breath": "강심제",
+      "learn_mind": "탕약",
+      "no": "떠난다",
+      "given": "그가 선반에서 병 하나를 고른다.",
+      "shows": "그가 당신 앞에 풀 세 가지를 펼친다.",
+      "taught": "길이 끝날 때까지 약초 두 다발과 빈 병으로 만들 수 있다.",
+      "left": "그는 하던 일을 계속한다."
+    },
+    "relieur": {
+      "name": "제본사",
+      "line": "제본사는 읽지 않고 책을 꿰맨다. 그는 당신의 검은 쪽 둘을 묶을 수 있고, 그러면 한 번의 손짓에 두 주문이 나간다. 눈이 당신을 더 잘 알아챌 것이다.",
+      "none": "제본사는 읽지 않고 책을 꿰맨다. 그는 검은 쪽 둘을 하나로 묶을 수 있지만, 당신에게는 모자라다.",
+      "after": "그가 바늘 상자를 닫았다.",
+      "bind": "{one}, {other} 묶기",
+      "no": "떠난다",
+      "bound": "그는 딴 데를 보며 두 쪽을 꿰맨다. 주문을 하나 더 지닐 자리가 생겼다.",
+      "left": "그가 다시 실을 잡는다."
+    },
+    "dame_banc": {
+      "name": "베일을 접은 귀부인",
+      "line": "상복을 입은 귀부인이 긴 의자에 앉아 있고, 무릎에 접은 베일이 놓여 있다.",
+      "has": "그녀가 당신의 망토 밑에 있는 베일을 본다.",
+      "after": "그녀는 누군가를 기다리며 더는 당신을 보지 않는다.",
+      "sit": "곁에 앉는다",
+      "take": "누구의 베일인지 묻는다",
+      "no": "떠난다",
+      "sat": "사냥꾼들이 그녀도 당신도 보지 못하고 지나간다.",
+      "told": "그녀의 남편은 정원에서 사냥하며 똑같은 반지를 끼고 있다. 그녀가 베일을 맡긴다, 그는 알아볼 것이다.",
+      "left": "그녀가 손바닥으로 베일을 편다."
+    }
+  },
+  "SONG": {
+    "listen": "듣기",
+    "choose": "음악 고르기",
+    "bad": "재생할 수 없다. 다른 곡을 고르자",
+    "off": "소리가 꺼져 있다",
+    "plays": "재생 중: {name}",
+    "touch": "눌러서 듣기"
+  },
+  "FEATS": {
+    "kills_1": {
+      "name": "첫 피",
+      "line": "적 하나를 죽인다."
+    },
+    "kills_50": {
+      "name": "손에 익다",
+      "line": "적 {n}명을 죽인다."
+    },
+    "kills_250": {
+      "name": "무덤지기",
+      "line": "적 {n}명을 죽인다."
+    },
+    "kills_1000": {
+      "name": "쓰러진 들판",
+      "line": "적 {n}명을 죽인다."
+    },
+    "kills_5000": {
+      "name": "서 있는 자 없음",
+      "line": "적 {n}명을 죽인다."
+    },
+    "life_30": {
+      "name": "긴 밤",
+      "line": "한 번의 삶에서 적 {n}명을 죽인다."
+    },
+    "life_60": {
+      "name": "쉼 없는 밤",
+      "line": "한 번의 삶에서 적 {n}명을 죽인다."
+    },
+    "chain_3": {
+      "name": "한숨에",
+      "line": "여섯 초 안에 적 {n}명을 죽인다."
+    },
+    "chain_5": {
+      "name": "빈터",
+      "line": "여섯 초 안에 적 {n}명을 죽인다."
+    },
+    "parry_10": {
+      "name": "쇠와 쇠",
+      "line": "공격을 {n}번 쳐낸다."
+    },
+    "parry_100": {
+      "name": "단단한 손목",
+      "line": "공격을 {n}번 쳐낸다."
+    },
+    "parry_500": {
+      "name": "아무것도 못 지나간다",
+      "line": "공격을 {n}번 쳐낸다."
+    },
+    "parry_life_20": {
+      "name": "높은 자세",
+      "line": "한 번의 삶에서 공격을 {n}번 쳐낸다."
+    },
+    "stop_10": {
+      "name": "버티다",
+      "line": "아주 무거운 공격을 {n}번 쳐낸다."
+    },
+    "aside_10": {
+      "name": "비켜서기",
+      "line": "마지막 순간에 공격을 {n}번 피한다."
+    },
+    "aside_100": {
+      "name": "손 닿지 않는 곳",
+      "line": "마지막 순간에 공격을 {n}번 피한다."
+    },
+    "clean_1": {
+      "name": "긁힌 자국도 없이",
+      "line": "다치지 않고 한 장소를 비운다."
+    },
+    "clean_25": {
+      "name": "성한 살갗",
+      "line": "다치지 않고 장소 {n}곳을 비운다."
+    },
+    "clean_row_5": {
+      "name": "닿지 못한 자",
+      "line": "다치지 않고 잇달아 장소 {n}곳을 비운다."
+    },
+    "brink_1": {
+      "name": "마지막 빛",
+      "line": "생명이 거의 없는 채로 적을 죽인다."
+    },
+    "brink_25": {
+      "name": "벼랑 끝",
+      "line": "생명이 거의 없는 채로 적 {n}명을 죽인다."
+    },
+    "unseen_1": {
+      "name": "등 뒤에서",
+      "line": "당신을 보지 못한 적을 죽인다."
+    },
+    "unseen_25": {
+      "name": "살금살금",
+      "line": "당신을 보지 못한 적 {n}명을 죽인다."
+    },
+    "unseen_100": {
+      "name": "그림자",
+      "line": "당신을 보지 못한 적 {n}명을 죽인다."
+    },
+    "unseen_end": {
+      "name": "목격자 없음",
+      "line": "당신을 보지 못한 적 {n}명을 죽이고 한 판을 끝낸다."
+    },
+    "trap_1": {
+      "name": "늑대 덫",
+      "line": "가죽 없는 자를 덫으로 꾀어낸다."
+    },
+    "damage_100": {
+      "name": "첫 칼자국",
+      "line": "피해를 {n} 입힌다."
+    },
+    "damage_1000": {
+      "name": "무거운 팔",
+      "line": "피해를 {n} 입힌다."
+    },
+    "damage_10000": {
+      "name": "유린",
+      "line": "피해를 {n} 입힌다."
+    },
+    "blow_5": {
+      "name": "망치질",
+      "line": "한 번의 공격으로 피해를 {n} 입힌다."
+    },
+    "blow_10": {
+      "name": "단 한 번에",
+      "line": "한 번의 공격으로 피해를 {n} 입힌다."
+    },
+    "truth_10": {
+      "name": "바른 일격",
+      "line": "완벽한 일격을 {n}번 해낸다."
+    },
+    "truth_100": {
+      "name": "눈과 손",
+      "line": "완벽한 일격을 {n}번 해낸다."
+    },
+    "truth_1000": {
+      "name": "무기마다 제 쓰임새",
+      "line": "완벽한 일격을 {n}번 해낸다."
+    },
+    "heavy_50": {
+      "name": "온 무게를 실어",
+      "line": "힘을 모은 일격을 {n}번 맞힌다."
+    },
+    "heavy_500": {
+      "name": "칠 때를 알다",
+      "line": "힘을 모은 일격을 {n}번 맞힌다."
+    },
+    "sever_1": {
+      "name": "팔 하나 덜어",
+      "line": "팔다리 하나를 자른다."
+    },
+    "sever_100": {
+      "name": "도살",
+      "line": "팔다리 {n}개를 자른다."
+    },
+    "heads_10": {
+      "name": "떨군 머리",
+      "line": "머리 {n}개를 벤다."
+    },
+    "heads_100": {
+      "name": "망나니",
+      "line": "머리 {n}개를 벤다."
+    },
+    "wounds_10": {
+      "name": "흉터",
+      "line": "상처 {n}개를 입고도 살아남는다."
+    },
+    "wounds_100": {
+      "name": "두꺼운 살갗",
+      "line": "상처 {n}개를 입고도 살아남는다."
+    },
+    "healed_10": {
+      "name": "꿰맨 몸",
+      "line": "상처 {n}개를 아물게 한다."
+    },
+    "healed_100": {
+      "name": "누더기 몸",
+      "line": "상처 {n}개를 아물게 한다."
+    },
+    "sword_50": {
+      "name": "검",
+      "line": "검으로 적 {n}명을 죽인다."
+    },
+    "sword_250": {
+      "name": "검의 달인",
+      "line": "검으로 적 {n}명을 죽인다."
+    },
+    "dagger_50": {
+      "name": "짧은 칼날",
+      "line": "단검으로 적 {n}명을 죽인다."
+    },
+    "dagger_250": {
+      "name": "바로 곁에서",
+      "line": "단검으로 적 {n}명을 죽인다."
+    },
+    "spear_50": {
+      "name": "긴 자루",
+      "line": "장병기로 적 {n}명을 죽인다."
+    },
+    "spear_250": {
+      "name": "거리 두기",
+      "line": "장병기로 적 {n}명을 죽인다."
+    },
+    "axe_50": {
+      "name": "벌목 도끼",
+      "line": "도끼나 철퇴로 적 {n}명을 죽인다."
+    },
+    "axe_250": {
+      "name": "죽은 나무",
+      "line": "도끼나 철퇴로 적 {n}명을 죽인다."
+    },
+    "hand_5": {
+      "name": "맨손",
+      "line": "무기 없이 적 {n}명을 죽인다."
+    },
+    "tool_50": {
+      "name": "농기구",
+      "line": "연장이나 부러진 칼날로 적 {n}명을 죽인다."
+    },
+    "black_50": {
+      "name": "검은 쇠",
+      "line": "공허의 무기로 적 {n}명을 죽인다."
+    },
+    "broke_10": {
+      "name": "잃은 칼날",
+      "line": "무기 {n}개를 부러뜨린다."
+    },
+    "arms_10": {
+      "name": "무기 걸이",
+      "line": "서로 다른 무기 {n}개를 찾는다."
+    },
+    "arms_20": {
+      "name": "무기고",
+      "line": "서로 다른 무기 {n}개를 찾는다."
+    },
+    "arms_all": {
+      "name": "병기창",
+      "line": "모든 무기를 찾는다."
+    },
+    "ancien_25": {
+      "name": "늙은 뼈",
+      "line": "오래된 가죽 없는 자 {n}명을 죽인다."
+    },
+    "garde_10": {
+      "name": "경비 교대",
+      "line": "옛 경비병 {n}명을 죽인다."
+    },
+    "courtisan_10": {
+      "name": "치세의 끝",
+      "line": "궁정인 {n}명을 죽인다."
+    },
+    "assise_1": {
+      "name": "끝내지 못한 일",
+      "line": "바느질하는 여자를 죽인다."
+    },
+    "planche_10": {
+      "name": "부러진 나무",
+      "line": "판자를 든 사내 {n}명을 죽인다."
+    },
+    "enchaine_10": {
+      "name": "손목에 묶여",
+      "line": "사슬에 묶인 자 {n}명을 죽인다."
+    },
+    "seigneur_1": {
+      "name": "답례",
+      "line": "밤의 귀족을 죽인다."
+    },
+    "chien_10": {
+      "name": "떠돌이 개",
+      "line": "떠돌이 개 {n}마리를 죽인다."
+    },
+    "loup_5": {
+      "name": "늙은 늑대",
+      "line": "늑대 {n}마리를 죽인다."
+    },
+    "sanglier_5": {
+      "name": "몰이사냥",
+      "line": "멧돼지 {n}마리를 죽인다."
+    },
+    "abomination_1": {
+      "name": "당신보다 큰 것",
+      "line": "흉물 하나를 죽인다."
+    },
+    "abomination_10": {
+      "name": "큰 것들을 쓰러뜨리다",
+      "line": "흉물 {n}마리를 죽인다."
+    },
+    "geant_1": {
+      "name": "찢어진 셔츠",
+      "line": "거인 마을 사람을 죽인다."
+    },
+    "longues_1": {
+      "name": "긴 손",
+      "line": "손이 땅에 닿는 자를 죽인다."
+    },
+    "gueule_1": {
+      "name": "굶주림",
+      "line": "굶주린 자를 죽인다."
+    },
+    "masse_1": {
+      "name": "너무 무거운",
+      "line": "짓눌린 자를 죽인다."
+    },
+    "jumeaux_1": {
+      "name": "어느 쪽도 아닌",
+      "line": "붙어 버린 둘을 죽인다."
+    },
+    "multiple_1": {
+      "name": "그 많은 손",
+      "line": "여럿인 자를 죽인다."
+    },
+    "maudit_1": {
+      "name": "몰락한 귀족",
+      "line": "저주받은 귀족을 죽인다."
+    },
+    "voile_2": {
+      "name": "길 잃은 자들",
+      "line": "성을 찾는 귀족 {n}명을 죽인다."
+    },
+    "chevalier_1": {
+      "name": "타락한 기사",
+      "line": "회중석의 수호자, 타락한 기사를 물리친다."
+    },
+    "chevalier_10": {
+      "name": "오랜 지인",
+      "line": "타락한 기사를 {n}번 물리친다."
+    },
+    "precedent_1": {
+      "name": "자신과 마주하다",
+      "line": "당신의 옛 몸, 몰락한 망자를 물리친다."
+    },
+    "precedent_10": {
+      "name": "그만큼의 삶",
+      "line": "몰락한 망자 {n}명을 물리친다."
+    },
+    "noble_1": {
+      "name": "베일 아래",
+      "line": "베일 쓴 귀족을 물리친다."
+    },
+    "noble_3": {
+      "name": "성의 단골",
+      "line": "베일 쓴 귀족을 {n}번 물리친다."
+    },
+    "noble_10": {
+      "name": "알현 끝",
+      "line": "베일 쓴 귀족을 {n}번 물리친다."
+    },
+    "foes_all": {
+      "name": "괴물 도감",
+      "line": "모든 적을 만난다."
+    },
+    "level_3": {
+      "name": "첫 걸음",
+      "line": "한 번의 삶에서 레벨 {n}에 이른다."
+    },
+    "level_6": {
+      "name": "단련된 자",
+      "line": "한 번의 삶에서 레벨 {n}에 이른다."
+    },
+    "level_10": {
+      "name": "굳센 자",
+      "line": "한 번의 삶에서 레벨 {n}에 이른다."
+    },
+    "level_15": {
+      "name": "생존자",
+      "line": "한 번의 삶에서 레벨 {n}에 이른다."
+    },
+    "levels_100": {
+      "name": "다시 배우다",
+      "line": "레벨을 모두 {n}번 올린다."
+    },
+    "rank_10": {
+      "name": "기술",
+      "line": "한 기술을 {n}까지 올린다."
+    },
+    "rank_20": {
+      "name": "숙달",
+      "line": "한 기술을 {n}까지 올린다."
+    },
+    "same_3": {
+      "name": "한길",
+      "line": "같은 기술의 카드를 {n}장 지닌다."
+    },
+    "same_5": {
+      "name": "끝까지",
+      "line": "같은 기술의 카드를 {n}장 지닌다."
+    },
+    "last_1": {
+      "name": "완성된 카드",
+      "line": "카드 한 장을 끝까지 강화한다."
+    },
+    "rare_10": {
+      "name": "좋은 패",
+      "line": "희귀한 카드 {n}장을 얻는다."
+    },
+    "cards_15": {
+      "name": "카드 몇 장",
+      "line": "서로 다른 카드 {n}장을 찾는다."
+    },
+    "cards_30": {
+      "name": "카드 묶음",
+      "line": "서로 다른 카드 {n}장을 찾는다."
+    },
+    "cards_all": {
+      "name": "완전한 한 벌",
+      "line": "모든 카드를 찾는다."
+    },
+    "deaths_1": {
+      "name": "첫 무덤",
+      "line": "죽는다."
+    },
+    "deaths_10": {
+      "name": "익숙한 자",
+      "line": "{n}번 죽는다."
+    },
+    "deaths_50": {
+      "name": "묘지",
+      "line": "{n}번 죽는다."
+    },
+    "deaths_100": {
+      "name": "다시",
+      "line": "{n}번 죽는다."
+    },
+    "step_3": {
+      "name": "마을 밖으로",
+      "line": "길의 {n}번째 단계에 이른다."
+    },
+    "step_5": {
+      "name": "반쯤 온 길",
+      "line": "길의 {n}번째 단계에 이른다."
+    },
+    "step_7": {
+      "name": "성벽 가까이",
+      "line": "길의 {n}번째 단계에 이른다."
+    },
+    "step_9": {
+      "name": "성문 앞",
+      "line": "길의 마지막 단계에 이른다."
+    },
+    "ends_1": {
+      "name": "길의 끝",
+      "line": "한 판을 끝낸다."
+    },
+    "ends_5": {
+      "name": "아는 길",
+      "line": "{n}판을 끝낸다."
+    },
+    "ends_20": {
+      "name": "순례자",
+      "line": "{n}판을 끝낸다."
+    },
+    "deep_3": {
+      "name": "더 아래로",
+      "line": "사이에 죽지 않고 {n}판을 끝낸다."
+    },
+    "places_50": {
+      "name": "걸음",
+      "line": "장소 {n}곳을 지난다."
+    },
+    "places_500": {
+      "name": "먼 걸음",
+      "line": "장소 {n}곳을 지난다."
+    },
+    "metres_10": {
+      "name": "닳은 밑창",
+      "line": "{n} km를 걷는다."
+    },
+    "metres_100": {
+      "name": "맨발",
+      "line": "{n} km를 걷는다."
+    },
+    "hours_1": {
+      "name": "밤의 한 시간",
+      "line": "모두 한 시간을 살아남는다."
+    },
+    "hours_10": {
+      "name": "파수꾼",
+      "line": "모두 {n}시간을 살아남는다."
+    },
+    "hours_50": {
+      "name": "불면",
+      "line": "모두 {n}시간을 살아남는다."
+    },
+    "days_7": {
+      "name": "돌아오다",
+      "line": "서로 다른 {n}일 동안 플레이한다."
+    },
+    "days_30": {
+      "name": "변함없는 자",
+      "line": "서로 다른 {n}일 동안 플레이한다."
+    },
+    "hunts_1": {
+      "name": "쫓기는 자",
+      "line": "추적에서 한 번 살아남는다."
+    },
+    "hunts_25": {
+      "name": "늙은 사냥감",
+      "line": "추적에서 {n}번 살아남는다."
+    },
+    "quiet_3": {
+      "name": "소리 없이",
+      "line": "아무도 죽이지 않고 지키는 자가 있는 장소 {n}곳을 잇달아 지난다."
+    },
+    "row_1": {
+      "name": "등 뒤로",
+      "line": "줍는 여자들의 줄을 들키지 않고 지난다."
+    },
+    "foret_all": {
+      "name": "숲",
+      "line": "숲의 모든 장소를 본다."
+    },
+    "village_all": {
+      "name": "마을",
+      "line": "마을의 모든 장소를 본다."
+    },
+    "falaises_all": {
+      "name": "절벽",
+      "line": "절벽의 모든 장소를 본다."
+    },
+    "crypte_all": {
+      "name": "지하 묘소",
+      "line": "지하 묘소의 모든 장소를 본다."
+    },
+    "cavernes_all": {
+      "name": "동굴",
+      "line": "동굴의 모든 장소를 본다."
+    },
+    "greve_all": {
+      "name": "썰물",
+      "line": "갯벌의 모든 장소를 본다."
+    },
+    "ruines_all": {
+      "name": "폐허",
+      "line": "폐허의 모든 장소를 본다."
+    },
+    "cour_all": {
+      "name": "성",
+      "line": "성의 모든 장소를 본다."
+    },
+    "feux_all": {
+      "name": "모든 불",
+      "line": "모든 야영터를 본다."
+    },
+    "fires_1": {
+      "name": "잠시 앉다",
+      "line": "불 곁에서 쉰다."
+    },
+    "fires_25": {
+      "name": "따뜻한 손",
+      "line": "불 곁에서 {n}번 쉰다."
+    },
+    "camp_1": {
+      "name": "불쏘시개",
+      "line": "모닥불을 피운다."
+    },
+    "camp_25": {
+      "name": "불지기",
+      "line": "모닥불을 {n}번 피운다."
+    },
+    "chests_10": {
+      "name": "뚜껑",
+      "line": "궤짝, 자루, 통을 {n}개 연다."
+    },
+    "chests_100": {
+      "name": "약탈자",
+      "line": "궤짝, 자루, 통을 {n}개 연다."
+    },
+    "stashes_5": {
+      "name": "돌 밑",
+      "line": "은닉처 {n}곳을 찾는다."
+    },
+    "stashes_50": {
+      "name": "숨겨진 것은 없다",
+      "line": "은닉처 {n}곳을 찾는다."
+    },
+    "searched_25": {
+      "name": "죽은 자의 주머니",
+      "line": "죽은 자 {n}명을 뒤진다."
+    },
+    "searched_250": {
+      "name": "거리낌 없이",
+      "line": "죽은 자 {n}명을 뒤진다."
+    },
+    "met_1": {
+      "name": "누군가",
+      "line": "누군가를 만난다."
+    },
+    "met_25": {
+      "name": "길동무",
+      "line": "{n}번 누군가를 만난다."
+    },
+    "people_all": {
+      "name": "모든 얼굴",
+      "line": "모든 이를 만난다."
+    },
+    "dog_1": {
+      "name": "야윈 개",
+      "line": "개가 당신을 따라온다."
+    },
+    "dog_end": {
+      "name": "안뜰까지",
+      "line": "개와 함께 마지막 단계에 이른다."
+    },
+    "dame_1": {
+      "name": "하얀 여인",
+      "line": "하얀 여인을 언뜻 본다."
+    },
+    "dame_eau": {
+      "name": "물 위의 손",
+      "line": "검은 호수의 물에 손을 담근다."
+    },
+    "passant_1": {
+      "name": "반대 방향",
+      "line": "서두르는 사내와 마주친다."
+    },
+    "fresque_1": {
+      "name": "긁어낸 원",
+      "line": "벽화를 찾는다."
+    },
+    "porte_1": {
+      "name": "문 뒤",
+      "line": "문을 막은 여인과 이야기한다."
+    },
+    "manteau_1": {
+      "name": "빈 외투",
+      "line": "외투를 안은 사내와 이야기한다."
+    },
+    "moine_1": {
+      "name": "작은 불꽃",
+      "line": "손이 탄 학자를 만난다."
+    },
+    "osselets_1": {
+      "name": "한판",
+      "line": "공깃돌 놀이꾼들을 찾는다."
+    },
+    "buys_1": {
+      "name": "첫 거래",
+      "line": "상인에게서 산다."
+    },
+    "buys_25": {
+      "name": "좋은 손님",
+      "line": "물건 {n}개를 산다."
+    },
+    "sells_25": {
+      "name": "장물아비",
+      "line": "물건 {n}개를 판다."
+    },
+    "purse_50": {
+      "name": "두둑한 주머니",
+      "line": "동전 {n}개를 지닌다."
+    },
+    "coins_1000": {
+      "name": "죽은 자들의 금",
+      "line": "동전을 모두 {n}개 줍는다."
+    },
+    "spell_1": {
+      "name": "검은 쪽",
+      "line": "주문 하나를 익힌다."
+    },
+    "spells_7": {
+      "name": "읽는 자",
+      "line": "서로 다른 주문 {n}개를 익힌다."
+    },
+    "spells_all": {
+      "name": "모든 표식",
+      "line": "모든 주문을 익힌다."
+    },
+    "cast_25": {
+      "name": "검은 손뼈",
+      "line": "주문을 {n}번 쓴다."
+    },
+    "cast_250": {
+      "name": "팔꿈치까지",
+      "line": "주문을 {n}번 쓴다."
+    },
+    "bones_10": {
+      "name": "부러진 뼈",
+      "line": "검은 뼈 {n}개를 부러뜨린다."
+    },
+    "bones_all": {
+      "name": "검은 해골",
+      "line": "모든 검은 뼈를 찾는다."
+    },
+    "magic_25": {
+      "name": "손대지 않고",
+      "line": "주문으로 적 {n}명을 죽인다."
+    },
+    "burn_10": {
+      "name": "불로",
+      "line": "불로 적 {n}명을 죽인다."
+    },
+    "burn_100": {
+      "name": "재",
+      "line": "불로 적 {n}명을 죽인다."
+    },
+    "look_lost": {
+      "name": "나쁜 눈길",
+      "line": "검은 쪽을 읽다가 무언가를 불러들인다."
+    },
+    "refused_1": {
+      "name": "눈을 내리깔다",
+      "line": "검은 쪽 들여다보기를 거부한다."
+    },
+    "looks_4": {
+      "name": "한 쪽만 더",
+      "line": "한 번의 삶에서 검은 쪽 {n}장을 읽는다."
+    },
+    "rift_1": {
+      "name": "땅이 꺼지다",
+      "line": "균열이 열리는 것을 본다."
+    },
+    "rift_25": {
+      "name": "갈라진 땅",
+      "line": "균열이 열리는 것을 {n}번 본다."
+    },
+    "hand_black": {
+      "name": "손목까지",
+      "line": "균열에 손을 담근다."
+    },
+    "cape_black": {
+      "name": "검은 모직",
+      "line": "균열에 망토를 담근다."
+    },
+    "void_1": {
+      "name": "공허의 물건",
+      "line": "공허의 물건을 걸친다."
+    },
+    "void_4": {
+      "name": "검은 차림",
+      "line": "공허의 물건 {n}개를 한꺼번에 걸친다."
+    },
+    "watched_1": {
+      "name": "들켰다",
+      "line": "길에서 눈이 뜨이는 것을 본다."
+    },
+    "regard_9": {
+      "name": "시선 아래",
+      "line": "공허의 시선을 모두 끌어들인다."
+    },
+    "gear_10": {
+      "name": "옷방",
+      "line": "옷이나 갑옷 {n}벌을 찾는다."
+    },
+    "gear_all": {
+      "name": "모든 차림",
+      "line": "모든 옷과 갑옷을 찾는다."
+    },
+    "relics_10": {
+      "name": "보석함",
+      "line": "장신구와 성유물 {n}개를 찾는다."
+    },
+    "relics_20": {
+      "name": "성유물함",
+      "line": "장신구와 성유물 {n}개를 찾는다."
+    },
+    "relics_all": {
+      "name": "보물",
+      "line": "모든 장신구와 성유물을 찾는다."
+    },
+    "items_all": {
+      "name": "주머니 바닥",
+      "line": "작은 물건을 모두 찾는다."
+    },
+    "iron_12": {
+      "name": "짐 나르는 짐승",
+      "line": "무게 {n}을 짊어진다."
+    },
+    "used_50": {
+      "name": "약",
+      "line": "약을 {n}개 쓴다."
+    },
+    "with_1": {
+      "name": "여럿이서",
+      "line": "다른 플레이어와 함께 한 장소를 지난다."
+    },
+    "with_50": {
+      "name": "오랜 동료",
+      "line": "다른 플레이어와 함께 장소 {n}곳을 지난다."
+    },
+    "raise_1": {
+      "name": "내민 손",
+      "line": "다른 플레이어를 일으킨다."
+    },
+    "raise_10": {
+      "name": "일어서라",
+      "line": "다른 플레이어를 {n}번 일으킨다."
+    },
+    "end_with": {
+      "name": "함께 닿다",
+      "line": "여럿이서 한 판을 끝낸다."
+    },
+    "pages_25": {
+      "name": "첫 장",
+      "line": "마도서 {n}쪽을 채운다."
+    },
+    "pages_100": {
+      "name": "책이 두꺼워지다",
+      "line": "마도서 {n}쪽을 채운다."
+    },
+    "pages_200": {
+      "name": "필사가",
+      "line": "마도서 {n}쪽을 채운다."
+    },
+    "jewels_all": {
+      "name": "타락한 자",
+      "line": "타락한 장신구를 모두 찾는다."
+    },
+    "bell_1": {
+      "name": "경종",
+      "line": "마을의 종을 울린다."
+    },
+    "bras_1": {
+      "name": "시체 더미의 검",
+      "line": "검을 들고 죽은 자들의 들판을 나선다."
+    },
+    "bras_end": {
+      "name": "죽은 자들의 들판",
+      "line": "그곳에서 일어나는 자들을 모두 물리친다."
+    },
+    "purse": {
+      "name": "죽은 자의 돈주머니",
+      "line": "길가에 앉은 사내의 돈주머니를 가져간다."
+    },
+    "purse_kept": {
+      "name": "늘 앞서서",
+      "line": "그에게 닿지 않고 불까지 간다."
+    },
+    "corde": {
+      "name": "배의 궤짝",
+      "line": "밧줄 끝에 매달린 것을 끌어 올린다."
+    },
+    "corde_end": {
+      "name": "밑에 매달린 자",
+      "line": "궤짝과 함께 올라온 자를 물리친다."
+    },
+    "pont": {
+      "name": "사슬 묶인 궤짝",
+      "line": "다리 한가운데의 궤짝을 연다."
+    },
+    "pont_end": {
+      "name": "다리를 지키다",
+      "line": "다리를 건너는 자들을 모두 물리친다."
+    },
+    "pont_cut": {
+      "name": "기둥 두 개",
+      "line": "다리를 끊는다."
+    },
+    "bell_end": {
+      "name": "온 마을",
+      "line": "종이 부른 자들 모두에게서 살아남는다."
+    },
+    "donjon_1": {
+      "name": "가장 깊은 곳",
+      "line": "던전 끝의 궤짝을 연다."
+    },
+    "donjon_10": {
+      "name": "땅 밑",
+      "line": "던전 끝의 궤짝 {n}개를 연다."
+    },
+    "sleepers_1": {
+      "name": "기척도 없이",
+      "line": "지하실 안쪽의 궤짝을 연다."
+    },
+    "vigil_1": {
+      "name": "타는 동안",
+      "line": "초를 회랑 끝까지 들고 간다."
+    },
+    "traces_1": {
+      "name": "끝까지",
+      "line": "눈 위의 자국을 따라가 가져간 것을 되찾는다."
+    },
+    "plateau_1": {
+      "name": "드러난 몸",
+      "line": "빈 고원의 궤짝을 연다."
+    },
+    "seau_1": {
+      "name": "위에 누가 있다",
+      "line": "망대에서 내려 주는 것을 가져간다."
+    },
+    "crown_1": {
+      "name": "황금 관",
+      "line": "빈 왕좌에 놓인 것을 가져간다."
+    },
+    "crown_end": {
+      "name": "왕국 없이",
+      "line": "황금 관을 가지고 나간다."
+    },
+    "tree_1": {
+      "name": "밧줄",
+      "line": "매달린 자의 밧줄을 자른다."
+    },
+    "tree_end": {
+      "name": "가장 높은 자",
+      "line": "참나무 꼭대기에 매달려 있던 자를 죽인다."
+    },
+    "cage_1": {
+      "name": "우리의 문",
+      "line": "짐승의 우리를 연다."
+    },
+    "cage_end": {
+      "name": "도움 없이",
+      "line": "경비병을 모두, 그다음 우리의 짐승을 죽인다."
+    },
+    "gardienne_1": {
+      "name": "파수꾼",
+      "line": "파수꾼을 물리친다."
+    },
+    "camp_all": {
+      "name": "마지막 야영지",
+      "line": "야영지의 모든 장소를 본다."
+    },
+    "domaine_all": {
+      "name": "영지",
+      "line": "영지의 모든 장소를 본다."
+    },
+    "volley_1": {
+      "name": "소리",
+      "line": "죽은 궁수들의 화살이 적에게 떨어지게 한다."
+    },
+    "camp_order": {
+      "name": "해산",
+      "line": "봉인된 명령서를 대장에게 전한다."
+    },
+    "camp_seal": {
+      "name": "뜯긴 봉인",
+      "line": "왕국의 명령서를 연다."
+    },
+    "camp_case": {
+      "name": "수가 맞다",
+      "line": "여자 외과의에게 도구를 돌려준다."
+    },
+    "camp_saw": {
+      "name": "톱",
+      "line": "여자 외과의의 톱을 간직한다."
+    },
+    "camp_banner": {
+      "name": "깃발 뒤에서",
+      "line": "죽은 자들의 군기를 집는다."
+    },
+    "camp_planted": {
+      "name": "언덕 위",
+      "line": "야영지 출구에 군기를 꽂는다."
+    },
+    "camp_stones": {
+      "name": "돌 세 개",
+      "line": "길 위의 짐승을 세 번 맞힌다."
+    },
+    "camp_tide": {
+      "name": "천막보다 높은",
+      "line": "길 위의 짐승을 죽인다."
+    },
+    "park_veil": {
+      "name": "돌려준 베일",
+      "line": "귀부인의 남편에게 베일을 전한다."
+    },
+    "park_kept": {
+      "name": "망토 밑에",
+      "line": "귀부인의 베일을 간직한다."
+    },
+    "park_name": {
+      "name": "맞는 이름",
+      "line": "늙은 개를 제 이름으로 부른다."
+    },
+    "park_silent": {
+      "name": "뿔피리보다 먼저",
+      "line": "몰이꾼이 뿔피리를 불기 전에 죽인다."
+    },
+    "park_hedge": {
+      "name": "울타리 속",
+      "line": "울타리에서 나와 적을 놀라게 한다."
+    },
+    "park_gate": {
+      "name": "다른 철문",
+      "line": "사냥이 벌어지는 동안 정원의 다른 철문에 이른다."
+    },
+    "park_five": {
+      "name": "검 다섯 자루",
+      "line": "사냥하는 귀족 다섯을 죽인다."
+    },
+    "park_cup": {
+      "name": "잔",
+      "line": "잔을 들고 미로를 나선다."
+    },
+    "ville_all": {
+      "name": "닫힌 도시",
+      "line": "도시의 모든 장소를 본다."
+    },
+    "forges_all": {
+      "name": "태초의 대장간",
+      "line": "태초의 대장간의 모든 장소를 본다."
+    },
+    "abbaye_all": {
+      "name": "수도원",
+      "line": "수도원의 모든 장소를 본다."
+    },
+    "ville_door": {
+      "name": "걸어 잠근 문",
+      "line": "쫓아오는 자들 앞에서 문에 빗장을 건다."
+    },
+    "ville_bed": {
+      "name": "지붕 아래 하룻밤",
+      "line": "집주인 노파의 방에서 잔다."
+    },
+    "ville_key": {
+      "name": "집주인의 열쇠",
+      "line": "집주인 노파의 열쇠를 받는다."
+    },
+    "ville_pawn": {
+      "name": "되산 물건",
+      "line": "다른 생존자가 맡긴 물건을 되산다."
+    },
+    "ville_keys": {
+      "name": "세 참사관",
+      "line": "세 참사관의 열쇠를 찾는다."
+    },
+    "ville_treasury": {
+      "name": "보물 창고",
+      "line": "열쇠 셋으로 보물 창고를 연다."
+    },
+    "ville_forced": {
+      "name": "마지막 열쇠 없이",
+      "line": "보물 창고의 자물쇠를 부순다."
+    },
+    "ville_letter": {
+      "name": "그녀에게 온 편지",
+      "line": "마지막 행렬의 처녀에게 편지를 전한다."
+    },
+    "ville_cart": {
+      "name": "이중 바닥",
+      "line": "수레의 이중 바닥을 연다."
+    },
+    "ville_roofs": {
+      "name": "지붕을 타고",
+      "line": "지붕을 타고 도시를 가로지른다."
+    },
+    "ville_scaffold": {
+      "name": "처형대",
+      "line": "군중 앞에서 처형인을 물리친다."
+    },
+    "ville_saved": {
+      "name": "사형수",
+      "line": "도끼가 떨어지기 전에 처형인을 물리친다."
+    },
+    "forges_heat": {
+      "name": "붉은 칼날",
+      "line": "화로에 칼날을 달군다."
+    },
+    "forges_metal": {
+      "name": "쇳물 속으로",
+      "line": "적을 쇳물에 밀어 넣는다."
+    },
+    "forges_smith": {
+      "name": "대장간 장인",
+      "line": "대장간 장인에게 무기를 맡긴다."
+    },
+    "forges_embers": {
+      "name": "불씨",
+      "line": "숯 나르는 여인의 불씨로 화로를 되살린다."
+    },
+    "forges_store": {
+      "name": "숯 자루",
+      "line": "숯 나르는 여인이 말한 창고를 찾는다."
+    },
+    "forges_sword": {
+      "name": "미완성 검",
+      "line": "다른 이의 검을 완성한다."
+    },
+    "forges_apprentice": {
+      "name": "마지막 도제",
+      "line": "아직도 망치질하는 도제를 물리친다."
+    },
+    "forges_casting": {
+      "name": "수문",
+      "line": "쇳물의 수문을 연다."
+    },
+    "forges_poured": {
+      "name": "쇳물",
+      "line": "쇳물을 한 번 흘려 적 넷을 잡는다."
+    },
+    "forges_welded": {
+      "name": "땜질된 사내",
+      "line": "갑옷에 땜질된 사내를 물리친다."
+    },
+    "forges_pieces": {
+      "name": "네 조각",
+      "line": "부러진 검의 네 조각을 모은다."
+    },
+    "forges_giant": {
+      "name": "태초의 불",
+      "line": "거대한 대장간에서 무기를 다시 벼린다."
+    },
+    "abbaye_light": {
+      "name": "색유리 아래",
+      "line": "색유리 빛 속에 들어가 적을 물러나게 한다."
+    },
+    "abbaye_window": {
+      "name": "빛이 돌아오다",
+      "line": "색유리를 막은 판자를 뜯어낸다."
+    },
+    "abbaye_slab": {
+      "name": "세 줄기 빛",
+      "line": "세 빛이 만나는 석판을 들어 올린다."
+    },
+    "abbaye_register": {
+      "name": "병자 명부",
+      "line": "병자 명부의 마지막 쪽을 읽는다."
+    },
+    "abbaye_cured": {
+      "name": "나은 자",
+      "line": "병이 나은 사내의 감방을 연다."
+    },
+    "abbaye_patient": {
+      "name": "낫지 않은 자",
+      "line": "마지막 감방에 갇혀 있던 자를 물리친다."
+    },
+    "abbaye_office": {
+      "name": "대신 읽다",
+      "line": "무릎 꿇은 수도사들 앞에서 학자의 책을 집는다."
+    },
+    "abbaye_book": {
+      "name": "문을 나설 때까지",
+      "line": "읽기를 멈추지 않고 예배를 빠져나온다."
+    },
+    "abbaye_tower": {
+      "name": "탑",
+      "line": "수도원 탑의 이층까지 오른다."
+    },
+    "abbaye_top": {
+      "name": "꼭대기 층",
+      "line": "탑 꼭대기에서 원로를 물리친다."
+    },
+    "abbaye_herbs": {
+      "name": "두 다발",
+      "line": "약초를 약과 바꾼다."
+    },
+    "abbaye_recipe": {
+      "name": "뜰의 제자",
+      "line": "약초사에게 만드는 법을 배운다."
+    },
+    "abbaye_bound": {
+      "name": "두 쪽을 하나로",
+      "line": "두 주문을 함께 묶게 한다."
+    },
+    "hand_1": {
+      "name": "잘린 손",
+      "line": "쓰는 것을 멈추게 한다."
+    },
+    "oath_page": {
+      "name": "감은 눈",
+      "line": "맹세한 뒤 검은 쪽을 읽지 않고 한 판을 끝낸다."
+    },
+    "oath_armure": {
+      "name": "셔츠 차림",
+      "line": "맹세한 뒤 갑옷 없이 한 판을 끝낸다."
+    },
+    "oath_arme": {
+      "name": "같은 칼날",
+      "line": "맹세한 뒤 무기 하나로 한 판을 끝낸다."
+    },
+    "oath_remede": {
+      "name": "오직 불뿐",
+      "line": "맹세한 뒤 약 없이 한 판을 끝낸다."
+    },
+    "oath_nuit": {
+      "name": "기나긴 밤",
+      "line": "기나긴 밤 속에서 한 판을 끝낸다."
+    },
+    "oath_3": {
+      "name": "세 가지 맹세",
+      "line": "한 판에서 맹세 {n}개를 지킨다."
+    },
+    "oath_5": {
+      "name": "약속을 지키는 자",
+      "line": "한 판에서 맹세 {n}개를 지킨다."
+    },
+    "leaves_1": {
+      "name": "찢어진 종이",
+      "line": "저주받은 학자의 수기를 찾는다."
+    },
+    "leaves_3": {
+      "name": "학자",
+      "line": "수기 {n}장을 찾는다."
+    },
+    "leaves_6": {
+      "name": "눈",
+      "line": "수기 {n}장을 찾는다."
+    },
+    "leaves_9": {
+      "name": "장막",
+      "line": "수기 {n}장을 찾는다."
+    },
+    "leaves_12": {
+      "name": "저주받은 학자의 손",
+      "line": "수기 {n}장을 찾는다."
+    },
+    "grace_1": {
+      "name": "청한 것",
+      "line": "하얀 여인에게 은총을 청한다."
+    },
+    "graces_all": {
+      "name": "모두 청하다",
+      "line": "모든 은총을 한 번씩 청한다."
+    },
+    "gauge_90": {
+      "name": "세 봉인",
+      "line": "은총 {n}점으로 길을 떠난다."
+    },
+    "gauge_150": {
+      "name": "가득 찬 그릇",
+      "line": "은총 {n}점으로 길을 떠난다."
+    },
+    "glow_500": {
+      "name": "성흔을 지닌 자",
+      "line": "성흔 {n}개를 가져온다."
+    },
+    "daily_1": {
+      "name": "모두의 길",
+      "line": "오늘의 시련에 도전한다."
+    },
+    "daily_7": {
+      "name": "일곱 아침",
+      "line": "오늘의 시련에 {n}번 도전한다."
+    }
+  },
+  "BOOK": {
+    "places": {
+      "foret_maison": "불탄 집",
+      "foret_grotte": "습격당한 길",
+      "foret_camp": "새벽의 야영지",
+      "foret_cage": "우리",
+      "foret_lac": "검은 호수",
+      "foret_chene": "커다란 참나무",
+      "foret_tombes": "모두에게 무덤 하나씩",
+      "foret_dedans": "열린 무덤",
+      "foret_charrette": "가득 찬 수레",
+      "foret_coupe": "벌목지",
+      "foret_cercle": "원",
+      "foret_steles": "선돌",
+      "foret_gibet": "길가의 우리",
+      "foret_voile": "베일 아래 여인",
+      "foret_genoux": "숲속 빈터",
+      "foret_puits": "숲의 우물",
+      "foret_repas": "차려진 식사",
+      "foret_linge": "빨래",
+      "foret_bord": "진흙 위의 배",
+      "foret_gue": "여울",
+      "foret_souliers": "신발 나무",
+      "foret_deux": "맞붙은 둘",
+      "foret_affut": "망대",
+      "foret_ecorces": "나무껍질",
+      "foret_piege": "늑대 덫",
+      "foret_echelles": "사다리 세 개",
+      "foret_arrache": "뽑힌 참나무",
+      "foret_pupitre": "벽 아래의 독서",
+      "foret_absents": "천에 싸인 죽은 자들",
+      "foret_traces": "눈 위의 자취",
+      "village_puits": "마을 우물",
+      "village_seaux": "양동이 줄",
+      "village_cave": "잠긴 지하실",
+      "village_porte": "못질한 문",
+      "village_brasier": "불타는 집",
+      "village_toit": "무너진 지붕",
+      "village_charrettes": "수레들",
+      "village_cheminees": "굴뚝 세 개",
+      "village_table": "지붕 없는 집",
+      "village_cloche": "마을의 종",
+      "village_enclos": "가축우리",
+      "village_forge": "마을 대장간",
+      "village_jardin": "뜰의 무덤",
+      "village_pupitre": "독서대의 종이",
+      "falaises_sentier": "벼랑길",
+      "falaises_chapelle": "익사자들의 예배당",
+      "falaises_vigie": "망원경",
+      "falaises_corde": "팽팽한 밧줄",
+      "falaises_manteaux": "벼랑 끝의 외투",
+      "falaises_cairn": "큰 돌무더기",
+      "falaises_dents": "작고 하얀 돌무더기",
+      "falaises_guet": "망보는 곳",
+      "falaises_epine": "산사나무",
+      "falaises_bergerie": "양 우리",
+      "falaises_abri": "돌집",
+      "falaises_charrette": "벼랑 끝의 수레",
+      "falaises_marches": "바위 계단",
+      "falaises_dos": "풀밭의 자국",
+      "falaises_pupitre": "바람 속의 독서",
+      "falaises_treuil": "밧줄",
+      "falaises_plateau": "빈 고원",
+      "falaises_epee": "두 번째 검",
+      "crypte_gisants": "누운 석상들",
+      "crypte_cierges": "촛불의 방",
+      "crypte_ossuaire": "납골당",
+      "crypte_dalle": "할퀸 뚜껑",
+      "crypte_bieres": "관들",
+      "crypte_linceuls": "수의",
+      "crypte_urnes": "유골함",
+      "crypte_racines": "뿌리",
+      "crypte_grille": "쇠창살 문",
+      "crypte_pelle": "삽과 등불",
+      "crypte_refuge": "땅속 은신처",
+      "crypte_muree": "벽으로 막은 문",
+      "crypte_chapelle": "낮은 예배당",
+      "crypte_eboulis": "무너진 궁륭",
+      "crypte_fosse": "얕은 구덩이",
+      "crypte_pupitre": "땅속의 독서",
+      "crypte_tombe": "무덤지기의 무덤",
+      "crypte_cierge": "촛불 회랑",
+      "crypte_cellier": "저장고",
+      "crypte_souterrain": "땅굴",
+      "crypte_tombeau": "깊은 무덤",
+      "cavernes_gouffre": "깊은 구렁",
+      "cavernes_lac": "검은 호수",
+      "cavernes_noye": "물가의 사내",
+      "cavernes_fond": "물에 잠긴 바닥",
+      "cavernes_pioches": "곡괭이",
+      "cavernes_percee": "뚫린 굴",
+      "cavernes_pierre": "돌로 된 여인",
+      "cavernes_wagonnet": "광석 수레",
+      "cavernes_vasques": "물웅덩이",
+      "cavernes_seau": "수직 갱",
+      "cavernes_champignons": "창백한 버섯",
+      "cavernes_jour": "햇빛",
+      "cavernes_eboulement": "무너진 바위",
+      "cavernes_pupitre": "바위 밑의 독서",
+      "greve_rames": "노",
+      "greve_poissons": "떠밀린 물고기",
+      "greve_lanternes": "등불의 배",
+      "greve_amarres": "계류 밧줄",
+      "greve_jetee": "방파제",
+      "greve_casiers": "통발",
+      "greve_rochers": "바위들",
+      "greve_mat": "돛대",
+      "greve_cargaison": "뱃짐",
+      "greve_pupitre": "모래 위의 독서",
+      "greve_barque": "배",
+      "ruines_colonnade": "기둥 줄",
+      "ruines_tour": "반쪽 탑",
+      "ruines_ronde": "경비병의 탑",
+      "ruines_table": "여섯 자리 식탁",
+      "ruines_crypte": "지하 묘",
+      "ruines_autel": "제단",
+      "ruines_fosse": "구덩이",
+      "ruines_puits": "외딴 우물",
+      "ruines_cloitre": "수도원 안뜰",
+      "ruines_gouffre": "구렁의 방",
+      "ruines_souliers": "낭떠러지 끝의 신발",
+      "ruines_metier": "베틀",
+      "ruines_maison": "빗장 지른 문",
+      "ruines_gibets": "우리들",
+      "ruines_escalier": "테라스 밑 계단",
+      "ruines_rebord": "바위 턱",
+      "ruines_tete": "돌 머리",
+      "ruines_bras": "치켜든 팔",
+      "ruines_derriere": "뒤에서 걷는 자",
+      "ruines_pont": "다리를 지키다",
+      "ruines_cortege": "행렬",
+      "ruines_cloche": "떨어진 종",
+      "ruines_main": "돌 손",
+      "ruines_pupitre": "폐허 속의 독서",
+      "cour_garde": "마지막 경비",
+      "cour_auge": "여물통",
+      "cour_banquet": "연회",
+      "cour_audience": "알현",
+      "cour_trone": "빈 왕좌",
+      "foret_pendus": "매달린 자들의 참나무",
+      "cour_bete": "우리",
+      "cour_lustre": "샹들리에",
+      "cour_metier": "궁정의 베틀",
+      "cour_supplice": "단두대",
+      "cour_forge": "대장간",
+      "cour_escalier": "안뜰의 계단",
+      "cour_cercueils": "관들",
+      "cour_chantier": "막아 가는 벽",
+      "cour_releve": "경비 초소",
+      "cour_ecuries": "마구간",
+      "cour_chapelle": "작은 예배당",
+      "cour_citerne": "저수조",
+      "cour_arbre": "안뜰의 나무",
+      "cour_pupitre": "독서대",
+      "cour_plis": "긴 의자들",
+      "feu_halte": "길의 불",
+      "feu_dos": "세 자리",
+      "feu_garde": "경비병의 불",
+      "feu_repas": "불가의 식탁",
+      "feu_manteaux": "불가의 빨래",
+      "feu_veillee": "밤샘",
+      "feu_cage": "불가의 우리",
+      "feu_fuite": "떠남",
+      "feu_fossoyeur": "쉬는 무덤지기",
+      "feu_bucherons": "그루터기 셋",
+      "feu_colonne": "탑 안의 불",
+      "feu_statue": "석상의 불",
+      "feu_marmite": "솥",
+      "feu_abri": "돌집 곁의 불",
+      "feu_vigie": "망보는 자의 불",
+      "feu_planches": "널빤지 불",
+      "feu_boiseries": "벽널 불",
+      "feu_coque": "선체 곁의 불",
+      "feu_epaves": "유목 불",
+      "feu_tombes": "무덤 사이의 불",
+      "cour_boss": "마지막 안뜰",
+      "village_tocsin": "경종",
+      "village_dormeurs": "잠든 자들",
+      "village_vivants": "산 자 둘",
+      "foret_loups": "늑대와 거인",
+      "erudits_neige": "눈 덮인 벼랑길",
+      "erudits_montee": "길 잃은 귀족들",
+      "erudits_chateau": "문",
+      "erudits_salle": "큰 방",
+      "erudits_lueur": "불꽃",
+      "camp_tentes": "야영지",
+      "camp_pieux": "말뚝",
+      "camp_fleches": "화살의 들판",
+      "camp_machines": "공성 병기",
+      "camp_infirmerie": "구호소",
+      "camp_tambour": "북",
+      "camp_bannieres": "깃발",
+      "camp_fosse": "구덩이",
+      "camp_palissade": "목책",
+      "camp_pont": "야영지의 다리",
+      "camp_rangs": "대열",
+      "camp_chevet": "깨끗한 천막",
+      "camp_tranchee": "참호",
+      "camp_etendard": "군기",
+      "camp_machine": "돌 세 개",
+      "camp_charrette": "죽은 자들의 수레",
+      "camp_ordres": "명령의 천막",
+      "domaine_allee": "큰 가로수길",
+      "domaine_bassin": "검은 연못",
+      "domaine_statues": "베일 쓴 석상",
+      "domaine_topiaires": "다듬은 나무들",
+      "domaine_terrasse": "테라스",
+      "domaine_curee": "사냥감 나누기",
+      "domaine_manoir": "저택",
+      "domaine_rond": "사냥 터",
+      "domaine_banc": "긴 의자",
+      "domaine_chasseur": "반지 낀 사내",
+      "domaine_jardinier": "다듬은 울타리",
+      "domaine_chenil": "개집",
+      "domaine_pavillon": "사냥 별채",
+      "domaine_chasse": "모래시계",
+      "domaine_grille": "다른 철문",
+      "domaine_labyrinthe": "미로",
+      "domaine_armoire": "옷장",
+      "domaine_billet": "정자",
+      "ville_fontaine": "분수",
+      "ville_marche": "시장",
+      "ville_barricade": "바리케이드",
+      "ville_pilori": "형틀",
+      "ville_cordonnier": "구두장이",
+      "ville_marches": "계단",
+      "ville_paille": "짚 깔린 거리",
+      "ville_porte": "도시의 문",
+      "ville_chaises": "의자들",
+      "ville_loges": "셋방",
+      "ville_pendu": "매달린 참사관",
+      "ville_conseil": "회의실",
+      "ville_tresor": "보물 창고",
+      "ville_convoi": "수레 행렬",
+      "ville_noms": "문마다 적힌 이름",
+      "ville_charrette": "빈 수레",
+      "ville_toits": "지붕",
+      "ville_echafaud": "처형대",
+      "ville_registre": "도시의 명부",
+      "forges_enclume": "모루",
+      "forges_roue": "물레바퀴",
+      "forges_soufflets": "풀무",
+      "forges_lingots": "쇳덩이",
+      "forges_creuset": "도가니",
+      "forges_charbon": "숯",
+      "forges_crochets": "갈고리",
+      "forges_confluent": "쇳물이 만나는 곳",
+      "forges_commandes": "주문 장부",
+      "forges_lame": "미완성 칼날",
+      "forges_pommeaux": "칼머리들",
+      "forges_bassin": "담금질 통",
+      "forges_coups": "망치 소리",
+      "forges_apprenti": "도제",
+      "forges_geante": "거대한 대장간",
+      "forges_coulee": "쇳물",
+      "forges_fer": "땜질된 사내",
+      "abbaye_simples": "약초밭",
+      "abbaye_dortoir": "공동 침실",
+      "abbaye_vitrail": "큰 색유리창",
+      "abbaye_refectoire": "식당",
+      "abbaye_puits": "안뜰의 우물",
+      "abbaye_copistes": "필사실",
+      "abbaye_apothicairerie": "약방",
+      "abbaye_autel": "제단",
+      "abbaye_malades": "병실",
+      "abbaye_portier": "문지기 수도사",
+      "abbaye_cellule": "마지막 감방",
+      "abbaye_fenetre": "못질한 창",
+      "abbaye_dalle": "석판",
+      "abbaye_office": "예배",
+      "abbaye_tour": "탑",
+      "abbaye_lutrin": "큰 독서대",
+      "crypte_clocher": "탑의 층층",
+      "feu_barricades": "바리케이드의 불",
+      "feu_etal": "좌판 밑의 불",
+      "feu_equipe": "일꾼들의 불",
+      "feu_trempe": "담금질 통 곁의 불",
+      "feu_matines": "아침의 불",
+      "feu_tisane": "약초차의 불",
+      "village_sillon": "고랑",
+      "village_renversee": "뒤집힌 수레",
+      "feu_grange": "헛간의 불",
+      "foret_nef": "사라진 예배당",
+      "foret_borne": "이정표 돌",
+      "foret_etoile": "꺼진 불",
+      "foret_corbeaux": "까마귀의 원",
+      "ruines_tailleur": "석공",
+      "ruines_rubans": "띠 묶인 다리"
+    },
+    "title": "마도서",
+    "profile": "프로필",
+    "feats": "업적",
+    "contents": "차례",
+    "nameless": "이름 없음",
+    "rename": "바꾸기",
+    "unknown": "검게 칠한 쪽",
+    "open": "마도서 열기",
+    "shut": "닫기",
+    "next": "다음 쪽",
+    "back": "이전 쪽",
+    "appeared": "게임에서 찾을 수 있다.",
+    "found": "{date}에 찾음",
+    "done": "{date}에 달성",
+    "fallen": "처치",
+    "pages": "새 쪽",
+    "stats": {
+      "pages": "쪽",
+      "feats": "업적",
+      "lives": "삶",
+      "ends": "끝낸 판",
+      "kills": "처치",
+      "parries": "쳐낸 횟수",
+      "time": "시간",
+      "walked": "거리",
+      "level": "최고 레벨",
+      "arm": "즐겨 쓴 무기"
+    },
+    "chapters": {
+      "foret": "숲",
+      "village": "마을",
+      "falaises": "절벽",
+      "crypte": "지하 묘소",
+      "cavernes": "동굴",
+      "greve": "썰물",
+      "ruines": "폐허",
+      "cour": "성",
+      "fires": "불",
+      "people": "만남",
+      "foes": "적",
+      "beasts": "짐승",
+      "bosses": "보스",
+      "arms": "무기",
+      "gear": "갑옷과 옷",
+      "relics": "장신구와 성유물",
+      "jewels": "타락한 장신구",
+      "items": "작은 물건",
+      "spells": "주문",
+      "bones": "검은 뼈",
+      "cards": "카드",
+      "erudits": "불꽃",
+      "camp": "마지막 야영지",
+      "domaine": "영지",
+      "ville": "닫힌 도시",
+      "forges": "태초의 대장간",
+      "abbaye": "수도원",
+      "survivors": "생존자",
+      "oaths": "맹세",
+      "leaves": "수기",
+      "graces": "은총"
+    },
+    "kins": {
+      "combat": "전투",
+      "blows": "공격과 상처",
+      "arms": "무기",
+      "foes": "적",
+      "levels": "레벨과 카드",
+      "road": "길",
+      "places": "장소와 수색",
+      "people": "만남",
+      "magic": "마술과 공허",
+      "things": "물건",
+      "others": "여럿이서",
+      "book": "마도서",
+      "oaths": "맹세",
+      "leaves": "수기",
+      "graces": "은총"
+    },
+    "foes": {
+      "frais": {
+        "name": "가죽 없는 자",
+        "line": "뼈가 드러나도록 제 몸을 긁었다. 느리고 두 손으로 친다."
+      },
+      "frais_f": {
+        "name": "가죽 없는 여자",
+        "line": "뼈가 드러나도록 제 몸을 긁었다. 느리고 두 손으로 친다."
+      },
+      "gueux": {
+        "name": "가죽 없는 마을 사람",
+        "line": "일하던 연장을 아직 들고 있다."
+      },
+      "bouclier": {
+        "name": "방패를 든 사내",
+        "line": "반쪽 방패로 밀어붙이는데, 계속 치면 결국 부서진다."
+      },
+      "moignon": {
+        "name": "칼날의 사내",
+        "line": "손이 있던 자리, 팔뚝에 부러진 칼날이 박혀 있다."
+      },
+      "courtisan": {
+        "name": "궁정인",
+        "line": "얼굴이 망가진 궁정 사람. 아직 목걸이와 작은 검을 차고 있다."
+      },
+      "ancien": {
+        "name": "오래된 가죽 없는 자",
+        "line": "남은 것은 뼈와 녹슨 무기뿐이다."
+      },
+      "garde": {
+        "name": "옛 경비병",
+        "line": "검을 치켜든 채 상대가 다가오기를 기다린다."
+      },
+      "creuseur": {
+        "name": "파는 자",
+        "line": "삽의 넓적한 면으로 쓰러뜨리고, 바로 옆에 땅을 판다."
+      },
+      "rampant": {
+        "name": "기는 자",
+        "line": "다리가 없고, 지나가는 자의 발목을 붙잡는다."
+      },
+      "ramasseuse": {
+        "name": "줍는 여자",
+        "line": "모래에서 이빨을 찾으며 제 앞을 지나는 자만 본다. 집게로 당신을 붙드는 동안 다른 여자들이 온다."
+      },
+      "abomination": {
+        "name": "흉물",
+        "line": "부풀고 꿰맨 몸. 땅을 내리칠 때는 너무 강해 쳐낼 수 없다."
+      },
+      "geant": {
+        "name": "거인 마을 사람",
+        "line": "키가 삼 미터에 가까운 사내. 주먹에 금을 쥐고 지나는 길의 모든 것을 부순다."
+      },
+      "masse": {
+        "name": "짓눌린 자",
+        "line": "팔이 몸보다 무겁다. 빗나가면 팔과 함께 넘어진다."
+      },
+      "jumeaux": {
+        "name": "붙어 버린 둘",
+        "line": "하나가 애원하는 동안 다른 하나가 친다. 애원하는 자는 허리로만 붙어 있다."
+      },
+      "multiple": {
+        "name": "여럿인 자",
+        "line": "남의 팔을 빼앗아 가장 긴 것으로 걷는다. 지칠 때까지 곧장 돌진한다."
+      },
+      "longues": {
+        "name": "긴 손",
+        "line": "손가락이 땅에 닿고 아무 소리도 내지 않는다. 가까이서는 약하다."
+      },
+      "fossoyeur": {
+        "name": "무덤지기",
+        "line": "아직 살아 있는 마지막 무덤지기다. 제 손으로 아내를 묻으며, 죽은 자들이 덤벼도 맞서지 않는다."
+      },
+      "decharne": {
+        "name": "앙상한 거인",
+        "line": "공허가 낮은 가지보다 높아질 때까지 그를 잡아 늘였다. 늑대는 그를 찾으면 다른 것은 공격하지 않는다."
+      },
+      "gueule": {
+        "name": "굶주린 자",
+        "line": "천천히 다가오다가 턱을 벌리고 달려든다."
+      },
+      "maudit": {
+        "name": "저주받은 귀족",
+        "line": "갑옷은 더는 몸에서 떨어지지 않고, 황금 검은 검게 변했다."
+      },
+      "voile": {
+        "name": "길 잃은 귀족",
+        "line": "학자들의 성을 찾지만, 검은 망토 때문에 보지 못한다."
+      },
+      "suiveur": {
+        "name": "뒤에서 걷는 자",
+        "line": "제 돈주머니를 가져간 자를 따라간다. 결코 뛰지 않으며, 어떤 공격에도 죽지 않는다."
+      },
+      "assise": {
+        "name": "바느질하는 여자",
+        "line": "길가에 등을 돌리고 앉아 있다가, 지나치면 일어선다."
+      },
+      "planche": {
+        "name": "판자를 든 사내",
+        "line": "문이나 의자 조각으로 느리게 친다. 그것은 곧 부러지고 손에는 말뚝이 남는다."
+      },
+      "enchaine": {
+        "name": "사슬에 묶인 자들",
+        "line": "손목이 묶인 가죽 없는 자 둘. 사슬로 다리를 쓸고, 하나가 죽으면 다른 하나가 끌고 다녀야 한다."
+      },
+      "seigneur": {
+        "name": "밤의 귀족",
+        "line": "아직 살아 있는 귀족 남자나 여자. 인사하고, 준비할 때까지 기다리며, 당신보다 잘 싸운다."
+      },
+      "chien": {
+        "name": "떠돌이 개",
+        "line": "무리와 함께 멀찍이 따라오다가 피를 흘리면 덤빈다. 맨 앞의 놈을 다치게 하면 나머지는 달아난다."
+      },
+      "loup": {
+        "name": "늙은 늑대",
+        "line": "당신 주위를 돌다가 한 번 뛰어들고 달아난다."
+      },
+      "sanglier": {
+        "name": "멧돼지",
+        "line": "곧장 돌진하며, 가죽 없는 자들도 쓰러뜨린다."
+      },
+      "chevalier": {
+        "name": "타락한 기사",
+        "line": "무너진 회중석에 무릎 꿇고, 가죽 없는 자들은 지나가게 두며 산 자 앞에서는 일어선다."
+      },
+      "precedent": {
+        "name": "몰락한 망자",
+        "line": "당신의 옛 몸. 지닌 물건을 빼앗거나 치지 않는 한 당신을 지나가게 둔다."
+      },
+      "dueliste": {
+        "name": "결투자",
+        "line": "무릎 꿇은 채 누군가 제 두 번째 검을 집기를 기다리는 귀족 여인."
+      },
+      "vivant": {
+        "name": "지친 사내",
+        "line": "아직 사람이다. 궤짝을 두고 함께 다니던 자와 싸운다."
+      },
+      "noble": {
+        "name": "베일 쓴 귀족",
+        "line": "황금 검을 손에 들고 길 끝에서 기다린다."
+      },
+      "gardienne": {
+        "name": "파수꾼",
+        "line": "제가 지키는 자 앞에서 네발로 엎드려 검 위에 잠들어 있다."
+      },
+      "archer": {
+        "name": "궁수",
+        "line": "멀리서 쏘지만 가까이서는 쓸모없다."
+      },
+      "etendard": {
+        "name": "기수",
+        "line": "깃발이 서 있는 동안 주위의 병사들이 다시 일어난다."
+      },
+      "compagnon": {
+        "name": "동료",
+        "line": "깃발과 그것을 든 자를 따라간다."
+      },
+      "colosse": {
+        "name": "길 위의 그것",
+        "line": "천막보다 높고, 당신을 향해 걸어온다."
+      },
+      "rabatteur": {
+        "name": "몰이꾼",
+        "line": "막대로 울타리를 뒤지고 뿔피리를 차고 있다."
+      },
+      "veilleur": {
+        "name": "야경꾼",
+        "line": "아직도 순찰을 돈다. 그보다 등불이 먼저 보인다."
+      },
+      "fondeur": {
+        "name": "주물장이",
+        "line": "국자에 든 쇳물을 앞으로 뿌린다. 동작은 느리고, 그 뒤 땅이 탄다."
+      },
+      "erudit": {
+        "name": "타락한 학자",
+        "line": "나직이 검은 주문을 읽으며, 일격이면 끊을 수 있다."
+      },
+      "doyen": {
+        "name": "원로",
+        "line": "탑의 꼭대기 층을 지키며 주문을 여럿 안다. 너무 많이 맞으면 자리를 옮긴다."
+      },
+      "sauve": {
+        "name": "처형대의 사내",
+        "line": "온 도시 앞에서 죽을 참이었다. 출구까지 당신을 따라온다."
+      },
+      "bourreau": {
+        "name": "처형인",
+        "line": "더는 움직이지 않는 군중 앞에서 제 일을 계속한다."
+      },
+      "apprenti": {
+        "name": "도제",
+        "line": "이곳에서 일을 배우던 자다. 공허가 그를 바꾸었고, 망치는 그대로 지녔다."
+      },
+      "soude": {
+        "name": "땜질된 사내",
+        "line": "온몸에 쇠가 땜질되어 있다. 찬물이 닿으면 그 쇠가 잘 부서진다."
+      }
+    },
+    "people": {
+      "marchand": {
+        "name": "떠돌이 상인",
+        "line": "노인이 땅에 편 천 뒤에 앉아 사고판다."
+      },
+      "chevalier_brule": {
+        "name": "불탄 기사",
+        "line": "말없이 검은 뼈를 팔고는 흩어져 사라진다."
+      },
+      "dame": {
+        "name": "하얀 여인",
+        "line": "잠든 자들을 굽어보고는 사라지는 하얀 여인."
+      },
+      "chien": {
+        "name": "야윈 개",
+        "line": "당신을 따라다니며 누가 다가오면 으르렁거린다."
+      },
+      "passant": {
+        "name": "서두르는 사내",
+        "line": "반대 방향으로 걸으며 대답하지 않는다."
+      },
+      "fresque": {
+        "name": "벽화",
+        "line": "원 앞에 무릎 꿇은 사내들. 원의 가운데는 긁어내져 있다."
+      },
+      "malthaus": {
+        "name": "저주받은 학자",
+        "line": "그를 지키는 자 뒤에서 고개도 들지 않고 검은 종이에 쓴다."
+      }
+    },
+    "tabs": {
+      "places": "장소"
+    },
+    "account": {
+      "enter": "Google로 로그인",
+      "without": "로그인 없이 계속",
+      "busy": "로그인 중…",
+      "signed": "Google 계정 연결됨",
+      "lost": "계정에 연결할 수 없음. 모두 여기에 저장됨",
+      "leave": "로그아웃",
+      "refused": "로그인에 실패했다. 모두 이 휴대전화에 저장되어 있다."
+    },
+    "past": {
+      "title": "지난 삶",
+      "land": "장소",
+      "by": "죽인 자",
+      "arm": "무기",
+      "body": "몸",
+      "lies": "길 위에",
+      "taken": "공허가 가져감",
+      "back": "되찾음",
+      "lost": "사라짐",
+      "won": "끝에 이름",
+      "date": "{date}에 죽음",
+      "end": "{date}"
+    }
+  },
+  "MAGIC": {
+    "place": "검은 쪽을 읽어 주문을 익힌다.",
+    "recharge": "재사용: {n}초",
+    "bones": "검은 뼈, 한 번만 사용",
+    "thumb": "오른쪽 엄지로 두 번 누르면 불 켜진 주문을 쓴다.",
+    "two": "{one}, {other}"
+  },
+  "RARITY": [
+    "조악함",
+    "장인의 솜씨",
+    "명장의 솜씨",
+    "전설",
+    "태초의 불"
+  ],
+  "QUEST": {
+    "courier": {
+      "line": "전령이 다리 앞에서 죽었다. 대장에게 보내는 봉인된 편지를 아직 쥐고 있다.",
+      "ways": {
+        "take": "편지를 가져간다",
+        "open": "편지를 연다",
+        "leave": "그에게 남겨 둔다"
+      },
+      "ends": {
+        "take": "대장은 야영지 더 안쪽에 부하들과 있다.",
+        "open": "왕국은 군대에 돌아오라고 명하고 있었다."
+      }
+    },
+    "captain": {
+      "sees": "대장이 부하들 앞에서 기다린다.",
+      "line": "대장이 당신이 지닌 편지를 본다.",
+      "ways": {
+        "give": "편지를 준다",
+        "leave": "물러선다"
+      },
+      "ends": {
+        "give": "그는 두 번 읽고 부하들을 돌려보낸 뒤, 당신에게 제 검을 내민다."
+      }
+    },
+    "captain_open": {
+      "line": "대장은 명령을 기다리는데, 당신이 가진 것은 봉인이 뜯겨 있다.",
+      "ways": {
+        "tell": "돌아가라고 말한다",
+        "leave": "물러선다"
+      },
+      "ends": {
+        "tell": "그는 뜯긴 봉인을 보고 검을 뽑는다."
+      }
+    },
+    "case": {
+      "line": "조수가 여자 외과의의 도구를 가지고 달아났었다.",
+      "ways": {
+        "take": "도구를 가져간다",
+        "saw": "톱을 갖는다",
+        "leave": "모두 그대로 둔다"
+      },
+      "ends": {
+        "take": "빠진 것이 없다.",
+        "saw": "톱이 없으면 나머지는 아무 가치가 없다."
+      }
+    },
+    "standard": {
+      "line": "갑옷 입은 병사들이 깃대를 쥔 채 겹겹이 죽어 있다.",
+      "ways": {
+        "take": "깃발을 집는다",
+        "leave": "그대로 둔다"
+      },
+      "ends": {
+        "take": "그들은 깃발을 놓고 일어선다."
+      },
+      "up": "그들이 깃발을 따른다.",
+      "alone": "당신 뒤에는 이제 아무도 없다."
+    },
+    "plant": {
+      "line": "야영지는 여기, 언덕에서 끝난다.",
+      "ways": {
+        "plant": "깃발을 꽂는다",
+        "leave": "간직한다"
+      },
+      "ends": {
+        "plant": "그들은 깃발 둘레에 눕는다."
+      }
+    },
+    "machine": {
+      "comes": "천막보다 높은 무언가가 길을 걸어온다."
+    },
+    "ring": {
+      "line": "한 사냥꾼이 긴 의자의 귀부인과 같은 반지를 끼고 있다.",
+      "ways": {
+        "show": "베일을 보여 준다",
+        "keep": "당신이 간직한다",
+        "leave": "물러선다"
+      },
+      "ends": {
+        "show": "그는 베일을 받고 사냥을 멈춘 뒤, 당신 앞에 검을 내려놓는다.",
+        "keep": "그가 당신의 망토 밑에 있는 베일을 보았다."
+      }
+    },
+    "kennel": {
+      "line": "개집 위에 이름이 새겨져 있다: {names}. {name} 아래의 돌만 유난히 닳았다.",
+      "ways": {
+        "leave": "떠난다"
+      },
+      "ends": {}
+    },
+    "hound": {
+      "line": "가장 늙은 개가 당신 앞에 멈춘다. 목걸이에 열쇠가 달려 있다.",
+      "ways": {
+        "call": "{name} 부르기",
+        "leave": "입을 다문다"
+      },
+      "ends": {
+        "right": "개가 앉아 열쇠를 가져가게 둔다.",
+        "wrong": "그것은 그 개의 이름이 아니었다."
+      },
+      "names": [
+        "밀로",
+        "브리포",
+        "클레로",
+        "롱플",
+        "타파주",
+        "팡파르"
+      ]
+    },
+    "lodge": {
+      "line": "사냥 별채는 잠겨 있다.",
+      "ways": {
+        "open": "연다",
+        "leave": "떠난다"
+      },
+      "ends": {
+        "open": "벽에 무기 두 개가 남아 있었다."
+      }
+    },
+    "hunt": {
+      "line": "귀족 다섯이 철문에서 당신을 기다린다. 그중 하나가 담 위에 모래시계를 놓고 정원 반대편 끝을 가리킨다.",
+      "ways": {
+        "run": "달린다",
+        "leave": "거절한다"
+      },
+      "ends": {
+        "run": "그들은 벽 쪽으로 돌아서서 당신이 먼저 가게 해 준다.",
+        "leave": "그들은 웃으며 다른 길로 가게 둔다."
+      },
+      "sand": "모래시계가 비었다.",
+      "end": "다른 철문에 이르렀다.",
+      "hand": "당신은 그 손을 잘랐다."
+    },
+    "maze": {
+      "line": "미로 한가운데 금잔이 놓여 있다.",
+      "ways": {
+        "take": "잔을 가져간다",
+        "leave": "그대로 둔다"
+      },
+      "ends": {
+        "take": "입구에서 등불 하나가 꺼진다."
+      },
+      "out": "누군가 미로에 들어왔다."
+    },
+    "door": {
+      "shut": "두 문이 버티고 있다.",
+      "breaks": "문이 뚫렸다."
+    },
+    "room": {
+      "line": "문이 잠겨 있다.",
+      "ways": {
+        "listen": "문에 귀를 댄다",
+        "open": "열쇠로 연다",
+        "leave": "떠난다"
+      },
+      "ends": {},
+      "key": "노파의 열쇠가 자물쇠에 맞는다. 한 번만 쓸 수 있다.",
+      "hears": {
+        "bed": "아무 소리도 들리지 않고, 문 밑으로 깨끗한 이불 냄새가 난다.",
+        "store": "쥐 한 마리가 나무 위를 달리고, 이어 병이 부딪힌다.",
+        "fight": "무언가 마룻바닥을 천천히 긁는다."
+      },
+      "slept": "당신은 잤고, 아무도 들어오지 않았다."
+    },
+    "hanged": {
+      "line": "광장 위에 참사관이 매달려 있고, 허리에 열쇠를 차고 있다.",
+      "ways": {
+        "take": "밧줄을 자른다",
+        "leave": "떠난다"
+      },
+      "ends": {
+        "take": "그가 열쇠와 함께 돌바닥에 떨어진다."
+      }
+    },
+    "council": {
+      "line": "참사관 하나가 이 집에 틀어박혔다. 그는 아직 문 뒤에서 걷고 있다.",
+      "ways": {
+        "open": "문을 부순다",
+        "leave": "떠난다"
+      },
+      "ends": {
+        "open": "그는 아직 목에 열쇠를 걸고 있다."
+      }
+    },
+    "treasury": {
+      "line": "참사관들의 열쇠 셋이 보물 창고를 연다.",
+      "ways": {
+        "open": "창고를 연다",
+        "force": "마지막 자물쇠를 부순다",
+        "leave": "떠난다"
+      },
+      "ends": {
+        "force": "자물쇠가 부서지고, 온 거리가 그 소리를 들었다."
+      },
+      "none": "이 문에는 자물쇠가 셋, 도시의 참사관마다 하나씩이다.",
+      "one": "열쇠가 셋 중 하나뿐이라 문은 꿈쩍하지 않는다.",
+      "two": "열쇠가 둘 있다. 마지막 자물쇠는 부서질지도 모르지만 온 거리에 들릴 것이다.",
+      "heard": "온 거리에서 발소리가 다가온다."
+    },
+    "treasure": {
+      "line": "도시는 금과 값진 물건 몇 개를 간직해 두었다. 하나만 가져갈 수 있다.",
+      "ways": {
+        "leave": "생각해 본다"
+      },
+      "ends": {}
+    },
+    "convoy": {
+      "line": "이 사내는 마지막 행렬을 이끌었다. 도시에 사는 딸에게 보낼 편지를 쥐고 있다.",
+      "ways": {
+        "take": "편지를 가져간다",
+        "leave": "그에게 남겨 둔다"
+      },
+      "ends": {
+        "take": "딸의 이름과 거리 이름이 적혀 있다."
+      }
+    },
+    "name": {
+      "line": "문에 그녀의 이름이 새겨져 있다.",
+      "ways": {
+        "knock": "두드린다",
+        "slip": "문 밑으로 편지를 밀어 넣는다",
+        "leave": "떠난다"
+      },
+      "ends": {},
+      "hers": "문에 그녀의 이름이 새겨져 있고, 다락의 덧문은 안에서 닫혀 있다.",
+      "others": [
+        "문에 그녀의 이름이 새겨져 있고, 할퀸 자국이 있다.",
+        "문에 그녀의 이름이 새겨져 있다. 문지방에 피가 말라붙었다."
+      ],
+      "hush": "위에서 누군가 숨을 죽이고, 아무도 대답하지 않는다.",
+      "wakes": "반대편에서 손톱이 대답한다.",
+      "takes": "편지가 문 밑으로 사라진다."
+    },
+    "daughter": {
+      "line": "그녀가 덧문을 조금 연다. 아버지는 늘 수레의 이중 바닥에 물건을 숨겼다 한다. 수레는 도시 조금 더 앞에 있다.",
+      "ways": {
+        "thanks": "고맙다고 한다"
+      },
+      "ends": {
+        "thanks": "그녀는 덧문을 닫고 더는 말하지 않는다."
+      }
+    },
+    "cart": {
+      "line": "거리 한쪽에 빈 수레가 남아 있다.",
+      "ways": {
+        "open": "이중 바닥을 들어 올린다",
+        "leave": "떠난다"
+      },
+      "ends": {
+        "open": "둘이 떠날 채비가 되어 있었다."
+      },
+      "told": "그녀의 아버지의 수레다, 의자 밑에 이름이 있다."
+    },
+    "roofs": {
+      "gone": "당신 뒤에서 널빤지가 무너졌다.",
+      "below": "아래 거리가 점점 들어찬다."
+    },
+    "scaffold": {
+      "line": "처형인이 도끼를 들고 기다린다. 그 앞에 무릎 꿇은 사내는 아직 살아 있다.",
+      "ways": {
+        "up": "처형인에게 맞선다",
+        "leave": "물러선다"
+      },
+      "ends": {
+        "up": "군중은 당신을 바라보며 움직이지 않는다."
+      },
+      "sees": "군중이 꼼짝 않고 처형대를 바라본다.",
+      "won": "군중이 흩어진다.",
+      "lost": "당신은 원을 벗어났고, 군중이 다시 좁혀 든다.",
+      "over": "도끼가 떨어졌다. 군중이 당신에게 돌아선다."
+    },
+    "saved": {
+      "last": "처형대의 사내는 도시를 나서면 당신을 떠난다."
+    },
+    "hearth": {
+      "hot": "칼날이 붉어진다. 뜨거운 동안 공격이 적을 태운다."
+    },
+    "bare": {
+      "line": "모루 위에 맨 칼날이 놓여 있다. 아주 아름답지만 끝내지 못했다. 날밑과 칼머리가 없고 담금질도 하지 않았다.",
+      "ways": {
+        "leave": "떠난다"
+      },
+      "ends": {}
+    },
+    "guards": {
+      "line": "이 칼날을 위해 날밑 두 개를 벼렸다. 하나를 집으면 칼날도 함께 가져가는 것이다.",
+      "ways": {
+        "large": "넓은 날밑, 더 강한 공격",
+        "thin": "얇은 날밑, 더 빠른 공격",
+        "leave": "떠난다"
+      },
+      "ends": {
+        "large": "이제 칼머리와 물을 찾아야 한다.",
+        "thin": "이제 칼머리와 물을 찾아야 한다."
+      }
+    },
+    "pommels": {
+      "line": "통 가장자리에 칼머리 두 개가 남아 있다.",
+      "ways": {
+        "heavy": "속이 찬 칼머리, 무게를 더한다",
+        "hollow": "속이 빈 칼머리, 숨을 아껴 준다",
+        "leave": "떠난다"
+      },
+      "ends": {
+        "heavy": "이제 담금질만 남았다.",
+        "hollow": "이제 담금질만 남았다."
+      },
+      "none": "통 가장자리에 칼머리 두 개가 남아 있다. 그에 맞는 칼날이 당신에게 없다."
+    },
+    "heating": {
+      "line": "화로는 칼날을 달굴 만큼 뜨겁다. 붉은 채로 반대편 물통까지 가져가야 한다.",
+      "ways": {
+        "heat": "칼날을 달군다",
+        "leave": "떠난다"
+      },
+      "ends": {},
+      "none": "화로는 칼날을 달굴 만큼 뜨겁고, 물통은 반대편에 있다.",
+      "carry": "식기 전에 물통으로 가져가라.",
+      "cools": "칼날이 어두워진다.",
+      "cold": "칼날이 식었다. 다시 달궈야 한다.",
+      "named": "장인이 지어 준 이름이 칼날에 나타난다."
+    },
+    "blows": {
+      "line": "누군가 망치로 벽을 점점 더 높이 쳤다. 도제와 함께 사라진 대장간 장인의 망치다.",
+      "ways": {
+        "leave": "자국을 따라간다"
+      },
+      "ends": {}
+    },
+    "embers": {
+      "line": "이 화로는 꺼졌다. 되살리려면 불씨가 있어야 한다.",
+      "ways": {
+        "light": "불을 살리고 앉는다",
+        "leave": "떠난다"
+      },
+      "ends": {},
+      "has": "이 화로는 꺼졌다. 숯 나르는 여인의 불씨면 하나는 되살릴 수 있다.",
+      "rested": "불은 당신이 쉬는 동안 버텼다."
+    },
+    "giant": {
+      "line": "태초의 대장간은 꺼져 있다. 그 불은 왕국 이전부터 탔고, 넷으로 부러진 검이 그곳에서 다시 벼려지기를 기다리고 있었다.",
+      "ways": {
+        "light": "조각을 놓고 대장간을 되살린다",
+        "leave": "떠난다"
+      },
+      "ends": {
+        "light": "이 소리는 온 땅에 들릴 것이다."
+      },
+      "some": "태초의 대장간은 꺼져 있다. 검의 조각이 아직 모자라다.",
+      "all": "검의 네 조각이 모두 있다. 대장간을 되살릴 수 있다.",
+      "piece": "부러진 검의 조각. 나머지는 이곳의 가장 강한 자들이 지킨다.",
+      "four": "네 조각이 모두 있다. 거대한 대장간은 이 땅 끝에 있다.",
+      "lit": "대장간은 저절로 일한다. 끝날 때까지 버텨라.",
+      "ready": "검이 완성되었다."
+    },
+    "forged": {
+      "line": "검이 다시 온전해졌고, 태초의 불이 그 안에 남았다.",
+      "ways": {
+        "take": "집는다",
+        "leave": "떠난다"
+      },
+      "ends": {}
+    },
+    "point": {
+      "line": "주철로 된 전환기.",
+      "ways": {
+        "turn": "돌린다",
+        "leave": "떠난다"
+      },
+      "ends": {},
+      "left": "쇳물이 왼쪽으로 갈 것이다.",
+      "right": "쇳물이 오른쪽으로 갈 것이다.",
+      "wall": "이쪽이면 쇳물이 벽을 따라 흐른다.",
+      "middle": "이쪽이면 쇳물이 궤짝이 있는 작업장 한가운데를 지난다."
+    },
+    "valve": {
+      "line": "용광로가 가득 찼다. 수문을 열면 쇳물이 모두 도랑으로 쏟아진다.",
+      "ways": {
+        "open": "수문을 연다",
+        "leave": "떠난다"
+      },
+      "ends": {},
+      "heard": "남은 자들이 당신의 소리를 들었다.",
+      "melts": "궤짝이 녹아 버렸다."
+    },
+    "welded": {
+      "hot": "그의 갑옷이 벌겋게 달아 공격이 튕겨 나온다. 물레바퀴의 물이면 식힐 수 있을 것이다.",
+      "cold": "쇠가 식어 잘 부서진다.",
+      "bare": "그에게는 이제 쇠가 남지 않았다."
+    },
+    "boards": {
+      "line": "누군가 안쪽에서 이 색유리에 판자를 못질했다.",
+      "ways": {
+        "tear": "판자를 뜯는다",
+        "leave": "떠난다"
+      },
+      "ends": {},
+      "last": "막힌 색유리 셋 중 마지막이다. 다른 둘과 같은 석판을 비춘다.",
+      "light": "빛이 번져 가고, 소리는 멀리 퍼졌다."
+    },
+    "slab": {
+      "line": "세 빛이 이 석판에서 만나고, 둘레에 선 하나가 나타난다.",
+      "ways": {
+        "lift": "석판을 들어 올린다",
+        "leave": "떠난다"
+      },
+      "ends": {},
+      "dark": "회중석 한가운데 큰 석판이 있다. 그것을 비추던 색유리가 아직 막혀 있다.",
+      "missing": "이 석판에는 빛이 모자라다. 수도원의 색유리 하나가 막힌 채다.",
+      "flame": "그 밑에서 학자들의 불꽃이 아직 타고 있었다. 불꽃이 당신을 따라오며 그들의 성으로 가는 길을 가리킨다."
+    },
+    "register": {
+      "line": "병자 명부가 마지막 쪽에 펼쳐져 있다.",
+      "ways": {
+        "leave": "명부를 덮는다"
+      },
+      "ends": {},
+      "nails": "명부의 마지막 병자는 안뜰의 감방에 있다. 왔을 때 손톱이 검었고, 밖에서 잠가 달라고 청했다.",
+      "eyes": "명부의 마지막 병자는 안뜰의 감방에 있다. 왔을 때 눈을 깜박이지 않았고, 밖에서 잠가 달라고 청했다.",
+      "shadow": "명부의 마지막 병자는 안뜰의 감방에 있다. 왔을 때 그림자가 없었고, 밖에서 잠가 달라고 청했다."
+    },
+    "porter": {
+      "line": "문지기 수도사가 침상 사이에서 죽었고, 손에 열쇠를 쥐고 있다.",
+      "ways": {
+        "take": "열쇠를 가져간다",
+        "leave": "떠난다"
+      },
+      "ends": {}
+    },
+    "cell": {
+      "line": "갇힌 사내가 내보내 달라고 한다. 나은 지 오래라고 한다.",
+      "ways": {
+        "look": "명부의 내용을 확인한다",
+        "open": "감방을 연다",
+        "leave": "떠난다"
+      },
+      "ends": {},
+      "shut": "갇힌 사내가 나았다며 내보내 달라고 한다. 열쇠는 문지기가 갖고 있었다.",
+      "nails_well": "그가 창구로 두 손을 내민다. 손톱이 분홍빛이다.",
+      "nails_ill": "그는 손을 보여 주지 않으려 한다.",
+      "eyes_well": "그가 창구에 얼굴을 대고 빛에 눈을 깜박인다.",
+      "eyes_ill": "그가 창구로 당신을 오래 바라본다, 눈도 깜박이지 않고.",
+      "shadow_well": "초를 들자 벽 위의 그림자가 그와 함께 움직인다.",
+      "shadow_ill": "초를 들어도 그의 뒤 벽에는 아무것도 비치지 않는다.",
+      "thanks": "그가 가진 것을 모두 주고, 수도사들이 쓰던 뚜껑문을 가리킨다.",
+      "ill": "나온 것은 더는 사람이 아니다."
+    },
+    "office": {
+      "line": "타락한 학자가 무릎 꿇은 수도사들 앞에서 소리 내어 읽는다. 누군가 읽는 동안 그들은 무릎 꿇고 있을 것이다.",
+      "ways": {
+        "take": "책을 빼앗아 대신 읽는다",
+        "leave": "떠난다"
+      },
+      "ends": {
+        "take": "멈추지 말고 출구까지 읽어라."
+      },
+      "sees": "누군가 읽고 있고, 아무도 돌아보지 않는다.",
+      "hold": "오른쪽을 손가락으로 누른 채 읽으며 출구로 걷는다.",
+      "up": "읽기가 멈췄다. 그들이 일어선다.",
+      "learnt": "책의 내용을 다 외웠다."
+    },
+    "belfry": {
+      "clear": "이 층은 조용하다. 이 궤짝을 열고 내려가거나, 닫아 둔 채 더 좋은 것을 찾아 올라간다.",
+      "shut": "위층으로 가는 뚜껑문이 닫혔다. 내려가야 한다.",
+      "top": "위에는 아무것도 없다. 이 궤짝이 탑에서 가장 훌륭하다."
+    }
+  },
+  "SURVIVORS": {
+    "ask": "생존자 고르기",
+    "choose": "고르기",
+    "opens": "깨어나는 조건: {name}",
+    "vagabond": {
+      "name": "떠돌이",
+      "gift": "무기와 옷이 그때그때 다르다.",
+      "lack": ""
+    },
+    "nonne": {
+      "name": "수녀",
+      "gift": "정신이 절반 가까이 더디게 닳고, 죽인 적이 생명을 더 돌려준다.",
+      "lack": "공격이 약하다."
+    },
+    "guerisseuse": {
+      "name": "치유사",
+      "gift": "약초를 더 지니고, 더 빨리 치료하며, 약이 더 잘 듣는다.",
+      "lack": "생명이 조금 적다."
+    },
+    "chasseur": {
+      "name": "사냥꾼",
+      "gift": "적이 더 가까이에서야 알아본다.",
+      "lack": "생명이 적다."
+    },
+    "fossoyeur": {
+      "name": "무덤지기",
+      "gift": "은닉처를 더 멀리서 알아챈다.",
+      "lack": "삽이 빨리 닳는다."
+    },
+    "moine": {
+      "name": "수도사",
+      "gift": "생명이 많고 치료가 더 잘 듣는다.",
+      "lack": "검은 쪽을 거부한다."
+    },
+    "soldat": {
+      "name": "병사",
+      "gift": "바스타드 소드와 사슬 갑옷.",
+      "lack": "적이 더 멀리서 알아챈다."
+    },
+    "erudit": {
+      "name": "필사가",
+      "gift": "이미 주문 하나를 안다.",
+      "lack": "이미 정신의 일부를 잃었다."
+    },
+    "noble": {
+      "name": "몰락 귀족",
+      "gift": "돈주머니가 가득하다.",
+      "lack": "숨이 빨리 찬다."
+    },
+    "forgeron": {
+      "name": "대장장이",
+      "gift": "무기가 절반만 빨리 닳는다.",
+      "lack": "공격이 느리다."
+    },
+    "chevalier": {
+      "name": "기사",
+      "gift": "판금 갑옷, 닫힌 투구, 긴 검. 생명이 더 많다.",
+      "lack": "갑옷 때문에 숨이 빨리 찬다."
+    },
+    "revenant": {
+      "name": "망자",
+      "gift": "의식을 잃지 않은, 공허의 가죽 없는 자. 가죽 없는 자들이 거의 알아채지 못하고 생명이 훨씬 많다.",
+      "lack": "치료 효과가 절반뿐이다."
+    },
+    "masque": {
+      "name": "귀족",
+      "gift": "온몸을 덮는 갑옷, 검은 쇠 가면, 결코 부러지지 않는 황금 검.",
+      "lack": "검이 정신을 갉아먹는다."
+    },
+    "assassine": {
+      "name": "귀족 암살자",
+      "gift": "검은 갑옷, 쇠 가면, 긴 베일. 적이 훨씬 가까이에서야 알아보고, 기습이 훨씬 강하다.",
+      "lack": "생명이 적다."
+    },
+    "maitre": {
+      "name": "학자",
+      "gift": "불의 주문 셋을 알고, 정신을 잃지 않고 거듭 쓸 수 있다.",
+      "lack": "생명이 적고 가진 것은 칼 하나뿐이다."
+    },
+    "refuses": "수도사는 양피지 읽기를 거부한다.",
+    "opened": "깨어난 생존자",
+    "woke": "{date}에 깨어남"
+  },
+  "STIGMATA": {
+    "title": "성흔",
+    "bank": "성흔 {n}",
+    "bank1": "성흔 {n}",
+    "choose": "생존자",
+    "level": "레벨 {n}",
+    "raise": "{n}에 새기기",
+    "touch": "표식을 눌러 읽는다.",
+    "first": "한 번 죽으면 성흔을 가져온다.",
+    "far": "먼저 이웃한 표식을 새겨야 한다.",
+    "dear": "성흔이 {n}개 모자라다.",
+    "full": "이 표식은 완성되었다.",
+    "next": "다음: {line}",
+    "clear": "모두 지우기",
+    "clears": "이 생존자의 표식을 모두 지울까? 성흔 {n}개가 돌아온다.",
+    "yes": "지우기",
+    "no": "챙기기",
+    "marks": {
+      "force": {
+        "name": "힘",
+        "line": "피해가 {n}% 늘어난다."
+      },
+      "poigne": {
+        "name": "악력",
+        "line": "일격에 힘이 {n}% 빨리 모인다."
+      },
+      "carrure": {
+        "name": "넓은 등",
+        "line": "무게에 느려지기 전까지 더 많이 짊어진다."
+      },
+      "main": {
+        "name": "손재주",
+        "line": "공격이 {n}% 빨라진다."
+      },
+      "esquive": {
+        "name": "가벼운 발",
+        "line": "비켜서는 데 숨이 {n}% 덜 든다."
+      },
+      "garde": {
+        "name": "방어 자세",
+        "line": "쳐낼 시간이 {n}% 늘어난다."
+      },
+      "poumons": {
+        "name": "가슴",
+        "line": "모든 행동에 숨이 {n}% 덜 든다."
+      },
+      "reprise": {
+        "name": "회복",
+        "line": "숨이 {n}% 빨리 돌아온다."
+      },
+      "fond": {
+        "name": "마지막 숨",
+        "line": "숨이 찬 시간이 {n}% 짧아진다."
+      },
+      "vie": {
+        "name": "활력",
+        "line": "생명이 {n}% 늘어난다."
+      },
+      "cuir": {
+        "name": "질긴 가죽",
+        "line": "상처로 잃는 생명이 {n}% 줄어든다."
+      },
+      "baume": {
+        "name": "향유",
+        "line": "치료로 돌아오는 생명이 {n}% 늘어난다."
+      },
+      "cierge": {
+        "name": "큰 초",
+        "line": "죽인 적이 생명을 {n}% 더 돌려준다."
+      },
+      "ombre": {
+        "name": "그림자",
+        "line": "적의 눈에 띄는 거리가 {n}% 줄어든다."
+      },
+      "surprise": {
+        "name": "기습",
+        "line": "당신을 보지 못한 적에게 피해가 {n}% 늘어난다."
+      },
+      "flair": {
+        "name": "눈썰미",
+        "line": "은닉처를 {n}% 더 멀리서 알아챈다."
+      },
+      "encre": {
+        "name": "검은 잉크",
+        "line": "마법이 {n}% 강해진다."
+      },
+      "rappel": {
+        "name": "되부름",
+        "line": "주문이 {n}% 일찍 준비된다."
+      },
+      "moelle": {
+        "name": "골수",
+        "line": "검은 뼈가 {n}% 강해진다."
+      },
+      "bourse": {
+        "name": "돈주머니",
+        "line": "동전을 {n}% 더 찾는다."
+      },
+      "glane": {
+        "name": "죽은 자들의 기억",
+        "line": "가져오는 성흔이 {n}% 늘어난다."
+      },
+      "chance": {
+        "name": "운",
+        "line": "희귀한 카드와 좋은 물건이 더 자주 나온다."
+      },
+      "aubaine": {
+        "name": "횡재",
+        "line": [
+          "첫 궤짝에 장인의 솜씨 이상인 무기가 하나 더 있다.",
+          "첫 궤짝에 명장이 만든 무기가 하나 더 있다."
+        ]
+      },
+      "fortune": {
+        "name": "있는 것으로",
+        "line": "조악한 무기의 피해가 {n}% 늘어난다."
+      },
+      "gisant": {
+        "name": "죽은 척",
+        "line": "한 판에 한 번, 죽을 공격을 받고도 살아남고, 적은 5초 동안 당신이 죽은 줄 안다."
+      },
+      "memoire": {
+        "name": "길의 기억",
+        "line": "매 판이 카드 한 장을 고르며 시작된다."
+      },
+      "entretien": {
+        "name": "손질",
+        "line": "무기가 {n}% 더디게 닳는다."
+      },
+      "proie": {
+        "name": "사냥감",
+        "line": "짐승에게 피해가 {n}% 늘어난다."
+      },
+      "premier": {
+        "name": "첫 상처",
+        "line": "적마다 첫 공격의 피해가 {n}% 늘어난다."
+      },
+      "depecer": {
+        "name": "가죽 벗기기",
+        "line": "짐승을 죽이면 생명이 {n}% 돌아온다."
+      },
+      "dents": {
+        "name": "금니",
+        "line": [
+          "죽은 자 6명 중 하나가 동전 두 개를 지니고 있다.",
+          "죽은 자 4명 중 하나가 동전 두 개를 지니고 있다."
+        ]
+      },
+      "repos": {
+        "name": "죽은 자들의 안식",
+        "line": "적을 죽일 때마다 이 판이 끝날 때까지 생명이 1% 늘어난다. 최대 20%."
+      },
+      "compte": {
+        "name": "열 번째 무덤",
+        "line": "적 10명을 죽일 때마다 생명 30%와 숨이 모두 돌아온다."
+      },
+      "voeu": {
+        "name": "서원",
+        "line": "한 장소에서 아무도 당신을 다치게 하지 않은 동안, 공격의 피해가 {n}% 늘어난다."
+      },
+      "priere": {
+        "name": "기도",
+        "line": "장소마다 한 번, 죽기 직전에 생명이 {n}% 돌아온다."
+      },
+      "rempart": {
+        "name": "성벽",
+        "line": "쳐낼 때마다 숨이 {n}% 돌아온다."
+      },
+      "veteran": {
+        "name": "노병",
+        "line": "가장 큰 적에게 피해가 {n}% 늘어난다."
+      },
+      "second": {
+        "name": "두 번째 쪽",
+        "line": "처음부터 주문을 하나 더 안다."
+      },
+      "haleine": {
+        "name": "검은 입김",
+        "line": "주문을 쓸 때마다 숨이 {n}% 돌아온다."
+      },
+      "rente": {
+        "name": "녹봉",
+        "line": "동전 {n}개를 더 지니고 시작한다."
+      },
+      "bijou": {
+        "name": "집안의 보석",
+        "line": "첫 궤짝에 장신구도 들어 있다."
+      },
+      "rang": {
+        "name": "신분",
+        "line": "장소마다 첫 상처로 잃는 생명이 절반으로 준다."
+      },
+      "oeuvre": {
+        "name": "걸작",
+        "line": "처음 지니는 무기가 명장의 솜씨다."
+      },
+      "ferrouge": {
+        "name": "달군 쇠",
+        "line": "6번에 한 번꼴로 공격이 적에게 불을 붙인다."
+      },
+      "contre": {
+        "name": "묵직한 반격",
+        "line": "쳐내거나 마지막 순간에 비켜선 뒤, 힘을 모은 일격의 피해가 {n}% 늘어난다."
+      },
+      "fer_souffle": {
+        "name": "기합",
+        "line": "힘을 모은 일격이 맞으면 숨이 {n}% 돌아온다."
+      },
+      "os_muscle": {
+        "name": "뼈와 근육",
+        "line": "생명이 거의 가득한 동안 피해가 {n}% 늘어난다."
+      },
+      "ombre_lourde": {
+        "name": "무거운 그림자",
+        "line": "당신을 보지 못한 적에게 힘을 모은 일격의 피해가 {n}% 늘어난다."
+      },
+      "fer_noir": {
+        "name": "검은 쇠",
+        "line": "주문을 쓴 뒤 5초 동안 공격의 피해가 {n}% 늘어난다."
+      },
+      "butin": {
+        "name": "전리품",
+        "line": "힘을 모은 일격으로 죽이면 얻는 동전: {n}."
+      },
+      "cadence": {
+        "name": "박자",
+        "line": "쳐내거나 마지막 순간에 피하면 숨이 {n}% 돌아온다."
+      },
+      "souplesse": {
+        "name": "유연함",
+        "line": "쳐내거나 마지막 순간에 피하면 생명이 {n}% 돌아온다."
+      },
+      "lame_basse": {
+        "name": "낮은 칼날",
+        "line": [
+          "마지막 순간에 비켜서면 적이 잠깐 당신을 놓친다.",
+          "마지막 순간에 비켜서면 적이 더 오래 당신을 놓친다."
+        ]
+      },
+      "doigts_encre": {
+        "name": "잉크 묻은 손가락",
+        "line": "쳐내거나 마지막 순간에 피하면 주문이 {n}초 앞당겨진다."
+      },
+      "doigts_agiles": {
+        "name": "날랜 손가락",
+        "line": [
+          "5번에 한 번꼴로 쳐낼 때 동전 두 개가 떨어진다.",
+          "3번에 한 번꼴로 쳐낼 때 동전 두 개가 떨어진다."
+        ]
+      },
+      "second_sang": {
+        "name": "고요한 피",
+        "line": "숨이 거의 가득할 때 상처로 잃는 생명이 {n}% 줄어든다."
+      },
+      "pas_feutre": {
+        "name": "조용한 걸음",
+        "line": "눈에 띄는 거리가 {n}% 줄고, 비켜서는 데 숨이 {n}% 덜 든다."
+      },
+      "poumon_noir": {
+        "name": "검은 허파",
+        "line": "주문을 쓸 때마다 숨이 {n}% 돌아온다."
+      },
+      "marcheur": {
+        "name": "걷는 자",
+        "line": "숨이 {n}% 빨리 돌아오고, 은닉처를 {n}% 더 멀리서 알아챈다."
+      },
+      "sang_froid": {
+        "name": "냉혈",
+        "line": "당신을 보지 못한 적을 죽이면 생명이 {n}% 돌아온다."
+      },
+      "chair_noire": {
+        "name": "검은 살",
+        "line": "주문을 쓸 때마다 생명이 {n}% 돌아온다."
+      },
+      "avare": {
+        "name": "탐욕",
+        "line": "생명이 {n}%, 동전이 {n}% 늘어난다."
+      },
+      "voile_noir": {
+        "name": "검은 베일",
+        "line": "눈에 띄는 거리가 {n}% 줄고, 마법이 {n}% 강해진다."
+      },
+      "detrousseur": {
+        "name": "노상강도",
+        "line": "당신을 보지 못한 적을 죽이면 얻는 동전: {n}."
+      },
+      "pacte": {
+        "name": "검은 거래",
+        "line": "마법이 {n}% 강해지고, 가져오는 성흔이 {n}% 늘어난다."
+      },
+      "haute_garde": {
+        "name": "높은 자세",
+        "line": "쳐낸 뒤 4초 동안 상처로 잃는 생명이 {n}% 줄어든다."
+      },
+      "sangles": {
+        "name": "맞춘 갑옷",
+        "line": "갑옷 때문에 숨이 차지 않는다."
+      },
+      "ecorche": {
+        "name": "같은 살",
+        "line": "가죽 없는 자를 죽이면 생명이 {n}% 돌아온다."
+      },
+      "recousue": {
+        "name": "꿰맨 살",
+        "line": "치료가 다른 생존자만큼 듣는다."
+      },
+      "gantelet": {
+        "name": "안감 댄 장갑",
+        "line": "황금 검과 공허의 물건이 정신을 {n}% 더디게 갉아먹는다."
+      },
+      "sans_visage": {
+        "name": "얼굴 없는 자",
+        "line": "적을 죽인 뒤 4초 동안 상처로 잃는 생명이 절반으로 준다."
+      },
+      "cautere": {
+        "name": "더 뜨거운 쇠",
+        "line": "‘지짐’이 생명을 {n}% 더 돌려준다."
+      },
+      "brandon": {
+        "name": "불똥",
+        "line": [
+          "‘불씨’가 가까운 적 하나에게 더 불을 붙인다.",
+          "‘불씨’가 가까운 적 둘에게 더 불을 붙인다."
+        ]
+      },
+      "brasier": {
+        "name": "동풍",
+        "line": "‘불길’이 {n}% 더 멀리 간다."
+      },
+      "foyer": {
+        "name": "화덕",
+        "line": "불붙은 적이 죽으면 주문이 {n}초 일찍 준비된다."
+      },
+      "ecran": {
+        "name": "아지랑이",
+        "line": "주문을 쓴 뒤 4초 동안 상처로 잃는 생명이 {n}% 줄어든다."
+      },
+      "litanie": {
+        "name": "연도",
+        "line": "정신이 {n}% 더디게 닳는다."
+      },
+      "absolution": {
+        "name": "사죄",
+        "line": "가죽 없는 자를 죽이면 정신이 {n}% 돌아온다."
+      },
+      "vigile": {
+        "name": "철야 기도",
+        "line": "생명이 10% 늘고, 죽인 적이 생명을 50% 더 돌려준다."
+      },
+      "onguent": {
+        "name": "준비된 연고",
+        "line": "약을 {n}% 빨리 쓴다."
+      },
+      "tisane": {
+        "name": "쓴 약초차",
+        "line": "약을 쓸 때마다 숨도 모두 돌아온다."
+      },
+      "cataplasme": {
+        "name": "찜질 약",
+        "line": "약을 쓴 뒤 8초 동안 상처로 잃는 생명이 {n}% 줄어든다."
+      },
+      "lame_fine": {
+        "name": "얇은 칼날",
+        "line": "공격이 {n}% 빨라진다."
+      },
+      "execution": {
+        "name": "처형",
+        "line": "가장 큰 적을 빼고, 당신을 보지 못한 적에게 피해가 {n}% 늘어난다."
+      },
+      "disparue": {
+        "name": "사라진 여인",
+        "line": "당신을 보지 못한 적을 죽이면 다른 적들이 {n}초 동안 당신을 놓친다."
+      }
+    },
+    "then": "다음: {n}%."
+  },
+  "OATHS": {
+    "refuses": "맹세가 그것을 금한다.",
+    "kept": "{date}에 지킴",
+    "open": "맹세는 끝까지 지키는 것이다.",
+    "page": {
+      "name": "검은 쪽 없이",
+      "line": "검은 쪽을 하나도 읽지 않는다."
+    },
+    "armure": {
+      "name": "갑옷 없이",
+      "line": "가벼운 옷만 입는다."
+    },
+    "arme": {
+      "name": "단 하나의 무기",
+      "line": "부러지지 않는 첫 무기를 끝까지 쓴다."
+    },
+    "remede": {
+      "name": "약 없이",
+      "line": "모닥불만이 당신을 치유한다."
+    },
+    "nuit": {
+      "name": "기나긴 밤",
+      "line": "적이 처음부터 더 강하다."
+    }
+  },
+  "LEAVES": {
+    "title": "저주받은 학자의 수기",
+    "sign": "모르홀트",
+    "shut": "접기",
+    "erudit": "학자",
+    "oeil": "눈",
+    "voile": "장막",
+    "sort": "그의 운명",
+    "l1": "우리 아버지들은 불을 치료에 쓰고, 그것으로 만족한다. 그 불이 성벽에는 어떻겠느냐고 묻자, 입을 다물라고 했다.",
+    "l2": "서른 해 동안 그들의 책을 베꼈지만, 우리가 왜 숨어 사는지는 어디에도 없다. 오늘 아침 그들은 새 스승을 뽑았고, 나를 뽑지 않았다.",
+    "l3": "집의 낡은 우물은 막혀 있었다. 나는 밧줄을 들고 혼자 내려가, 그들이 바닥에 숨긴 것을 끌어 올렸다.",
+    "l4": "둥근 무언가의 반쪽으로, 돌처럼 무겁고 쇠처럼 차갑다. 오래 바라볼 수가 없어 등을 돌리고 일한다.",
+    "l5": "밤이면 그것이 속삭인다. 나는 아무것도 알아듣지 못했는데, 손이 쓰기 시작했다. 아침에 네 쪽이 있었고 잉크가 아직 움직이고 있었다.",
+    "l6": "빵을 가져다주는 사내가 쪽 하나를 만졌다. 빵을 부탁할 다른 사람을 찾아야겠다.",
+    "l7": "내 표식은 날마다 더 정확해진다. 마을 사람들은 이제 자지 않고 거리에 서 있다. 거기 신경 쓸 시간이 없다.",
+    "l8": "오늘 밤 큰 표식을 끝냈다. 집 위로 하늘이 열렸다, 밤보다 검게. 나보다 먼저 이것을 해낸 자는 없다.",
+    "l9": "오늘 아침부터 흰옷 입은 여인이 밭 끝에 서 있다. 그녀는 죽은 자에게서 죽은 자에게로 가며 하나하나 몸을 굽혀 들여다본다.",
+    "l10": "나머지 반쪽이 모자라다. 성 밑에 있다고 들었는데, 누가 말해 주었는지 이제 모르겠다.",
+    "l11": "짐승 하나가 내 문 앞에 엎드려 아무도 들이지 않는다. 나를 지키는 것 같다. 먹기를 그쳤는데 배가 고프지 않다.",
+    "l12": "오늘 펜을 내려놓으려 했다. 손은 나 없이 계속했다."
+  },
+  "GRACES": {
+    "title": "은총",
+    "glow": "성흔 {n}",
+    "glow1": "성흔 {n}",
+    "leave": "출발",
+    "bare": "은총 없이 떠나기",
+    "asks": "맹세 {n}개 더 하기",
+    "asks_n": "맹세 {n}개 더 하기",
+    "touch": "은총을 눌러 청한다.",
+    "dear": "성흔이 {n}개 모자라다.",
+    "roof": "더 청하려면 타락한 기사를 죽여라.",
+    "full": "그릇이 가득 찼다.",
+    "clash": "맹세가 그것을 금한다.",
+    "first": "보스가 성흔을 가장 많이 준다.",
+    "had": "{date}에 청함",
+    "seen": "하얀 여인이 내려 줄 수 있다.",
+    "waits": "조건: {what}",
+    "gain": "길에서 얻는 성흔: +{n}%",
+    "opens": {
+      "pas": "레벨 5에 이르기",
+      "corps": "유품 되찾기",
+      "morts": "적 100명 죽이기",
+      "voile": "타락한 기사 죽이기",
+      "froid": "공격 50번 쳐내기",
+      "sort": "서로 다른 주문 셋 쓰기",
+      "oubli": "추적에서 살아남기",
+      "temps": "죽기 직전에 적 10명 죽이기",
+      "relever": "베일 쓴 귀족 죽이기"
+    },
+    "main": {
+      "name": "심연의 손",
+      "line": "구덩이나 벼랑에서 떨어져도 죽지 않는다. 떨어질 때마다 손 하나가 당신을 끌어 올린다."
+    },
+    "noir": {
+      "name": "어둠의 빛",
+      "line": "은닉처가 멀리서 빛난다."
+    },
+    "plaie": {
+      "name": "상처의 수의",
+      "line": "새 장소마다 상처 하나가 아문다."
+    },
+    "pas": {
+      "name": "안개 걸음",
+      "line": "장소마다 공격하지 않는 한 십 초 동안 아무도 당신을 보지 못한다."
+    },
+    "corps": {
+      "name": "죽은 이의 부름",
+      "line": "당신의 옛 몸, 몰락한 망자가 처음 몇 장소에서 당신을 기다린다."
+    },
+    "morts": {
+      "name": "죽은 자들의 숨",
+      "line": "죽인 적이 생명을 더 돌려준다."
+    },
+    "voile": {
+      "name": "여인의 베일",
+      "line": "장소마다 처음 맞은 공격이 아무 해도 주지 않는다."
+    },
+    "froid": {
+      "name": "무덤의 서리",
+      "line": "당신을 다치게 한 적이 잠시 얼어붙는다."
+    },
+    "sort": {
+      "name": "학자들의 속삭임",
+      "line": "처음부터 주문 하나를 안다."
+    },
+    "oubli": {
+      "name": "공허의 망각",
+      "line": "공허가 당신을 추적하는 데 두 배 오래 걸린다."
+    },
+    "temps": {
+      "name": "임종의 유예",
+      "line": "장소마다 한 번, 죽기 직전에 시간이 느려진다."
+    },
+    "relever": {
+      "name": "석상의 깨어남",
+      "line": "단 한 번, 죽지 않고 다시 일어난다."
+    },
+    "against": "‘{name}’ 맹세가 그것을 금한다.",
+    "leads": "다른 이들도 당신만큼 성흔을 청할 수 있다.",
+    "limit": "{who}처럼 성흔 {n}개까지",
+    "none": "{who} 은총 없이 떠남",
+    "mulls": "{who} 은총을 고르는 중",
+    "mulls_n": "{who} 아직 고르는 중, 성흔 {n}개",
+    "over": "성흔이 {n}개 많다, 은총 하나를 빼라",
+    "beyond": "{who}의 합계를 넘게 된다."
+  },
+  "DAILY": {
+    "title": "오늘의 시련",
+    "alone": "오늘의 시련을 만나 보자. 기회는 단 한 번뿐이다.",
+    "once": "오늘의 시련을 만나 보자. 세계 순위에 오를 기회는 단 한 번뿐이다.",
+    "done": "오늘의 시련에는 이미 도전했다.",
+    "next": "다음 시련까지 {time}.",
+    "hours": "{h}시간 {m}분",
+    "minutes": "{m}분",
+    "ready": "새로운 시련이 기다린다.",
+    "over": "당신의 시련은 여기서 끝난다.",
+    "rank": "순위",
+    "home": "메인 메뉴",
+    "board": "세계 순위",
+    "far": "거리",
+    "fell": "처치",
+    "first": "아직 아무도 떠나지 않았다.",
+    "lost": "순위를 불러올 수 없다. 인터넷 연결이 필요하다.",
+    "sign": "떠나려면 로그인해야 한다.",
+    "busy": "잠시만…",
+    "leave": "출발",
+    "back": "돌아가기",
+    "names": [
+      "재의 길",
+      "매달린 자들의 길",
+      "눈먼 자들의 오솔길",
+      "교수대의 길",
+      "뼈의 길",
+      "과부들의 길",
+      "종의 길",
+      "까마귀의 길",
+      "무덤지기의 오솔길",
+      "없는 자들의 길",
+      "촛불의 길",
+      "수의의 길",
+      "늑대의 길",
+      "문둥이의 길",
+      "진흙의 오솔길",
+      "죄 없는 자들의 길",
+      "수도사들의 길",
+      "처형인의 길",
+      "익사자들의 길",
+      "수레의 길",
+      "가시덤불 오솔길",
+      "굶주림의 길",
+      "무덤의 길",
+      "그림자의 길",
+      "조종의 길",
+      "거지들의 길",
+      "암늑대의 오솔길",
+      "십자가의 길",
+      "열병의 길",
+      "속삭임의 길",
+      "마지막 불의 길",
+      "가죽 없는 자들의 길",
+      "누운 석상의 오솔길",
+      "겨울의 길",
+      "저주받은 자들의 길",
+      "우물의 길",
+      "미친 자들의 길"
+    ]
+  },
+  "PERSONA": {
+    "name": "이름",
+    "keep": "확인",
+    "short": "영문 두 글자 이상이어야 한다.",
+    "waits": "먼저 게임에서 이 장면을 보아야 한다.",
+    "face": "프로필 사진"
+  },
+  "MENU": {
+    "title": "메뉴",
+    "sound": "소리",
+    "music": "음악",
+    "vibration": "진동",
+    "on": "예",
+    "off": "아니요",
+    "hand": "손",
+    "right": "오른손잡이",
+    "left": "왼손잡이",
+    "tongue": "언어",
+    "me": "이름과 프로필 사진",
+    "leave": "게임 종료",
+    "closed": "게임을 닫아도 된다.",
+    "version": "버전",
+    "help": {
+      "title": "도움말",
+      "show": "도움말 표시",
+      "says": "무언가를 처음 찾거나 할 수 있게 되면 도움말이 나온다.",
+      "again": "모든 도움말 다시 보기",
+      "ready": "도움말이 저마다 한 번씩 다시 나온다."
+    },
+    "home": "시작 화면",
+    "newest": "늘 가장 최근에 연 것",
+    "homes": {
+      "dame": "하얀 여인",
+      "guard": "죽은 젊은이",
+      "noble": "귀족 암살자",
+      "scholar": "공허의 학자"
+    },
+    "needs": "마도서를 {n}% 채워야 한다.",
+    "anew": {
+      "says": "업적, 깨어난 생존자, 마도서의 쪽을 모두 지울까? 이름, 사진, 성흔, 지난 삶은 남는다. 다시 깨워야 할 생존자의 표식은 성흔으로 돌아간다.",
+      "here": "로그인하지 않으면 이 휴대전화만 초기화된다.",
+      "yes": "모두 지우기",
+      "no": "지우지 않기",
+      "done": "지웠다.",
+      "kept": "이 휴대전화에서 지웠다. 계정은 다음 로그인 때 반영된다.",
+      "full": "이 휴대전화에서 아무것도 지우지 못했다.",
+      "on": "계속"
+    }
+  },
+  "CONTROLS": {
+    "title": "조작",
+    "moves": {
+      "title": "이동",
+      "rows": [
+        [
+          "걷기",
+          "왼쪽 엄지"
+        ],
+        [
+          "천천히 걷기",
+          "왼쪽 엄지로 살짝"
+        ],
+        [
+          "달리기, 전투 밖",
+          "왼쪽 엄지를 멀리 밀기"
+        ],
+        [
+          "피하기, 적이 가까울 때",
+          "왼쪽 엄지로 밀기"
+        ],
+        [
+          "단검 돌진, 숨이 가득할 때",
+          "적 쪽으로 피하기"
+        ]
+      ]
+    },
+    "fight": {
+      "title": "전투",
+      "rows": [
+        [
+          "공격",
+          "오른쪽 엄지로 긋기"
+        ],
+        [
+          "공격 방향",
+          "긋는 방향"
+        ],
+        [
+          "공격 폭",
+          "긋는 길이"
+        ],
+        [
+          "이어 치기",
+          "반대로 긋기"
+        ],
+        [
+          "힘을 모은 일격",
+          "누르고, 기다리고, 긋기"
+        ],
+        [
+          "힘 모으기 취소",
+          "긋지 않고 떼기"
+        ],
+        [
+          "쳐내기",
+          "왼쪽 엄지로 두 번"
+        ],
+        [
+          "기술",
+          "그림 누르기"
+        ]
+      ]
+    },
+    "magic": {
+      "title": "마법",
+      "rows": [
+        [
+          "고른 주문 쓰기",
+          "오른쪽 엄지로 두 번"
+        ],
+        [
+          "다른 주문 쓰기",
+          "빠른 사용"
+        ],
+        [
+          "주문 고르기",
+          "가방, 마법"
+        ]
+      ]
+    },
+    "bag": {
+      "title": "소지품",
+      "rows": [
+        [
+          "가방 열기",
+          "위쪽 가운데"
+        ],
+        [
+          "전투 중 가방",
+          "같은 곳을 짧게 누르기"
+        ],
+        [
+          "빠른 사용",
+          "오른쪽 위 모서리"
+        ],
+        [
+          "물건 쓰기",
+          "빠른 사용"
+        ],
+        [
+          "장비, 넣기, 버리기",
+          "가방, 물건 누르기"
+        ],
+        [
+          "물건 옮기기",
+          "가방, 물건 끌기"
+        ],
+        [
+          "치료하기",
+          "가방, 육신, 약"
+        ],
+        [
+          "찾은 것 갖기",
+          "물건 누르기"
+        ],
+        [
+          "찾은 것 두고 가기",
+          "위로 밀기"
+        ],
+        [
+          "바꾸기, 가방이 찼을 때",
+          "갖기, 물건 고르기"
+        ],
+        [
+          "팔 다른 물건",
+          "상인에게서 밀기"
+        ],
+        [
+          "레벨 카드",
+          "왼쪽 위 모서리"
+        ]
+      ]
+    },
+    "world": {
+      "title": "주변",
+      "rows": [
+        [
+          "뒤지기, 열기, 줍기",
+          "누르기"
+        ],
+        [
+          "불가에 앉기",
+          "불 누르기"
+        ],
+        [
+          "일어서기",
+          "엄지 움직이기"
+        ],
+        [
+          "균열에 손 넣기",
+          "검은 곳 누르기"
+        ]
+      ]
+    },
+    "party": {
+      "title": "여럿이서",
+      "rows": [
+        [
+          "일행 일으키기",
+          "곁에 머물기"
+        ],
+        [
+          "메시지 쓰기",
+          "오른쪽 아래 모서리"
+        ],
+        [
+          "메시지 다시 읽기",
+          "채팅 누르기"
+        ]
+      ]
+    },
+    "keyboard": {
+      "title": "키보드와 마우스",
+      "rows": [
+        [
+          "걷기",
+          "WASD 또는 화살표"
+        ],
+        [
+          "천천히 걷기",
+          "Shift"
+        ],
+        [
+          "달린다",
+          "R"
+        ],
+        [
+          "피하기",
+          "스페이스"
+        ],
+        [
+          "공격",
+          "마우스로 긋기 또는 J"
+        ],
+        [
+          "힘을 모은 일격",
+          "누른 채 긋기"
+        ],
+        [
+          "쳐내기",
+          "오른쪽 클릭 또는 F"
+        ],
+        [
+          "고른 주문 쓰기",
+          "E"
+        ],
+        [
+          "특정 주문 쓰기",
+          "4, 5, 6"
+        ],
+        [
+          "빠른 사용",
+          "1, 2, 3"
+        ],
+        [
+          "가방 열기",
+          "Esc"
+        ]
+      ]
+    },
+    "gamepad": {
+      "title": "게임패드",
+      "rows": [
+        [
+          "걷기",
+          "왼쪽 스틱"
+        ],
+        [
+          "달린다",
+          "왼쪽 스틱 누르기"
+        ],
+        [
+          "피하기",
+          "A 또는 B"
+        ],
+        [
+          "공격",
+          "오른쪽 스틱"
+        ],
+        [
+          "힘을 모은 일격",
+          "트리거를 누른 채 오른쪽 스틱"
+        ],
+        [
+          "쳐내기",
+          "X 또는 LB, RB"
+        ],
+        [
+          "고른 주문 쓰기",
+          "Y"
+        ]
+      ]
+    }
+  }
+}

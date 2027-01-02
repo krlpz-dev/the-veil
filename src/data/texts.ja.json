@@ -1,0 +1,8414 @@
+{
+  "TITLE": "The Veil",
+  "PROLOGUE": {
+    "veil": "空に黒い帳が現れたのち、正体の知れぬ力が訪れ、行く先のすべてを滅ぼしながら北へ向かった。",
+    "left": "後に残ったのは、生きたまま皮を剥がれた者と狂人だけだった。",
+    "light": "かすかな光に引かれ、瓦礫の中から這い出る。"
+  },
+  "PROLOGUE_NEXT": {
+    "survivor": "同じぬくもりの約束に呼ばれ、闇の中からまた一人が起き上がる。"
+  },
+  "FIRST": "眼がこちらを見ている。",
+  "VOID": {
+    "ask": "虚無を覗き込むか？",
+    "yes": "はい",
+    "no": "いいえ",
+    "won": "虚無もまた、こちらを見返す。",
+    "lost": "何かがうろついているが、こちらには気づかない。",
+    "spent": "何も感じない。",
+    "refused": "目を背けることにした。",
+    "full": "覚えていられる術は三つまで。どれを忘れる？"
+  },
+  "UI": {
+    "absent": "このバージョンでは利用できない。",
+    "begin": "始める",
+    "rejoin": "進行中のゲームに戻る",
+    "fresh": "新しいゲーム",
+    "resume": "再開",
+    "quit": "ゲームをやめる",
+    "quits": "やめる",
+    "stay": "残る",
+    "lost": "このゲームは失われる。",
+    "left": "仲間が続けているあいだは、また加われる。",
+    "again": "もう一度",
+    "home": "ホーム",
+    "back": "メニューに戻る",
+    "skip": "スキップ",
+    "equip": "装備する",
+    "stow": "しまう",
+    "drop": "捨てる",
+    "brew": "調合する",
+    "leave": "残す",
+    "keep": "取っておく",
+    "all": "すべて取る",
+    "away": "捨てる",
+    "swap": "これと入れ替わる：{name}",
+    "bag": "袋がいっぱいだ。触れて場所を空ける。",
+    "takes": "取る",
+    "replace": "入れ替える",
+    "keeps": "戻る",
+    "packed": "袋がいっぱいだ。代わりに何を置いていく？",
+    "arms": "すでに武器を二つ持っている。どちらを置いていく？",
+    "look": "見る",
+    "sound": "音",
+    "silence": "無音",
+    "full": "もう空きがない。",
+    "near": "敵が近すぎる。",
+    "never": "武器を一つは手にしていなければならない。",
+    "ground": "ここには火を起こす場所がない。",
+    "vibration": "振動",
+    "refuses": "この端末ではゲームを表示できない。"
+  },
+  "BODY": {
+    "held": {
+      "name": "両手"
+    },
+    "rest": {
+      "name": "背中"
+    },
+    "brow": {
+      "name": "額"
+    },
+    "throat": {
+      "name": "首"
+    },
+    "hand": {
+      "name": "手"
+    },
+    "belt": {
+      "name": "腰"
+    },
+    "top": {
+      "name": "胴"
+    },
+    "legs": {
+      "name": "脚"
+    },
+    "cape": {
+      "name": "肩"
+    },
+    "quick": {
+      "name": "クイック使用"
+    },
+    "bag": {
+      "name": "袋"
+    },
+    "coins": {
+      "name": "硬貨",
+      "goes": "すり減った古い硬貨。"
+    },
+    "none": "何もない。",
+    "sewn": {
+      "name": "唇が縫い合わされている。"
+    },
+    "glow": {
+      "name": "微光",
+      "goes": "死ねば、白い貴婦人がその一部を預かる。"
+    }
+  },
+  "STATS": {
+    "life": "生命",
+    "breath": "息",
+    "closes": "傷を一つふさぐ",
+    "heals": "生命を回復する",
+    "airs": "息を回復する",
+    "calms": "心を鎮める",
+    "same": "同等",
+    "sold": "硬貨{n}枚で売れる",
+    "known": "硬貨{n}枚で売るか、交換できる",
+    "dmg": "威力",
+    "speed": "速さ",
+    "reach": "間合い",
+    "lasts": "耐久度",
+    "guard": "守り",
+    "weight": "重さ",
+    "window": "受け流し",
+    "answer": "返し刃",
+    "bite": "受ける傷",
+    "heal": "癒し",
+    "back": "息",
+    "price": "値段",
+    "coins": "硬貨",
+    "force": "力",
+    "power": "術",
+    "far": "視界",
+    "ever": "すり減らない",
+    "gone": "{name}はもう使えない。",
+    "beside": "比較：{name}",
+    "aside": "身かわし",
+    "mind": "心の消耗",
+    "seen": "目立ちやすさ",
+    "skill": "攻撃の速さ",
+    "sent": "追跡"
+  },
+  "PACK": {
+    "equipment": "装備",
+    "flesh": "肉体",
+    "attributes": "能力",
+    "skills": "技",
+    "part": "体の部位に触れると、そこに着けられる物がわかる。",
+    "fits": "{name}：持ち物の中から",
+    "nofit": "ここに着ける物がない。",
+    "inventory": "持ち物",
+    "character": "人物",
+    "close": "閉じる",
+    "weapon": "武器",
+    "second": "二つ目の武器",
+    "quick": "クイック使用",
+    "spells": "術",
+    "bag": "袋",
+    "weight": "重さ",
+    "life": "生命",
+    "use": "使う",
+    "touch": "物に触れると、その効果がわかる。",
+    "treat": "傷に触れて手当てする。",
+    "choose": "手当てする傷を選ぶ。",
+    "nothing": "手当てするところはない。",
+    "fight": "戦いの最中は、クイック使用で手当てする。",
+    "none": "薬草も包帯ももうない。",
+    "closed": "傷はふさがった。",
+    "heavy": "荷が重すぎて、息の戻りが遅い。",
+    "magic": "魔術",
+    "covered": "外套がすでに顔を覆っている。兜はかぶれない。",
+    "nohelm": "この外套では兜をかぶれない。",
+    "masks": "兜と一緒には着けられない。"
+  },
+  "WOUNDS": {
+    "head": {
+      "name": "頭の傷",
+      "line": "血が目に流れ込む。",
+      "effect": "受け流せる間が短くなる。"
+    },
+    "chest": {
+      "name": "胸の傷",
+      "line": "息をするのも苦しい。",
+      "effect": "息の戻りが遅くなる。"
+    },
+    "arm": {
+      "name": "腕の傷",
+      "line": "手が思うように動かない。",
+      "effect": "攻撃に使う息が増える。"
+    },
+    "leg": {
+      "name": "脚の傷",
+      "line": "足を引きずっている。",
+      "effect": "歩みが遅くなる。"
+    }
+  },
+  "PATHS": {
+    "strength": {
+      "name": "力",
+      "line": "強く打つほど高まる。",
+      "effect": "より強く打ち、より多く運べる。"
+    },
+    "dexterity": {
+      "name": "技量",
+      "line": "受け流すか、寸前でかわすと高まる。",
+      "effect": "攻めも受けも楽になる。"
+    },
+    "breath": {
+      "name": "息",
+      "line": "力を出し切ると高まる。",
+      "effect": "何をしても疲れにくくなる。"
+    },
+    "endurance": {
+      "name": "頑強",
+      "line": "傷を負って生き延びると高まる。",
+      "effect": "受ける傷が浅くなる。"
+    },
+    "stealth": {
+      "name": "隠密",
+      "line": "気づかれずに敵に近づくと高まる。",
+      "effect": "人目につきにくくなる。"
+    },
+    "void": {
+      "name": "虚無",
+      "line": "黒い魔術を使うと高まる。",
+      "effect": "魔術が強くなる。"
+    }
+  },
+  "CARDS": {
+    "edge": {
+      "name": "砥石",
+      "line": "",
+      "effects": [
+        "攻撃の威力が8%上がる。",
+        "攻撃の威力が16%上がる。",
+        "攻撃の威力が26%上がる。"
+      ]
+    },
+    "ribs": {
+      "name": "折れた肋骨",
+      "line": "",
+      "effects": [
+        "溜めた一撃が40%早く整う。",
+        "溜めた一撃が40%早く整い、威力が30%上がる。"
+      ]
+    },
+    "woodcutter": {
+      "name": "木こり",
+      "line": "",
+      "effects": [
+        "すでに傷ついた相手への威力が20%上がる。",
+        "すでに傷ついた相手への威力が35%上がる。"
+      ]
+    },
+    "palm": {
+      "name": "肉屋の掌",
+      "line": "",
+      "effects": [
+        "手足を断つと、息が30%戻る。",
+        "手足を断つと、息が半分と生命が少し戻る。"
+      ]
+    },
+    "shoulder": {
+      "name": "裂けた肩",
+      "line": "",
+      "effects": [
+        "傷を受けても攻撃が止まらない。"
+      ]
+    },
+    "knees": {
+      "name": "墓掘りの膝",
+      "line": "",
+      "effects": [
+        "敵を殺すと、そのすぐ傍の者がよろめく。",
+        "敵を殺すと、その周りの者がみな長くよろめく。"
+      ]
+    },
+    "headsman": {
+      "name": "斬首人",
+      "line": "",
+      "effects": [
+        "生命が40%を切った相手への威力が40%上がる。",
+        "生命が半分を切った相手への威力が70%上がる。"
+      ]
+    },
+    "harvest": {
+      "name": "刈り入れ",
+      "line": "",
+      "effects": [
+        "一人殺すごとに8秒間、威力が12%上がる。5回まで重なる。",
+        "一人殺すごとに12秒間、威力が16%上がる。6回まで重なる。"
+      ]
+    },
+    "trade": {
+      "name": "割の悪い取引",
+      "line": "",
+      "effects": [
+        "持っている力のカード1枚につき、威力が5%上がる。"
+      ]
+    },
+    "cry": {
+      "name": "内なる鐘",
+      "line": "",
+      "effects": [
+        "叫びを上げ、近くの者をみなよろめかせる。",
+        "叫びを上げ、周りの者をみな長くよろめかせる。"
+      ]
+    },
+    "verdict": {
+      "name": "裁き",
+      "line": "",
+      "effects": [
+        "6秒以内の次の一撃が、あらゆる守りを断つ。",
+        "8秒以内の次の一撃が、あらゆる守りを断つ。"
+      ]
+    },
+    "needle": {
+      "name": "素早い手",
+      "line": "",
+      "effects": [
+        "攻撃が8%速くなる。",
+        "攻撃が16%速くなる。",
+        "攻撃が25%速くなる。"
+      ]
+    },
+    "finger": {
+      "name": "欠けた指",
+      "line": "",
+      "effects": [
+        "受け流せる間が35%長くなる。",
+        "受け流せる間が70%長くなる。"
+      ]
+    },
+    "ankle": {
+      "name": "縄の焼け跡",
+      "line": "",
+      "effects": [
+        "身かわしに使う息が半分になる。",
+        "身かわしに息をほとんど使わない。"
+      ]
+    },
+    "riposte": {
+      "name": "返し刃",
+      "line": "",
+      "effects": [
+        "受け流した後、次の一撃の威力が50%上がる。",
+        "受け流した後、次の一撃の威力が50%上がり、あらゆる守りを断つ。"
+      ]
+    },
+    "still": {
+      "name": "静かな水",
+      "line": "",
+      "effects": [
+        "寸前でかわした後、次の一撃の威力が50%上がる。",
+        "寸前でかわした後、次の一撃の威力が二倍になる。"
+      ]
+    },
+    "hip": {
+      "name": "腰の古傷",
+      "line": "",
+      "effects": [
+        "鞘から抜いた最初の一撃が、あらゆる守りを断つ。"
+      ]
+    },
+    "nail": {
+      "name": "棺の釘",
+      "line": "",
+      "effects": [
+        "最も近い敵を3秒間、地面に釘付けにする。",
+        "最も近い敵を4秒間、地面に釘付けにする。"
+      ]
+    },
+    "held": {
+      "name": "詰めた息",
+      "line": "",
+      "effects": [
+        "何をするにも使う息が8%減る。",
+        "何をするにも使う息が16%減る。",
+        "何をするにも使う息が25%減る。"
+      ]
+    },
+    "lung": {
+      "name": "溺れた肺",
+      "line": "",
+      "effects": [
+        "息の戻りが20%速くなり、尽きた時は二倍速くなる。",
+        "息の戻りが40%速くなり、尽きた時は四倍速くなる。"
+      ]
+    },
+    "belly": {
+      "name": "空き腹",
+      "line": "",
+      "effects": [
+        "一人殺すごとに、息がすべて戻る。"
+      ]
+    },
+    "heart": {
+      "name": "遅れて打つ心臓",
+      "line": "",
+      "effects": [
+        "傷を受けた後の3秒間、何をしても息を使わない。",
+        "傷を受けた後の5秒間、何をしても息を使わない。"
+      ]
+    },
+    "dregs": {
+      "name": "水筒の底",
+      "line": "",
+      "effects": [
+        "息が足りない時、攻撃の威力が35%上がる。",
+        "息が足りない時、攻撃の威力が60%上がる。"
+      ]
+    },
+    "lid": {
+      "name": "焼けたまぶた",
+      "line": "",
+      "effects": [
+        "生命が35%を切ると、攻撃が40%速くなる。"
+      ]
+    },
+    "second": {
+      "name": "二度目の息",
+      "line": "",
+      "effects": [
+        "息を取り戻し、5秒間は何をしても息を使わない。",
+        "息を取り戻し、8秒間は何をしても息を使わない。"
+      ]
+    },
+    "bleed": {
+      "name": "瀉血",
+      "line": "",
+      "effects": [
+        "生命の8%を失い、息がすべて戻る。",
+        "生命の4%を失い、息がすべて戻る。"
+      ]
+    },
+    "skin": {
+      "name": "厚い皮",
+      "line": "",
+      "effects": [
+        "傷で失う生命が8%減る。",
+        "傷で失う生命が15%減る。",
+        "傷で失う生命が23%減る。"
+      ]
+    },
+    "candle": {
+      "name": "盗んだ蝋燭",
+      "line": "",
+      "effects": [
+        "死者から戻る生命が40%増える。",
+        "死者から戻る生命が80%増える。"
+      ]
+    },
+    "herbalist": {
+      "name": "薬草師",
+      "line": "",
+      "effects": [
+        "薬草、包帯、薬の効き目が30%上がる。",
+        "薬草、包帯、薬の効き目が60%上がる。"
+      ]
+    },
+    "nurse": {
+      "name": "確かな手つき",
+      "line": "",
+      "effects": [
+        "薬草、包帯、薬を40%速く使う。",
+        "薬草、包帯、薬を80%速く使う。"
+      ]
+    },
+    "mule": {
+      "name": "荷馬",
+      "line": "",
+      "effects": [
+        "重さで足が鈍るまでに、より多く運べる。",
+        "重さで足が鈍るまでに、はるかに多く運べる。"
+      ]
+    },
+    "embers": {
+      "name": "熾火",
+      "line": "",
+      "effects": [
+        "戦いの外では、生命が半分までゆっくり戻る。",
+        "戦いの外では、生命が70%まで戻る。"
+      ]
+    },
+    "grudge": {
+      "name": "遺恨",
+      "line": "",
+      "effects": [
+        "自分を傷つけた相手への威力が40%上がる。",
+        "自分を傷つけた相手への威力が80%上がる。"
+      ]
+    },
+    "doll": {
+      "name": "ぼろ人形",
+      "line": "",
+      "effects": [
+        "一つの場所につき一度、死ぬはずの一撃に耐える。"
+      ]
+    },
+    "stone": {
+      "name": "石と化す",
+      "line": "",
+      "effects": [
+        "4秒間、傷で失う生命が70%減り、動きを止められない。",
+        "6秒間、傷で失う生命が70%減り、動きを止められない。"
+      ]
+    },
+    "suture": {
+      "name": "縫合",
+      "line": "",
+      "effects": [
+        "最も重い傷をふさぎ、生命を20%取り戻す。",
+        "傷をすべてふさぎ、生命を35%取り戻す。"
+      ]
+    },
+    "hood": {
+      "name": "目深な頭巾",
+      "line": "",
+      "effects": [
+        "見つかる距離が12%縮む。",
+        "見つかる距離が24%縮む。",
+        "見つかる距離が38%縮む。"
+      ]
+    },
+    "patience": {
+      "name": "忍耐",
+      "line": "",
+      "effects": [
+        "2秒じっとしていると、次の一撃の威力が40%上がる。",
+        "少しのあいだじっとしていると、次の一撃の威力が80%上がる。"
+      ]
+    },
+    "throat": {
+      "name": "裂けた喉",
+      "line": "",
+      "effects": [
+        "気づいていない相手を殺すと、生命が8%戻る。",
+        "気づいていない相手を殺すと、生命が15%戻る。"
+      ]
+    },
+    "lip": {
+      "name": "縫われた唇",
+      "line": "",
+      "effects": [
+        "気づいていない相手への威力が二倍になる。",
+        "気づいていない相手への威力が三倍になる。"
+      ]
+    },
+    "ghost": {
+      "name": "何者でもない",
+      "line": "",
+      "effects": [
+        "隠密のカード1枚につき、見つかる距離と身かわしに使う息が7%減る。"
+      ]
+    },
+    "smoke": {
+      "name": "借り物の影",
+      "line": "",
+      "effects": [
+        "周りの者が2秒間こちらを見失い、次の一撃があらゆる守りを断つ。",
+        "周りの者が3秒近くこちらを見失い、次の一撃があらゆる守りを断つ。"
+      ]
+    },
+    "tally": {
+      "name": "数える",
+      "line": "",
+      "effects": [
+        "発動するカードが15%早く整う。",
+        "発動するカードが30%早く整う。"
+      ]
+    },
+    "ashes": {
+      "name": "灰",
+      "line": "",
+      "effects": [
+        "燃えている相手への威力が30%上がる。",
+        "燃えている相手への威力が60%上がる。"
+      ]
+    },
+    "aftermath": {
+      "name": "余波",
+      "line": "",
+      "effects": [
+        "カードや術を使った後、次の一撃の威力が50%上がる。",
+        "カードや術を使った後、次の一撃の威力が90%上がる。"
+      ]
+    },
+    "swirl": {
+      "name": "渦",
+      "line": "",
+      "effects": [
+        "一人殺すごとに、発動するカードが4秒早く整う。"
+      ]
+    },
+    "watched": {
+      "name": "見られている",
+      "line": "",
+      "effects": [
+        "持っている虚無のカード1枚につき、威力と魔術が6%上がる。"
+      ]
+    },
+    "cinder": {
+      "name": "飛び火",
+      "line": "",
+      "effects": [
+        "近くの者がみな燃え上がる。",
+        "周りの者がみな燃え上がる。"
+      ]
+    },
+    "blackstep": {
+      "name": "黒い足どり",
+      "line": "",
+      "effects": [
+        "1秒半のあいだ、何にも触れられない。",
+        "2秒あまり、何にも触れられない。"
+      ]
+    },
+    "tongue": {
+      "name": "もう一つの言葉",
+      "line": "",
+      "effects": [
+        "術が20%強くなる。",
+        "術が40%強くなる。"
+      ]
+    },
+    "wick": {
+      "name": "短い灯芯",
+      "line": "",
+      "effects": [
+        "術を20%速く放ち、15%早く整う。",
+        "術を40%速く放ち、30%早く整う。"
+      ]
+    },
+    "marrow": {
+      "name": "黒い髄",
+      "line": "",
+      "effects": [
+        "砕いた黒い骨の力が40%強くなる。",
+        "砕いた黒い骨の力が80%強くなる。"
+      ]
+    },
+    "ram": {
+      "name": "体当たり",
+      "line": "",
+      "effects": [
+        "身をかわすと、行く手の者を突き飛ばす。",
+        "身をかわすと、触れた者をはるかに遠くへ突き飛ばし、長くよろめかせる。"
+      ]
+    },
+    "quake": {
+      "name": "死の重み",
+      "line": "",
+      "effects": [
+        "溜めた一撃が、狙った相手のすぐ傍の者もよろめかせる。",
+        "溜めた一撃が、狙った相手の周りの者をみな長くよろめかせる。"
+      ]
+    },
+    "wall": {
+      "name": "背水",
+      "line": "",
+      "effects": [
+        "近くの敵が一人増えるごとに、威力が12%上がる。4人分まで。",
+        "近くの敵が一人増えるごとに、威力が20%上がる。4人分まで。"
+      ]
+    },
+    "grooves": {
+      "name": "刻み目",
+      "line": "",
+      "effects": [
+        "一人殺すごとに、命が尽きるまで威力が1%上がる。30%まで。",
+        "一人殺すごとに、命が尽きるまで威力が2%上がる。50%まで。"
+      ]
+    },
+    "hook": {
+      "name": "鉤",
+      "line": "",
+      "effects": [
+        "7メートル以内で最も遠い敵を引き寄せ、膝をつかせる。",
+        "9メートル以内で最も遠い敵を引き寄せる。相手は立ち上がるのが遅れる。"
+      ]
+    },
+    "offering": {
+      "name": "供物",
+      "line": "",
+      "effects": [
+        "生命の20%を失い、8秒間、攻撃の威力が60%上がる。",
+        "生命の12%を失い、12秒間、攻撃の威力が60%上がる。"
+      ]
+    },
+    "mirror": {
+      "name": "布を掛けた鏡",
+      "line": "",
+      "effects": [
+        "受け流すと、打ってきた相手が傷つく。",
+        "受け流すと、打ってきた相手が二倍深く傷つく。"
+      ]
+    },
+    "seam": {
+      "name": "針と糸",
+      "line": "",
+      "effects": [
+        "先ほどと違う敵を打つと、威力が25%上がる。",
+        "先ほどと違う敵を打つと、威力が45%上がる。"
+      ]
+    },
+    "hammer": {
+      "name": "執拗",
+      "line": "",
+      "effects": [
+        "同じ敵を打つたびに威力が10%上がる。4回まで、傷を受けると途切れる。",
+        "同じ敵を打つたびに威力が12%上がる。6回まで、傷を受けると途切れる。"
+      ]
+    },
+    "trick": {
+      "name": "目くらまし",
+      "line": "",
+      "effects": [
+        "寸前でかわされた相手がよろめく。",
+        "寸前でかわされた相手が、はるかに長くよろめく。"
+      ]
+    },
+    "duel": {
+      "name": "一対一",
+      "line": "",
+      "effects": [
+        "近くの敵が一人だけの時、威力が20%上がる。",
+        "近くの敵が一人だけの時、威力が35%上がる。"
+      ]
+    },
+    "fever": {
+      "name": "熱",
+      "line": "",
+      "effects": [
+        "6秒間、攻撃が40%速くなる。",
+        "8秒間、攻撃が50%速くなる。"
+      ]
+    },
+    "full": {
+      "name": "満ちた肺",
+      "line": "",
+      "effects": [
+        "息が満ちている時、一撃の威力が30%上がる。",
+        "息が満ちている時、一撃の威力が50%上がる。"
+      ]
+    },
+    "pact": {
+      "name": "血の負債",
+      "line": "",
+      "effects": [
+        "息が尽きても戦えるが、動くたびに生命が少し削れる。",
+        "息が尽きても戦える。動くたびに削れる生命は半分で済む。"
+      ]
+    },
+    "dash": {
+      "name": "勢い",
+      "line": "",
+      "effects": [
+        "一人殺すごとに4秒間、25%速く歩く。",
+        "一人殺すごとに7秒間、35%速く歩く。"
+      ]
+    },
+    "gust": {
+      "name": "突風",
+      "line": "",
+      "effects": [
+        "近くの者をみな押し返す。",
+        "周りの者をみな、はるかに遠くへ押し返す。"
+      ]
+    },
+    "shell": {
+      "name": "鱗",
+      "line": "",
+      "effects": [
+        "15秒ごとに、次の傷で失う生命が半分になる。",
+        "10秒ごとに、次の傷で失う生命が三分の一になる。"
+      ]
+    },
+    "fang": {
+      "name": "牙",
+      "line": "",
+      "effects": [
+        "溜めた一撃が当たるたび、生命が3%戻る。",
+        "溜めた一撃が当たるたび、生命が5%戻る。"
+      ]
+    },
+    "burden": {
+      "name": "重荷",
+      "line": "",
+      "effects": [
+        "服と鎧が重いほど強く打つ。20%まで。",
+        "服と鎧が重いほど強く打つ。35%まで。"
+      ]
+    },
+    "scars": {
+      "name": "傷痕",
+      "line": "",
+      "effects": [
+        "開いた傷1つにつき、威力が15%上がる。",
+        "開いた傷1つにつき、威力が25%上がる。"
+      ]
+    },
+    "watch": {
+      "name": "寝ずの番",
+      "line": "",
+      "effects": [
+        "新しい場所に着くたび、生命が15%戻る。",
+        "新しい場所に着くたび、生命が30%戻る。"
+      ]
+    },
+    "vanish": {
+      "name": "消えた者",
+      "line": "",
+      "effects": [
+        "気づいていない相手を殺すと、3秒間誰からも見えなくなる。",
+        "気づいていない相手を殺すと、5秒間誰からも見えなくなる。"
+      ]
+    },
+    "venom": {
+      "name": "遅効の毒",
+      "line": "",
+      "effects": [
+        "攻撃が当たると4秒間、毒に侵す。",
+        "攻撃が当たると5秒間、はるかに強い毒に侵す。"
+      ]
+    },
+    "behind": {
+      "name": "背後から",
+      "line": "",
+      "effects": [
+        "背後から打つと、威力が30%上がる。",
+        "背後から打つと、威力が60%上がる。"
+      ]
+    },
+    "greed": {
+      "name": "強欲",
+      "line": "",
+      "effects": [
+        "持っている硬貨4枚につき、威力が1%上がる。20%まで。",
+        "持っている硬貨2枚につき、威力が1%上がる。30%まで。"
+      ]
+    },
+    "bundle": {
+      "name": "薪束",
+      "line": "",
+      "effects": [
+        "燃えている敵が死ぬと、近くの者に火が移る。",
+        "燃えている敵が死ぬと、周りの者みなに火が移る。"
+      ]
+    },
+    "dice": {
+      "name": "骨賽",
+      "line": "",
+      "effects": [
+        "6回に1回、不意に威力が2.5倍になる。",
+        "4回に1回、不意に威力が2.5倍になる。"
+      ]
+    },
+    "twice": {
+      "name": "繰り言",
+      "line": "",
+      "effects": [
+        "3回に1回、発動したカードがすぐにまた整う。",
+        "2回に1回、発動したカードがすぐにまた整う。"
+      ]
+    },
+    "knell": {
+      "name": "弔鐘",
+      "line": "",
+      "effects": [
+        "近くにいる生命25%未満の者が死ぬ。大いなる者を除く。",
+        "周りにいる生命40%未満の者が死ぬ。大いなる者を除く。"
+      ]
+    },
+    "thirst": {
+      "name": "黒い渇き",
+      "line": "",
+      "effects": [
+        "敵の近くで術を放つと、生命が6%戻る。",
+        "敵の近くで術を放つと、生命が10%戻る。"
+      ]
+    }
+  },
+  "SETS": {
+    "strength": [
+      "威力が10%上がる。",
+      "威力が22%上がる。"
+    ],
+    "dexterity": [
+      "受け流すか寸前でかわした後、次の一撃の威力が25%上がる。",
+      "受け流すか寸前でかわした後、次の一撃の威力が50%上がる。"
+    ],
+    "breath": [
+      "何をするにも使う息が12%減る。",
+      "何をするにも使う息が24%減る。"
+    ],
+    "endurance": [
+      "傷で失う生命が10%減る。",
+      "傷で失う生命が20%減る。"
+    ],
+    "stealth": [
+      "気づいていない相手への威力が30%上がる。",
+      "気づいていない相手への威力が60%上がる。"
+    ],
+    "void": [
+      "発動するカードが15%早く整い、魔術が10%強くなる。",
+      "発動するカードが30%早く整い、魔術が25%強くなる。"
+    ]
+  },
+  "LEVEL": {
+    "up": "レベルが上がった",
+    "level": "レベル{n}",
+    "every": "{n}秒ごとに使える",
+    "set": "{skill}のカード{n}枚：",
+    "cards": "カード",
+    "none": "まだカードがない。",
+    "touch": "カードに触れると、その効果がわかる。"
+  },
+  "HINTS": {
+    "move": "左の親指で歩く。",
+    "run": "左の親指をさらに押し出すと走る。",
+    "trace": "右の親指で太刀筋を描く。",
+    "back": "続けて逆の向きにもう一度描く。",
+    "parry": "敵が打ってきたら、左の親指で二度叩いて受け流す。",
+    "swipe": "左の親指を払うと身をかわす。",
+    "slip": "短剣なら、左の親指を敵の方へ払うと背後に回る。",
+    "hold": "押さえて待ち、それから描く。",
+    "use": "傷を負った。右上の隅に触れ、薬を選ぶ。",
+    "search": "死者に触れて持ち物を探る。",
+    "tool": "地面の武器に触れて拾う。",
+    "cast": "右の親指で二度叩くと術を放つ。",
+    "wound": "袋を開き、薬に触れて手当てする。",
+    "rift": "闇に触れると、そこへ手を差し入れる。",
+    "fire": "火に触れて傍に座る。",
+    "crown": "冠に触れて投げ捨てる。",
+    "loot": "触れると取り、上へ払うと捨てる。",
+    "heal": "この薬で傷を癒せる。右上の隅に触れ、薬を選ぶ。",
+    "gear": "袋に触れて持ち物を見る。物に触れると装備する。",
+    "bone": "黒い骨は一度だけ術を放つ。右上の隅に触れ、骨を選ぶ。",
+    "spells": "袋の「魔術」に術が並ぶ。放ちたい術に触れる。",
+    "level": "レベルが上がった。左上の隅に触れてカードを選ぶ。",
+    "power": "この絵に触れると技を使う。",
+    "camp": "焚き火の支度ができた。右上の隅に触れ、火を選ぶ。",
+    "brew": "苦い薬草三つと空き瓶一つで、癒しの薬を袋の中で調合できる。",
+    "piece": "丸太、焚きつけ、火打ち石で焚き火ができる。",
+    "trinket": "小物は取っておく。商人や旅人が欲しがることがある。",
+    "coins": "硬貨は商人との買い物に使う。",
+    "coffer": "箱に触れて開ける。",
+    "page": "黒いページに触れて読む。術を覚えることがある。",
+    "leaf": "手記に触れて読む。後で魔導書でも読み返せる。",
+    "trader": "商人に触れて品を見る。",
+    "meet": "この人に触れて話しかける。"
+  },
+  "SIGHTS": {
+    "foret_maison": {
+      "lines": [
+        "床板の下に隠れていた。"
+      ]
+    },
+    "foret_grotte": {
+      "lines": [
+        "車列が襲われるあいだ、身を隠していた。"
+      ]
+    },
+    "foret_camp": {
+      "lines": [
+        "ほかの者は夜のうちに連れ去られた。"
+      ]
+    },
+    "foret_cage": {
+      "lines": [
+        "檻に鍵が掛かっていたことは一度もない。"
+      ]
+    },
+    "foret_chene": {
+      "lines": []
+    },
+    "foret_tombes": {
+      "lines": [
+        "一人ひとりに墓を掘り、最後の一つは自分のために掘った。"
+      ]
+    },
+    "foret_dedans": {
+      "lines": []
+    },
+    "foret_charrette": {
+      "lines": []
+    },
+    "foret_coupe": {
+      "lines": []
+    },
+    "foret_steles": {
+      "lines": []
+    },
+    "foret_gibet": {
+      "lines": []
+    },
+    "foret_voile": {
+      "lines": [
+        "石の女が、薄布の下で目を閉じている。"
+      ]
+    },
+    "foret_genoux": {
+      "lines": []
+    },
+    "foret_puits": {
+      "lines": []
+    },
+    "foret_repas": {
+      "lines": []
+    },
+    "foret_linge": {
+      "lines": []
+    },
+    "foret_bord": {
+      "lines": []
+    },
+    "foret_gue": {
+      "lines": []
+    },
+    "foret_souliers": {
+      "lines": [
+        "何百もの靴が枝から下がっている。"
+      ]
+    },
+    "foret_deux": {
+      "lines": []
+    },
+    "foret_affut": {
+      "lines": []
+    },
+    "foret_ecorces": {
+      "lines": []
+    },
+    "foret_piege": {
+      "lines": [
+        "罠が空の長靴を噛んでいる。"
+      ]
+    },
+    "foret_echelles": {
+      "lines": [
+        "継ぎ足された三本の梯子が、枯れ木の上へ延びている。"
+      ]
+    },
+    "foret_arrache": {
+      "lines": [
+        "樫の抜けた穴の中へ、階段が下りている。"
+      ]
+    },
+    "foret_pupitre": {
+      "lines": []
+    },
+    "foret_absents": {
+      "lines": []
+    },
+    "foret_traces": {
+      "lines": []
+    },
+    "village_puits": {
+      "lines": [
+        "村が焼けるあいだ、井戸の中に隠れていた。"
+      ]
+    },
+    "village_seaux": {
+      "lines": [
+        "桶が井戸から焼けた家まで並んでいる。"
+      ]
+    },
+    "village_cave": {
+      "lines": []
+    },
+    "village_porte": {
+      "lines": [
+        "戸は外から釘で打ちつけられている。"
+      ]
+    },
+    "village_brasier": {
+      "lines": []
+    },
+    "village_toit": {
+      "lines": []
+    },
+    "village_charrettes": {
+      "lines": []
+    },
+    "village_cheminees": {
+      "lines": []
+    },
+    "village_table": {
+      "lines": []
+    },
+    "village_cloche": {
+      "lines": []
+    },
+    "village_enclos": {
+      "lines": []
+    },
+    "village_forge": {
+      "lines": []
+    },
+    "village_jardin": {
+      "lines": []
+    },
+    "village_pupitre": {
+      "lines": []
+    },
+    "falaises_sentier": {
+      "lines": []
+    },
+    "falaises_chapelle": {
+      "lines": [
+        "海で消えた船乗り一人に一枚の板。最後の数枚には農夫の名がある。"
+      ]
+    },
+    "falaises_vigie": {
+      "lines": [
+        "望遠鏡は道の方に向けられている。"
+      ]
+    },
+    "falaises_corde": {
+      "lines": []
+    },
+    "falaises_manteaux": {
+      "lines": [
+        "崖の縁に畳まれた外套が並び、どれにも風よけの石が載っている。"
+      ]
+    },
+    "falaises_cairn": {
+      "lines": []
+    },
+    "falaises_dents": {
+      "lines": [
+        "この白い小さな山は、歯でできている。"
+      ]
+    },
+    "falaises_guet": {
+      "lines": []
+    },
+    "falaises_epine": {
+      "lines": []
+    },
+    "falaises_bergerie": {
+      "lines": []
+    },
+    "falaises_abri": {
+      "lines": []
+    },
+    "falaises_charrette": {
+      "lines": []
+    },
+    "falaises_marches": {
+      "lines": []
+    },
+    "falaises_dos": {
+      "lines": []
+    },
+    "falaises_pupitre": {
+      "lines": []
+    },
+    "falaises_treuil": {
+      "lines": [
+        "古い巻き上げ機から、縄が崖の下へ垂れている。"
+      ]
+    },
+    "falaises_plateau": {
+      "lines": []
+    },
+    "falaises_epee": {
+      "lines": []
+    },
+    "crypte_gisants": {
+      "lines": []
+    },
+    "crypte_cierges": {
+      "lines": [
+        "村人一人に一本の蝋燭。三本だけがまだ燃えている。"
+      ]
+    },
+    "crypte_ossuaire": {
+      "lines": [
+        "骨は大きさの順に並べられ、黒いものがいくつか脇に分けてある。"
+      ]
+    },
+    "crypte_dalle": {
+      "lines": [
+        "墓の蓋がひっくり返り、内側に引っ掻いた跡がある。"
+      ]
+    },
+    "crypte_bieres": {
+      "lines": []
+    },
+    "crypte_linceuls": {
+      "lines": []
+    },
+    "crypte_urnes": {
+      "lines": []
+    },
+    "crypte_racines": {
+      "lines": []
+    },
+    "crypte_grille": {
+      "lines": []
+    },
+    "crypte_pelle": {
+      "lines": []
+    },
+    "crypte_refuge": {
+      "lines": []
+    },
+    "crypte_muree": {
+      "lines": [
+        "古い通路に新しい壁があり、漆喰に手の跡が残っている。"
+      ]
+    },
+    "crypte_chapelle": {
+      "lines": []
+    },
+    "crypte_eboulis": {
+      "lines": []
+    },
+    "crypte_fosse": {
+      "lines": [
+        "ここに埋めた者は泣いていたか、急いでいたか。"
+      ]
+    },
+    "crypte_pupitre": {
+      "lines": []
+    },
+    "crypte_tombe": {
+      "lines": []
+    },
+    "crypte_cierge": {
+      "lines": []
+    },
+    "crypte_cellier": {
+      "lines": []
+    },
+    "crypte_souterrain": {
+      "lines": []
+    },
+    "crypte_tombeau": {
+      "lines": []
+    },
+    "crypte_clocher": {
+      "lines": []
+    },
+    "cavernes_gouffre": {
+      "lines": []
+    },
+    "cavernes_lac": {
+      "lines": [
+        "対岸で松明が燃えている。"
+      ]
+    },
+    "cavernes_noye": {
+      "lines": []
+    },
+    "cavernes_fond": {
+      "lines": []
+    },
+    "cavernes_pioches": {
+      "lines": [
+        "道具はまだ使える。"
+      ]
+    },
+    "cavernes_percee": {
+      "lines": [
+        "誰かが向こう側から掘り進めてきた。"
+      ]
+    },
+    "cavernes_pierre": {
+      "lines": [
+        "水が彼女を石で覆った。"
+      ]
+    },
+    "cavernes_wagonnet": {
+      "lines": []
+    },
+    "cavernes_vasques": {
+      "lines": []
+    },
+    "cavernes_seau": {
+      "lines": []
+    },
+    "cavernes_champignons": {
+      "lines": []
+    },
+    "cavernes_jour": {
+      "lines": []
+    },
+    "cavernes_eboulement": {
+      "lines": []
+    },
+    "cavernes_pupitre": {
+      "lines": []
+    },
+    "greve_rames": {
+      "lines": [
+        "砂に櫂が立てられ、どれにも帽子が載っている。"
+      ]
+    },
+    "greve_poissons": {
+      "lines": [
+        "魚はみな東を向いている。"
+      ]
+    },
+    "greve_lanternes": {
+      "lines": [
+        "誰かがここに、火の消えた角灯を何十も並べた。"
+      ]
+    },
+    "greve_amarres": {
+      "lines": []
+    },
+    "greve_jetee": {
+      "lines": []
+    },
+    "greve_casiers": {
+      "lines": []
+    },
+    "greve_rochers": {
+      "lines": []
+    },
+    "greve_mat": {
+      "lines": []
+    },
+    "greve_cargaison": {
+      "lines": []
+    },
+    "greve_pupitre": {
+      "lines": []
+    },
+    "greve_barque": {
+      "lines": [
+        "ここに海があったことを覚えている。"
+      ]
+    },
+    "ruines_colonnade": {
+      "lines": []
+    },
+    "ruines_tour": {
+      "lines": []
+    },
+    "ruines_ronde": {
+      "lines": [
+        "夜ごとの見回りが壁に刻まれている。終わりの方はすべて同じ手だ。"
+      ]
+    },
+    "ruines_table": {
+      "lines": []
+    },
+    "ruines_crypte": {
+      "lines": []
+    },
+    "ruines_autel": {
+      "lines": []
+    },
+    "ruines_fosse": {
+      "lines": [
+        "死者はここへ投げ込まれた。"
+      ]
+    },
+    "ruines_puits": {
+      "lines": []
+    },
+    "ruines_cloitre": {
+      "lines": []
+    },
+    "ruines_gouffre": {
+      "lines": [
+        "この広間は、穴を囲んで建てられた。"
+      ]
+    },
+    "ruines_souliers": {
+      "lines": []
+    },
+    "ruines_metier": {
+      "lines": []
+    },
+    "ruines_maison": {
+      "lines": []
+    },
+    "ruines_gibets": {
+      "lines": []
+    },
+    "ruines_escalier": {
+      "lines": []
+    },
+    "ruines_rebord": {
+      "lines": []
+    },
+    "ruines_tete": {
+      "lines": []
+    },
+    "ruines_bras": {
+      "lines": [
+        "死者の山から腕が一本突き出し、まだ剣を握っている。"
+      ]
+    },
+    "ruines_derriere": {
+      "lines": [
+        "道端に死人が座り、膝の上に開いた財布を載せている。"
+      ]
+    },
+    "ruines_pont": {
+      "lines": [
+        "深い裂け目に橋が架かり、その真ん中に荷車が倒れている。"
+      ]
+    },
+    "ruines_cortege": {
+      "lines": [
+        "重い物がここを引きずられていった。"
+      ]
+    },
+    "ruines_cloche": {
+      "lines": [
+        "鐘は落ち、地面がまだ震えている。"
+      ]
+    },
+    "ruines_main": {
+      "lines": []
+    },
+    "ruines_pupitre": {
+      "lines": []
+    },
+    "cour_garde": {
+      "lines": []
+    },
+    "cour_auge": {
+      "lines": []
+    },
+    "cour_banquet": {
+      "lines": [
+        "食事が並んだまま、誰も手をつけていない。"
+      ]
+    },
+    "cour_audience": {
+      "lines": []
+    },
+    "cour_trone": {
+      "lines": []
+    },
+    "foret_pendus": {
+      "lines": []
+    },
+    "cour_bete": {
+      "lines": []
+    },
+    "cour_lustre": {
+      "lines": []
+    },
+    "cour_metier": {
+      "lines": []
+    },
+    "cour_supplice": {
+      "lines": []
+    },
+    "cour_forge": {
+      "lines": []
+    },
+    "cour_escalier": {
+      "lines": []
+    },
+    "cour_cercueils": {
+      "lines": []
+    },
+    "cour_chantier": {
+      "lines": [
+        "彼らは自らを壁の中に閉じ込めた。"
+      ]
+    },
+    "cour_releve": {
+      "lines": []
+    },
+    "cour_ecuries": {
+      "lines": [
+        "馬がいなくなった後、誰かがこの藁で眠っていた。"
+      ]
+    },
+    "cour_chapelle": {
+      "lines": []
+    },
+    "cour_citerne": {
+      "lines": []
+    },
+    "cour_arbre": {
+      "lines": []
+    },
+    "cour_pupitre": {
+      "lines": []
+    },
+    "cour_plis": {
+      "lines": []
+    },
+    "feu": {
+      "lines": []
+    },
+    "feu_halte": {
+      "lines": []
+    },
+    "feu_dos": {
+      "lines": []
+    },
+    "feu_garde": {
+      "lines": []
+    },
+    "feu_repas": {
+      "lines": []
+    },
+    "feu_manteaux": {
+      "lines": []
+    },
+    "feu_veillee": {
+      "lines": []
+    },
+    "feu_cage": {
+      "lines": []
+    },
+    "feu_fuite": {
+      "lines": []
+    },
+    "feu_fossoyeur": {
+      "lines": []
+    },
+    "feu_bucherons": {
+      "lines": []
+    },
+    "feu_colonne": {
+      "lines": []
+    },
+    "feu_statue": {
+      "lines": []
+    },
+    "feu_marmite": {
+      "lines": []
+    },
+    "feu_abri": {
+      "lines": []
+    },
+    "feu_vigie": {
+      "lines": []
+    },
+    "feu_planches": {
+      "lines": []
+    },
+    "feu_boiseries": {
+      "lines": []
+    },
+    "feu_coque": {
+      "lines": []
+    },
+    "feu_epaves": {
+      "lines": []
+    },
+    "feu_tombes": {
+      "lines": []
+    },
+    "village_tocsin": {
+      "lines": []
+    },
+    "village_dormeurs": {
+      "lines": []
+    },
+    "village_vivants": {
+      "lines": []
+    },
+    "foret_loups": {
+      "lines": []
+    },
+    "camp_tentes": {
+      "lines": [
+        "王国の軍は、潮を食い止めるためここに陣を張った。"
+      ]
+    },
+    "camp_pieux": {
+      "lines": [
+        "杭は西を向いている。"
+      ]
+    },
+    "camp_fleches": {
+      "lines": []
+    },
+    "camp_machines": {
+      "lines": []
+    },
+    "camp_infirmerie": {
+      "lines": []
+    },
+    "camp_tambour": {
+      "lines": [
+        "退却の太鼓は鳴らなかった。"
+      ]
+    },
+    "camp_bannieres": {
+      "lines": []
+    },
+    "camp_fosse": {
+      "lines": [
+        "彼らを埋めかけたところだった。"
+      ]
+    },
+    "camp_palissade": {
+      "lines": []
+    },
+    "camp_pont": {
+      "lines": []
+    },
+    "camp_rangs": {
+      "lines": []
+    },
+    "camp_chevet": {
+      "lines": []
+    },
+    "camp_tranchee": {
+      "lines": [
+        "杭に包帯が掛かっている。"
+      ]
+    },
+    "camp_etendard": {
+      "lines": []
+    },
+    "camp_machine": {
+      "lines": []
+    },
+    "camp_charrette": {
+      "lines": [
+        "荷車の上、死者に囲まれて目を覚ます。"
+      ]
+    },
+    "camp_ordres": {
+      "lines": []
+    },
+    "domaine_allee": {
+      "lines": [
+        "貴族はこの園で狩りをしていた。"
+      ]
+    },
+    "domaine_bassin": {
+      "lines": []
+    },
+    "domaine_statues": {
+      "lines": []
+    },
+    "domaine_topiaires": {
+      "lines": [
+        "庭師は今も刈り込みを続けている。"
+      ]
+    },
+    "domaine_terrasse": {
+      "lines": []
+    },
+    "domaine_curee": {
+      "lines": [
+        "狩りの獲物はここで分けられた。"
+      ]
+    },
+    "domaine_manoir": {
+      "lines": [
+        "いくつかの窓に明かりがともっている。"
+      ]
+    },
+    "domaine_rond": {
+      "lines": []
+    },
+    "domaine_banc": {
+      "lines": []
+    },
+    "domaine_chasseur": {
+      "lines": []
+    },
+    "domaine_jardinier": {
+      "lines": []
+    },
+    "domaine_chenil": {
+      "lines": []
+    },
+    "domaine_pavillon": {
+      "lines": []
+    },
+    "domaine_chasse": {
+      "lines": []
+    },
+    "domaine_grille": {
+      "lines": []
+    },
+    "domaine_labyrinthe": {
+      "lines": []
+    },
+    "domaine_armoire": {
+      "lines": [
+        "この衣装箪笥に隠れていた。"
+      ]
+    },
+    "domaine_billet": {
+      "lines": []
+    },
+    "ville_fontaine": {
+      "lines": []
+    },
+    "ville_marche": {
+      "lines": [
+        "露店には最後まで品が並んでいた。"
+      ]
+    },
+    "ville_barricade": {
+      "lines": [
+        "町の内側に向けて築かれている。"
+      ]
+    },
+    "ville_pilori": {
+      "lines": []
+    },
+    "ville_cordonnier": {
+      "lines": [
+        "何十足も直したのに、取りに来る者はなかった。"
+      ]
+    },
+    "ville_marches": {
+      "lines": []
+    },
+    "ville_paille": {
+      "lines": [
+        "病人の家の前には藁を敷く。車輪の音を消すためだ。"
+      ]
+    },
+    "ville_porte": {
+      "lines": [
+        "門のかんぬきはこちら側に掛かっている。"
+      ]
+    },
+    "ville_chaises": {
+      "lines": [
+        "通りを眺めるため、椅子を外に出していた。"
+      ]
+    },
+    "ville_loges": {
+      "lines": []
+    },
+    "ville_pendu": {
+      "lines": []
+    },
+    "ville_conseil": {
+      "lines": [
+        "三人の参審人がこの部屋で座に着いていた。"
+      ]
+    },
+    "ville_tresor": {
+      "lines": []
+    },
+    "ville_convoi": {
+      "lines": []
+    },
+    "ville_noms": {
+      "lines": []
+    },
+    "ville_charrette": {
+      "lines": []
+    },
+    "ville_toits": {
+      "lines": []
+    },
+    "ville_echafaud": {
+      "lines": []
+    },
+    "ville_registre": {
+      "lines": []
+    },
+    "forges_enclume": {
+      "lines": []
+    },
+    "forges_roue": {
+      "lines": [
+        "水は今も水車を回している。"
+      ]
+    },
+    "forges_soufflets": {
+      "lines": []
+    },
+    "forges_lingots": {
+      "lines": [
+        "鉄は年ごとに積まれている。"
+      ]
+    },
+    "forges_creuset": {
+      "lines": []
+    },
+    "forges_charbon": {
+      "lines": []
+    },
+    "forges_crochets": {
+      "lines": []
+    },
+    "forges_confluent": {
+      "lines": []
+    },
+    "forges_commandes": {
+      "lines": []
+    },
+    "forges_lame": {
+      "lines": []
+    },
+    "forges_pommeaux": {
+      "lines": []
+    },
+    "forges_bassin": {
+      "lines": []
+    },
+    "forges_coups": {
+      "lines": []
+    },
+    "forges_apprenti": {
+      "lines": []
+    },
+    "forges_geante": {
+      "lines": [
+        "その火は王国ができる前から燃えていた。"
+      ]
+    },
+    "forges_coulee": {
+      "lines": []
+    },
+    "forges_fer": {
+      "lines": []
+    },
+    "abbaye_simples": {
+      "lines": []
+    },
+    "abbaye_dortoir": {
+      "lines": []
+    },
+    "abbaye_vitrail": {
+      "lines": []
+    },
+    "abbaye_refectoire": {
+      "lines": [
+        "食事が並べられたが、誰も手をつけなかった。"
+      ]
+    },
+    "abbaye_puits": {
+      "lines": []
+    },
+    "abbaye_copistes": {
+      "lines": [
+        "どの書見台も同じページが開かれている。"
+      ]
+    },
+    "abbaye_apothicairerie": {
+      "lines": []
+    },
+    "abbaye_autel": {
+      "lines": []
+    },
+    "abbaye_malades": {
+      "lines": [
+        "修道士はここで病人に交じって眠った。"
+      ]
+    },
+    "abbaye_portier": {
+      "lines": []
+    },
+    "abbaye_cellule": {
+      "lines": []
+    },
+    "abbaye_fenetre": {
+      "lines": []
+    },
+    "abbaye_dalle": {
+      "lines": []
+    },
+    "abbaye_office": {
+      "lines": []
+    },
+    "abbaye_tour": {
+      "lines": []
+    },
+    "abbaye_lutrin": {
+      "lines": []
+    },
+    "feu_barricades": {
+      "lines": []
+    },
+    "feu_etal": {
+      "lines": []
+    },
+    "feu_equipe": {
+      "lines": []
+    },
+    "feu_trempe": {
+      "lines": []
+    },
+    "feu_matines": {
+      "lines": []
+    },
+    "feu_tisane": {
+      "lines": []
+    },
+    "feu_bivouac": {
+      "lines": []
+    },
+    "feu_revue": {
+      "lines": []
+    },
+    "feu_pelouse": {
+      "lines": []
+    },
+    "feu_meute": {
+      "lines": []
+    },
+    "village_sillon": {
+      "lines": []
+    },
+    "village_renversee": {
+      "lines": []
+    },
+    "feu_grange": {
+      "lines": [
+        "藁があるので、火は盥の中にある。"
+      ]
+    },
+    "foret_nef": {
+      "lines": []
+    },
+    "foret_borne": {
+      "lines": []
+    },
+    "foret_etoile": {
+      "lines": [
+        "彼らはみな同時に眠りについた。"
+      ]
+    },
+    "foret_corbeaux": {
+      "lines": [
+        "真ん中には、どの鴉も近づかない。"
+      ]
+    },
+    "ruines_tailleur": {
+      "lines": [
+        "彼は自分の顔を彫っていた。"
+      ]
+    },
+    "ruines_rubans": {
+      "lines": [
+        "橋の綱に麻の紐がいくつも結ばれている。"
+      ]
+    }
+  },
+  "DEEPER": [
+    "ここには前にも来た。",
+    "足の下を何かが歩いている。",
+    "待たれていた。"
+  ],
+  "REMAINS": {
+    "noble": [
+      "面紗の下には誰もいない。"
+    ]
+  },
+  "FORMER": {
+    "here": [
+      "ここで死んだ。"
+    ],
+    "else": [
+      "お前の服を着ている。"
+    ],
+    "void": [
+      "虚無に体を奪われた。"
+    ],
+    "grave": [
+      "ここに葬られている。"
+    ]
+  },
+  "HUNT": {
+    "signs": [
+      "鳥がいなくなった。",
+      "何かが足跡を追ってくる。",
+      "何かが近づいてくる。"
+    ],
+    "below": "背後で炎が消えていく。",
+    "fire": "光の外で待っている。",
+    "knows": [
+      "その手はもう読まれている。",
+      "その手はもう通じない。"
+    ]
+  },
+  "HEAP": {
+    "over": "もう誰も起き上がらない。"
+  },
+  "BEHIND": {
+    "up": "立ち上がった。",
+    "walks": "後ろを歩いてくる。",
+    "gone": "もうついて来ない。",
+    "sits": "向かいに腰を下ろす。",
+    "purse": {
+      "name": "死者の財布",
+      "line": "硬貨が詰まっている。まだ手を離していない。"
+    }
+  },
+  "WINCH": {
+    "line": "先に重い物がぶら下がっている。",
+    "holds": "下に何かがしがみついている。",
+    "worn": "縄がほつれていく。",
+    "gone": "縄が切れた。",
+    "climbs": "箱と一緒に上がってきた。"
+  },
+  "ABSENT": {
+    "through": "誰かが、戸を通ってくれと言っている。"
+  },
+  "BRIDGE": {
+    "come": "反対側から来る。",
+    "moor": "この二本の柱が橋をすべて支えている。",
+    "cut": "橋が崩れ落ちる。"
+  },
+  "BELL": {
+    "line": "村の鐘はまだ吊られている。",
+    "yes": "鳴らす",
+    "no": "やめておく",
+    "taken": "鐘の音がすべての家に届く。",
+    "left": "鐘をそっとしておく。",
+    "over": "鐘が鳴りやんだ。"
+  },
+  "TREE": {
+    "low": "吊られた者の下に立ち、縄を切る。",
+    "top": "この縄が一番上の者を吊っている。"
+  },
+  "CAGE": {
+    "key": "檻の鍵を持っている。"
+  },
+  "DUEL": {
+    "line": "高貴な女が草に膝をついている。その前に、二本目の剣が突き立っている。",
+    "yes": "剣を取る",
+    "no": "やめておく",
+    "taken": "女が立ち上がる。術も薬も使えず、この剣だけで戦う。",
+    "left": "女は顔を上げない。",
+    "won": "その剣を手に入れた。",
+    "lost": "女は命を取らず、一番良い武器を持って去った。",
+    "spared": "女は命を取らずに去った。"
+  },
+  "BRAWL": {
+    "line": "開いた箱をめぐって二人の男が争っている。どちらもこちらを見ていない。",
+    "seen": "箱に手を入れたのを見られた。",
+    "shares": "男は剣を下ろし、箱の半分を譲る。",
+    "betrays": "立っているのもやっとだと見て、男は剣を上げる。"
+  },
+  "WOLVES": {
+    "line": "狼の群れが、血を流す虚無の生き物を囲んでいる。",
+    "angry": "群れがいっせいにこちらへ向き直る。",
+    "tame": "群れに受け入れられた。狼はもう襲ってこない。"
+  },
+  "DIGGER": {
+    "line": "年老いた墓掘りが妻の墓を掘っている。その音が死者を呼び寄せる。",
+    "weak": "墓掘りは深手を負い、掘る手が遅くなった。",
+    "last": "墓は十分に深くなり、墓掘りは鋤を置いた。",
+    "dead": "墓を掘り終える前に、墓掘りは死んだ。",
+    "gives": "妻は葬られた。墓に入れるはずだった結婚指輪を渡される。",
+    "heals": "傷を一つ手当てし、墓に入れるはずだった結婚指輪を渡してくれた。",
+    "far": "墓掘りの鋤の音はもう聞こえない。"
+  },
+  "RIFT": {
+    "signs": [
+      "地面が揺れている。",
+      "土の下から何かが押し上げてくる。"
+    ],
+    "opens": [
+      "地面が裂けた。"
+    ],
+    "wet": [
+      "足が闇の中に消える。"
+    ],
+    "rises": [
+      "死者が起き上がる。"
+    ],
+    "bone": [
+      "手が骨をつかんだ。"
+    ],
+    "dip": {
+      "asks": "何を差し入れる？",
+      "hand": "左手",
+      "bone": "底は見えない。手を入れれば、正気の一部を永久に失う。",
+      "cape": "虚無から見つかりにくくなるが、着ているあいだ心が蝕まれる。",
+      "does": "浸す"
+    },
+    "black": {
+      "line": "闇から出てきたそれは、乾いて冷たかった。",
+      "effect": "虚無から見つかりにくいが、着ているあいだ心が蝕まれる。"
+    },
+    "cape": [
+      "外套は黒くなって出てきた。"
+    ]
+  },
+  "TRADER": {
+    "first": "見ていけ。買いもする。",
+    "again": "まだ生きていたか。何よりだ。",
+    "short": "硬貨が足りない。",
+    "full": "袋がいっぱいだ。",
+    "empty": "もう売る物がない。",
+    "none": "売れる物がない。",
+    "gone": "もう戻ってこない。",
+    "buy": "買う",
+    "sell": "売る",
+    "before": "前の品",
+    "after": "次の品"
+  },
+  "DEATH": {
+    "lines": [
+      "虚無に呑まれる。",
+      "静けさが戻る。",
+      "死んだ。",
+      "道はここで終わる。",
+      "誰も来ない。",
+      "寒さが体を満たす。",
+      "体はここに残る。"
+    ],
+    "walked": "距離",
+    "time": "時間",
+    "places": "場所",
+    "kills": "倒した数",
+    "parries": "受け流した数",
+    "coins": "硬貨",
+    "glow": "残った聖痕"
+  },
+  "WEAPONS": {
+    "epee": {
+      "name": "刃こぼれした剣",
+      "line": "石を打ち続けたような、不揃いの欠けがある。",
+      "made": {
+        "name": "軍用の剣",
+        "line": "重く、よく鍛えられた刃。"
+      }
+    },
+    "dague": {
+      "name": "錆びた短剣",
+      "line": "何より持ち主にとって危うい。",
+      "made": {
+        "name": "短剣",
+        "line": "短く、よく研がれた刃。"
+      }
+    },
+    "lance": {
+      "name": "イチイの槍",
+      "line": "衛兵の長い槍。"
+    },
+    "hache": {
+      "name": "木こりの斧",
+      "line": "重く、刃の欠けた木こりの斧。"
+    },
+    "or": {
+      "name": "黒ずんだ金の剣",
+      "line": "黒ずんだ金の剣。不思議なほど軽い。",
+      "effect": "受け流すか身をかわした後、次の一撃が強くなる。"
+    },
+    "fourche": {
+      "name": "干し草用の熊手",
+      "line": "歯が一本曲がった農家の熊手。",
+      "worn": "柄が割れている。"
+    },
+    "serpe": {
+      "name": "鉈鎌",
+      "line": "研ぎ減った小さな曲がり刃。",
+      "worn": "刃が柄の中でがたつく。"
+    },
+    "gourdin": {
+      "name": "釘打ちの棍棒",
+      "line": "釘を打ち込んだ太い木切れ。",
+      "worn": "木が割れていく。"
+    },
+    "troncon": {
+      "name": "折れた剣",
+      "line": "切っ先のない刃。役に立たない。"
+    },
+    "beche": {
+      "name": "鋤",
+      "line": "長い柄の先に、平たく重い鉄。",
+      "worn": "鉄が柄の上でがたつく。"
+    },
+    "faux": {
+      "name": "大鎌",
+      "line": "先は折れているが、刃はまだ切れる。",
+      "worn": "振るたびに柄がたわむ。"
+    },
+    "epee_rouillee": {
+      "name": "錆びた剣",
+      "line": "錆に食われた古い剣。",
+      "worn": "刃にひびが入っている。"
+    },
+    "hachette": {
+      "name": "手斧",
+      "line": "薪を割るための小さな斧。",
+      "worn": "斧頭が柄からずれていく。"
+    },
+    "courte": {
+      "name": "小剣",
+      "line": "短く幅広で、扱いやすい刃。"
+    },
+    "espadon": {
+      "name": "大剣",
+      "line": "両手で構える、ひどく長い剣。"
+    },
+    "fauchon": {
+      "name": "ファルシオン",
+      "line": "切っ先へ向かって広がる重い刃。"
+    },
+    "estoc": {
+      "name": "鎧通しの剣",
+      "line": "鎧の継ぎ目を突くための、細く硬い剣。"
+    },
+    "masse": {
+      "name": "羽根付きの槌矛",
+      "line": "へこんだ六枚羽根の鉄の頭。"
+    },
+    "marteau": {
+      "name": "戦槌",
+      "line": "長いトネリコの柄に付いた鉄塊。"
+    },
+    "pic": {
+      "name": "戦用つるはし",
+      "line": "鎧を貫く、曲がった鋼の尖り。"
+    },
+    "barbue": {
+      "name": "髭斧",
+      "line": "刃が柄に沿って垂れた幅広の斧。"
+    },
+    "epieu": {
+      "name": "猪槍",
+      "line": "刃の下に鉄の翼が二枚ある狩りの槍。"
+    },
+    "hallebarde": {
+      "name": "ハルバード",
+      "line": "一本の柄に斧と鉤と穂先。"
+    },
+    "vouge": {
+      "name": "長巻刀",
+      "line": "柄の先に取り付けた長い刃物。"
+    },
+    "levee": {
+      "name": "屍の山の剣",
+      "line": "死者が仲間の上に掲げていた、傷一つない直剣。",
+      "effect": "大振りの一撃が一人を抜けて次の者に届く。"
+    },
+    "dame": {
+      "name": "貴婦人の短剣",
+      "line": "白く冷たい刃。使った跡が一つもない。",
+      "effect": "会心の一撃が心を澄ませる。"
+    },
+    "stylet": {
+      "name": "錐刀",
+      "line": "刃のない、細い鋼の尖り。"
+    },
+    "coutelas": {
+      "name": "狩猟刀",
+      "line": "角の柄がすり減った狩りの刃物。"
+    },
+    "obsidienne": {
+      "name": "黒硝子の剣",
+      "line": "何も映さない黒い硝子の刃。",
+      "effect": "鎧などないかのように通り抜ける。"
+    },
+    "echarde": {
+      "name": "黒い破片",
+      "line": "触れると凍てつく、黒い石の欠片。",
+      "effect": "会心の一撃で生命が少し戻る。"
+    },
+    "aiguillon": {
+      "name": "うつろな槍",
+      "line": "穂先は中空で、かすかな息が漏れてくる。",
+      "effect": "初めて触れた敵は、一瞬動きを止める。"
+    },
+    "couperet": {
+      "name": "黒い斧",
+      "line": "音もなく落ちる黒い刃。",
+      "effect": "敵を殺すと、近くの敵がよろめく。"
+    },
+    "longue": {
+      "name": "騎士の剣",
+      "line": "長く細い刃。鍔は切っ先の方へ反っている。"
+    },
+    "serment": {
+      "name": "誓いの剣",
+      "line": "長い決闘の剣。草に突き立っていた剣と対をなす。",
+      "effect": "受け流すか身をかわした後、次の一撃が強くなる。"
+    },
+    "flamberge": {
+      "name": "炎刃の大剣",
+      "line": "刃が波打つ両手剣。"
+    },
+    "bourreau": {
+      "name": "処刑人の剣",
+      "line": "先の丸い幅広の刃。処刑に使われていた。"
+    },
+    "bardiche": {
+      "name": "バルディッシュ",
+      "line": "腕ほども長い刃を、二つの輪で柄に留めてある。"
+    },
+    "etoile": {
+      "name": "モーニングスター",
+      "line": "トネリコの柄に、短い棘のある鉄球。"
+    },
+    "crochue": {
+      "name": "曲剣",
+      "line": "鋭い切れ味の、長く反った刃。"
+    },
+    "pertuisane": {
+      "name": "パルチザン",
+      "line": "幅広の刃に翼が二枚ある衛兵の槍。"
+    },
+    "givre": {
+      "name": "冷たい剣",
+      "line": "飾りのない黒い刃。季節を問わず霜に覆われている。",
+      "effect": "会心の一撃で生命が少し戻る。"
+    },
+    "pieu": {
+      "name": "焼き固めた杭",
+      "line": "先を火で焼き固めた柵の杭。"
+    },
+    "massue": {
+      "name": "骨の棍棒",
+      "line": "短い柄にくくり付けた馬の大腿骨。"
+    },
+    "couteau": {
+      "name": "包丁",
+      "line": "長年研がれて薄くなった刃。"
+    },
+    "tisonnier": {
+      "name": "火かき棒",
+      "line": "先の曲がった鉄の棒。まだ煤で黒い。"
+    },
+    "maillet": {
+      "name": "桶屋の木槌",
+      "line": "使い込まれて割れたブナの槌。",
+      "effect": "溜めた一撃が敵を一人倒す。"
+    },
+    "gaffe": {
+      "name": "鉤竿",
+      "line": "鉄の鉤が付いた船頭の長い竿。",
+      "effect": "敵を遠くへ押し返す。"
+    },
+    "baton": {
+      "name": "鉄輪の杖",
+      "line": "両端に鉄を巻いた歩き杖。"
+    },
+    "tranchoir": {
+      "name": "肉切り包丁",
+      "line": "骨を断つための、幅広で重い刃。"
+    },
+    "batarde": {
+      "name": "バスタードソード",
+      "line": "片手でも両手でも使える戦の剣。"
+    },
+    "danoise": {
+      "name": "デーンの大斧",
+      "line": "長い柄の先に、広く薄い斧刃。"
+    },
+    "corbin": {
+      "name": "鴉の嘴",
+      "line": "片側は槌、片側は鉄の嘴。",
+      "effect": "その嘴はほとんどの鎧を貫く。"
+    },
+    "misericorde": {
+      "name": "慈悲の短剣",
+      "line": "傷ついた者に鎧の上から止めを刺す、細い刃。",
+      "effect": "鎧の継ぎ目に滑り込み、会心の一撃がはるかに強くなる。"
+    },
+    "messer": {
+      "name": "メッサー",
+      "line": "片刃の大きな戦用刃物。"
+    },
+    "guisarme": {
+      "name": "ギザーム",
+      "line": "葡萄農家の鉈鎌を戦用に仕立てたもの。",
+      "effect": "横に払うと脚を刈る。"
+    },
+    "gauche": {
+      "name": "左手の短剣",
+      "line": "鍔の広い決闘用の短剣。",
+      "effect": "受け流しやすくなる。"
+    },
+    "lansquenet": {
+      "name": "傭兵の剣",
+      "line": "乱戦のための、短く幅広の剣。"
+    },
+    "rapiere": {
+      "name": "宮廷の剣",
+      "line": "彫りのある鍔の下に、ごく細い刃。"
+    },
+    "ivoire": {
+      "name": "象牙の短剣",
+      "line": "柄はセイウチの牙の彫り物。"
+    },
+    "gravee": {
+      "name": "彫り斧",
+      "line": "鉄は銀を埋めた組紐模様に覆われている。"
+    },
+    "procession": {
+      "name": "行列の槍",
+      "line": "祭りの日に、聖遺物の前で掲げられていた。"
+    },
+    "mailloche": {
+      "name": "石切りの大槌",
+      "line": "石を割るのに使われた鉄塊。",
+      "effect": "溜めた一撃が敵を倒す。鎧で防げるのは半分だけ。"
+    },
+    "siege": {
+      "name": "攻城の剣",
+      "line": "破られた城壁を守るために鍛えられた、途方もない刃。",
+      "effect": "大振りの一撃が一人を抜けて次の者に届く。"
+    },
+    "cavaliere": {
+      "name": "騎兵の槍",
+      "line": "徒歩で戦うために短くした突撃槍。",
+      "effect": "敵を遠くへ押し返す。"
+    },
+    "fournaises": {
+      "name": "炉の長剣",
+      "line": "焼き入れの日から一度も冷めていない。",
+      "effect": "溜めた一撃が敵に火をつける。"
+    },
+    "guivre": {
+      "name": "飛竜の牙",
+      "line": "手ほどの長さの牙に角の柄を付けた物。",
+      "effect": "毒が数秒のあいだ傷を広げ続ける。"
+    },
+    "noyes": {
+      "name": "溺れた者たちの槍",
+      "line": "握ったままの者たちと一緒に、池から引き上げられた。",
+      "effect": "敵をはるか遠くへ押し返し、会心の一撃でよろめかせる。"
+    },
+    "hiver": {
+      "name": "最後の冬の斧",
+      "line": "火の傍でも、鉄は霜で白いままだ。",
+      "effect": "三回に一度、打った敵をその場に凍らせる。"
+    },
+    "fondeur": {
+      "name": "鐘鋳り師の槌",
+      "line": "打った後も長く鳴り続ける。",
+      "effect": "溜めた一撃が近くの敵をみなよろめかせる。"
+    },
+    "veuve": {
+      "name": "灰色の寡婦",
+      "line": "七人の男が持ち、誰も帰らなかった。",
+      "effect": "相手が一人の時、攻撃がはるかに強くなる。"
+    },
+    "tombes": {
+      "name": "墓なき者の鎌",
+      "line": "誰も引き取らない名が刻まれている。",
+      "effect": "敵を一人殺すたび、息と生命が少し戻る。"
+    },
+    "scie": {
+      "name": "外科医の鋸",
+      "line": "扱いは遅いが、手足を断つ。"
+    },
+    "capitaine": {
+      "name": "隊長の剣",
+      "line": "釣り合いのよい戦の剣。最後の日まで手入れされていた。"
+    },
+    "chasse": {
+      "name": "狩りの剣",
+      "line": "獣に止めを刺す、細く素早い刃。"
+    },
+    "supplice": {
+      "name": "処刑人の斧",
+      "line": "裁く者がいるかぎり、大広場で使われていた。",
+      "effect": "手足を断ち、倒れた相手への一撃は命を奪う。"
+    },
+    "masse_apprenti": {
+      "name": "弟子の槌",
+      "line": "重い鍛冶の槌。柄は手で黒ずんでいる。",
+      "effect": "とても遅い。溜めた一撃が敵を倒し、近くの敵をみなよろめかせる。"
+    },
+    "besogne": {
+      "name": "労苦",
+      "line": "親方が目の前で仕上げ、名を与えた。",
+      "effect": "広い鍔が受け流しを助け、詰まった柄頭が一撃を重くする。"
+    },
+    "patience": {
+      "name": "忍耐",
+      "line": "親方が目の前で仕上げ、名を与えた。",
+      "effect": "広い鍔が受け流しを助け、中空の柄頭が息の減りを抑える。"
+    },
+    "dette": {
+      "name": "負い目",
+      "line": "親方が目の前で仕上げ、名を与えた。",
+      "effect": "狭い鍔が速さを生み、詰まった柄頭が一撃を重くする。"
+    },
+    "depart": {
+      "name": "旅立ち",
+      "line": "親方が目の前で仕上げ、名を与えた。",
+      "effect": "狭い鍔が速さを生み、中空の柄頭が息の減りを抑える。"
+    },
+    "langue": {
+      "name": "灰の舌",
+      "line": "炉が捨てられた夜に折れた。",
+      "effect": "溜めた一撃が時おり始原の火を放ち、火は目の前に広がる。"
+    },
+    "relevee": {
+      "name": "甦りし剣",
+      "line": "自分の後に誰も持たぬよう、女王が折らせた。",
+      "effect": "敵を殺すと、始原の火が近くの二人に飛び移る。息と生命が戻る。"
+    },
+    "silence": {
+      "name": "長き沈黙",
+      "line": "誰のために殺すのか、最後まで語らなかった男の剣。",
+      "effect": "背後から打たれた敵は、音もなく内側から燃える。こちらはずっと気づかれにくくなる。"
+    },
+    "sans_repos": {
+      "name": "休みなき剣",
+      "line": "最後の主は三日戦い、ついに剣が折れた。",
+      "effect": "休まず九回打つと、刃が白く輝く。六秒のあいだ、すべての一撃が燃え、強くなる。"
+    },
+    "mere": {
+      "name": "剣の母",
+      "line": "王国の剣はすべて、これを手本に作られたという。",
+      "effect": "溜めた一撃が時おり、周りに始原の火の輪を開く。大振りの一撃は体を貫いて抜ける。"
+    },
+    "verglas": {
+      "name": "黒氷",
+      "line": "凍った湖から、持ち主の手に握られたまま引き上げられた。",
+      "effect": "三回に一度、敵を凍らせる。動けない敵を打つと氷が砕け、火花となって散る。"
+    },
+    "juge": {
+      "name": "最後の裁き手",
+      "line": "処刑にしか使われなかったため、切っ先がない。",
+      "effect": "死にかけた敵は一撃で爆ぜることがあり、周りの者に火が移る。"
+    },
+    "heure": {
+      "name": "十三番目の刻",
+      "line": "刃に十二の刻み目がある。一刻につき一つ。",
+      "effect": "十二回当てると、次の一撃は凄まじく、落ちた所に始原の火柱が立つ。"
+    },
+    "alene": {
+      "name": "鋳物師の針",
+      "line": "溶けた鉄に呑まれた者を楽にするため、鋳物師がごく細く鍛えた。",
+      "effect": "鎧を貫き、刺した相手の背から火の筋が走って、後ろの敵に届く。"
+    },
+    "fendu": {
+      "name": "裂けた心臓",
+      "line": "最初の一撃で刃が二つに裂けたが、持ち主はそのまま使い続けた。",
+      "effect": "会心の一撃が地面に始原の火を残し、踏み入る者を焼く。"
+    }
+  },
+  "RELICS": {
+    "os_noir": {
+      "name": "割れた黒い骨",
+      "line": "もろく、凍てつく欠片。",
+      "effect": "一度だけ死から救い、砕ける。"
+    },
+    "bague": {
+      "name": "黒骨の指輪",
+      "line": "光るまで磨かれた黒い骨の輪。指にはめても冷たいままだ。",
+      "effect": "寸前でかわした後、次の一撃があらゆる守りを断つ。"
+    },
+    "casque": {
+      "name": "へこんだ兜",
+      "line": "深い打ち跡が鉄をえぐっている。",
+      "effect": "一つの場所につき、最初の傷は数えない。"
+    },
+    "page": {
+      "name": "焼けた黒いページ",
+      "line": "崩れかけの羊皮紙。墨は見えず、くすんだ面が光を吸うようだ。",
+      "effect": "会心の一撃が、触れたものを消し去る。"
+    },
+    "fiole": {
+      "name": "濁った小瓶",
+      "line": "濁った液がひとりでに揺れる小瓶。",
+      "effect": "死者から戻る生命が増える。"
+    },
+    "corde": {
+      "name": "麻縄",
+      "line": "腕輪に結ばれた縄の切れ端。ほどくことはできない。",
+      "effect": "重い物がこたえにくくなる。"
+    },
+    "aiguille": {
+      "name": "骨の針",
+      "line": "長い骨の針。血が近づくと震える。",
+      "effect": "攻撃が速くつながる。"
+    },
+    "dent": {
+      "name": "乳歯",
+      "line": "布切れに包まれた小さな歯。",
+      "effect": "息が切れにくくなる。"
+    },
+    "main": {
+      "name": "干からびた手",
+      "line": "切り落とされ干からびた手。蝋の溶けない蝋燭を握っている。",
+      "effect": "光に照らされた敵が一瞬動きを止める。"
+    },
+    "cendre": {
+      "name": "ぬるい灰",
+      "line": "決して冷めない一握りの灰。",
+      "effect": "会心の一撃が敵に火をつける。"
+    },
+    "clou": {
+      "name": "鉄の釘",
+      "line": "曲がった長い鉄の釘。落とすと必ず先が下を向く。",
+      "effect": "溜めた一撃が敵をその場に釘付けにする。"
+    },
+    "cloche": {
+      "name": "舌のない鐘",
+      "line": "舌のない小さな鐘。時おり鳴る。",
+      "effect": "傷を受けると、近くの敵がよろめく。"
+    },
+    "alliance": {
+      "name": "結婚指輪",
+      "line": "内側に自分の名が刻まれている。",
+      "effect": "軽い攻撃がもう一度、弱く当たる。"
+    },
+    "meche": {
+      "name": "白髪の束",
+      "line": "束ねた数本の白い髪。風もないのに動く。",
+      "effect": "敵に気づかれるのが遅くなる。"
+    },
+    "chapel": {
+      "name": "鉄笠",
+      "line": "つばの広い鉄の帽子。片側がへこんでいる。",
+      "effect": "頭をとてもよく守る。"
+    },
+    "diademe": {
+      "name": "銀の額飾り",
+      "line": "少しねじれた細い銀の帯。",
+      "effect": "心のすり減りが遅くなる。"
+    },
+    "noces": {
+      "name": "墓掘りの結婚指輪",
+      "line": "妻と一緒に埋めるはずだった。",
+      "effect": "傷で失う光が減り、息が早く戻り、薬がよく効く。"
+    },
+    "cercle_or": {
+      "name": "金の輪冠",
+      "line": "なめらかで重い金の輪。片側が少し歪んでいる。",
+      "effect": "傷で失う光が減る。"
+    },
+    "lunettes": {
+      "name": "学者の眼鏡",
+      "line": "傷だらけの二枚の硝子。覗くと何もかも少し遠い。",
+      "effect": "周りが少し広く見える。"
+    },
+    "croc": {
+      "name": "狼の牙",
+      "line": "革紐に通した黄ばんだ牙。",
+      "effect": "攻撃が少し強くなる。"
+    },
+    "medaille": {
+      "name": "すり減ったメダル",
+      "line": "顔がすっかり平らになったメダル。",
+      "effect": "傷で失う生命が少し減る。"
+    },
+    "collier": {
+      "name": "琥珀の首飾り",
+      "line": "蝋引きの糸に通した琥珀の玉。",
+      "effect": "薬がよく効く。"
+    },
+    "torque": {
+      "name": "青銅の首環",
+      "line": "ねじった太い青銅の輪。前が開いている。",
+      "effect": "重い武器が持ち上げやすくなる。"
+    },
+    "chevaliere": {
+      "name": "印章指輪",
+      "line": "名家の紋章が刻まれた金の指輪。",
+      "effect": "商人が値を下げる。"
+    },
+    "cuivre": {
+      "name": "銅の腕輪",
+      "line": "緑青の浮いた打ち出しの銅の帯。",
+      "effect": "息が早く戻る。"
+    },
+    "argent": {
+      "name": "銀の指輪",
+      "line": "使い込まれて光る、飾りのない銀の輪。",
+      "effect": "死者の持つ硬貨が増える。"
+    },
+    "brassard": {
+      "name": "革の籠手",
+      "line": "刃の跡が残る硬い革の籠手。",
+      "effect": "腕を守り、受け流しやすくする。"
+    },
+    "boucle": {
+      "name": "鉄の留め金",
+      "line": "広く厚い鉄の留め金。",
+      "effect": "胸を少し守る。"
+    },
+    "ceinture": {
+      "name": "幅広の帯",
+      "line": "通し輪のいくつも付いた厚い革帯。",
+      "effect": "足を鈍らせずに、より多く運べる。"
+    },
+    "heaume": {
+      "name": "盲いた兜",
+      "line": "目の穴のない黒い兜。それでも外が見える。",
+      "effect": "これ以上に頭を守る物はない。"
+    },
+    "larme": {
+      "name": "黒い垂れ飾り",
+      "line": "震えの止まらない黒いしずく。",
+      "effect": "術が強くなり、20%早く整う。"
+    },
+    "jonc": {
+      "name": "黒い腕環",
+      "line": "手首を締めつける、重く黒い環。",
+      "effect": "攻撃がはるかに強くなる。"
+    },
+    "coupe": {
+      "name": "黒い杯",
+      "line": "空なのに、底で何かが動いている。",
+      "effect": "死者から戻る生命が二倍になる。"
+    },
+    "oeil": {
+      "name": "蝕まれた指輪",
+      "line": "重く黒い指輪。石が目のように見える。",
+      "effect": "術を放っても心がすり減らない。"
+    },
+    "bassinet": {
+      "name": "尖り兜",
+      "line": "長い面頬と鎖の襟が付いた閉じ兜。",
+      "effect": "頭をとてもよく守るが、重い。"
+    },
+    "bandeau": {
+      "name": "蝕まれた額飾り",
+      "line": "額の真ん中で裂けた、幅広い粗銀の帯。",
+      "effect": "心がもうすり減らない。"
+    },
+    "pendant": {
+      "name": "蝕まれた耳飾り",
+      "line": "黒い石の欠片で終わる、打ち出しの銀の薄片。",
+      "effect": "受け流せる間がずっと長くなり、返し刃がはるかに強くなる。"
+    },
+    "epingle": {
+      "name": "蝕まれた留め針",
+      "line": "枝のようにねじれた銀の針。先にすり減った小さな髑髏がある。",
+      "effect": "傷つけてきた相手も傷を負う。"
+    },
+    "perles": {
+      "name": "蝕まれた連珠",
+      "line": "あばたのある銀の玉と黒い石。触れるとぬるい。",
+      "effect": "一つの場所につき一度、死を免れ、生命が半分残る。"
+    },
+    "medaillon": {
+      "name": "蝕まれたメダイヨン",
+      "line": "黒い石を囲む銀の円盤。片側がすっかり腐食している。",
+      "effect": "攻撃を当てるたび、生命が少し戻る。"
+    },
+    "pendentif": {
+      "name": "蝕まれた垂れ飾り",
+      "line": "しずく形に切られ、金にはめられた大きな黒いダイヤ。",
+      "effect": "敵を殺した術は、すぐにまた使える。"
+    },
+    "camee": {
+      "name": "蝕まれたカメオ",
+      "line": "黒い石から半ば現れた面紗の女。縁の銀は腐食している。",
+      "effect": "二度に一度、傷が何の害も与えない。"
+    },
+    "sceau": {
+      "name": "蝕まれた印章指輪",
+      "line": "紋章のない重い銀の指輪。面が割れている。",
+      "effect": "二回当てると、次の一撃があらゆる守りを断つ。"
+    },
+    "bracelet": {
+      "name": "蝕まれた腕輪",
+      "line": "柘榴石をはめた、黒ずんだ金の幅広い腕輪。",
+      "effect": "息の減りが半分になる。"
+    },
+    "fibule": {
+      "name": "蝕まれた留め具",
+      "line": "使い古した銀の大きな輪に、長い針が一本通っている。",
+      "effect": "見つかる距離がずっと短くなり、気づいていない相手への攻撃が二倍強くなる。"
+    },
+    "chapelet": {
+      "name": "蝕まれた数珠",
+      "line": "小さな銀の骨をつないだ鎖。髑髏は指ですり減っている。",
+      "effect": "一人殺すごとに攻撃が強くなる。その場所を去るまで続く。"
+    },
+    "calotte": {
+      "name": "革の帽子",
+      "line": "革を四枚縫い合わせ、耳当てを二つ付けた帽子。",
+      "effect": "頭を少し守る。"
+    },
+    "cerveliere": {
+      "name": "鉄鉢",
+      "line": "へこんだ、ただの鉄の椀。",
+      "effect": "頭をよく守る。"
+    },
+    "barbute": {
+      "name": "バルビュータ",
+      "line": "目と口だけが開いた一枚の鉄。",
+      "effect": "頭をとてもよく守るが、重い。"
+    },
+    "salade": {
+      "name": "サレット",
+      "line": "長い錣が肩まで下りている。",
+      "effect": "頭をとてもよく守る。"
+    },
+    "armet": {
+      "name": "アーメット",
+      "line": "顔の周りで完全に閉じる。",
+      "effect": "これ以上に頭を守る物はないが、とても重い。"
+    },
+    "lin": {
+      "name": "麻の鉢巻き",
+      "line": "頭の後ろで結んだ、清潔な麻布。",
+      "effect": "心のすり減りが少し遅くなる。"
+    },
+    "resille": {
+      "name": "真珠の髪網",
+      "line": "小さな真珠を散らした金糸の網。",
+      "effect": "薬がよく効く。"
+    },
+    "creole": {
+      "name": "金の耳飾り",
+      "line": "飾りのない金の輪。",
+      "effect": "死者の持つ硬貨が増える。"
+    },
+    "plomb": {
+      "name": "鉛のメダル",
+      "line": "顔のほとんど消えた聖人。",
+      "effect": "傷で失う生命が少し減る。"
+    },
+    "dents": {
+      "name": "牙の首飾り",
+      "line": "穴をあけて紐に通した狼の牙。",
+      "effect": "攻撃が少し強くなる。"
+    },
+    "sifflet": {
+      "name": "鳥の骨の笛",
+      "line": "吹いても音がしない。",
+      "effect": "追跡に見つかるのが少し遅くなる。"
+    },
+    "gorgerin": {
+      "name": "喉当て",
+      "line": "節のある鋼の襟。",
+      "effect": "頭と胸を少し守る。"
+    },
+    "grenats": {
+      "name": "柘榴石の首飾り",
+      "line": "隙間なく並んだ暗赤色の石。",
+      "effect": "攻撃が強くなる。"
+    },
+    "perle": {
+      "name": "灰色の真珠",
+      "line": "細い鎖に下げたいびつな真珠。",
+      "effect": "心のすり減りが遅くなる。"
+    },
+    "reliquaire": {
+      "name": "銀の聖遺物入れ",
+      "line": "骨の欠片と、ほとんど消えた名が収められている。",
+      "effect": "傷で失う生命が減る。"
+    },
+    "saphir": {
+      "name": "青玉の垂れ飾り",
+      "line": "深い青色の石。",
+      "effect": "息が早く戻る。"
+    },
+    "osselets": {
+      "name": "骨の指輪",
+      "line": "はめた者たちの指で磨かれている。",
+      "effect": "攻撃が少し速くつながる。"
+    },
+    "fer": {
+      "name": "鉄の指輪",
+      "line": "蹄鉄の釘を曲げて指輪にした物。",
+      "effect": "重い武器が少し持ち上げやすくなる。"
+    },
+    "gants": {
+      "name": "革の手袋",
+      "line": "掌は厚く、指先はすり減っている。",
+      "effect": "腕を少し守り、手当てが早くなる。"
+    },
+    "gantelet": {
+      "name": "鋼の籠手",
+      "line": "一本一本の指に沿う薄い板金。",
+      "effect": "腕をよく守る。"
+    },
+    "emeraude": {
+      "name": "翠玉の指輪",
+      "line": "真ん中にひびの入った緑の石。",
+      "effect": "薬がずっとよく効く。"
+    },
+    "rubis": {
+      "name": "紅玉の指輪",
+      "line": "四本の金の爪で留めた赤い石。",
+      "effect": "返し刃が強くなる。"
+    },
+    "jais": {
+      "name": "黒玉の指輪",
+      "line": "光をまったく返さない、艶のない黒い石。",
+      "effect": "敵に気づかれる距離が短くなる。"
+    },
+    "argentier": {
+      "name": "打ち出しの銀の腕輪",
+      "line": "槌の跡が一つ一つまだ見える。",
+      "effect": "受け流しやすくなる。"
+    },
+    "bourse": {
+      "name": "革の財布",
+      "line": "紐を結び直した小さな財布。",
+      "effect": "死者の持つ硬貨が少し増える。"
+    },
+    "besace": {
+      "name": "肩掛け袋",
+      "line": "口が二つある大きな布袋。",
+      "effect": "足を鈍らせずに、ずっと多く運べる。"
+    },
+    "patte": {
+      "name": "野兎の足",
+      "line": "撫でられる所だけ毛がすり減っている。",
+      "effect": "身をかわす時の息の減りが少なくなる。"
+    },
+    "ceinturon": {
+      "name": "戦の剣帯",
+      "line": "鉄板を打ちつけた幅広の革。",
+      "effect": "胸を少し守る。"
+    },
+    "chatelaine": {
+      "name": "銀の帯飾り",
+      "line": "細い鎖に下げた鍵と指貫と鋏。",
+      "effect": "商人が値を下げる。"
+    },
+    "affiloir": {
+      "name": "砥石",
+      "line": "長年刃を当てられ、真ん中がくぼんでいる。",
+      "effect": "攻撃が少し強くなる。"
+    },
+    "glacial": {
+      "name": "氷の指輪",
+      "line": "はめた指の周りの肌が白くなる。",
+      "effect": "傷つけてきた者がその場で凍りつく。"
+    },
+    "masque": {
+      "name": "物言わぬ女王の仮面",
+      "line": "唇を閉じた銀の顔。",
+      "effect": "一つの場所につき、最初に近づいた敵が長いあいだ凍りつく。"
+    },
+    "masque_noir": {
+      "name": "黒鉄の仮面",
+      "line": "額の割れた、黒ずんだ鉄の顔。",
+      "effect": "頭をよく守る。"
+    },
+    "braise": {
+      "name": "熾火の心臓",
+      "line": "とてもゆっくりと、まだ脈打っている。",
+      "effect": "生命が残り少ない時、攻撃が敵に火をつける。"
+    },
+    "profondeurs": {
+      "name": "深みの塩",
+      "line": "ひどく深い井戸から引き上げた黒い塩の塊。",
+      "effect": "戦いの外で、生命が半分までゆっくり戻る。"
+    },
+    "clef": {
+      "name": "最後の扉の鍵",
+      "line": "知られているどの錠も開けられない。",
+      "effect": "袋や箱に、もう一つ品が入っていることが増える。"
+    },
+    "sablier": {
+      "name": "盲目の修道士の砂時計",
+      "line": "砂が落ちずに昇っていく。",
+      "effect": "寸前で身をかわすと、術が早く整う。"
+    },
+    "doigt": {
+      "name": "処刑人の指",
+      "line": "銀にはめ込まれた干からびた指。",
+      "effect": "死にかけた敵への攻撃が三倍強くなる。"
+    }
+  },
+  "GEAR": {
+    "shirt": {
+      "name": "麻のシャツ",
+      "line": "汚れた麻のシャツ。"
+    },
+    "jerkin": {
+      "name": "革の胴着",
+      "line": "",
+      "effect": "胸を守る。"
+    },
+    "coat": {
+      "name": "綿入れの上着",
+      "line": "",
+      "effect": "胸と腕をよく守る。"
+    },
+    "rags": {
+      "name": "ぼろ着",
+      "line": "破れたズボン。"
+    },
+    "hose": {
+      "name": "毛織の脚衣",
+      "line": "",
+      "effect": "脚を少し守る。"
+    },
+    "boots": {
+      "name": "すり減った長靴",
+      "line": "",
+      "effect": "脚をよく守る。",
+      "made": {
+        "name": "革の長靴"
+      }
+    },
+    "mantle": {
+      "name": "肩掛け",
+      "line": "",
+      "effect": "肩を少し守る。"
+    },
+    "cloak": {
+      "name": "長い外套",
+      "line": "",
+      "effect": "胸を少し守る。"
+    },
+    "hood": {
+      "name": "深い頭巾",
+      "line": "",
+      "effect": "頭をよく守る。"
+    },
+    "sheet": {
+      "name": "黒い布",
+      "line": "不思議なほど軽い黒い布。",
+      "effect": "胸を少し守り、追跡に見つかるのが遅くなる。"
+    },
+    "gambeson": {
+      "name": "綿入れの胴着",
+      "line": "",
+      "effect": "胸をよく守る。"
+    },
+    "mail": {
+      "name": "鎖帷子",
+      "line": "",
+      "effect": "胸と腕をとてもよく守るが、重い。"
+    },
+    "scales": {
+      "name": "鱗の胴着",
+      "line": "",
+      "effect": "胸をとてもよく守るが、重い。"
+    },
+    "cuirass": {
+      "name": "胸甲",
+      "line": "",
+      "effect": "胸をとてもよく守るが、とても重い。"
+    },
+    "breeches": {
+      "name": "革のズボン",
+      "line": "",
+      "effect": "脚を少し守る。"
+    },
+    "chausses": {
+      "name": "鎖の脚衣",
+      "line": "",
+      "effect": "脚をとてもよく守るが、重い。"
+    },
+    "greaves": {
+      "name": "鉄の脛当て",
+      "line": "",
+      "effect": "脚をとてもよく守るが、重い。"
+    },
+    "fur": {
+      "name": "毛皮の肩掛け",
+      "line": "",
+      "effect": "肩と胸を少し守る。"
+    },
+    "coif": {
+      "name": "鎖頭巾",
+      "line": "",
+      "effect": "頭をとてもよく守るが、重い。"
+    },
+    "blackmail": {
+      "name": "黒い鎖帷子",
+      "line": "重さのまったくない黒い輪。",
+      "effect": "鉄よりもよく胸と腕を守る。"
+    },
+    "blackboots": {
+      "name": "黒い長靴",
+      "line": "地面に跡を残さない。",
+      "effect": "脚をとてもよく守り、身をかわす時の息の減りがずっと少なくなる。"
+    },
+    "blackhood": {
+      "name": "黒い頭巾",
+      "line": "かぶった者には顔がない。",
+      "effect": "頭をよく守り、敵は近くでしかこちらに気づかない。"
+    },
+    "harnois": {
+      "name": "黒い甲冑",
+      "line": "",
+      "effect": "ほかのどの鉄よりも胸と腕を守るが、とても重い。"
+    },
+    "epaule": {
+      "name": "肩甲",
+      "line": "",
+      "effect": "革の胴着の上から、大きな板金が左腕を守る。"
+    },
+    "jambieres": {
+      "name": "板金の脚甲",
+      "line": "",
+      "effect": "これ以上に脚を守る物はないが、重い。"
+    },
+    "voile": {
+      "name": "長い面紗",
+      "line": "",
+      "effect": "敵に気づかれる距離が少し短くなる。"
+    },
+    "loup": {
+      "name": "狼の毛皮",
+      "line": "",
+      "effect": "頭と肩を守る。"
+    },
+    "plumes": {
+      "name": "鴉の肩掛け",
+      "line": "",
+      "effect": "身をかわす時の息の減りが少なくなる。"
+    },
+    "blackcoat": {
+      "name": "黒い上着",
+      "line": "縫い目の一つもない、長く黒い上着。",
+      "effect": "胸と腕をよく守り、息が早く戻る。"
+    },
+    "toile": {
+      "name": "麻袋の上衣",
+      "line": "穴を三つあけた穀物袋。",
+      "effect": "胸はほとんど守れない。"
+    },
+    "peau": {
+      "name": "生皮の胴着",
+      "line": "腱で縫った、なめしの悪い皮。",
+      "effect": "胸を少し守る。",
+      "made": {
+        "line": "腱で縫った厚い皮。"
+      }
+    },
+    "tablier": {
+      "name": "鍛冶屋の前掛け",
+      "line": "革に小さな焼け跡が無数にある。",
+      "effect": "胸と脚を少し守る。"
+    },
+    "bouilli": {
+      "name": "煮革の胸甲",
+      "line": "蝋で固めた革の小札。",
+      "effect": "胸をよく守る。"
+    },
+    "brigandine": {
+      "name": "ブリガンダイン",
+      "line": "暗い布の下に鋲で留めた鉄板。",
+      "effect": "胸をよく守る。"
+    },
+    "haubert": {
+      "name": "錆びた長帷子",
+      "line": "触ると手に錆がつく。",
+      "effect": "胸をよく、腕を少し守るが、重い。",
+      "made": {
+        "name": "長帷子",
+        "line": "環は密で、よく油が差してある。"
+      }
+    },
+    "plastron": {
+      "name": "鋼の胸当て",
+      "line": "古い打ち傷のある一枚の板金。",
+      "effect": "胸をとてもよく守るが、重い。"
+    },
+    "velours": {
+      "name": "天鵞絨の胴衣",
+      "line": "大きな花模様の黒い天鵞絨。肘がわずかにすれている。",
+      "effect": "商人が少し値を下げる。"
+    },
+    "livree": {
+      "name": "宮廷の外套",
+      "line": "銀の飾り紐は時とともに黒ずんだ。",
+      "effect": "心のすり減りが少し遅くなる。"
+    },
+    "demi": {
+      "name": "半甲冑",
+      "line": "鎖帷子の上に胸当てと二枚の肩甲。",
+      "effect": "ほとんど何よりもよく守るが、ひどく重い。"
+    },
+    "guet": {
+      "name": "夜番の鎧",
+      "line": "夜、門を守っていた者たちの鎧。",
+      "effect": "胸をとてもよく、腕をよく守るが、重い。"
+    },
+    "noye": {
+      "name": "溺れた王の胸甲",
+      "line": "持ち上げると、今も黒い水が流れ落ちる。",
+      "effect": "胸をとてもよく守り、傷を受けても攻撃が止まらない。"
+    },
+    "mille": {
+      "name": "千の誓いの帷子",
+      "line": "環の一つ一つに、針で刻んだ名がある。",
+      "effect": "受け流した後、次の傷は何の害も与えない。"
+    },
+    "bandes": {
+      "name": "布の脚巻き",
+      "line": "脚にきつく巻いた古い敷布。",
+      "effect": "脚はほとんど守れない。"
+    },
+    "guetres": {
+      "name": "革の脚絆",
+      "line": "ふくらはぎを覆う厚い革。",
+      "effect": "脚を少し守る。"
+    },
+    "cavalier": {
+      "name": "乗馬靴",
+      "line": "柔らかい革の丈長の靴。",
+      "effect": "身をかわす時の息の減りが少し減る。"
+    },
+    "genoux": {
+      "name": "鉄の膝当て",
+      "line": "革の脚衣に付けた二つの鉄の殻。",
+      "effect": "脚をよく守る。"
+    },
+    "cuissots": {
+      "name": "腿当て",
+      "line": "腿に締めつけた二枚の長い板金。",
+      "effect": "脚をとてもよく守るが、重い。"
+    },
+    "feutre": {
+      "name": "毛氈の長靴",
+      "line": "厚い底が足音を消す。",
+      "effect": "敵に気づかれる距離が少し短くなる。"
+    },
+    "acier": {
+      "name": "近衛の脛当て",
+      "line": "鎖の上に重ねた鋼の板金。",
+      "effect": "これ以上に脚を守る物はないが、重い。"
+    },
+    "passeur": {
+      "name": "渡し守の長靴",
+      "line": "乾いた道を何日歩いても濡れている。",
+      "effect": "身をかわしても息が減らない。"
+    },
+    "braises": {
+      "name": "熾火を歩く者の長靴",
+      "line": "縫い目の間から時おり赤い光が漏れる。",
+      "effect": "寸前で身をかわすと、襲ってきた者に火がつく。"
+    },
+    "paille": {
+      "name": "蓑",
+      "line": "雨をしのぐため、藁束を結び合わせた物。",
+      "effect": "肩はほとんど守れない。"
+    },
+    "laine": {
+      "name": "毛織の外套",
+      "line": "まだ羊の匂いがする厚い毛織物。",
+      "effect": "胸を少し守る。"
+    },
+    "capuchon": {
+      "name": "麻袋の頭巾",
+      "line": "前を切り開いた袋。",
+      "effect": "頭はほとんど守れない。"
+    },
+    "mouton": {
+      "name": "羊の毛皮",
+      "line": "肩に羽織った丸ごとの毛皮。",
+      "effect": "胸と肩を少し守る。"
+    },
+    "pelerin": {
+      "name": "巡礼の外套",
+      "line": "裾は何百里もの道ですり切れている。",
+      "effect": "息が少し早く戻る。"
+    },
+    "ours": {
+      "name": "熊の毛皮外套",
+      "line": "重くてとても暖かい、暗い色の毛皮。",
+      "effect": "肩と胸をよく守る。"
+    },
+    "veneur": {
+      "name": "狩人の頭巾",
+      "line": "待ち伏せのための暗い頭巾。",
+      "effect": "こちらに気づいていない相手への攻撃が強くなる。"
+    },
+    "zibeline": {
+      "name": "黒貂の肩掛け",
+      "line": "柔らかく、ほとんど黒に近い高価な毛皮。",
+      "effect": "商人が値を下げる。"
+    },
+    "deuil": {
+      "name": "喪の外套",
+      "line": "埋葬の時にまとう長い黒布。",
+      "effect": "心のすり減りが少し遅くなる。"
+    },
+    "linceul": {
+      "name": "最初の夜の屍衣",
+      "line": "最初の死者は、葬られる前にこれにくるまって眠った。",
+      "effect": "動かずにいるかぎり、敵に気づかれない。"
+    },
+    "corbeau": {
+      "name": "白い鴉の外套",
+      "line": "決して泥のつかない白い羽。",
+      "effect": "背中への攻撃を一度止め、その後しばらく間を要する。"
+    },
+    "capitaine_cuirasse": {
+      "name": "隊長の鎧",
+      "line": "",
+      "effect": "胸と腕をとてもよく守る。"
+    },
+    "soudee": {
+      "name": "溶接された胸甲",
+      "line": "中の者を出すには、継ぎ目をすべて壊すしかなかった。",
+      "effect": "これ以上に胸と腕を守る鎧はないが、息が苦しくなる。"
+    },
+    "robe": {
+      "name": "学者の長衣",
+      "line": "蝋と焦げた紙の匂いがする。",
+      "effect": "心のすり減りがずっと遅くなる。"
+    },
+    "habit": {
+      "name": "修道女の服",
+      "line": "肘を繕った黒い毛織の服。",
+      "effect": "体と脚を少し守る。"
+    },
+    "jupes": {
+      "name": "癒し手の衣",
+      "line": "緑の服に麻の前掛け、薬草を入れる袋。",
+      "effect": "体と脚を少し守る。"
+    },
+    "guimpe": {
+      "name": "頭布と面紗",
+      "line": "黒い面紗の下、顔に沿って締めた白布。",
+      "effect": "心のすり減りが少し遅くなる。"
+    },
+    "ombre": {
+      "name": "影の鎧",
+      "line": "ただ一人のために作られた、薄く黒い板金。",
+      "effect": "体と腕をよく守る。"
+    },
+    "ombre_jambes": {
+      "name": "影の脛当て",
+      "line": "同じ黒い金属。ほとんど音を立てない。",
+      "effect": "脚をよく守る。"
+    },
+    "crepe": {
+      "name": "長く黒い面紗",
+      "line": "黒鉄の仮面の上から足元まで垂れる縮緬の面紗。",
+      "effect": "敵に見つかる距離が短くなる。"
+    }
+  },
+  "TAINT": {
+    "held": "手にすると心が蝕まれ、虚無を引き寄せる。",
+    "worn": "身につけると心が蝕まれ、虚無を引き寄せる。",
+    "drawn": "身につけると虚無を引き寄せる。"
+  },
+  "ITEMS": {
+    "bandage": {
+      "name": "包帯",
+      "line": "",
+      "effect": "傷を一つふさぎ、生命をかなり戻す。"
+    },
+    "herbs": {
+      "name": "苦い薬草",
+      "line": "",
+      "effect": "傷を一つふさぎ、生命と息をゆっくり戻す。薬草三つと空の小瓶で癒しの薬ができる。"
+    },
+    "flask": {
+      "name": "癒しの薬",
+      "line": "",
+      "effect": "立ち止まって飲めば、生命が半分以上戻る。"
+    },
+    "vial": {
+      "name": "空の小瓶",
+      "line": "",
+      "effect": "苦い薬草三つと合わせて癒しの薬を作れる。"
+    },
+    "salve": {
+      "name": "軟膏の壺",
+      "line": "",
+      "effect": "傷を一つふさぎ、歩いているあいだに生命をほとんど戻す。"
+    },
+    "cordial": {
+      "name": "気つけ酒",
+      "line": "",
+      "effect": "息をすべて戻し、しばらく息の戻りが早くなる。"
+    },
+    "decoction": {
+      "name": "煎じ薬",
+      "line": "",
+      "effect": "心を静め、黒い魔術に奪われたものを一部取り戻す。"
+    }
+  },
+  "TRINKETS": {
+    "horse": {
+      "name": "木馬",
+      "line": "小さな木のおもちゃ。"
+    },
+    "spectacles": {
+      "name": "眼鏡",
+      "line": "硝子に傷のついた眼鏡。"
+    },
+    "letter": {
+      "name": "封をした手紙",
+      "line": "まだ蝋の封が残る手紙。"
+    },
+    "whistle": {
+      "name": "骨の笛",
+      "line": "骨を削った小さな笛。"
+    },
+    "tally": {
+      "name": "数え棒",
+      "line": "刻み目のついた木の棒。"
+    },
+    "glove": {
+      "name": "左の手袋",
+      "line": "古い革の手袋。"
+    },
+    "doll": {
+      "name": "ぼろ人形",
+      "line": "顔のない古い人形。"
+    },
+    "de": {
+      "name": "指貫",
+      "line": "金属の指貫。"
+    },
+    "cle": {
+      "name": "鍵",
+      "line": "古い鉄の鍵。"
+    },
+    "dent_or": {
+      "name": "金歯",
+      "line": "根のついた金歯。"
+    },
+    "morceau_corde": {
+      "name": "縄の切れ端",
+      "line": "手で磨かれた鐘の縄の切れ端。"
+    },
+    "mortier_sec": {
+      "name": "乾いた漆喰",
+      "line": "指の跡が残る漆喰の欠片。"
+    },
+    "brique_mot": {
+      "name": "煉瓦",
+      "line": "「許して」と刻まれた煉瓦。"
+    },
+    "sel": {
+      "name": "一つまみの塩",
+      "line": "畳んだページに包まれた少しの塩。"
+    },
+    "plume_blanche": {
+      "name": "白い羽",
+      "line": "長く白い羽。"
+    },
+    "fleur_sechee": {
+      "name": "押し花",
+      "line": "色の残った押し花。"
+    },
+    "osselet": {
+      "name": "骨のさいころ",
+      "line": "いつも同じ面を上にして落ちる。"
+    },
+    "ficelle": {
+      "name": "紐",
+      "line": "結び目のある長い紐。"
+    },
+    "semelles": {
+      "name": "靴底",
+      "line": "掌に縫いつけられていた革の靴底。"
+    },
+    "coquillage": {
+      "name": "貝殻",
+      "line": "人の声が聞こえる気がする貝殻。"
+    },
+    "sac_dents": {
+      "name": "歯",
+      "line": "より分けた歯の入った小袋。"
+    },
+    "bouton_corne": {
+      "name": "角の釦",
+      "line": "片側を噛まれた大きな外套の釦。"
+    },
+    "liste": {
+      "name": "書きつけ",
+      "line": "塩、糸、蝋燭。"
+    },
+    "lettre_ouverte": {
+      "name": "開いた手紙",
+      "line": "帰ってきてほしいと書かれ、あとは天気の話だ。"
+    },
+    "portrait": {
+      "name": "小さな肖像画",
+      "line": "自分に似ているが、もっと疲れている。"
+    },
+    "bocal": {
+      "name": "硝子の瓶",
+      "line": "空で蓋のない硝子の瓶。"
+    },
+    "jeton_peage": {
+      "name": "通行料の札",
+      "line": "橋を渡るための鉛の札。"
+    },
+    "fer_cheval": {
+      "name": "蹄鉄",
+      "line": "釘のなくなった、古くすり減った蹄鉄。"
+    },
+    "carte": {
+      "name": "地図の半分",
+      "line": "名の書かれた半分がない。"
+    },
+    "carnet_bal": {
+      "name": "舞踏会の手帳",
+      "line": "どの踊りも同じ名に約束されている。"
+    },
+    "eventail": {
+      "name": "扇",
+      "line": "目の所に二つ穴をあけた紙の扇。"
+    },
+    "invitation": {
+      "name": "招待状",
+      "line": "今夜の舞踏会へ招く、封をした紙。"
+    },
+    "eclat_pierre": {
+      "name": "石の欠片",
+      "line": "目尻とわかる像の欠片。"
+    },
+    "outre": {
+      "name": "革袋",
+      "line": "底に葡萄酒の残った革袋。"
+    },
+    "ordre": {
+      "name": "封をされた手紙",
+      "line": "陣の隊長に宛てた王国の命令書。"
+    },
+    "trousse": {
+      "name": "外科の道具",
+      "line": "革に巻いた小刀と鋸と鉗子。"
+    },
+    "voile_dame": {
+      "name": "畳んだ面紗",
+      "line": "ある貴婦人の面紗。持つ者を虚無から守る。"
+    },
+    "cle_pavillon": {
+      "name": "離れの鍵",
+      "line": "老犬の首輪から取った鍵。"
+    },
+    "hanap": {
+      "name": "金の杯",
+      "line": "これで飲む薬はよく効く。商人なら高く買うだろう。"
+    },
+    "cle_pendu": {
+      "name": "吊られた参審人の鍵",
+      "line": "まだ帯に下げていた。"
+    },
+    "cle_maison": {
+      "name": "立てこもった参審人の鍵",
+      "line": "鍵と一緒に閉じこもっていた。"
+    },
+    "cle_marcheur": {
+      "name": "歩く参審人の鍵",
+      "line": "ほかの者と一緒に、東へ持っていくところだった。"
+    },
+    "lettre_convoi": {
+      "name": "車列の手紙",
+      "line": "町の若い女に宛てた手紙。封は切られていない。"
+    },
+    "pommeau_brise": {
+      "name": "折れた柄頭",
+      "line": "すぐ下で茎が折れている。"
+    },
+    "garde_brisee": {
+      "name": "壊れた鍔",
+      "line": "まだ少し刃が残っている。"
+    },
+    "lame_haute": {
+      "name": "刃の欠片",
+      "line": "両端の折れた、幅の広い部分。"
+    },
+    "lame_basse": {
+      "name": "切っ先",
+      "line": "まだ切れる。"
+    },
+    "registre": {
+      "name": "独房の帳簿",
+      "line": "最後の名は一つを除いて消されている。"
+    },
+    "cle_cellule": {
+      "name": "独房の鍵",
+      "line": "輪に小さな数字が打たれている。"
+    }
+  },
+  "PIECES": {
+    "log": {
+      "name": "薪",
+      "line": "",
+      "effect": "焚きつけと火打ち石があれば焚き火ができる。"
+    },
+    "kindling": {
+      "name": "焚きつけ",
+      "line": "",
+      "effect": "薪と火打ち石があれば焚き火ができる。"
+    },
+    "flint": {
+      "name": "火打ち石",
+      "line": "",
+      "effect": "薪と焚きつけがあれば焚き火ができる。"
+    },
+    "campfire": {
+      "name": "焚き火",
+      "line": "",
+      "effect": "近くに誰もいない時に火をつけ、傍に座れば、生命がすべて戻り、持ち物を直せる。"
+    }
+  },
+  "SPELLS": {
+    "lueur": {
+      "name": "炎",
+      "line": "学者たちから授かった、燃えない小さな炎。",
+      "effect": "自分と近くの者を癒し、しばらく辺りを照らし、皮なき者をひるませる。焚き火で再び灯る。",
+      "says": "炎は手の中に残っている。",
+      "gone": "黒いページを読んだため、炎は消えた。",
+      "master": [
+        "そなたは地獄を抜けてきたが、志は今も気高い。",
+        "それがわかる。ゆえに、これを託そう。"
+      ]
+    },
+    "cautere": {
+      "name": "焼灼",
+      "line": "傷口に当てる淡い炎。",
+      "effect": "生命を戻し、一番重い傷をふさぐ。"
+    },
+    "brandon": {
+      "name": "火種",
+      "line": "掌に収まる熾火。",
+      "effect": "敵一人に火をつける。火は近づく者に燃え移る。"
+    },
+    "brasier": {
+      "name": "火群",
+      "line": "地を這う火。",
+      "effect": "火の波が前へ進み、触れた敵を燃やす。"
+    },
+    "tear": {
+      "name": "虚無の一線",
+      "line": "見つめると開いていくような黒い線。",
+      "effect": "目の前の空気を裂き、そこにいる者に深手を負わせる。"
+    },
+    "thread": {
+      "name": "黒い糸",
+      "line": "もう一方の端が虚空に消えている黒い糸。",
+      "effect": "敵一人を引き寄せ、膝をつかせる。"
+    },
+    "noon": {
+      "name": "黒い真昼",
+      "line": "周りのページを暗くする黒い太陽。",
+      "effect": "地面に暗い場所を開き、そこにいる者を鈍らせ傷つける。"
+    },
+    "rubbed": {
+      "name": "消された名",
+      "line": "読んだそばから忘れてしまう、線で消された名。",
+      "effect": "しばらく姿が消え、次の一撃があらゆる守りを断つ。"
+    },
+    "cloth": {
+      "name": "夜の布",
+      "line": "見知らぬ星の光る黒い布。",
+      "effect": "次の攻撃を止め、それを放った腕を傷つける。"
+    },
+    "hush": {
+      "name": "しっ",
+      "line": "縫い合わされた口。ページの周りが静まりかえる。",
+      "effect": "近くの敵がしばらく動きを止める。触れれば動き出す。"
+    },
+    "flame": {
+      "name": "黒い炎",
+      "line": "ページを照らさない黒い炎。",
+      "effect": "しばらく武器に黒い火をまとわせ、攻撃が敵を焼く。"
+    },
+    "pyre": {
+      "name": "黒い火刑",
+      "line": "黒い炎の中に立つ一人の男。",
+      "effect": "敵一人に黒い火をつける。火は近づく者に燃え移る。"
+    },
+    "wave": {
+      "name": "黒い波紋",
+      "line": "ページの上で動いて見える黒い輪。",
+      "effect": "周りの敵をみな押し返す。"
+    },
+    "step": {
+      "name": "うつろな歩み",
+      "line": "ページの途中で途切れる足跡。",
+      "effect": "姿を消し、数歩先に現れる。"
+    },
+    "leech": {
+      "name": "冷たい手",
+      "line": "霜で描かれた開いた手。",
+      "effect": "敵の熱を奪い、自分を癒し、敵を鈍らせる。"
+    },
+    "double": {
+      "name": "空の影",
+      "line": "自分に似た黒い形。",
+      "effect": "後ろに影を残す。影は敵を引きつけ、触れられると裂ける。"
+    },
+    "knot": {
+      "name": "分かち合う傷",
+      "line": "一本の糸でつながれた三つの人影。",
+      "effect": "三人までの敵をつなぎ、一人の傷がほかの者も傷つける。"
+    },
+    "hands": {
+      "name": "黒い手",
+      "line": "ページの下から伸びてくる黒い手。",
+      "effect": "地面から手が伸び、敵の脚をつかむ。"
+    },
+    "psaume": {
+      "name": "聖務",
+      "line": "今ではすっかり覚えた、修道院の書。",
+      "effect": "近くの敵がみな膝をつき、しばらく無防備になる。"
+    }
+  },
+  "BONES": {
+    "bone_tear": {
+      "name": "黒い肋骨",
+      "line": "刃よりも鋭い、凍てつく黒い肋骨。",
+      "effect": "砕くと一度だけ、目の前の空気を裂く。"
+    },
+    "bone_thread": {
+      "name": "黒い指",
+      "line": "いつも誰かの方を向く、黒ずんだ指。",
+      "effect": "砕くと一度だけ、敵一人を引き寄せる。"
+    },
+    "bone_noon": {
+      "name": "黒い背骨",
+      "line": "光を吸い込む黒い背骨。",
+      "effect": "砕くと一度だけ、地面に暗い場所を開く。"
+    },
+    "bone_rubbed": {
+      "name": "黒い顎",
+      "line": "手に持つとささやく黒い顎。",
+      "effect": "砕くと一度だけ、しばらく姿が消える。"
+    },
+    "bone_cloth": {
+      "name": "黒い肩甲骨",
+      "line": "何をしても傷のつかない黒い肩甲骨。",
+      "effect": "砕くと一度だけ、次の攻撃を止める。"
+    },
+    "bone_hush": {
+      "name": "黒い小骨",
+      "line": "周りの音を吸う小さな黒い骨。",
+      "effect": "砕くと一度だけ、近くの敵をしばらく止める。"
+    },
+    "bone_flame": {
+      "name": "黒い脛骨",
+      "line": "両端の焼け焦げた黒い脛骨。",
+      "effect": "砕くと一度だけ、武器に黒い火をまとわせる。"
+    },
+    "bone_pyre": {
+      "name": "黒い頭蓋骨",
+      "line": "目の穴に煙の漂う黒い頭蓋骨。",
+      "effect": "砕くと一度だけ、敵一人に黒い火をつける。"
+    },
+    "bone_wave": {
+      "name": "黒い胸骨",
+      "line": "手の中で震える黒い胸骨。",
+      "effect": "砕くと一度だけ、周りの敵を押し返す。"
+    },
+    "bone_step": {
+      "name": "黒い踵",
+      "line": "手に持っても感じられない黒い踵の骨。",
+      "effect": "砕くと一度だけ、姿を消して数歩先に現れる。"
+    },
+    "bone_leech": {
+      "name": "黒い歯",
+      "line": "冷たすぎて指が焼けるような黒い歯。",
+      "effect": "砕くと一度だけ、敵一人の熱を奪う。"
+    },
+    "bone_double": {
+      "name": "黒い腰骨",
+      "line": "二つの影を落とす黒い腰骨。",
+      "effect": "砕くと一度だけ、後ろに影を残す。"
+    },
+    "bone_knot": {
+      "name": "黒い尾骨",
+      "line": "離すことのできない数個の黒い骨。",
+      "effect": "砕くと一度だけ、敵どうしをつなぐ。"
+    },
+    "bone_hands": {
+      "name": "黒い手の骨",
+      "line": "ゆっくりと閉じていく黒い手の骨。",
+      "effect": "砕くと一度だけ、地面から手を呼び出す。"
+    },
+    "bone_split": {
+      "name": "黒い腿の骨",
+      "line": "端から端まで裂けた黒い腿の骨。",
+      "effect": "砕くと一度だけ、その場所を出るまで武器に黒い火をまとわせる。"
+    }
+  },
+  "MIND": {
+    "lines": [
+      "昨日はもっと重かった。",
+      "お前の名が書いてある。",
+      "前にも一度なくしている。",
+      "お前の家の匂いがする。",
+      "誰かが動かした。",
+      "まだ温かい。"
+    ],
+    "calls": [
+      "誰かが呼んでいる。",
+      "もう見ないと約束したはずだ。",
+      "後ろを見ろ。",
+      "誰かが一緒に読んでいる。",
+      "もう長いこと眠っていない。"
+    ],
+    "steps": [
+      "音が遠くに聞こえる。",
+      "自分が何を持っているのか、確信がない。",
+      "影のない誰かがそこに立っている。",
+      "左手が言うことを聞かない。"
+    ]
+  },
+  "PARTY": {
+    "seats": [
+      "J1",
+      "J2",
+      "J3"
+    ],
+    "invite": "招待",
+    "share": "一緒にThe Veilで遊ぼう。",
+    "copied": "リンクをコピーした。友達に送ろう。",
+    "opening": "ゲームを開いている。",
+    "seeking": "ほかのプレイヤーを探している。",
+    "seated": "ゲームの開始を待っている。",
+    "running": "ゲームはもう始まっている。次から合流できる。",
+    "nobody": "まだ応答がない。友達にゲームを開いたままにしてもらおう。",
+    "full": "もう三人そろっている。",
+    "old": "このゲームは最新版ではない。更新すれば友達に合流できる。",
+    "older": "友達のゲームが最新版ではない。更新してもらおう。",
+    "relay": "ネットワークから応答がない。",
+    "path": "この二台はつながらない。同じWi-Fiで試そう。",
+    "sees": "{who}に見られた。",
+    "wait": "仲間を待て。",
+    "fallen": "仲間がまだ起こしてくれる。",
+    "down": "仲間が一人倒れた。傍を離れるな。",
+    "gone": "仲間が一人去った。",
+    "fire": "仲間が火をおこした。",
+    "chat": "メッセージを書く",
+    "send": "送信",
+    "closes": "閉じる",
+    "ways": {
+      "title": "メッセージ",
+      "all": "すべてのメッセージ",
+      "feed": "チャット欄",
+      "heads": "頭の上"
+    }
+  },
+  "BOSSES": {
+    "chevalier": "身廊の番人",
+    "noble": "城の黄金の剣",
+    "gardienne": "呪われた学者を守るもの",
+    "precedent": "かつての己の体",
+    "dueliste": "待ち続けていた女"
+  },
+  "ENDING": {
+    "kneel": "お前が誰なのか知っていた。",
+    "gone": "影が閉じ、永遠に呑み込まれる。",
+    "warns": "この命はここで終わり、何も残らない。見れば、すぐに次の命が始まる。",
+    "writes": "その手はまだ書いている。"
+  },
+  "KNOWN": {
+    "leave": "立ち去る",
+    "manteau": {
+      "show": "人形を見せる",
+      "says": "あの子の人形だ……この上着を持っていけ。まだ着られる。"
+    },
+    "porte": {
+      "show": "手袋を見せる",
+      "says": "夫の手袋だわ……指輪も持っていって。あの人、もう見てもわからないの。"
+    },
+    "compteur": {
+      "show": "木馬を見せる",
+      "says": "一番下の子の馬だ……この薬をやろう。子供たちのために取っておいた物だ。"
+    },
+    "aveugle": {
+      "show": "眼鏡を差し出す",
+      "says": "この傷は知っている、私の眼鏡だ……この黒いページをやろう。もう要らない。"
+    },
+    "couturiere": {
+      "show": "指貫を渡す",
+      "says": "女は指貫をはめ、傷を縫ってくれる。唇には触れない。"
+    },
+    "osselets": {
+      "show": "骨のさいころを投げる",
+      "says": "良い面が出た。硬貨はすべてこちらの物だ。"
+    },
+    "dernier_fossoyeur": {
+      "show": "金歯を渡す",
+      "says": "自分が葬った死者の歯だと気づき、代わりに墓を一つ約束してくれる。"
+    },
+    "nourrice": {
+      "show": "人形を渡す",
+      "says": "女は人形を石の間に寝かせ、下に隠していた物を差し出す。"
+    },
+    "erudit_mourant": {
+      "show": "手紙を渡す",
+      "says": "手紙はこの男に宛てた物だった。読み終えると、ページと眼鏡をくれる。"
+    },
+    "femme_fenetre": {
+      "show": "小さな肖像画を見せる",
+      "says": "この人……昨日の人に間違いないわ。荷物を持っていって。道で会うかもしれない。"
+    },
+    "garde_adosse": {
+      "show": "招待状を見せる",
+      "says": "お待ちしていました……この鍵を預かっております。"
+    },
+    "garde_affale": {
+      "show": "開いた手紙を見せる",
+      "says": "あいつの字だ……武器は持っていけ。家に帰るのに要らない。"
+    },
+    "camp_garde": {
+      "show": "革袋を渡す",
+      "says": "ありがたい……俺の給金は車輪の下だ。もう買う物もない。"
+    }
+  },
+  "VOICES": {
+    "compteur": {
+      "name": "落ち着かない老人",
+      "line": "老人がそわそわと動き回っている。",
+      "talk": [
+        {
+          "answers": [
+            {
+              "id": "apq2wgr",
+              "text": "何も言わない",
+              "to": "rr80olq"
+            }
+          ],
+          "id": "robzum1",
+          "says": "……二、三、四……数が合わん。"
+        },
+        {
+          "answers": [
+            {
+              "id": "alre4cd",
+              "text": "何も言わない",
+              "to": "r99epi1"
+            },
+            {
+              "id": "ayso3pj",
+              "text": "老人をそっとしておく",
+              "to": "end"
+            }
+          ],
+          "id": "rr80olq",
+          "says": "……八、九。十人いたはずだな？"
+        },
+        {
+          "answers": [],
+          "id": "r99epi1",
+          "says": "どうか……もし見つけたら……いや、あの子らが先にお前を見つけたら……かわいそうに……"
+        }
+      ]
+    },
+    "porte": {
+      "name": "怯えた女",
+      "line": "女が背中で戸を押さえている。",
+      "talk": [
+        {
+          "id": "porte1",
+          "says": "来ないで……この戸は開けられないの。",
+          "answers": [
+            {
+              "id": "porte1_1",
+              "text": "後ろに何がある？",
+              "to": "porte2"
+            },
+            {
+              "id": "porte1_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte2",
+          "says": "夫よ。空が黒くなってから、人が変わってしまった。",
+          "answers": [
+            {
+              "id": "porte2_1",
+              "text": "危険なのか？",
+              "to": "porte3"
+            },
+            {
+              "id": "porte2_2",
+              "text": "中に入れてくれ。",
+              "to": "porte4"
+            }
+          ]
+        },
+        {
+          "id": "porte3",
+          "says": "一晩中、戸を引っ掻くの……朝になると、私の名を呼ぶ。",
+          "answers": [
+            {
+              "id": "porte3_1",
+              "text": "ここを離れた方がいい。",
+              "to": "porte5"
+            },
+            {
+              "id": "porte3_2",
+              "text": "何も言わない",
+              "to": "porte5"
+            }
+          ]
+        },
+        {
+          "id": "porte4",
+          "says": "だめ。武器を持っているでしょう。何をするつもりか、わかるもの。",
+          "answers": [
+            {
+              "id": "porte4_1",
+              "text": "苦しんでいるぞ。",
+              "to": "porte5"
+            },
+            {
+              "id": "porte4_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte5",
+          "says": "私が行けば、あの人は独りで死ぬ……開ければ、私が殺される。",
+          "answers": [
+            {
+              "id": "porte5_1",
+              "text": "何も言わない",
+              "to": "porte6"
+            },
+            {
+              "id": "porte5_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "porte6",
+          "says": "もう行って。引っ掻く音がやんだ。聞いているのよ。",
+          "answers": [
+            {
+              "id": "porte6_1",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "aveugle": {
+      "name": "目隠しの学者",
+      "line": "目隠しをした男が、火のついた蝋燭を持っている。",
+      "talk": [
+        {
+          "id": "aveugle1",
+          "says": "誰かいるのか？蝋燭に気をつけてくれ、私には見えない。",
+          "answers": [
+            {
+              "id": "aveugle1_1",
+              "text": "なぜ火をつけた？",
+              "to": "aveugle2"
+            },
+            {
+              "id": "aveugle1_2",
+              "text": "目をどうした？",
+              "to": "aveugle3"
+            }
+          ]
+        },
+        {
+          "id": "aveugle2",
+          "says": "闇が近づくのを知るためだ……温もりが薄れるのでわかる。",
+          "answers": [
+            {
+              "id": "aveugle2_1",
+              "text": "目をどうした？",
+              "to": "aveugle3"
+            },
+            {
+              "id": "aveugle2_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle3",
+          "says": "何ともない、傷はない。黒いページを読んだら、やめられなくなったのだ。",
+          "answers": [
+            {
+              "id": "aveugle3_1",
+              "text": "何と書いてあった？",
+              "to": "aveugle4"
+            },
+            {
+              "id": "aveugle3_2",
+              "text": "自分も一枚見つけた。",
+              "to": "aveugle5"
+            }
+          ]
+        },
+        {
+          "id": "aveugle4",
+          "says": "もうわからない……学者だったのに、あのページのことしか覚えていない。",
+          "answers": [
+            {
+              "id": "aveugle4_1",
+              "text": "自分も一枚見つけた。",
+              "to": "aveugle5"
+            },
+            {
+              "id": "aveugle4_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle5",
+          "says": "なら燃やせ、まだできるうちに。私は手放せなかった。",
+          "answers": [
+            {
+              "id": "aveugle5_1",
+              "text": "何も言わない",
+              "to": "aveugle6"
+            },
+            {
+              "id": "aveugle5_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "aveugle6",
+          "says": "行く前に……蝋燭がまだ燃えているか、教えてくれ。",
+          "answers": [
+            {
+              "id": "aveugle6_1",
+              "text": "まだ燃えている。",
+              "to": "end"
+            },
+            {
+              "id": "aveugle6_2",
+              "text": "何も言わない",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "manteau": {
+      "name": "外套を抱く男",
+      "line": "男が空の外套を抱きしめている。",
+      "talk": [
+        {
+          "id": "manteau1",
+          "says": "静かに……今、眠ったところだ。",
+          "answers": [
+            {
+              "id": "manteau1_1",
+              "text": "その外套には誰もいない。",
+              "to": "manteau2"
+            },
+            {
+              "id": "manteau1_2",
+              "text": "誰なんだ？",
+              "to": "manteau3"
+            }
+          ]
+        },
+        {
+          "id": "manteau2",
+          "says": "わかっている……もう少しだけ、このままでいさせてくれ。",
+          "answers": [
+            {
+              "id": "manteau2_1",
+              "text": "誰だったんだ？",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau2_2",
+              "text": "一人にしておく",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau3",
+          "says": "娘だ。寒がっていたので、外套をやった。",
+          "answers": [
+            {
+              "id": "manteau3_1",
+              "text": "今どこに？",
+              "to": "manteau4"
+            },
+            {
+              "id": "manteau3_2",
+              "text": "一人にしておく",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau4",
+          "says": "娘を抱いて道を歩いていたら、空が黒くなった……その後は外套しか残っていなかった。",
+          "answers": [
+            {
+              "id": "manteau4_1",
+              "text": "生きているかもしれない。",
+              "to": "manteau5"
+            },
+            {
+              "id": "manteau4_2",
+              "text": "何も言わない",
+              "to": "manteau6"
+            }
+          ]
+        },
+        {
+          "id": "manteau5",
+          "says": "なら、奴らと一緒に歩いている……眠っていると思う方がいい。",
+          "answers": [
+            {
+              "id": "manteau5_1",
+              "text": "何も言わない",
+              "to": "manteau6"
+            },
+            {
+              "id": "manteau5_2",
+              "text": "一人にしておく",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "manteau6",
+          "says": "夜は冷える。娘に会ったら、ここで待っていると伝えてくれ。",
+          "answers": [
+            {
+              "id": "manteau6_1",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "femme_fenetre": {
+      "name": "窓辺の女",
+      "line": "割れた窓の向こうに女が立ち、傍に蝋燭がある。",
+      "talk": [
+        {
+          "id": "fenetre1",
+          "says": "誰？明かりの方へ来て。もう目がよく見えないの。",
+          "answers": [
+            {
+              "id": "fenetre1_1",
+              "text": "通りかかっただけだ。",
+              "to": "fenetre2"
+            },
+            {
+              "id": "fenetre1_2",
+              "text": "窓辺で何をしている？",
+              "to": "fenetre2"
+            }
+          ]
+        },
+        {
+          "id": "fenetre2",
+          "says": "人を待っているの。この道を帰ってくるはずなのに、顔を忘れてしまった。",
+          "answers": [
+            {
+              "id": "fenetre2_1",
+              "text": "誰を待っている？",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre2_2",
+              "text": "いつから待っている？",
+              "to": "fenetre4"
+            }
+          ]
+        },
+        {
+          "id": "fenetre3",
+          "says": "息子だと思う。昨日、戸を叩いた人を追い返したの。あの子だったらどうしよう。",
+          "answers": [
+            {
+              "id": "fenetre3_1",
+              "text": "何と言っていた？",
+              "to": "fenetre5"
+            },
+            {
+              "id": "fenetre3_2",
+              "text": "蝋燭が短くなっている。",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre4",
+          "says": "待ち始めた時は、箱いっぱい蝋燭があったのに。",
+          "answers": [
+            {
+              "id": "fenetre4_1",
+              "text": "誰を待っている？",
+              "to": "fenetre3"
+            },
+            {
+              "id": "fenetre4_2",
+              "text": "これももう終わる。",
+              "to": "fenetre6"
+            }
+          ]
+        },
+        {
+          "id": "fenetre5",
+          "says": "母さんと呼んだわ。ほかのみんなと同じように。",
+          "answers": [
+            {
+              "id": "fenetre5_1",
+              "text": "蝋燭が短くなっている。",
+              "to": "fenetre6"
+            },
+            {
+              "id": "fenetre5_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "fenetre6",
+          "says": "お前なの……痩せたね。",
+          "answers": [
+            {
+              "id": "fenetre6_1",
+              "text": "ああ、そうだ。",
+              "to": "fenetre_oui"
+            },
+            {
+              "id": "fenetre6_2",
+              "text": "人違いだ。",
+              "to": "fenetre_non"
+            }
+          ]
+        },
+        {
+          "id": "fenetre_oui",
+          "says": "荷物は濡れないように取ってあるよ。外にいてはだめ、日が暮れると奴らが通るから。",
+          "answers": []
+        },
+        {
+          "id": "fenetre_non",
+          "says": "ごめんなさい、明かりのせいね。奴らが探しに来たら、反対へ行ったと言っておく。",
+          "answers": []
+        }
+      ]
+    },
+    "gabriel": {
+      "name": "ガブリエル、恐るべき戦士",
+      "line": "皮なき者の山に騎士が腰かけ、遠くを見ている。",
+      "talk": [
+        {
+          "id": "gabriel1",
+          "says": "",
+          "answers": [
+            {
+              "id": "gabriel1_1",
+              "text": "大丈夫か？",
+              "to": "gabriel2"
+            },
+            {
+              "id": "gabriel1_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "gabriel2",
+          "says": "すべてを見て、すべてと戦った。今は休んでいる。",
+          "answers": [
+            {
+              "id": "gabriel2_1",
+              "text": "恐るべき騎士と別れる",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "garde_adosse": {
+      "name": "疲れ果てた衛兵",
+      "line": "衛兵が壁にもたれ、空を見ている。",
+      "talk": [
+        {
+          "id": "soupe1",
+          "says": "逃げてきた者たちに門を開けた。寒そうだったからな。",
+          "answers": [
+            {
+              "id": "soupe1_1",
+              "text": "正しいことをした。",
+              "to": "soupe2"
+            },
+            {
+              "id": "soupe1_2",
+              "text": "その人たちは？",
+              "to": "soupe2"
+            }
+          ]
+        },
+        {
+          "id": "soupe2",
+          "says": "大広間に入れてやった。朝になると、みな同じ場所に座ったまま、皮がなくなっていた。",
+          "answers": [
+            {
+              "id": "soupe2_1",
+              "text": "誰がやった？",
+              "to": "soupe3"
+            },
+            {
+              "id": "soupe2_2",
+              "text": "お前は無事だったのか？",
+              "to": "soupe4"
+            }
+          ]
+        },
+        {
+          "id": "soupe3",
+          "says": "誰も入っていない。一晩中、門を見張っていた。",
+          "answers": [
+            {
+              "id": "soupe3_1",
+              "text": "お前は無事だったのか？",
+              "to": "soupe4"
+            },
+            {
+              "id": "soupe3_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "soupe4",
+          "says": "俺に礼を言って、スープは残っているかと聞いてきた。",
+          "answers": [
+            {
+              "id": "soupe4_1",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve1",
+          "says": "夜明けに交代が来るはずだった。",
+          "answers": [
+            {
+              "id": "releve1_1",
+              "text": "誰も来なかったのか？",
+              "to": "releve2"
+            },
+            {
+              "id": "releve1_2",
+              "text": "いつからここにいる？",
+              "to": "releve2"
+            }
+          ]
+        },
+        {
+          "id": "releve2",
+          "says": "時間どおりに来たさ。槍を持って、外套を着て。顔がなくなっていたが、合言葉は言えた。",
+          "answers": [
+            {
+              "id": "releve2_1",
+              "text": "それでどうした？",
+              "to": "releve3"
+            },
+            {
+              "id": "releve2_2",
+              "text": "確かに本人だったのか？",
+              "to": "releve4"
+            }
+          ]
+        },
+        {
+          "id": "releve3",
+          "says": "持ち場を譲った。合言葉が合っていたからな。",
+          "answers": [
+            {
+              "id": "releve3_1",
+              "text": "確かに本人だったのか？",
+              "to": "releve4"
+            },
+            {
+              "id": "releve3_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "releve4",
+          "says": "足の引きずり方が同じだった。",
+          "answers": [
+            {
+              "id": "releve4_1",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde1",
+          "says": "一番若い奴を、様子を見に行かせるために壁の上から縄で下ろした。",
+          "answers": [
+            {
+              "id": "corde1_1",
+              "text": "何を見に？",
+              "to": "corde2"
+            },
+            {
+              "id": "corde1_2",
+              "text": "戻ってきたのか？",
+              "to": "corde3"
+            }
+          ]
+        },
+        {
+          "id": "corde2",
+          "says": "村の残った所を。",
+          "answers": [
+            {
+              "id": "corde2_1",
+              "text": "戻ってきたのか？",
+              "to": "corde3"
+            },
+            {
+              "id": "corde2_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde3",
+          "says": "大丈夫だ、下りてこいと叫んでいた。縄を引き上げたら、先には誰もいなかった。",
+          "answers": [
+            {
+              "id": "corde3_1",
+              "text": "下りたのか？",
+              "to": "corde4"
+            },
+            {
+              "id": "corde3_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "corde4",
+          "says": "ほかの奴らはな。一人ずつ名前で呼ばれていた。",
+          "answers": [
+            {
+              "id": "corde4_1",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four1",
+          "says": "二日目の晩にパン屋が死んで、次の日には竈に火が入っていた。",
+          "answers": [
+            {
+              "id": "four1_1",
+              "text": "誰が火をつけた？",
+              "to": "four2"
+            },
+            {
+              "id": "four1_2",
+              "text": "見に行ったのか？",
+              "to": "four2"
+            }
+          ]
+        },
+        {
+          "id": "four2",
+          "says": "本人だ。いつものように戸に背を向けて働いていて、待っていろと言われた。",
+          "answers": [
+            {
+              "id": "four2_1",
+              "text": "待ったのか？",
+              "to": "four3"
+            },
+            {
+              "id": "four2_2",
+              "text": "竈の中身は何だった？",
+              "to": "four4"
+            }
+          ]
+        },
+        {
+          "id": "four3",
+          "says": "三日も何も食っていなかったんだ。",
+          "answers": [
+            {
+              "id": "four3_1",
+              "text": "竈の中身は何だった？",
+              "to": "four4"
+            },
+            {
+              "id": "four3_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "four4",
+          "says": "聞かなかった。温かかったよ。",
+          "answers": [
+            {
+              "id": "four4_1",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "garde_affale": {
+      "name": "独り言を言う衛兵",
+      "line": "衛兵が壁に崩れかかり、目を閉じて話している。",
+      "talk": [
+        {
+          "id": "poterne1",
+          "says": "異状なし。",
+          "answers": [
+            {
+              "id": "poterne1_1",
+              "text": "大丈夫か？",
+              "to": "poterne2"
+            },
+            {
+              "id": "poterne1_2",
+              "text": "ここで何があった？",
+              "to": "poterne2"
+            }
+          ]
+        },
+        {
+          "id": "poterne2",
+          "says": "静かな夜だ。奴らは裏門から入った、音も立てずに。",
+          "answers": [
+            {
+              "id": "poterne2_1",
+              "text": "誰が入った？",
+              "to": "poterne3"
+            },
+            {
+              "id": "poterne2_2",
+              "text": "聞こえるか？",
+              "to": "poterne3"
+            }
+          ]
+        },
+        {
+          "id": "poterne3",
+          "says": "地面に顔を見た。壁に沿って並べてあった。異状なし。",
+          "answers": [
+            {
+              "id": "poterne3_1",
+              "text": "誰の顔だ？",
+              "to": "poterne4"
+            },
+            {
+              "id": "poterne3_2",
+              "text": "立て。",
+              "to": "poterne4"
+            }
+          ]
+        },
+        {
+          "id": "poterne4",
+          "says": "交代は夜明けだ。",
+          "answers": [
+            {
+              "id": "poterne4_1",
+              "text": "夜はもう明けた。",
+              "to": "poterne5"
+            },
+            {
+              "id": "poterne4_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "poterne5",
+          "says": "異状なし。",
+          "answers": [
+            {
+              "id": "poterne5_1",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "volets1",
+          "says": "鎧戸、かんぬき、蝋燭。",
+          "answers": [
+            {
+              "id": "volets1_1",
+              "text": "何を言っている？",
+              "to": "volets2"
+            },
+            {
+              "id": "volets1_2",
+              "text": "怪我をしているのか？",
+              "to": "volets2"
+            }
+          ]
+        },
+        {
+          "id": "volets2",
+          "says": "全部閉めた。坊主は台所の上で眠っていた。",
+          "answers": [
+            {
+              "id": "volets2_1",
+              "text": "どの子だ？",
+              "to": "volets3"
+            },
+            {
+              "id": "volets2_2",
+              "text": "こっちを見ろ。",
+              "to": "volets3"
+            }
+          ]
+        },
+        {
+          "id": "volets3",
+          "says": "男が下りてきた。坊主の外套を肩にかけて。",
+          "answers": [
+            {
+              "id": "volets3_1",
+              "text": "それでどうした？",
+              "to": "volets4"
+            },
+            {
+              "id": "volets3_2",
+              "text": "聞こえるか？",
+              "to": "volets4"
+            }
+          ]
+        },
+        {
+          "id": "volets4",
+          "says": "鎧戸、かんぬき、蝋燭。",
+          "answers": [
+            {
+              "id": "volets4_1",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "camp_garde": {
+      "name": "車輪にもたれる衛兵",
+      "line": "兜のない衛兵が荷車の車輪に崩れかかり、独り言を言っている。",
+      "talk": [
+        {
+          "id": "nuit1",
+          "says": "杭は西へ向けて打ったんだ。",
+          "answers": [
+            {
+              "id": "nuit1_1",
+              "text": "何に備えて？",
+              "to": "nuit2"
+            },
+            {
+              "id": "nuit1_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "nuit2",
+          "says": "潮は後ろから来た、音もなく。先頭は俺たちの仲間だった。",
+          "answers": [
+            {
+              "id": "nuit2_1",
+              "text": "弓兵は？",
+              "to": "archers"
+            },
+            {
+              "id": "nuit2_2",
+              "text": "それでどうした？",
+              "to": "nuit3"
+            }
+          ]
+        },
+        {
+          "id": "nuit3",
+          "says": "命令を聞こうと兜を脱いだが、命令はもうなかった。",
+          "answers": [
+            {
+              "id": "nuit3_1",
+              "text": "弓兵は？",
+              "to": "archers"
+            },
+            {
+              "id": "nuit3_2",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        },
+        {
+          "id": "archers",
+          "says": "今も音のする物には何でも射ってくる。矢の落ちる所はわかる、数えたからな。",
+          "answers": [
+            {
+              "id": "archers_1",
+              "text": "立ち去る",
+              "to": "end"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ENCOUNTERS": {
+    "anneau": {
+      "name": "青白い手",
+      "line": "泥の中から白い手が伸び、黒い指輪を差し出している。",
+      "yes": "受け取る",
+      "no": "やめておく",
+      "taken": "手はこちらの手を握り、やがて放した。",
+      "left": "指は指輪を握り込んだ。"
+    },
+    "dague": {
+      "name": "短剣を持つ男",
+      "line": "ぼろを着た男が、震える手で短剣を差し出す。",
+      "yes": "受け取る",
+      "no": "断る",
+      "taken": "男は礼を言い、振り返らずに去っていく。",
+      "left": "男は目を伏せ、短剣をしまう。"
+    },
+    "porte_qui_frappe": {
+      "name": "新しい石の壁",
+      "line": "新しい石の壁の向こうで、誰かが叩いている。",
+      "yes": "崩す",
+      "no": "叩き返す",
+      "taken": "石が崩れ、その向こうに誰かが立っている。",
+      "left": "音がやみ、壁の下から何かが滑り出てくる。"
+    },
+    "couturiere": {
+      "name": "縫い女",
+      "line": "老女が顔を縫い合わせながら、腰掛けを指す。",
+      "yes": "座る",
+      "no": "後ずさる",
+      "taken": "女は傷を縫い、それから唇を縫った。",
+      "left": "女はうなずき、仕事に戻る。"
+    },
+    "miroir_voile": {
+      "name": "覆われた鏡",
+      "line": "鏡に黒い布が掛かり、その奥で何かが息をしている。",
+      "yes": "見る",
+      "no": "布を取る",
+      "taken": "鏡には、武器を突き立てられて死んだ自分が映っている。",
+      "left": "鏡を見ずに、布を肩に羽織った。"
+    },
+    "nourrice": {
+      "name": "揺り籠の女",
+      "line": "女が低く歌いながら、石を入れた揺り籠を揺らしている。",
+      "yes": "座る",
+      "no": "石を一つ盗む",
+      "taken": "歌に耳を傾けるうち、力が戻ってくる。",
+      "left": "女が振り向く。顔の半分がない。"
+    },
+    "dame_eau": {
+      "name": "水の上の白い手",
+      "line": "水は黒く、まったく動かない。",
+      "yes": "水に手を入れる",
+      "no": "後ずさる",
+      "hers": "すぐ傍で、白い手が水に触れる。",
+      "stays": "近づくのを待つ",
+      "pulls": "手を引く",
+      "left": "もう誰もいない。"
+    },
+    "anneau_oeil": {
+      "name": "石の上の指輪",
+      "line": "石の上に黒い指輪が置かれている。",
+      "yes": "受け取る",
+      "no": "やめておく",
+      "taken": "見た目より重い。",
+      "left": "そのままにしておく。"
+    },
+    "homme_racines": {
+      "name": "根に捕らわれた男",
+      "line": "木の根が老人を締めつけている。まだ生きている。",
+      "yes": "切る",
+      "no": "水を飲ませる",
+      "taken": "老人は礼を言い、鍵を握ったまま息を引き取った。",
+      "left": "老人は水を飲み、休める場所を教えてくれた。"
+    },
+    "noble_cape": {
+      "name": "面紗の貴族",
+      "line": "道端に座る面紗の貴族が、外套を広げて招き入れる。",
+      "yes": "身を寄せる",
+      "no": "通り過ぎる",
+      "taken": "外套が閉じ、もう誰にも姿が見えない。",
+      "left": "貴族は長く顔を見つめ、何も言わない。"
+    },
+    "soldat_debout": {
+      "name": "死んだ衛兵",
+      "line": "衛兵が槍にもたれ、立ったまま死んでいる。手には合言葉の紙。",
+      "yes": "槍を取る",
+      "no": "合言葉を言う",
+      "taken": "衛兵は崩れ落ち、槍が手に残った。",
+      "left": "衛兵は立ったまま、後ろの道を守っている。"
+    },
+    "moine_brule": {
+      "name": "手の焼けた学者",
+      "line": "老いた学者が小さな炎を両手でかばい、差し出す。",
+      "yes": "受け取る",
+      "no": "吹き消す",
+      "taken": "炎は熱くない。力が戻ってくる。",
+      "left": "炎は消え、学者は這って薪を探す。"
+    },
+    "cocher": {
+      "name": "壊れた馬車",
+      "line": "馬車の閉じた幕の奥で、男が咳き込み、薬草を求める。",
+      "yes": "渡す",
+      "no": "通り過ぎる",
+      "taken": "男は礼を言い、幸運を祈ってくれる。",
+      "left": "歩き去る背に、まだ咳が聞こえる。"
+    },
+    "oiseau_main": {
+      "name": "鳥を持つ女",
+      "line": "死んだ女が、生きた鳥を両手で包んでいる。",
+      "yes": "手を開いてやる",
+      "no": "何もしない",
+      "taken": "鳥は飛び立ち、幸運がついてくる。",
+      "left": "鳥は飛び立った。"
+    },
+    "chien_garde": {
+      "name": "痩せた犬",
+      "line": "主の上に伏せた犬が、死人の手をこちらへ押しやる。",
+      "yes": "膝をつく",
+      "no": "死体を探る",
+      "taken": "犬は立ち上がり、ついて来る。",
+      "left": "硬貨を取った。犬は主の傍に残る。"
+    },
+    "bouche_cousue": {
+      "name": "口を縫われた男",
+      "line": "口を縫われた若い男が、小刀を差し出す。",
+      "yes": "糸を切る",
+      "no": "断る",
+      "taken": "男は叫び、何かがそれを聞きつけた。",
+      "left": "男は地面に、ある品の名を書く。"
+    },
+    "bougies_corps": {
+      "name": "弔われる亡骸",
+      "line": "布をかけた亡骸を蝋燭が囲み、一本だけ消えている。",
+      "yes": "火をつける",
+      "no": "布をめくる",
+      "taken": "蝋燭がともり、力が湧いてくる。",
+      "left": "布の下には何もない。"
+    },
+    "osselets": {
+      "name": "骨さいころの二人",
+      "line": "二人の死者が、骨のさいころを前に座っている。",
+      "yes": "勝負する",
+      "no": "通り過ぎる",
+      "taken": "勝った。二人の硬貨はすべてもらえる。",
+      "left": "三人目が暗がりから現れ、襲ってくる。",
+      "lost": "負けた。死者たちが立ち上がる。"
+    },
+    "dernier_fossoyeur": {
+      "name": "最後の墓掘り",
+      "line": "村人をみな葬った老人が、鋤にもたれてこちらを見ている。",
+      "yes": "自分の墓を買う",
+      "no": "断る",
+      "taken": "老人は鋤で背丈を測り、墓を用意しておくと言う。",
+      "left": "老人は肩をすくめ、また掘り始める。"
+    },
+    "compte_vivants": {
+      "name": "数える男",
+      "line": "男が生者の数を、壁にも自分の腕にも白墨で記している。",
+      "yes": "数に入れてもらう",
+      "no": "通り過ぎる",
+      "taken": "男は一本線を引き、先で待つ者たちを数えに行く。",
+      "left": "男は低い声で数え続ける。"
+    },
+    "erudit_mourant": {
+      "name": "死にゆく学者",
+      "line": "衣の焼けた学者が石にもたれ、両手を隠している。",
+      "yes": "手を見せてもらう",
+      "no": "傍にいる",
+      "taken": "手は墨で黒い。書き写した、たった一行を渡される。",
+      "left": "学者は何も言わずに息絶え、あとに眼鏡が残った。"
+    },
+    "deux_tasses": {
+      "name": "崖っぷちの男",
+      "line": "男が崖の縁に座って海を見ている。傍には杯が二つ。",
+      "yes": "座る",
+      "no": "通り過ぎる",
+      "taken": "男は火をおこし、杯を渡し、腰に縄を結んでくれる。",
+      "left": "男はまた海に目を戻す。"
+    },
+    "chirurgienne": {
+      "name": "女外科医",
+      "line": "前掛けの女が、空の寝台の前で道具を並べている。",
+      "has": "女は、持っている道具入れに気づく。",
+      "after": "道具はそろった。女はまた数えている。",
+      "dear": "女は傷を見る。薬草か小瓶が要るという。",
+      "heal": "縫ってもらう",
+      "ask": "足りない物を聞く",
+      "back": "道具を返す",
+      "no": "立ち去る",
+      "healed": "女は黙って傷を洗い、ふさいでくれる。",
+      "told": "助手が一番良い道具を持って逃げた。帰り道がわかるよう、杭に包帯を掛けていったという。",
+      "returned": "女は体を寝かせ、手術をする。これで長く持ちこたえられる。",
+      "left": "女はまた道具を並べ始める。"
+    },
+    "jardinier": {
+      "name": "老いた庭師",
+      "line": "老人が同じ生け垣を刈り続けている。手は切り傷だらけだ。",
+      "hunted": "犬の声を聞き、庭師は枝をかき分ける。",
+      "after": "通り抜けた所を、庭師が刈り込んでいる。",
+      "hide": "生け垣に入る",
+      "ask": "犬舎のことを聞く",
+      "no": "立ち去る",
+      "hid": "庭師が生け垣を閉じると、犬たちは通り過ぎていく。",
+      "told": "一番年老いた犬が離れの鍵をつけている。自分の名にしか従わない。名は犬舎に彫ってある。",
+      "left": "庭師はまた刈り込みを始める。"
+    },
+    "logeuse": {
+      "name": "家主の女",
+      "line": "老女が膝に鍵束を載せている。通りの家のうち三軒は自分の物で、一軒なら貸してもいいという。",
+      "after": "女は顎で通りを指す。鍵は三軒のどれでも開けられる。",
+      "spent": "女は残りの鍵を数え直している。",
+      "yes": "鍵を借りる",
+      "no": "立ち去る",
+      "taken": "開ける前に戸に耳を当てろと、女は言う。",
+      "left": "女は鍵から手を離さない。"
+    },
+    "preteur": {
+      "name": "質屋",
+      "line": "痩せた男が格子の向こうで金を貸す。品は預かり、札に名を書く。",
+      "theirs": "男が下ろした品の札に、知った名がある。{thing}。",
+      "refused": "札に知った名がある。{thing}。男は返そうとしない。",
+      "yours": "品はほかの物と一緒に置かれた。持ち主が死んでも、ここに残る。",
+      "nothing": "男は持ち物を眺め、首を振る。",
+      "lend": "{thing}を硬貨{coins}枚で預ける",
+      "back": "{thing}を買い戻す",
+      "no": "立ち去る",
+      "lent": "男は硬貨を数え、札に名を書く。",
+      "returned": "男は札をちぎり、品を返す。",
+      "left": "男は灯りを消す。"
+    },
+    "maitre": {
+      "name": "鍛冶の親方",
+      "line": "炉の火で親方の目は白い。触れただけで武器を見分け、一度だけ打ち直してやるという。",
+      "hammer": "親方は、持っている槌に気づく。弟子が持ち逃げした自分の槌だ。",
+      "again": "槌が戻り、もう一度仕事をしてもらえる。",
+      "spent": "親方は刃に印を打った。もう触れることはない。",
+      "none": "親方が両手を差し出すが、渡せる鉄がない。",
+      "edge": "刃を研ぎ直す",
+      "weight": "刃を軽くする",
+      "solid": "丈夫にする",
+      "cover": "防具を補強する",
+      "back": "槌を返す",
+      "no": "立ち去る",
+      "edged": "旅の終わりまで、切れ味が増す。",
+      "weighed": "旅の終わりまで、軽くなる。",
+      "steadied": "ずっと長持ちする。",
+      "covered": "布の下に鉄を鋲で留めてくれた。",
+      "returned": "親方は重さを確かめ、もう一度仕事をしようという。",
+      "left": "親方はまた打ち始める。"
+    },
+    "porteuse": {
+      "name": "炭運びの女",
+      "line": "炭運びの女は、背負い籠の底に熾火を残している。薪と替えてくれるという。",
+      "none": "炭運びの女は、背負い籠の底に熾火を残している。薪と替えてくれるというが、手元にない。",
+      "after": "女は消えた炉を指す。熾火で一つだけ火が入る。",
+      "give": "薪を渡す",
+      "ask": "置き場を尋ねる",
+      "no": "立ち去る",
+      "given": "女は壺に熾火を一握り移す。好きな炉に火を入れられる。",
+      "told": "職人たちは、この先の消えた炉の裏に持ち物を隠していたという。",
+      "left": "女は籠を背負い直す。"
+    },
+    "herboriste": {
+      "name": "薬草師",
+      "line": "老いた修道士が、死者の周りの草をむしっている。薬草二束で、望みの薬を作ってくれる。",
+      "none": "老いた修道士が、死者の周りの草をむしっている。薬草二束で薬を作ってくれる。庭にはいくらでも生えている。",
+      "which": "教えてもらえるのは一つだけだ。",
+      "wounds": "傷に効く薬",
+      "breath": "息に効く気つけ酒",
+      "mind": "心に効く煎じ薬",
+      "teach": "作り方を教わる",
+      "learn_wounds": "癒しの薬",
+      "learn_breath": "気つけ酒",
+      "learn_mind": "煎じ薬",
+      "no": "立ち去る",
+      "given": "修道士は棚から小瓶を一つ選ぶ。",
+      "shows": "修道士は目の前に三種の草を広げる。",
+      "taught": "旅の終わりまで、薬草二束と空の小瓶で作れる。",
+      "left": "修道士は仕事に戻る。"
+    },
+    "relieur": {
+      "name": "製本師",
+      "line": "製本師は中身を読まずに紙を綴じる。黒いページを二枚綴じてもらえば、一度の動作で二つの術が出る。ただし、眼に見つかりやすくなる。",
+      "none": "製本師は中身を読まずに紙を綴じる。黒いページ二枚を一つに綴じられるが、手持ちが足りない。",
+      "after": "製本師は針箱を閉じた。",
+      "bind": "{one}と{other}を綴じる",
+      "no": "立ち去る",
+      "bound": "製本師は目をそらして二枚を縫う。術をもう一つ持てるようになった。",
+      "left": "製本師はまた糸を取る。"
+    },
+    "dame_banc": {
+      "name": "面紗を畳んだ貴婦人",
+      "line": "喪服の貴婦人が長椅子に座り、膝に畳んだ面紗を置いている。",
+      "has": "女は、外套の下の面紗を見ている。",
+      "after": "女は誰かを待っていて、もうこちらを見ない。",
+      "sit": "隣に座る",
+      "take": "面紗の持ち主を尋ねる",
+      "no": "立ち去る",
+      "sat": "狩人たちは、二人に気づかず通り過ぎる。",
+      "told": "夫は園で狩りをしていて、同じ指輪をしている。面紗を見せれば、夫にはわかるという。",
+      "left": "女は掌で面紗を撫でつける。"
+    }
+  },
+  "SONG": {
+    "listen": "聴く",
+    "choose": "曲を選ぶ",
+    "bad": "再生できない。別の曲を選ぼう",
+    "off": "音は切れている",
+    "plays": "再生中：{name}",
+    "touch": "タッチして聴く"
+  },
+  "FEATS": {
+    "kills_1": {
+      "name": "最初の血",
+      "line": "敵を一体殺す。"
+    },
+    "kills_50": {
+      "name": "手が慣れる",
+      "line": "敵を{n}体殺す。"
+    },
+    "kills_250": {
+      "name": "墓掘り",
+      "line": "敵を{n}体殺す。"
+    },
+    "kills_1000": {
+      "name": "なぎ倒された野",
+      "line": "敵を{n}体殺す。"
+    },
+    "kills_5000": {
+      "name": "立つ者なし",
+      "line": "敵を{n}体殺す。"
+    },
+    "life_30": {
+      "name": "長い夜",
+      "line": "一度の命で敵を{n}体殺す。"
+    },
+    "life_60": {
+      "name": "休みなき夜",
+      "line": "一度の命で敵を{n}体殺す。"
+    },
+    "chain_3": {
+      "name": "一息のうちに",
+      "line": "六秒以内に敵を{n}体殺す。"
+    },
+    "chain_5": {
+      "name": "更地",
+      "line": "六秒以内に敵を{n}体殺す。"
+    },
+    "parry_10": {
+      "name": "鉄と鉄",
+      "line": "攻撃を{n}回受け流す。"
+    },
+    "parry_100": {
+      "name": "確かな手首",
+      "line": "攻撃を{n}回受け流す。"
+    },
+    "parry_500": {
+      "name": "何も通さない",
+      "line": "攻撃を{n}回受け流す。"
+    },
+    "parry_life_20": {
+      "name": "高い構え",
+      "line": "一度の命で攻撃を{n}回受け流す。"
+    },
+    "stop_10": {
+      "name": "踏みとどまる",
+      "line": "とても重い攻撃を{n}回受け流す。"
+    },
+    "aside_10": {
+      "name": "身かわし",
+      "line": "寸前で攻撃を{n}回かわす。"
+    },
+    "aside_100": {
+      "name": "手の届かぬ所",
+      "line": "寸前で攻撃を{n}回かわす。"
+    },
+    "clean_1": {
+      "name": "かすり傷もなく",
+      "line": "傷を受けずに一つの場所を片づける。"
+    },
+    "clean_25": {
+      "name": "無傷の肌",
+      "line": "傷を受けずに{n}か所を片づける。"
+    },
+    "clean_row_5": {
+      "name": "触れられぬ者",
+      "line": "傷を受けずに続けて{n}か所を片づける。"
+    },
+    "brink_1": {
+      "name": "最後の光",
+      "line": "生命がほとんどない状態で敵を殺す。"
+    },
+    "brink_25": {
+      "name": "瀬戸際",
+      "line": "生命がほとんどない状態で敵を{n}体殺す。"
+    },
+    "unseen_1": {
+      "name": "背後から",
+      "line": "こちらに気づいていない敵を殺す。"
+    },
+    "unseen_25": {
+      "name": "忍び足",
+      "line": "こちらに気づいていない敵を{n}体殺す。"
+    },
+    "unseen_100": {
+      "name": "影",
+      "line": "こちらに気づいていない敵を{n}体殺す。"
+    },
+    "unseen_end": {
+      "name": "目撃者なし",
+      "line": "こちらに気づいていない敵を{n}体殺し、旅を終える。"
+    },
+    "trap_1": {
+      "name": "狼罠",
+      "line": "皮なき者を罠に誘い込む。"
+    },
+    "damage_100": {
+      "name": "最初の切り傷",
+      "line": "合わせて{n}の威力を与える。"
+    },
+    "damage_1000": {
+      "name": "重い腕",
+      "line": "合わせて{n}の威力を与える。"
+    },
+    "damage_10000": {
+      "name": "破壊",
+      "line": "合わせて{n}の威力を与える。"
+    },
+    "blow_5": {
+      "name": "槌の一撃",
+      "line": "一撃で{n}の威力を与える。"
+    },
+    "blow_10": {
+      "name": "ただ一撃で",
+      "line": "一撃で{n}の威力を与える。"
+    },
+    "truth_10": {
+      "name": "正しい一撃",
+      "line": "完璧な一撃を{n}回決める。"
+    },
+    "truth_100": {
+      "name": "目と手",
+      "line": "完璧な一撃を{n}回決める。"
+    },
+    "truth_1000": {
+      "name": "武器にはそれぞれの振り方がある",
+      "line": "完璧な一撃を{n}回決める。"
+    },
+    "heavy_50": {
+      "name": "体の重みをかけて",
+      "line": "溜めた一撃を{n}回当てる。"
+    },
+    "heavy_500": {
+      "name": "打つべき時",
+      "line": "溜めた一撃を{n}回当てる。"
+    },
+    "sever_1": {
+      "name": "腕が一本",
+      "line": "手足を切り落とす。"
+    },
+    "sever_100": {
+      "name": "屠り場",
+      "line": "手足を{n}本切り落とす。"
+    },
+    "heads_10": {
+      "name": "落ちた首",
+      "line": "首を{n}落とす。"
+    },
+    "heads_100": {
+      "name": "斬首人",
+      "line": "首を{n}落とす。"
+    },
+    "wounds_10": {
+      "name": "傷跡",
+      "line": "傷を{n}回受けて生き延びる。"
+    },
+    "wounds_100": {
+      "name": "厚い皮",
+      "line": "傷を{n}回受けて生き延びる。"
+    },
+    "healed_10": {
+      "name": "縫い合わされ",
+      "line": "傷を{n}ふさぐ。"
+    },
+    "healed_100": {
+      "name": "継ぎはぎ",
+      "line": "傷を{n}ふさぐ。"
+    },
+    "sword_50": {
+      "name": "剣",
+      "line": "剣で敵を{n}体殺す。"
+    },
+    "sword_250": {
+      "name": "剣の師",
+      "line": "剣で敵を{n}体殺す。"
+    },
+    "dagger_50": {
+      "name": "短い刃",
+      "line": "短剣で敵を{n}体殺す。"
+    },
+    "dagger_250": {
+      "name": "すぐ傍で",
+      "line": "短剣で敵を{n}体殺す。"
+    },
+    "spear_50": {
+      "name": "長柄",
+      "line": "長柄の武器で敵を{n}体殺す。"
+    },
+    "spear_250": {
+      "name": "間合い",
+      "line": "長柄の武器で敵を{n}体殺す。"
+    },
+    "axe_50": {
+      "name": "木こりの斧",
+      "line": "斧か槌矛で敵を{n}体殺す。"
+    },
+    "axe_250": {
+      "name": "枯れ木",
+      "line": "斧か槌矛で敵を{n}体殺す。"
+    },
+    "hand_5": {
+      "name": "素手",
+      "line": "武器を持たずに敵を{n}体殺す。"
+    },
+    "tool_50": {
+      "name": "農具",
+      "line": "道具か折れた刃で敵を{n}体殺す。"
+    },
+    "black_50": {
+      "name": "黒い鉄",
+      "line": "虚無の武器で敵を{n}体殺す。"
+    },
+    "broke_10": {
+      "name": "失われた刃",
+      "line": "武器を{n}本壊す。"
+    },
+    "arms_10": {
+      "name": "武器掛け",
+      "line": "異なる武器を{n}種見つける。"
+    },
+    "arms_20": {
+      "name": "武器庫",
+      "line": "異なる武器を{n}種見つける。"
+    },
+    "arms_all": {
+      "name": "すべての武具",
+      "line": "すべての武器を見つける。"
+    },
+    "ancien_25": {
+      "name": "古い骨",
+      "line": "古い皮なき者を{n}体殺す。"
+    },
+    "garde_10": {
+      "name": "衛兵の交代",
+      "line": "かつての衛兵を{n}体殺す。"
+    },
+    "courtisan_10": {
+      "name": "治世の終わり",
+      "line": "廷臣を{n}体殺す。"
+    },
+    "assise_1": {
+      "name": "縫いかけの仕事",
+      "line": "縫い物をする女を殺す。"
+    },
+    "planche_10": {
+      "name": "折れた板",
+      "line": "板を持つ男を{n}体殺す。"
+    },
+    "enchaine_10": {
+      "name": "手首の鎖",
+      "line": "鎖につながれた者を{n}体殺す。"
+    },
+    "seigneur_1": {
+      "name": "返礼",
+      "line": "夜の貴族を殺す。"
+    },
+    "chien_10": {
+      "name": "野良犬",
+      "line": "野良犬を{n}匹殺す。"
+    },
+    "loup_5": {
+      "name": "老いた狼",
+      "line": "狼を{n}匹殺す。"
+    },
+    "sanglier_5": {
+      "name": "猪狩り",
+      "line": "猪を{n}頭殺す。"
+    },
+    "abomination_1": {
+      "name": "己より大きなもの",
+      "line": "忌み者を殺す。"
+    },
+    "abomination_10": {
+      "name": "巨体を倒す",
+      "line": "忌み者を{n}体殺す。"
+    },
+    "geant_1": {
+      "name": "裂けたシャツ",
+      "line": "巨体の村人を殺す。"
+    },
+    "longues_1": {
+      "name": "長い手",
+      "line": "手が地面に届く者を殺す。"
+    },
+    "gueule_1": {
+      "name": "飢え",
+      "line": "飢えた者を殺す。"
+    },
+    "masse_1": {
+      "name": "重すぎる",
+      "line": "重く膨れた者を殺す。"
+    },
+    "jumeaux_1": {
+      "name": "どちらでもない",
+      "line": "癒着した二人を殺す。"
+    },
+    "multiple_1": {
+      "name": "あまたの手",
+      "line": "多腕の者を殺す。"
+    },
+    "maudit_1": {
+      "name": "没落した貴族",
+      "line": "呪われた貴族を殺す。"
+    },
+    "voile_2": {
+      "name": "迷い人",
+      "line": "城を探す貴族を{n}体殺す。"
+    },
+    "chevalier_1": {
+      "name": "蝕まれた騎士",
+      "line": "身廊の番人、蝕まれた騎士を倒す。"
+    },
+    "chevalier_10": {
+      "name": "旧知の仲",
+      "line": "蝕まれた騎士を{n}回倒す。"
+    },
+    "precedent_1": {
+      "name": "己と向き合う",
+      "line": "かつての己の体、堕ちた還り人を倒す。"
+    },
+    "precedent_10": {
+      "name": "いくつもの命",
+      "line": "堕ちた還り人を{n}体倒す。"
+    },
+    "noble_1": {
+      "name": "面紗の下",
+      "line": "面紗の貴族を倒す。"
+    },
+    "noble_3": {
+      "name": "城の常連",
+      "line": "面紗の貴族を{n}回倒す。"
+    },
+    "noble_10": {
+      "name": "謁見の終わり",
+      "line": "面紗の貴族を{n}回倒す。"
+    },
+    "foes_all": {
+      "name": "魔物の図鑑",
+      "line": "すべての敵に出会う。"
+    },
+    "level_3": {
+      "name": "最初の進歩",
+      "line": "一度の命でレベル{n}に達する。"
+    },
+    "level_6": {
+      "name": "鍛えられた者",
+      "line": "一度の命でレベル{n}に達する。"
+    },
+    "level_10": {
+      "name": "揺るがぬ者",
+      "line": "一度の命でレベル{n}に達する。"
+    },
+    "level_15": {
+      "name": "生存者",
+      "line": "一度の命でレベル{n}に達する。"
+    },
+    "levels_100": {
+      "name": "学び直し",
+      "line": "合わせて{n}レベル上げる。"
+    },
+    "rank_10": {
+      "name": "手仕事",
+      "line": "一つの技を{n}まで上げる。"
+    },
+    "rank_20": {
+      "name": "熟達",
+      "line": "一つの技を{n}まで上げる。"
+    },
+    "same_3": {
+      "name": "ただ一つの道",
+      "line": "同じ技のカードを{n}枚持つ。"
+    },
+    "same_5": {
+      "name": "果てまで",
+      "line": "同じ技のカードを{n}枚持つ。"
+    },
+    "last_1": {
+      "name": "極めたカード",
+      "line": "カードを最後まで強化する。"
+    },
+    "rare_10": {
+      "name": "良い手札",
+      "line": "希少なカードを{n}枚取る。"
+    },
+    "cards_15": {
+      "name": "数枚のカード",
+      "line": "異なるカードを{n}枚見つける。"
+    },
+    "cards_30": {
+      "name": "札の束",
+      "line": "異なるカードを{n}枚見つける。"
+    },
+    "cards_all": {
+      "name": "札ぞろえ",
+      "line": "すべてのカードを見つける。"
+    },
+    "deaths_1": {
+      "name": "最初の墓",
+      "line": "死ぬ。"
+    },
+    "deaths_10": {
+      "name": "慣れた者",
+      "line": "{n}回死ぬ。"
+    },
+    "deaths_50": {
+      "name": "墓地",
+      "line": "{n}回死ぬ。"
+    },
+    "deaths_100": {
+      "name": "もう一度",
+      "line": "{n}回死ぬ。"
+    },
+    "step_3": {
+      "name": "村の外へ",
+      "line": "道の{n}番目の段階に着く。"
+    },
+    "step_5": {
+      "name": "道半ば",
+      "line": "道の{n}番目の段階に着く。"
+    },
+    "step_7": {
+      "name": "城壁の近く",
+      "line": "道の{n}番目の段階に着く。"
+    },
+    "step_9": {
+      "name": "門の前",
+      "line": "道の最後の段階に着く。"
+    },
+    "ends_1": {
+      "name": "道の果て",
+      "line": "旅を一度終える。"
+    },
+    "ends_5": {
+      "name": "見知った道",
+      "line": "旅を{n}回終える。"
+    },
+    "ends_20": {
+      "name": "巡礼者",
+      "line": "旅を{n}回終える。"
+    },
+    "deep_3": {
+      "name": "さらに下へ",
+      "line": "一度も死なずに旅を{n}回続けて終える。"
+    },
+    "places_50": {
+      "name": "歩み",
+      "line": "{n}か所を通り抜ける。"
+    },
+    "places_500": {
+      "name": "長い歩み",
+      "line": "{n}か所を通り抜ける。"
+    },
+    "metres_10": {
+      "name": "すり減った靴底",
+      "line": "{n} km歩く。"
+    },
+    "metres_100": {
+      "name": "裸足",
+      "line": "{n} km歩く。"
+    },
+    "hours_1": {
+      "name": "夜の一時間",
+      "line": "合わせて一時間生き延びる。"
+    },
+    "hours_10": {
+      "name": "夜番",
+      "line": "合わせて{n}時間生き延びる。"
+    },
+    "hours_50": {
+      "name": "眠れぬ夜",
+      "line": "合わせて{n}時間生き延びる。"
+    },
+    "days_7": {
+      "name": "また戻る",
+      "line": "{n}日遊ぶ。"
+    },
+    "days_30": {
+      "name": "忠実なる者",
+      "line": "{n}日遊ぶ。"
+    },
+    "hunts_1": {
+      "name": "追われる者",
+      "line": "追跡を生き延びる。"
+    },
+    "hunts_25": {
+      "name": "老練な獲物",
+      "line": "追跡を{n}回生き延びる。"
+    },
+    "quiet_3": {
+      "name": "音もなく",
+      "line": "誰も殺さずに、見張りのいる場所を続けて{n}か所通る。"
+    },
+    "row_1": {
+      "name": "背中の後ろで",
+      "line": "拾う女たちの列を見つからずに抜ける。"
+    },
+    "foret_all": {
+      "name": "森",
+      "line": "森のすべての場所を見る。"
+    },
+    "village_all": {
+      "name": "村",
+      "line": "村のすべての場所を見る。"
+    },
+    "falaises_all": {
+      "name": "断崖",
+      "line": "断崖のすべての場所を見る。"
+    },
+    "crypte_all": {
+      "name": "地下墓所",
+      "line": "地下墓所のすべての場所を見る。"
+    },
+    "cavernes_all": {
+      "name": "洞窟",
+      "line": "洞窟のすべての場所を見る。"
+    },
+    "greve_all": {
+      "name": "引き潮",
+      "line": "干潟のすべての場所を見る。"
+    },
+    "ruines_all": {
+      "name": "廃墟",
+      "line": "廃墟のすべての場所を見る。"
+    },
+    "cour_all": {
+      "name": "城",
+      "line": "城のすべての場所を見る。"
+    },
+    "feux_all": {
+      "name": "すべての火",
+      "line": "すべての野営の跡を見る。"
+    },
+    "fires_1": {
+      "name": "少し座る",
+      "line": "火の傍で休む。"
+    },
+    "fires_25": {
+      "name": "温めた手",
+      "line": "火の傍で{n}回休む。"
+    },
+    "camp_1": {
+      "name": "焚きつけ",
+      "line": "焚き火をおこす。"
+    },
+    "camp_25": {
+      "name": "火の番",
+      "line": "焚き火を{n}回おこす。"
+    },
+    "chests_10": {
+      "name": "蓋",
+      "line": "箱、袋、樽を合わせて{n}開ける。"
+    },
+    "chests_100": {
+      "name": "略奪者",
+      "line": "箱、袋、樽を合わせて{n}開ける。"
+    },
+    "stashes_5": {
+      "name": "石の下",
+      "line": "隠し場所を{n}か所見つける。"
+    },
+    "stashes_50": {
+      "name": "隠れたものなし",
+      "line": "隠し場所を{n}か所見つける。"
+    },
+    "searched_25": {
+      "name": "死者のふところ",
+      "line": "死者を{n}人探る。"
+    },
+    "searched_250": {
+      "name": "ためらいなし",
+      "line": "死者を{n}人探る。"
+    },
+    "met_1": {
+      "name": "誰か",
+      "line": "誰かと出会う。"
+    },
+    "met_25": {
+      "name": "道連れ",
+      "line": "{n}人と出会う。"
+    },
+    "people_all": {
+      "name": "すべての顔",
+      "line": "すべての人と出会う。"
+    },
+    "dog_1": {
+      "name": "痩せた犬",
+      "line": "犬について来てもらう。"
+    },
+    "dog_end": {
+      "name": "城の中庭まで",
+      "line": "犬と一緒に最後の段階に着く。"
+    },
+    "dame_1": {
+      "name": "白い貴婦人",
+      "line": "白い貴婦人を見かける。"
+    },
+    "dame_eau": {
+      "name": "水の上の手",
+      "line": "黒い湖の水に手を入れる。"
+    },
+    "passant_1": {
+      "name": "逆の向き",
+      "line": "先を急ぐ男とすれ違う。"
+    },
+    "fresque_1": {
+      "name": "削られた円",
+      "line": "壁画を見つける。"
+    },
+    "porte_1": {
+      "name": "戸の向こう",
+      "line": "戸を押さえる女と話す。"
+    },
+    "manteau_1": {
+      "name": "空の外套",
+      "line": "外套を抱く男と話す。"
+    },
+    "moine_1": {
+      "name": "小さな炎",
+      "line": "手の焼けた学者に出会う。"
+    },
+    "osselets_1": {
+      "name": "勝負",
+      "line": "骨さいころの二人を見つける。"
+    },
+    "buys_1": {
+      "name": "最初の取引",
+      "line": "商人から買う。"
+    },
+    "buys_25": {
+      "name": "上客",
+      "line": "品を{n}個買う。"
+    },
+    "sells_25": {
+      "name": "盗品商",
+      "line": "品を{n}個売る。"
+    },
+    "purse_50": {
+      "name": "重い財布",
+      "line": "硬貨を{n}枚持つ。"
+    },
+    "coins_1000": {
+      "name": "死者の金",
+      "line": "合わせて硬貨を{n}枚拾う。"
+    },
+    "spell_1": {
+      "name": "黒いページ",
+      "line": "術を一つ覚える。"
+    },
+    "spells_7": {
+      "name": "読む者",
+      "line": "異なる術を{n}覚える。"
+    },
+    "spells_all": {
+      "name": "すべての印",
+      "line": "すべての術を覚える。"
+    },
+    "cast_25": {
+      "name": "黒い手の骨",
+      "line": "術を{n}回放つ。"
+    },
+    "cast_250": {
+      "name": "肘まで",
+      "line": "術を{n}回放つ。"
+    },
+    "bones_10": {
+      "name": "砕けた骨",
+      "line": "黒い骨を{n}本砕く。"
+    },
+    "bones_all": {
+      "name": "黒い骸骨",
+      "line": "すべての黒い骨を見つける。"
+    },
+    "magic_25": {
+      "name": "触れずに",
+      "line": "術で敵を{n}体殺す。"
+    },
+    "burn_10": {
+      "name": "火によって",
+      "line": "火で敵を{n}体殺す。"
+    },
+    "burn_100": {
+      "name": "灰",
+      "line": "火で敵を{n}体殺す。"
+    },
+    "look_lost": {
+      "name": "悪い目",
+      "line": "黒いページを読み、何かを呼び寄せる。"
+    },
+    "refused_1": {
+      "name": "目を伏せる",
+      "line": "黒いページを見るのを断る。"
+    },
+    "looks_4": {
+      "name": "もう一ページ",
+      "line": "一度の命で黒いページを{n}枚読む。"
+    },
+    "rift_1": {
+      "name": "崩れる地面",
+      "line": "裂け目が開くのを見る。"
+    },
+    "rift_25": {
+      "name": "割れた大地",
+      "line": "裂け目が開くのを{n}回見る。"
+    },
+    "hand_black": {
+      "name": "手首まで",
+      "line": "裂け目に手を入れる。"
+    },
+    "cape_black": {
+      "name": "黒い毛織",
+      "line": "裂け目に外套を浸す。"
+    },
+    "void_1": {
+      "name": "虚無の品",
+      "line": "虚無の品を身につける。"
+    },
+    "void_4": {
+      "name": "黒ずくめ",
+      "line": "虚無の品を同時に{n}個身につける。"
+    },
+    "watched_1": {
+      "name": "見られた",
+      "line": "道で眼が開くのを見る。"
+    },
+    "regard_9": {
+      "name": "視線の下で",
+      "line": "虚無の目をすべて引きつける。"
+    },
+    "gear_10": {
+      "name": "衣装部屋",
+      "line": "衣服か鎧を{n}着見つける。"
+    },
+    "gear_all": {
+      "name": "すべての装い",
+      "line": "すべての衣服と鎧を見つける。"
+    },
+    "relics_10": {
+      "name": "宝石箱",
+      "line": "装身具と聖遺物を{n}個見つける。"
+    },
+    "relics_20": {
+      "name": "聖遺物箱",
+      "line": "装身具と聖遺物を{n}個見つける。"
+    },
+    "relics_all": {
+      "name": "宝",
+      "line": "すべての装身具と聖遺物を見つける。"
+    },
+    "items_all": {
+      "name": "袋の底",
+      "line": "すべての小物を見つける。"
+    },
+    "iron_12": {
+      "name": "荷を負う獣",
+      "line": "重さ{n}の荷を運ぶ。"
+    },
+    "used_50": {
+      "name": "薬",
+      "line": "薬を{n}回使う。"
+    },
+    "with_1": {
+      "name": "仲間とともに",
+      "line": "ほかのプレイヤーと一つの場所を通り抜ける。"
+    },
+    "with_50": {
+      "name": "古い仲間",
+      "line": "ほかのプレイヤーと{n}か所を通り抜ける。"
+    },
+    "raise_1": {
+      "name": "差し伸べた手",
+      "line": "ほかのプレイヤーを起こす。"
+    },
+    "raise_10": {
+      "name": "立て",
+      "line": "ほかのプレイヤーを{n}回起こす。"
+    },
+    "end_with": {
+      "name": "ともに着く",
+      "line": "仲間と一緒に旅を終える。"
+    },
+    "pages_25": {
+      "name": "最初のページ",
+      "line": "魔導書を{n}ページ埋める。"
+    },
+    "pages_100": {
+      "name": "厚くなる書",
+      "line": "魔導書を{n}ページ埋める。"
+    },
+    "pages_200": {
+      "name": "写字生",
+      "line": "魔導書を{n}ページ埋める。"
+    },
+    "jewels_all": {
+      "name": "蝕まれた者",
+      "line": "蝕まれた装身具をすべて見つける。"
+    },
+    "bell_1": {
+      "name": "早鐘",
+      "line": "村の鐘を鳴らす。"
+    },
+    "bras_1": {
+      "name": "屍の山の剣",
+      "line": "剣を持って死者の野を出る。"
+    },
+    "bras_end": {
+      "name": "死者の野",
+      "line": "そこで起き上がる者をみな倒す。"
+    },
+    "purse": {
+      "name": "死者の財布",
+      "line": "道端に座る男の財布を取る。"
+    },
+    "purse_kept": {
+      "name": "いつも先を",
+      "line": "一度も触れられずに火までたどり着く。"
+    },
+    "corde": {
+      "name": "船の箱",
+      "line": "縄の先に下がる物を引き上げる。"
+    },
+    "corde_end": {
+      "name": "しがみつく者",
+      "line": "箱と一緒に上がってきた者を倒す。"
+    },
+    "pont": {
+      "name": "鎖の箱",
+      "line": "橋の真ん中の箱を開ける。"
+    },
+    "pont_end": {
+      "name": "橋を守る",
+      "line": "橋を渡ってくる者をみな倒す。"
+    },
+    "pont_cut": {
+      "name": "二本の柱",
+      "line": "橋を切り落とす。"
+    },
+    "bell_end": {
+      "name": "村のすべて",
+      "line": "鐘が呼んだ者たちをみな相手にして生き延びる。"
+    },
+    "donjon_1": {
+      "name": "一番奥で",
+      "line": "地下の奥にある箱を開ける。"
+    },
+    "donjon_10": {
+      "name": "地の下",
+      "line": "地下の奥にある箱を{n}個開ける。"
+    },
+    "sleepers_1": {
+      "name": "物音ひとつなく",
+      "line": "地下室の奥の箱を開ける。"
+    },
+    "vigil_1": {
+      "name": "燃えているうちに",
+      "line": "蝋燭を回廊の端まで運ぶ。"
+    },
+    "traces_1": {
+      "name": "果てまで",
+      "line": "雪の足跡をたどり、持ち去られた物を取り返す。"
+    },
+    "plateau_1": {
+      "name": "身をさらして",
+      "line": "何もない台地の箱を開ける。"
+    },
+    "seau_1": {
+      "name": "上に誰かが",
+      "line": "見張り台から下ろされた物を取る。"
+    },
+    "crown_1": {
+      "name": "金の輪冠",
+      "line": "空の玉座に置かれた物を取る。"
+    },
+    "crown_end": {
+      "name": "国のない王冠",
+      "line": "金の輪冠を持ち去る。"
+    },
+    "tree_1": {
+      "name": "縄",
+      "line": "吊られた者の縄を切る。"
+    },
+    "tree_end": {
+      "name": "一番高い者",
+      "line": "樫の一番上に吊られていた者を殺す。"
+    },
+    "cage_1": {
+      "name": "檻の戸",
+      "line": "生き物の檻を開ける。"
+    },
+    "cage_end": {
+      "name": "助けなしに",
+      "line": "衛兵をみな殺し、次に檻の生き物を殺す。"
+    },
+    "gardienne_1": {
+      "name": "守り手",
+      "line": "守り手を倒す。"
+    },
+    "camp_all": {
+      "name": "最後の野営地",
+      "line": "野営地のすべての場所を見る。"
+    },
+    "domaine_all": {
+      "name": "貴族の領地",
+      "line": "領地のすべての場所を見る。"
+    },
+    "volley_1": {
+      "name": "物音",
+      "line": "死んだ弓兵の矢を敵の上に降らせる。"
+    },
+    "camp_order": {
+      "name": "解散",
+      "line": "封をされた命令書を隊長に渡す。"
+    },
+    "camp_seal": {
+      "name": "破られた封",
+      "line": "王国の命令書を開ける。"
+    },
+    "camp_case": {
+      "name": "数がそろう",
+      "line": "女外科医に道具を返す。"
+    },
+    "camp_saw": {
+      "name": "鋸",
+      "line": "女外科医の鋸を手元に残す。"
+    },
+    "camp_banner": {
+      "name": "旗の後ろ",
+      "line": "死者の軍旗を取る。"
+    },
+    "camp_planted": {
+      "name": "丘の上",
+      "line": "野営地の出口に軍旗を立てる。"
+    },
+    "camp_stones": {
+      "name": "三つの石",
+      "line": "道の生き物に三度当てる。"
+    },
+    "camp_tide": {
+      "name": "天幕より高く",
+      "line": "道の生き物を殺す。"
+    },
+    "park_veil": {
+      "name": "返された面紗",
+      "line": "貴婦人の夫に面紗を届ける。"
+    },
+    "park_kept": {
+      "name": "外套の下に",
+      "line": "貴婦人の面紗を手元に残す。"
+    },
+    "park_name": {
+      "name": "正しい名",
+      "line": "老犬を名前で呼ぶ。"
+    },
+    "park_silent": {
+      "name": "角笛の前に",
+      "line": "勢子が角笛を吹く前に殺す。"
+    },
+    "park_hedge": {
+      "name": "生け垣の中",
+      "line": "生け垣から出て敵の不意を突く。"
+    },
+    "park_gate": {
+      "name": "もう一つの門",
+      "line": "狩りのあいだに、園の反対側の門に着く。"
+    },
+    "park_five": {
+      "name": "五本の剣",
+      "line": "狩りの貴族を五人とも殺す。"
+    },
+    "park_cup": {
+      "name": "杯",
+      "line": "杯を持って迷路を出る。"
+    },
+    "ville_all": {
+      "name": "閉ざされた町",
+      "line": "町のすべての場所を見る。"
+    },
+    "forges_all": {
+      "name": "始原の鍛冶場",
+      "line": "始原の鍛冶場のすべての場所を見る。"
+    },
+    "abbaye_all": {
+      "name": "修道院",
+      "line": "修道院のすべての場所を見る。"
+    },
+    "ville_door": {
+      "name": "閉めた戸",
+      "line": "追っ手の前で戸にかんぬきを掛ける。"
+    },
+    "ville_bed": {
+      "name": "屋根の下の一夜",
+      "line": "家主の女の部屋で眠る。"
+    },
+    "ville_key": {
+      "name": "家主の鍵",
+      "line": "家主の女から鍵を受け取る。"
+    },
+    "ville_pawn": {
+      "name": "買い戻し",
+      "line": "別の生存者が質に入れた物を買い戻す。"
+    },
+    "ville_keys": {
+      "name": "三人の参審人",
+      "line": "三人の参審人の鍵を見つける。"
+    },
+    "ville_treasury": {
+      "name": "宝物庫",
+      "line": "三つの鍵で宝物庫を開ける。"
+    },
+    "ville_forced": {
+      "name": "最後の鍵なしに",
+      "line": "宝物庫の錠をこじ開ける。"
+    },
+    "ville_letter": {
+      "name": "彼女への手紙",
+      "line": "最後の車列の娘に手紙を届ける。"
+    },
+    "ville_cart": {
+      "name": "二重底",
+      "line": "荷車の二重底を開ける。"
+    },
+    "ville_roofs": {
+      "name": "屋根伝い",
+      "line": "屋根を伝って町を抜ける。"
+    },
+    "ville_scaffold": {
+      "name": "処刑台",
+      "line": "群衆の前で処刑人を倒す。"
+    },
+    "ville_saved": {
+      "name": "罪人",
+      "line": "斧が落ちる前に処刑人を倒す。"
+    },
+    "forges_heat": {
+      "name": "赤い刃",
+      "line": "炉で刃を熱する。"
+    },
+    "forges_metal": {
+      "name": "溶けた鉄の中へ",
+      "line": "敵を溶けた金属に突き落とす。"
+    },
+    "forges_smith": {
+      "name": "鍛冶の親方",
+      "line": "親方に武器を打ってもらう。"
+    },
+    "forges_embers": {
+      "name": "熾火",
+      "line": "炭運びの女の熾火で炉に火を入れる。"
+    },
+    "forges_store": {
+      "name": "炭の袋",
+      "line": "炭運びの女が話していた置き場を見つける。"
+    },
+    "forges_sword": {
+      "name": "打ちかけの剣",
+      "line": "他人の剣を仕上げる。"
+    },
+    "forges_apprentice": {
+      "name": "最後の弟子",
+      "line": "打ち続ける弟子を倒す。"
+    },
+    "forges_casting": {
+      "name": "水門",
+      "line": "溶けた鉄の水門を開ける。"
+    },
+    "forges_poured": {
+      "name": "鉄の流れ",
+      "line": "一度の流れで敵を四体呑み込む。"
+    },
+    "forges_welded": {
+      "name": "溶接された男",
+      "line": "鎧に溶接された男を倒す。"
+    },
+    "forges_pieces": {
+      "name": "四つの欠片",
+      "line": "折れた剣の四つの欠片を集める。"
+    },
+    "forges_giant": {
+      "name": "始原の火",
+      "line": "巨大な炉で武器を打ち直す。"
+    },
+    "abbaye_light": {
+      "name": "色硝子の下",
+      "line": "色硝子の光に入り、敵を退ける。"
+    },
+    "abbaye_window": {
+      "name": "戻る光",
+      "line": "色硝子の板をはがす。"
+    },
+    "abbaye_slab": {
+      "name": "三つの光",
+      "line": "三つの光が重なる石板を持ち上げる。"
+    },
+    "abbaye_register": {
+      "name": "病人の帳簿",
+      "line": "病人の帳簿の最後のページを読む。"
+    },
+    "abbaye_cured": {
+      "name": "癒えた者",
+      "line": "癒えた男の独房を開ける。"
+    },
+    "abbaye_patient": {
+      "name": "癒えぬ者",
+      "line": "最後の独房にいた者を倒す。"
+    },
+    "abbaye_office": {
+      "name": "代わりに読む",
+      "line": "ひざまずく修道士たちの前で、学者の書を取る。"
+    },
+    "abbaye_book": {
+      "name": "出口まで",
+      "line": "読むのをやめずに聖務から出る。"
+    },
+    "abbaye_tower": {
+      "name": "塔",
+      "line": "修道院の塔を二階まで上る。"
+    },
+    "abbaye_top": {
+      "name": "最上階",
+      "line": "塔の上で長老を倒す。"
+    },
+    "abbaye_herbs": {
+      "name": "二束の草",
+      "line": "薬草を薬と取り替える。"
+    },
+    "abbaye_recipe": {
+      "name": "庭の弟子",
+      "line": "薬草師から作り方を教わる。"
+    },
+    "abbaye_bound": {
+      "name": "二枚で一枚",
+      "line": "二つの術を一つに綴じてもらう。"
+    },
+    "hand_1": {
+      "name": "切り落とされた手",
+      "line": "書くものを止める。"
+    },
+    "oath_page": {
+      "name": "閉じた目",
+      "line": "誓いを立て、黒いページを読まずに旅を終える。"
+    },
+    "oath_armure": {
+      "name": "シャツ一枚で",
+      "line": "誓いを立て、鎧を着けずに旅を終える。"
+    },
+    "oath_arme": {
+      "name": "同じ刃",
+      "line": "誓いを立て、武器一つで旅を終える。"
+    },
+    "oath_remede": {
+      "name": "火だけを頼りに",
+      "line": "誓いを立て、薬を使わずに旅を終える。"
+    },
+    "oath_nuit": {
+      "name": "長夜",
+      "line": "長夜のうちに旅を終える。"
+    },
+    "oath_3": {
+      "name": "三つの誓い",
+      "line": "一度の旅で誓いを{n}つ守る。"
+    },
+    "oath_5": {
+      "name": "言葉を守る者",
+      "line": "一度の旅で誓いを{n}つ守る。"
+    },
+    "leaves_1": {
+      "name": "破れた紙",
+      "line": "呪われた学者の手記を見つける。"
+    },
+    "leaves_3": {
+      "name": "学者",
+      "line": "手記を{n}枚見つける。"
+    },
+    "leaves_6": {
+      "name": "眼",
+      "line": "手記を{n}枚見つける。"
+    },
+    "leaves_9": {
+      "name": "帳",
+      "line": "手記を{n}枚見つける。"
+    },
+    "leaves_12": {
+      "name": "呪われた学者の手",
+      "line": "手記を{n}枚見つける。"
+    },
+    "grace_1": {
+      "name": "願い",
+      "line": "白い貴婦人に恩寵を願う。"
+    },
+    "graces_all": {
+      "name": "すべての願い",
+      "line": "すべての恩寵を一度ずつ願う。"
+    },
+    "gauge_90": {
+      "name": "三つの封印",
+      "line": "恩寵を{n}点使って旅立つ。"
+    },
+    "gauge_150": {
+      "name": "満ちた器",
+      "line": "恩寵を{n}点使って旅立つ。"
+    },
+    "glow_500": {
+      "name": "聖痕を負う者",
+      "line": "聖痕を{n}持ち帰る。"
+    },
+    "daily_1": {
+      "name": "皆の道",
+      "line": "今日の試練に挑む。"
+    },
+    "daily_7": {
+      "name": "七つの朝",
+      "line": "今日の試練に{n}回挑む。"
+    }
+  },
+  "BOOK": {
+    "places": {
+      "foret_maison": "焼けた家",
+      "foret_grotte": "襲われた道",
+      "foret_camp": "夜明けの野営",
+      "foret_cage": "檻",
+      "foret_lac": "黒い湖",
+      "foret_chene": "大きな樫",
+      "foret_tombes": "一人に一つの墓",
+      "foret_dedans": "開いた墓",
+      "foret_charrette": "満載の荷車",
+      "foret_coupe": "伐採地",
+      "foret_cercle": "輪",
+      "foret_steles": "立ち並ぶ石",
+      "foret_gibet": "道端の檻",
+      "foret_voile": "面紗の下の女",
+      "foret_genoux": "空き地",
+      "foret_puits": "森の井戸",
+      "foret_repas": "並べられた食事",
+      "foret_linge": "洗濯物",
+      "foret_bord": "泥の上の舟",
+      "foret_gue": "浅瀬",
+      "foret_souliers": "靴の木",
+      "foret_deux": "向かい合う二人",
+      "foret_affut": "見張り台",
+      "foret_ecorces": "樹皮の名",
+      "foret_piege": "狼罠",
+      "foret_echelles": "三本の梯子",
+      "foret_arrache": "抜けた樫",
+      "foret_pupitre": "壁際の読書",
+      "foret_absents": "包まれた死者",
+      "foret_traces": "雪の足跡",
+      "village_puits": "村の井戸",
+      "village_seaux": "桶の列",
+      "village_cave": "閉ざされた地下室",
+      "village_porte": "釘づけの戸",
+      "village_brasier": "燃える家",
+      "village_toit": "落ちた屋根",
+      "village_charrettes": "荷車",
+      "village_cheminees": "三本の煙突",
+      "village_table": "屋根のない家",
+      "village_cloche": "村の鐘",
+      "village_enclos": "囲い",
+      "village_forge": "村の鍛冶場",
+      "village_jardin": "庭の墓",
+      "village_pupitre": "書見台のページ",
+      "falaises_sentier": "崖沿いの道",
+      "falaises_chapelle": "溺れた者の礼拝堂",
+      "falaises_vigie": "望遠鏡",
+      "falaises_corde": "張った縄",
+      "falaises_manteaux": "縁に置かれた外套",
+      "falaises_cairn": "大きな石積み",
+      "falaises_dents": "小さな白い石積み",
+      "falaises_guet": "見張り所",
+      "falaises_epine": "山査子",
+      "falaises_bergerie": "羊小屋",
+      "falaises_abri": "石の小屋",
+      "falaises_charrette": "縁の荷車",
+      "falaises_marches": "岩の階段",
+      "falaises_dos": "草の跡",
+      "falaises_pupitre": "風の中の読書",
+      "falaises_treuil": "縄",
+      "falaises_plateau": "何もない台地",
+      "falaises_epee": "二本目の剣",
+      "crypte_gisants": "横たわる石像",
+      "crypte_cierges": "蝋燭の間",
+      "crypte_ossuaire": "納骨堂",
+      "crypte_dalle": "引っ掻かれた蓋",
+      "crypte_bieres": "棺",
+      "crypte_linceuls": "屍衣",
+      "crypte_urnes": "骨壺",
+      "crypte_racines": "根",
+      "crypte_grille": "鉄格子",
+      "crypte_pelle": "鋤と角灯",
+      "crypte_refuge": "地下の隠れ家",
+      "crypte_muree": "塗り込められた戸",
+      "crypte_chapelle": "低い礼拝堂",
+      "crypte_eboulis": "落ちた天井",
+      "crypte_fosse": "浅い墓穴",
+      "crypte_pupitre": "地下の読書",
+      "crypte_tombe": "墓掘りの墓",
+      "crypte_cierge": "蝋燭の回廊",
+      "crypte_cellier": "酒蔵",
+      "crypte_souterrain": "地下道",
+      "crypte_tombeau": "深い墓",
+      "cavernes_gouffre": "深い穴",
+      "cavernes_lac": "黒い湖",
+      "cavernes_noye": "水辺の男",
+      "cavernes_fond": "水に沈んだ底",
+      "cavernes_pioches": "つるはし",
+      "cavernes_percee": "掘り抜かれた穴",
+      "cavernes_pierre": "石の女",
+      "cavernes_wagonnet": "鉱石車",
+      "cavernes_vasques": "水盤",
+      "cavernes_seau": "立坑",
+      "cavernes_champignons": "青白い茸",
+      "cavernes_jour": "日の光",
+      "cavernes_eboulement": "崩れた岩",
+      "cavernes_pupitre": "岩の下の読書",
+      "greve_rames": "櫂",
+      "greve_poissons": "打ち上げられた魚",
+      "greve_lanternes": "角灯の舟",
+      "greve_amarres": "舫い綱",
+      "greve_jetee": "桟橋",
+      "greve_casiers": "籠罠",
+      "greve_rochers": "岩場",
+      "greve_mat": "帆柱",
+      "greve_cargaison": "積み荷",
+      "greve_pupitre": "砂の上の読書",
+      "greve_barque": "舟",
+      "ruines_colonnade": "列柱",
+      "ruines_tour": "半分の塔",
+      "ruines_ronde": "衛兵の塔",
+      "ruines_table": "六人の食卓",
+      "ruines_crypte": "地下墓",
+      "ruines_autel": "祭壇",
+      "ruines_fosse": "穴",
+      "ruines_puits": "ぽつんとある井戸",
+      "ruines_cloitre": "回廊",
+      "ruines_gouffre": "深い穴の広間",
+      "ruines_souliers": "深淵の縁の靴",
+      "ruines_metier": "機織り機",
+      "ruines_maison": "かんぬきの掛かった戸",
+      "ruines_gibets": "檻の列",
+      "ruines_escalier": "露台の下の階段",
+      "ruines_rebord": "岩棚",
+      "ruines_tete": "石の頭",
+      "ruines_bras": "掲げられた腕",
+      "ruines_derriere": "後ろを歩く者",
+      "ruines_pont": "橋を守る",
+      "ruines_cortege": "行列",
+      "ruines_cloche": "落ちた鐘",
+      "ruines_main": "石の手",
+      "ruines_pupitre": "廃墟の読書",
+      "cour_garde": "最後の見張り",
+      "cour_auge": "飼い葉桶",
+      "cour_banquet": "宴",
+      "cour_audience": "謁見",
+      "cour_trone": "空の玉座",
+      "foret_pendus": "吊られた者の樫",
+      "cour_bete": "檻",
+      "cour_lustre": "吊り燭台",
+      "cour_metier": "城の機織り機",
+      "cour_supplice": "断頭の台",
+      "cour_forge": "鍛冶場",
+      "cour_escalier": "中庭の階段",
+      "cour_cercueils": "棺",
+      "cour_chantier": "塞がれかけの壁",
+      "cour_releve": "衛兵の詰所",
+      "cour_ecuries": "厩",
+      "cour_chapelle": "小さな礼拝堂",
+      "cour_citerne": "貯水槽",
+      "cour_arbre": "中庭の木",
+      "cour_pupitre": "書見台",
+      "cour_plis": "長椅子",
+      "feu_halte": "道の火",
+      "feu_dos": "三つの腰掛け",
+      "feu_garde": "見張りの火",
+      "feu_repas": "火の傍の食卓",
+      "feu_manteaux": "火の傍の洗濯物",
+      "feu_veillee": "通夜",
+      "feu_cage": "火の傍の檻",
+      "feu_fuite": "出立",
+      "feu_fossoyeur": "休む墓掘り",
+      "feu_bucherons": "三つの切り株",
+      "feu_colonne": "塔の中の火",
+      "feu_statue": "石像の火",
+      "feu_marmite": "鍋",
+      "feu_abri": "小屋の傍の火",
+      "feu_vigie": "見張りの男の火",
+      "feu_planches": "板の火",
+      "feu_boiseries": "羽目板の火",
+      "feu_coque": "船体の傍の火",
+      "feu_epaves": "流木の火",
+      "feu_tombes": "墓の間の火",
+      "cour_boss": "最後の中庭",
+      "village_tocsin": "早鐘",
+      "village_dormeurs": "眠る者たち",
+      "village_vivants": "二人の生者",
+      "foret_loups": "狼と巨人",
+      "erudits_neige": "雪の岩棚",
+      "erudits_montee": "迷える貴族",
+      "erudits_chateau": "扉",
+      "erudits_salle": "大広間",
+      "erudits_lueur": "炎",
+      "camp_tentes": "野営地",
+      "camp_pieux": "杭",
+      "camp_fleches": "矢の野",
+      "camp_machines": "攻城兵器",
+      "camp_infirmerie": "救護の天幕",
+      "camp_tambour": "太鼓",
+      "camp_bannieres": "旗",
+      "camp_fosse": "穴",
+      "camp_palissade": "柵",
+      "camp_pont": "野営地の橋",
+      "camp_rangs": "隊列",
+      "camp_chevet": "清潔な天幕",
+      "camp_tranchee": "塹壕",
+      "camp_etendard": "軍旗",
+      "camp_machine": "三つの石",
+      "camp_charrette": "死者の荷車",
+      "camp_ordres": "命令の天幕",
+      "domaine_allee": "大きな並木道",
+      "domaine_bassin": "黒い池",
+      "domaine_statues": "覆われた石像",
+      "domaine_topiaires": "刈り込まれた木",
+      "domaine_terrasse": "露台",
+      "domaine_curee": "獲物の分け前",
+      "domaine_manoir": "館",
+      "domaine_rond": "狩りの広場",
+      "domaine_banc": "長椅子",
+      "domaine_chasseur": "指輪の男",
+      "domaine_jardinier": "刈られた生け垣",
+      "domaine_chenil": "犬舎",
+      "domaine_pavillon": "狩りの離れ",
+      "domaine_chasse": "砂時計",
+      "domaine_grille": "もう一つの門",
+      "domaine_labyrinthe": "迷路",
+      "domaine_armoire": "衣装箪笥",
+      "domaine_billet": "東屋",
+      "ville_fontaine": "噴水",
+      "ville_marche": "市場",
+      "ville_barricade": "防塞",
+      "ville_pilori": "晒し台",
+      "ville_cordonnier": "靴直し",
+      "ville_marches": "階段",
+      "ville_paille": "藁の通り",
+      "ville_porte": "町の門",
+      "ville_chaises": "椅子",
+      "ville_loges": "住まい",
+      "ville_pendu": "吊られた参審人",
+      "ville_conseil": "評議の間",
+      "ville_tresor": "宝物庫",
+      "ville_convoi": "車列",
+      "ville_noms": "戸に書かれた名",
+      "ville_charrette": "空の荷車",
+      "ville_toits": "屋根",
+      "ville_echafaud": "処刑台",
+      "ville_registre": "町の帳簿",
+      "forges_enclume": "金床",
+      "forges_roue": "水車",
+      "forges_soufflets": "ふいご",
+      "forges_lingots": "鋳塊",
+      "forges_creuset": "坩堝",
+      "forges_charbon": "炭",
+      "forges_crochets": "鉤",
+      "forges_confluent": "鉄の流れの合う所",
+      "forges_commandes": "注文帳",
+      "forges_lame": "打ちかけの刃",
+      "forges_pommeaux": "柄頭",
+      "forges_bassin": "焼き入れの水槽",
+      "forges_coups": "槌の音",
+      "forges_apprenti": "弟子",
+      "forges_geante": "巨大な炉",
+      "forges_coulee": "鉄の流れ",
+      "forges_fer": "溶接された男",
+      "abbaye_simples": "薬草の庭",
+      "abbaye_dortoir": "寝所",
+      "abbaye_vitrail": "大きな色硝子",
+      "abbaye_refectoire": "食堂",
+      "abbaye_puits": "回廊の井戸",
+      "abbaye_copistes": "写字の間",
+      "abbaye_apothicairerie": "薬種室",
+      "abbaye_autel": "祭壇",
+      "abbaye_malades": "病人の間",
+      "abbaye_portier": "門番の修道士",
+      "abbaye_cellule": "最後の独房",
+      "abbaye_fenetre": "板を打たれた窓",
+      "abbaye_dalle": "石板",
+      "abbaye_office": "聖務",
+      "abbaye_tour": "塔",
+      "abbaye_lutrin": "大書見台",
+      "crypte_clocher": "塔の中",
+      "feu_barricades": "防塞の火",
+      "feu_etal": "露店の下の火",
+      "feu_equipe": "職人の火",
+      "feu_trempe": "水槽の傍の火",
+      "feu_matines": "朝の火",
+      "feu_tisane": "薬湯の火",
+      "village_sillon": "畝",
+      "village_renversee": "倒れた荷車",
+      "feu_grange": "納屋の火",
+      "foret_nef": "消えた礼拝堂",
+      "foret_borne": "里程石",
+      "foret_etoile": "消えた火",
+      "foret_corbeaux": "鴉の輪",
+      "ruines_tailleur": "石工",
+      "ruines_rubans": "紐の橋"
+    },
+    "title": "魔導書",
+    "profile": "プロフィール",
+    "feats": "功績",
+    "contents": "目次",
+    "nameless": "名なし",
+    "rename": "変更",
+    "unknown": "黒く塗られたページ",
+    "open": "魔導書を開く",
+    "shut": "閉じる",
+    "next": "次のページ",
+    "back": "前のページ",
+    "appeared": "ゲームの中で見つかる。",
+    "found": "{date}に発見",
+    "done": "{date}に達成",
+    "fallen": "倒した数",
+    "pages": "新しいページ",
+    "stats": {
+      "pages": "ページ",
+      "feats": "功績",
+      "lives": "命",
+      "ends": "終えた旅",
+      "kills": "倒した数",
+      "parries": "受け流した数",
+      "time": "時間",
+      "walked": "距離",
+      "level": "最高レベル",
+      "arm": "好みの武器"
+    },
+    "chapters": {
+      "foret": "森",
+      "village": "村",
+      "falaises": "断崖",
+      "crypte": "地下墓所",
+      "cavernes": "洞窟",
+      "greve": "引き潮",
+      "ruines": "廃墟",
+      "cour": "城",
+      "fires": "火",
+      "people": "出会い",
+      "foes": "敵",
+      "beasts": "獣",
+      "bosses": "ボス",
+      "arms": "武器",
+      "gear": "鎧と衣服",
+      "relics": "装身具と聖遺物",
+      "jewels": "蝕まれた装身具",
+      "items": "小物",
+      "spells": "術",
+      "bones": "黒い骨",
+      "cards": "カード",
+      "erudits": "炎",
+      "camp": "最後の野営地",
+      "domaine": "貴族の領地",
+      "ville": "閉ざされた町",
+      "forges": "始原の鍛冶場",
+      "abbaye": "修道院",
+      "survivors": "生存者",
+      "oaths": "誓い",
+      "leaves": "手記",
+      "graces": "恩寵"
+    },
+    "kins": {
+      "combat": "戦い",
+      "blows": "攻撃と傷",
+      "arms": "武器",
+      "foes": "敵",
+      "levels": "レベルとカード",
+      "road": "道",
+      "places": "場所と探索",
+      "people": "出会い",
+      "magic": "魔術と虚無",
+      "things": "品",
+      "others": "仲間とともに",
+      "book": "魔導書",
+      "oaths": "誓い",
+      "leaves": "手記",
+      "graces": "恩寵"
+    },
+    "foes": {
+      "frais": {
+        "name": "皮なき者",
+        "line": "骨が見えるまで体を掻きむしった。動きは遅く、両手で殴る。"
+      },
+      "frais_f": {
+        "name": "皮なき女",
+        "line": "骨が見えるまで体を掻きむしった。動きは遅く、両手で殴る。"
+      },
+      "gueux": {
+        "name": "皮なき村人",
+        "line": "働いていた時の道具をまだ持っている。"
+      },
+      "bouclier": {
+        "name": "盾の男",
+        "line": "半分の盾で押してくる。盾は打ち続ければ壊れる。"
+      },
+      "moignon": {
+        "name": "刃の男",
+        "line": "手のあった所、前腕に折れた刃が突き刺さっている。"
+      },
+      "courtisan": {
+        "name": "廷臣",
+        "line": "顔の崩れた宮廷の男。今も鎖飾りと小さな剣を身につけている。"
+      },
+      "ancien": {
+        "name": "古い皮なき者",
+        "line": "残っているのは骨と錆びた武器だけだ。"
+      },
+      "garde": {
+        "name": "かつての衛兵",
+        "line": "剣を構えたまま、相手が踏み込むのを待つ。"
+      },
+      "creuseur": {
+        "name": "掘る者",
+        "line": "鋤の平で打ち倒し、その隣で穴を掘る。"
+      },
+      "rampant": {
+        "name": "這う者",
+        "line": "脚を失い、通る者の足首をつかむ。"
+      },
+      "ramasseuse": {
+        "name": "拾う女",
+        "line": "砂の中から歯を探し、前を通る者しか見ていない。やっとこでつかまれるうちに、ほかの女たちが来る。"
+      },
+      "abomination": {
+        "name": "忌み者",
+        "line": "膨れ上がり、縫い合わされた体。地面を打つ一撃は強すぎて受け流せない。"
+      },
+      "geant": {
+        "name": "巨体の村人",
+        "line": "背丈三メートル近い男。拳に金を握りしめ、行く手の物をすべて壊す。"
+      },
+      "masse": {
+        "name": "重く膨れた者",
+        "line": "腕が体より重い。打ち損じると、腕ごと倒れる。"
+      },
+      "jumeaux": {
+        "name": "癒着した二人",
+        "line": "一人が命乞いをし、もう一人が打つ。初めの一人は腰でつながっているだけだ。"
+      },
+      "multiple": {
+        "name": "多腕の者",
+        "line": "他人の腕を奪い、一番長い腕で歩く。力尽きるまで真っすぐ突進する。"
+      },
+      "longues": {
+        "name": "長い手",
+        "line": "指が地面に届き、物音を立てない。近づかれると弱い。"
+      },
+      "fossoyeur": {
+        "name": "墓掘り",
+        "line": "生き残った最後の一人。自分の手で妻を葬り、死者に襲われても身を守らない。"
+      },
+      "decharne": {
+        "name": "痩せ細った巨人",
+        "line": "虚無に引き伸ばされ、低い枝より高くなった。これを見つけた狼は、ほかの何も襲わない。"
+      },
+      "gueule": {
+        "name": "飢えた者",
+        "line": "ゆっくり近づき、顎を開いて飛びかかる。"
+      },
+      "maudit": {
+        "name": "呪われた貴族",
+        "line": "鎧はもう体から離れず、黄金の剣は黒く変わった。"
+      },
+      "voile": {
+        "name": "迷える貴族",
+        "line": "学者の城を探しているが、黒い外套のせいで見えない。"
+      },
+      "suiveur": {
+        "name": "後ろを歩く者",
+        "line": "財布を取った者を追う。決して走らず、どんな攻撃でも死なない。"
+      },
+      "assise": {
+        "name": "縫い物をする女",
+        "line": "道端に背を向けて座り、通り過ぎると立ち上がる。"
+      },
+      "planche": {
+        "name": "板の男",
+        "line": "戸か長椅子の板でゆっくり打つ。板はすぐに折れ、手に杭が残る。"
+      },
+      "enchaine": {
+        "name": "鎖につながれた者たち",
+        "line": "手首をつながれた二人の皮なき者。鎖で脚を払い、一人が死ぬともう一人が引きずって歩く。"
+      },
+      "seigneur": {
+        "name": "夜の貴族",
+        "line": "まだ生きている貴族の男か女。一礼し、構えるのを待つ。腕はこちらより上だ。"
+      },
+      "chien": {
+        "name": "野良犬",
+        "line": "群れで遠くからついて来て、血を流すと襲ってくる。先頭を傷つければ、ほかは逃げる。"
+      },
+      "loup": {
+        "name": "老いた狼",
+        "line": "周りを回り、一度飛びかかって逃げる。"
+      },
+      "sanglier": {
+        "name": "猪",
+        "line": "真っすぐ突進し、皮なき者もはね飛ばす。"
+      },
+      "chevalier": {
+        "name": "蝕まれた騎士",
+        "line": "崩れた身廊にひざまずき、皮なき者は通し、生者の前に立ち上がる。"
+      },
+      "precedent": {
+        "name": "堕ちた還り人",
+        "line": "かつての己の体。持っている品を取るか打たないかぎり、黙って通してくれる。"
+      },
+      "dueliste": {
+        "name": "決闘者",
+        "line": "ひざまずき、誰かが二本目の剣を取るのを待つ貴族の女。"
+      },
+      "vivant": {
+        "name": "疲れきった男",
+        "line": "まだ人間だ。箱をめぐって、連れだった男と争っている。"
+      },
+      "noble": {
+        "name": "面紗の貴族",
+        "line": "黄金の剣を手に、道の果てで待っている。"
+      },
+      "gardienne": {
+        "name": "守り手",
+        "line": "守る者の前で、四つん這いになり、剣の上で眠っている。"
+      },
+      "archer": {
+        "name": "弓兵",
+        "line": "遠くから射るが、近づかれると何もできない。"
+      },
+      "etendard": {
+        "name": "旗手",
+        "line": "旗が立っているかぎり、周りの兵は何度でも起き上がる。"
+      },
+      "compagnon": {
+        "name": "連れの兵",
+        "line": "旗と、それを持つ者について行く。"
+      },
+      "colosse": {
+        "name": "道の者",
+        "line": "天幕より高く、こちらへ歩いてくる。"
+      },
+      "rabatteur": {
+        "name": "勢子",
+        "line": "棒で生け垣を探り、角笛を下げている。"
+      },
+      "veilleur": {
+        "name": "夜番",
+        "line": "今も見回りを続けている。姿より先に角灯が見える。"
+      },
+      "fondeur": {
+        "name": "鋳物師",
+        "line": "柄杓の溶けた鉄を前にまく。動きは遅いが、そのあと地面が燃える。"
+      },
+      "erudit": {
+        "name": "蝕まれた学者",
+        "line": "低い声で黒い術を読む。一撃で止められる。"
+      },
+      "doyen": {
+        "name": "長老",
+        "line": "塔の最上階を守り、いくつもの術を知っている。打たれすぎると場所を移る。"
+      },
+      "sauve": {
+        "name": "処刑台の男",
+        "line": "町中の前で死ぬところだった。出口までついて来る。"
+      },
+      "bourreau": {
+        "name": "処刑人",
+        "line": "もう動かない群衆の前で、仕事を続けている。"
+      },
+      "apprenti": {
+        "name": "弟子",
+        "line": "ここで仕事を習っていた。虚無に変えられ、槌だけは手放さなかった。"
+      },
+      "soude": {
+        "name": "溶接された男",
+        "line": "全身に鉄を溶接されている。冷たい水をかけると、その鉄はもろくなる。"
+      }
+    },
+    "people": {
+      "marchand": {
+        "name": "旅の商人",
+        "line": "地面に敷いた布の奥で、老人が品を売り買いしている。"
+      },
+      "chevalier_brule": {
+        "name": "焼けた騎士",
+        "line": "何も言わずに黒い骨を売り、やがて消える。"
+      },
+      "dame": {
+        "name": "白い貴婦人",
+        "line": "眠る者をのぞき込み、やがて消える白い女。"
+      },
+      "chien": {
+        "name": "痩せた犬",
+        "line": "ついて来て、誰かが近づくとうなる。"
+      },
+      "passant": {
+        "name": "先を急ぐ男",
+        "line": "逆の方へ歩き、返事をしない。"
+      },
+      "fresque": {
+        "name": "壁画",
+        "line": "円の前にひざまずく男たち。円の中心は削り取られている。"
+      },
+      "malthaus": {
+        "name": "呪われた学者",
+        "line": "守り手の後ろで、顔も上げずに黒い紙に書いている。"
+      }
+    },
+    "tabs": {
+      "places": "場所"
+    },
+    "account": {
+      "enter": "Googleでログイン",
+      "without": "ログインせずに続ける",
+      "busy": "ログイン中…",
+      "signed": "Googleアカウントに接続済み",
+      "lost": "アカウントに接続できない。記録はすべてここにある",
+      "leave": "ログアウト",
+      "refused": "ログインに失敗した。記録はすべてこの端末にある。"
+    },
+    "past": {
+      "title": "過去の命",
+      "land": "場所",
+      "by": "殺した者",
+      "arm": "武器",
+      "body": "体",
+      "lies": "道の上",
+      "taken": "虚無に奪われた",
+      "back": "取り戻した",
+      "lost": "失われた",
+      "won": "最後に到達",
+      "date": "{date}に死亡",
+      "end": "{date}"
+    }
+  },
+  "MAGIC": {
+    "place": "黒いページを読むと術を覚える。",
+    "recharge": "再使用まで{n}秒",
+    "bones": "黒い骨、一度きり",
+    "thumb": "右の親指で二度触れると、光っている術を放つ。",
+    "two": "{one}と{other}"
+  },
+  "RARITY": [
+    "間に合わせ",
+    "職人の品",
+    "名匠の品",
+    "伝説の品",
+    "始原の火"
+  ],
+  "QUEST": {
+    "courier": {
+      "line": "橋の手前で使者が死んでいる。隊長に宛てた封書をまだ握っている。",
+      "ways": {
+        "take": "手紙を取る",
+        "open": "手紙を開ける",
+        "leave": "そのまま残す"
+      },
+      "ends": {
+        "take": "隊長はこの先、野営地で部下と一緒にいる。",
+        "open": "王国は軍に帰還を命じていた。"
+      }
+    },
+    "captain": {
+      "sees": "隊長が部下の前で待っている。",
+      "line": "隊長は、持っている手紙を見ている。",
+      "ways": {
+        "give": "手紙を渡す",
+        "leave": "後ずさる"
+      },
+      "ends": {
+        "give": "隊長は二度読み、部下を帰し、自分の剣を差し出す。"
+      }
+    },
+    "captain_open": {
+      "line": "隊長は命令を待っている。だが手紙の封は破れている。",
+      "ways": {
+        "tell": "帰るように言う",
+        "leave": "後ずさる"
+      },
+      "ends": {
+        "tell": "隊長は破れた封を見て、剣を抜く。"
+      }
+    },
+    "case": {
+      "line": "助手は女外科医の道具を持ち去っていた。",
+      "ways": {
+        "take": "道具を取る",
+        "saw": "鋸だけ取る",
+        "leave": "すべて残す"
+      },
+      "ends": {
+        "take": "足りない物はない。",
+        "saw": "鋸がなければ、残りの道具に値打ちはない。"
+      }
+    },
+    "standard": {
+      "line": "鎧の兵士たちが、旗竿を握ったまま折り重なって死んでいる。",
+      "ways": {
+        "take": "旗を取る",
+        "leave": "残していく"
+      },
+      "ends": {
+        "take": "兵士たちは旗を放し、立ち上がる。"
+      },
+      "up": "兵士たちが旗について来る。",
+      "alone": "後ろにはもう誰もいない。"
+    },
+    "plant": {
+      "line": "野営地はこの丘で終わる。",
+      "ways": {
+        "plant": "旗を立てる",
+        "leave": "持っていく"
+      },
+      "ends": {
+        "plant": "兵士たちは旗の周りに横たわる。"
+      }
+    },
+    "machine": {
+      "comes": "天幕より高い何かが、道を歩いてくる。"
+    },
+    "ring": {
+      "line": "狩人が、長椅子の貴婦人と同じ指輪をしている。",
+      "ways": {
+        "show": "面紗を見せる",
+        "keep": "黙って持っておく",
+        "leave": "後ずさる"
+      },
+      "ends": {
+        "show": "狩人は面紗を受け取り、狩りをやめさせ、目の前に剣を置く。",
+        "keep": "外套の下の面紗を見られた。"
+      }
+    },
+    "kennel": {
+      "line": "犬小屋の上に名が彫られている。{names}。{name}の下だけ、石がひどくすり減っている。",
+      "ways": {
+        "leave": "立ち去る"
+      },
+      "ends": {}
+    },
+    "hound": {
+      "line": "一番年老いた犬が目の前で止まる。首輪に鍵がある。",
+      "ways": {
+        "call": "{name}と呼ぶ",
+        "leave": "黙っている"
+      },
+      "ends": {
+        "right": "犬は座り、鍵を取らせてくれる。",
+        "wrong": "それは犬の名ではなかった。"
+      },
+      "names": [
+        "ミロー",
+        "ブリフォー",
+        "クレロー",
+        "ロンフル",
+        "タパジュ",
+        "ファンファール"
+      ]
+    },
+    "lodge": {
+      "line": "狩りの離れには鍵が掛かっている。",
+      "ways": {
+        "open": "開ける",
+        "leave": "立ち去る"
+      },
+      "ends": {
+        "open": "壁に武器が二つ残っていた。"
+      }
+    },
+    "hunt": {
+      "line": "五人の貴族が門で待っている。一人が塀の上に砂時計を置き、園の向こう端を指す。",
+      "ways": {
+        "run": "走る",
+        "leave": "断る"
+      },
+      "ends": {
+        "run": "貴族たちは壁を向き、先に行かせてくれる。",
+        "leave": "貴族たちは笑い、別の道を行かせてくれる。"
+      },
+      "sand": "砂時計の砂が尽きた。",
+      "end": "反対側の門に着いた。",
+      "hand": "手を切り落とした。"
+    },
+    "maze": {
+      "line": "迷路の中央に金の杯が置かれている。",
+      "ways": {
+        "take": "杯を取る",
+        "leave": "残していく"
+      },
+      "ends": {
+        "take": "入口で角灯が一つ消えた。"
+      },
+      "out": "誰かが迷路に入ってきた。"
+    },
+    "door": {
+      "shut": "二つの戸は持ちこたえている。",
+      "breaks": "戸が破られた。"
+    },
+    "room": {
+      "line": "戸に鍵が掛かっている。",
+      "ways": {
+        "listen": "戸に耳を当てる",
+        "open": "鍵で開ける",
+        "leave": "立ち去る"
+      },
+      "ends": {},
+      "key": "老女の鍵が錠に合う。使えるのは一度だけだ。",
+      "hears": {
+        "bed": "何も聞こえない。戸の下から清潔な布の匂いがする。",
+        "store": "鼠が木の上を走り、瓶の触れ合う音がする。",
+        "fight": "何かがゆっくりと床を引っ掻いている。"
+      },
+      "slept": "眠った。誰も入ってこなかった。"
+    },
+    "hanged": {
+      "line": "広場の上に参審人が吊られ、帯に鍵を下げている。",
+      "ways": {
+        "take": "縄を切る",
+        "leave": "立ち去る"
+      },
+      "ends": {
+        "take": "参審人は鍵と一緒に石畳へ落ちた。"
+      }
+    },
+    "council": {
+      "line": "参審人がこの家に立てこもった。戸の奥で今も歩いている。",
+      "ways": {
+        "open": "戸をこじ開ける",
+        "leave": "立ち去る"
+      },
+      "ends": {
+        "open": "まだ首に鍵を掛けている。"
+      }
+    },
+    "treasury": {
+      "line": "参審人の三つの鍵で宝物庫が開く。",
+      "ways": {
+        "open": "宝物庫を開ける",
+        "force": "最後の錠を壊す",
+        "leave": "立ち去る"
+      },
+      "ends": {
+        "force": "錠は壊れ、その音は通り中に響いた。"
+      },
+      "none": "この扉には錠が三つある。町の参審人一人に一つだ。",
+      "one": "鍵は三つのうち一つしかなく、扉は動かない。",
+      "two": "鍵は二つある。最後の錠は壊せそうだが、通り中に聞こえる。",
+      "heard": "通り中から足音が近づいてくる。"
+    },
+    "treasure": {
+      "line": "町は金と値打ちのある品をいくつか残していた。持ち出せるのは一つだけだ。",
+      "ways": {
+        "leave": "考える"
+      },
+      "ends": {}
+    },
+    "convoy": {
+      "line": "この男は最後の車列を率いていた。町に住む娘への手紙を握っている。",
+      "ways": {
+        "take": "手紙を取る",
+        "leave": "そのまま残す"
+      },
+      "ends": {
+        "take": "娘の名と、住む通りの名が書いてある。"
+      }
+    },
+    "name": {
+      "line": "戸に娘の名が彫られている。",
+      "ways": {
+        "knock": "戸を叩く",
+        "slip": "手紙を戸の下に差し込む",
+        "leave": "立ち去る"
+      },
+      "ends": {},
+      "hers": "戸に娘の名が彫られている。屋根裏の鎧戸は内側から閉まっている。",
+      "others": [
+        "戸に娘の名が彫られ、爪の跡が残っている。",
+        "戸に娘の名が彫られている。敷居で血が乾いている。"
+      ],
+      "hush": "上で誰かが息を殺している。返事はない。",
+      "wakes": "向こう側から爪の音が返ってくる。",
+      "takes": "手紙は戸の下に消えた。"
+    },
+    "daughter": {
+      "line": "娘が鎧戸をわずかに開ける。父はいつも荷車の二重底に物を隠していた。荷車は町の少し先にあるという。",
+      "ways": {
+        "thanks": "礼を言う"
+      },
+      "ends": {
+        "thanks": "娘は鎧戸を閉め、もう何も言わない。"
+      }
+    },
+    "cart": {
+      "line": "通りの端に空の荷車が残されている。",
+      "ways": {
+        "open": "二重底を持ち上げる",
+        "leave": "立ち去る"
+      },
+      "ends": {
+        "open": "二人で旅をするための支度がしてあった。"
+      },
+      "told": "娘の父の荷車だ。座席の下に名がある。"
+    },
+    "roofs": {
+      "gone": "後ろで板が崩れた。",
+      "below": "下の通りに人が集まってくる。"
+    },
+    "scaffold": {
+      "line": "処刑人が斧を手に待っている。前にひざまずく男はまだ生きている。",
+      "ways": {
+        "up": "処刑人に挑む",
+        "leave": "後ずさる"
+      },
+      "ends": {
+        "up": "群衆はこちらを見たまま、動かない。"
+      },
+      "sees": "群衆が身じろぎもせず処刑台を見ている。",
+      "won": "群衆が散っていく。",
+      "lost": "輪の外に出た。群衆が輪を閉じる。",
+      "over": "斧は落ちた。群衆がこちらを向く。"
+    },
+    "saved": {
+      "last": "処刑台の男とは町の出口で別れる。"
+    },
+    "hearth": {
+      "hot": "刃が赤くなる。熱いあいだ、攻撃が敵を焼く。"
+    },
+    "bare": {
+      "line": "金床の上に抜き身の刃がある。とても美しいが未完成だ。鍔と柄頭がなく、焼き入れもまだだ。",
+      "ways": {
+        "leave": "立ち去る"
+      },
+      "ends": {}
+    },
+    "guards": {
+      "line": "この刃のために二つの鍔が鍛えられた。一つを取れば、刃も一緒に持っていくことになる。",
+      "ways": {
+        "large": "広い鍔、攻撃が強くなる",
+        "thin": "細い鍔、攻撃が速くなる",
+        "leave": "立ち去る"
+      },
+      "ends": {
+        "large": "あとは柄頭と、それから水が要る。",
+        "thin": "あとは柄頭と、それから水が要る。"
+      }
+    },
+    "pommels": {
+      "line": "水槽の縁に柄頭が二つ残っている。",
+      "ways": {
+        "heavy": "詰まった柄頭、重みが増す",
+        "hollow": "中空の柄頭、息の減りを抑える",
+        "leave": "立ち去る"
+      },
+      "ends": {
+        "heavy": "残るは焼き入れだけだ。",
+        "hollow": "残るは焼き入れだけだ。"
+      },
+      "none": "水槽の縁に柄頭が二つ残っている。それに合う刃がない。"
+    },
+    "heating": {
+      "line": "炉は刃を熱するのに十分だ。赤いまま、向こう側の水槽まで運ばなければならない。",
+      "ways": {
+        "heat": "刃を熱する",
+        "leave": "立ち去る"
+      },
+      "ends": {},
+      "none": "炉は刃を熱するのに十分だ。水槽は向こう側にある。",
+      "carry": "冷める前に水槽へ運べ。",
+      "cools": "刃が暗くなっていく。",
+      "cold": "刃は冷めた。もう一度熱するしかない。",
+      "named": "親方がつけた名が刃に浮かび上がる。"
+    },
+    "blows": {
+      "line": "誰かが槌で壁を打った跡が、だんだん高くなっていく。弟子と一緒に消えた、親方の槌の跡だ。",
+      "ways": {
+        "leave": "跡をたどる"
+      },
+      "ends": {}
+    },
+    "embers": {
+      "line": "この炉は消えている。火を入れるには熾火が要る。",
+      "ways": {
+        "light": "火を入れて座る",
+        "leave": "立ち去る"
+      },
+      "ends": {},
+      "has": "この炉は消えている。炭運びの女の熾火があれば、一つは火が入る。",
+      "rested": "火は休むあいだだけ持った。"
+    },
+    "giant": {
+      "line": "始原の鍛冶場の火は消えている。王国ができる前から燃えていた火だ。四つに折れた剣が、そこで打ち直されるのを待っていた。",
+      "ways": {
+        "light": "欠片を置き、炉に火を入れる",
+        "leave": "立ち去る"
+      },
+      "ends": {
+        "light": "この音は国中に響く。"
+      },
+      "some": "始原の鍛冶場の火は消えている。剣の欠片がまだ足りない。",
+      "all": "剣の欠片が四つそろった。炉に火を入れられる。",
+      "piece": "折れた剣の欠片。残りは、ここで一番強い者たちが守っている。",
+      "four": "欠片が四つそろった。巨大な炉はこの国の果てにある。",
+      "lit": "炉はひとりでに働く。終わるまで持ちこたえろ。",
+      "ready": "剣ができた。"
+    },
+    "forged": {
+      "line": "剣は元の姿に戻り、始原の火がその中に残っている。",
+      "ways": {
+        "take": "剣を取る",
+        "leave": "立ち去る"
+      },
+      "ends": {}
+    },
+    "point": {
+      "line": "鋳鉄の切り替え器。",
+      "ways": {
+        "turn": "切り替える",
+        "leave": "立ち去る"
+      },
+      "ends": {},
+      "left": "鉄は左へ流れる。",
+      "right": "鉄は右へ流れる。",
+      "wall": "こちら側なら、鉄は壁に沿って流れる。",
+      "middle": "こちら側なら、鉄は箱のある広間の真ん中を通る。"
+    },
+    "valve": {
+      "line": "炉は満ちている。水門を開ければ、鉄がすべて溝に流れ出す。",
+      "ways": {
+        "open": "水門を開ける",
+        "leave": "立ち去る"
+      },
+      "ends": {},
+      "heard": "残った者たちに聞かれた。",
+      "melts": "箱は溶けた。"
+    },
+    "welded": {
+      "hot": "鎧は赤く焼け、攻撃をはね返す。水車の水なら冷ませる。",
+      "cold": "鉄は冷め、もろくなる。",
+      "bare": "もう鉄は残っていない。"
+    },
+    "boards": {
+      "line": "誰かが内側から、この色硝子に板を打ちつけた。",
+      "ways": {
+        "tear": "板をはがす",
+        "leave": "立ち去る"
+      },
+      "ends": {},
+      "last": "塞がれた三つの色硝子の最後だ。ほかの二つと同じ石板に光が落ちる。",
+      "light": "光が広がる。音は遠くまで響いた。"
+    },
+    "slab": {
+      "line": "三つの光がこの石板で重なり、周りに一本の線が現れる。",
+      "ways": {
+        "lift": "石板を持ち上げる",
+        "leave": "立ち去る"
+      },
+      "ends": {},
+      "dark": "身廊の真ん中に大きな石板がある。光を落としていた色硝子はまだ塞がれている。",
+      "missing": "この石板には光が足りない。修道院の色硝子が一つ塞がれたままだ。",
+      "flame": "その下で学者たちの炎がまだ燃えていた。炎はついて来て、城への道を示す。"
+    },
+    "register": {
+      "line": "病人の帳簿が最後のページで開いている。",
+      "ways": {
+        "leave": "帳簿を閉じる"
+      },
+      "ends": {},
+      "nails": "帳簿の最後の病人は回廊の独房にいる。来た時には爪が黒く、外から鍵を掛けてくれと頼んだ。",
+      "eyes": "帳簿の最後の病人は回廊の独房にいる。来た時にはもう瞬きをせず、外から鍵を掛けてくれと頼んだ。",
+      "shadow": "帳簿の最後の病人は回廊の独房にいる。来た時にはもう影がなく、外から鍵を掛けてくれと頼んだ。"
+    },
+    "porter": {
+      "line": "門番の修道士が寝台の間で死んでいる。手には鍵がある。",
+      "ways": {
+        "take": "鍵を取る",
+        "leave": "立ち去る"
+      },
+      "ends": {}
+    },
+    "cell": {
+      "line": "閉じ込められた男が出してくれと言う。とうに癒えたそうだ。",
+      "ways": {
+        "look": "帳簿のとおりか確かめる",
+        "open": "独房を開ける",
+        "leave": "立ち去る"
+      },
+      "ends": {},
+      "shut": "閉じ込められた男が、癒えたから出してくれと言う。鍵は門番が持っていた。",
+      "nails_well": "男は小窓から両手を出す。爪は薄紅色だ。",
+      "nails_ill": "男は手を見せようとしない。",
+      "eyes_well": "男は小窓に顔を寄せ、光に瞬きをする。",
+      "eyes_ill": "男は小窓からじっと見つめ、瞬きをしない。",
+      "shadow_well": "蝋燭を掲げると、壁の影が男と一緒に動いた。",
+      "shadow_ill": "蝋燭を掲げても、男の後ろの壁には何も映らない。",
+      "thanks": "男は持ち物をすべて差し出し、修道士たちの使った落とし戸を教えてくれる。",
+      "ill": "出てきたものは、もう人ではなかった。"
+    },
+    "office": {
+      "line": "蝕まれた学者が、ひざまずく修道士たちの前で声に出して読んでいる。誰かが読んでいるかぎり、修道士は立ち上がらない。",
+      "ways": {
+        "take": "書を奪い、代わりに読む",
+        "leave": "立ち去る"
+      },
+      "ends": {
+        "take": "止まらずに、出口まで読み続けろ。"
+      },
+      "sees": "誰かが読んでいる。誰も振り向かない。",
+      "hold": "右側を指で押さえたまま読み、出口へ歩く。",
+      "up": "読む声が途絶えた。修道士たちが立ち上がる。",
+      "learnt": "書の言葉をすべて覚えた。"
+    },
+    "belfry": {
+      "clear": "この階は静かだ。この箱を開けて下りるか、閉じたままさらに良い箱を目指して上るか。",
+      "shut": "上の階への落とし戸は閉じた。下りるしかない。",
+      "top": "この上には何もない。塔で一番立派な箱だ。"
+    }
+  },
+  "SURVIVORS": {
+    "ask": "生存者を選ぶ",
+    "choose": "選ぶ",
+    "opens": "目覚める条件：{name}",
+    "vagabond": {
+      "name": "放浪者",
+      "gift": "武器と衣服は運任せ。",
+      "lack": ""
+    },
+    "nonne": {
+      "name": "修道女",
+      "gift": "心のすり減りが半分近く遅く、倒した敵から戻る生命が多い。",
+      "lack": "攻撃が弱い。"
+    },
+    "guerisseuse": {
+      "name": "癒し手",
+      "gift": "薬草を多く持ち、手当てが早く、薬がよく効く。",
+      "lack": "生命が少し少ない。"
+    },
+    "chasseur": {
+      "name": "狩人",
+      "gift": "敵に見つかる距離が短い。",
+      "lack": "生命が少ない。"
+    },
+    "fossoyeur": {
+      "name": "墓掘り",
+      "gift": "隠し場所に遠くから気づく。",
+      "lack": "鋤の傷みが早い。"
+    },
+    "moine": {
+      "name": "修道士",
+      "gift": "生命が多く、薬がよく効く。",
+      "lack": "黒いページを拒む。"
+    },
+    "soldat": {
+      "name": "兵士",
+      "gift": "バスタードソードと鎖帷子。",
+      "lack": "敵に遠くから見つかる。"
+    },
+    "erudit": {
+      "name": "写字生",
+      "gift": "初めから術を一つ知っている。",
+      "lack": "心の一部をすでに失っている。"
+    },
+    "noble": {
+      "name": "没落貴族",
+      "gift": "財布は満ちている。",
+      "lack": "息が切れやすい。"
+    },
+    "forgeron": {
+      "name": "鍛冶屋",
+      "gift": "武器の傷みが半分で済む。",
+      "lack": "攻撃が遅い。"
+    },
+    "chevalier": {
+      "name": "騎士",
+      "gift": "板金の鎧、閉じ兜、長い剣。生命も多い。",
+      "lack": "鎧のせいで息が切れやすい。"
+    },
+    "revenant": {
+      "name": "還り人",
+      "gift": "意識を保った虚無の皮なき者。皮なき者にほとんど気づかれず、生命もずっと多い。",
+      "lack": "薬の効き目が半分しかない。"
+    },
+    "masque": {
+      "name": "貴族",
+      "gift": "全身の鎧、黒い金属の仮面、決して折れない黄金の剣。",
+      "lack": "剣が心をすり減らす。"
+    },
+    "assassine": {
+      "name": "貴族の暗殺者",
+      "gift": "黒い鎧、鉄の仮面、長い面紗。敵に見つかる距離がずっと短く、不意打ちがはるかに強い。",
+      "lack": "生命が少ない。"
+    },
+    "maitre": {
+      "name": "学者",
+      "gift": "火の術を三つ知り、心を失わずに何度でも放てる。",
+      "lack": "生命が少なく、武器は小刀だけだ。"
+    },
+    "refuses": "修道士は羊皮紙を読むのを拒む。",
+    "opened": "目覚めた生存者",
+    "woke": "{date}に目覚めた"
+  },
+  "STIGMATA": {
+    "title": "聖痕",
+    "bank": "聖痕 {n}",
+    "bank1": "聖痕 {n}",
+    "choose": "生存者",
+    "level": "レベル{n}",
+    "raise": "{n}で刻む",
+    "touch": "印に触れて読む。",
+    "first": "一度死ねば、聖痕を持ち帰る。",
+    "far": "先に隣の印を刻む。",
+    "dear": "聖痕が{n}足りない。",
+    "full": "この印は完成している。",
+    "next": "次：{line}",
+    "clear": "すべて消す",
+    "clears": "この生存者の印をすべて消すか。聖痕{n}が戻る。",
+    "yes": "消す",
+    "no": "取っておく",
+    "marks": {
+      "force": {
+        "name": "力",
+        "line": "威力が{n}%上がる。"
+      },
+      "poigne": {
+        "name": "握力",
+        "line": "溜めた一撃が{n}%早く整う。"
+      },
+      "carrure": {
+        "name": "広い背",
+        "line": "重さで鈍るまでに、より多く運べる。"
+      },
+      "main": {
+        "name": "指先の技",
+        "line": "攻撃が{n}%速くなる。"
+      },
+      "esquive": {
+        "name": "軽い足",
+        "line": "身をかわす時の息の減りが{n}%少ない。"
+      },
+      "garde": {
+        "name": "構え",
+        "line": "受け流せる間が{n}%長くなる。"
+      },
+      "poumons": {
+        "name": "胸",
+        "line": "あらゆる動きの息の減りが{n}%少ない。"
+      },
+      "reprise": {
+        "name": "立て直し",
+        "line": "息が{n}%早く戻る。"
+      },
+      "fond": {
+        "name": "最後の息",
+        "line": "息切れの時間が{n}%短い。"
+      },
+      "vie": {
+        "name": "活力",
+        "line": "生命が{n}%増える。"
+      },
+      "cuir": {
+        "name": "厚い皮",
+        "line": "傷で失う生命が{n}%減る。"
+      },
+      "baume": {
+        "name": "香膏",
+        "line": "薬で戻る生命が{n}%増える。"
+      },
+      "cierge": {
+        "name": "大蝋燭",
+        "line": "倒した敵から戻る生命が{n}%増える。"
+      },
+      "ombre": {
+        "name": "影",
+        "line": "敵に見つかる距離が{n}%短い。"
+      },
+      "surprise": {
+        "name": "不意打ち",
+        "line": "気づいていない相手への威力が{n}%上がる。"
+      },
+      "flair": {
+        "name": "勘",
+        "line": "隠し場所に{n}%遠くから気づく。"
+      },
+      "encre": {
+        "name": "黒い墨",
+        "line": "魔術が{n}%強くなる。"
+      },
+      "rappel": {
+        "name": "呼び戻し",
+        "line": "術が{n}%早く整う。"
+      },
+      "moelle": {
+        "name": "髄",
+        "line": "黒い骨が{n}%強くなる。"
+      },
+      "bourse": {
+        "name": "財布",
+        "line": "見つかる硬貨が{n}%増える。"
+      },
+      "glane": {
+        "name": "死者の記憶",
+        "line": "持ち帰る聖痕が{n}%増える。"
+      },
+      "chance": {
+        "name": "運",
+        "line": "希少なカードと良い品が見つかりやすくなる。"
+      },
+      "aubaine": {
+        "name": "もらい物",
+        "line": [
+          "最初の箱に、職人の品以上の武器がもう一つ入っている。",
+          "最初の箱に、名匠の武器がもう一つ入っている。"
+        ]
+      },
+      "fortune": {
+        "name": "間に合わせの技",
+        "line": "間に合わせの武器の威力が{n}%上がる。"
+      },
+      "gisant": {
+        "name": "死んだふり",
+        "line": "一度の旅に一度、致命の一撃を受けても生き延び、敵は5秒のあいだ死んだと思い込む。"
+      },
+      "memoire": {
+        "name": "道の記憶",
+        "line": "旅の初めに、カードを一枚選ぶ。"
+      },
+      "entretien": {
+        "name": "手入れ",
+        "line": "武器の傷みが{n}%遅くなる。"
+      },
+      "proie": {
+        "name": "獲物",
+        "line": "獣への威力が{n}%上がる。"
+      },
+      "premier": {
+        "name": "最初の傷",
+        "line": "敵一人ごとに、最初の攻撃の威力が{n}%上がる。"
+      },
+      "depecer": {
+        "name": "皮剥ぎ",
+        "line": "獣を殺すと生命が{n}%戻る。"
+      },
+      "dents": {
+        "name": "金歯",
+        "line": [
+          "死者の6人に1人が硬貨を二枚持っている。",
+          "死者の4人に1人が硬貨を二枚持っている。"
+        ]
+      },
+      "repos": {
+        "name": "死者の安息",
+        "line": "敵を一人倒すたび、旅の終わりまで生命が1%増える。上限は20%。"
+      },
+      "compte": {
+        "name": "十番目の墓",
+        "line": "敵を10人倒すごとに、生命が30%と息がすべて戻る。"
+      },
+      "voeu": {
+        "name": "請願",
+        "line": "その場所で傷を受けないかぎり、攻撃の威力が{n}%上がる。"
+      },
+      "priere": {
+        "name": "祈り",
+        "line": "一つの場所につき一度、死にかけた時に生命が{n}%戻る。"
+      },
+      "rempart": {
+        "name": "城壁",
+        "line": "受け流すたびに息が{n}%戻る。"
+      },
+      "veteran": {
+        "name": "古強者",
+        "line": "最も大きな敵への威力が{n}%上がる。"
+      },
+      "second": {
+        "name": "二枚目のページ",
+        "line": "初めから術をもう一つ知っている。"
+      },
+      "haleine": {
+        "name": "黒い吐息",
+        "line": "術を放つたびに息が{n}%戻る。"
+      },
+      "rente": {
+        "name": "仕送り",
+        "line": "硬貨を{n}枚多く持って始まる。"
+      },
+      "bijou": {
+        "name": "家伝の宝石",
+        "line": "最初の箱に装身具も入っている。"
+      },
+      "rang": {
+        "name": "身分",
+        "line": "一つの場所につき、最初の傷で失う生命が半分になる。"
+      },
+      "oeuvre": {
+        "name": "傑作",
+        "line": "初めに持つ武器が名匠の品になる。"
+      },
+      "ferrouge": {
+        "name": "赤い鉄",
+        "line": "6回に一度、不意に敵に火がつく。"
+      },
+      "contre": {
+        "name": "重い返し",
+        "line": "受け流すか寸前でかわした後、溜めた一撃の威力が{n}%上がる。"
+      },
+      "fer_souffle": {
+        "name": "気合い",
+        "line": "溜めた一撃が当たると息が{n}%戻る。"
+      },
+      "os_muscle": {
+        "name": "骨と肉",
+        "line": "生命がほとんど満ちているあいだ、威力が{n}%上がる。"
+      },
+      "ombre_lourde": {
+        "name": "重い影",
+        "line": "気づいていない相手への溜めた一撃の威力が{n}%上がる。"
+      },
+      "fer_noir": {
+        "name": "黒い鉄",
+        "line": "術の後5秒のあいだ、攻撃の威力が{n}%上がる。"
+      },
+      "butin": {
+        "name": "戦利品",
+        "line": "溜めた一撃で殺すと手に入る硬貨：{n}。"
+      },
+      "cadence": {
+        "name": "拍子",
+        "line": "受け流すか寸前でかわすと息が{n}%戻る。"
+      },
+      "souplesse": {
+        "name": "しなやかさ",
+        "line": "受け流すか寸前でかわすと生命が{n}%戻る。"
+      },
+      "lame_basse": {
+        "name": "低い刃",
+        "line": [
+          "寸前で身をかわすと、敵が一瞬こちらを見失う。",
+          "寸前で身をかわすと、敵がもっと長くこちらを見失う。"
+        ]
+      },
+      "doigts_encre": {
+        "name": "墨の指",
+        "line": "受け流すか寸前でかわすと、術が{n}秒早く整う。"
+      },
+      "doigts_agiles": {
+        "name": "素早い指",
+        "line": [
+          "5回に一度、受け流すと硬貨が二枚落ちる。",
+          "3回に一度、受け流すと硬貨が二枚落ちる。"
+        ]
+      },
+      "second_sang": {
+        "name": "静かな血",
+        "line": "息がほとんど満ちている時、傷で失う生命が{n}%減る。"
+      },
+      "pas_feutre": {
+        "name": "忍び足",
+        "line": "見つかる距離が{n}%短く、身をかわす時の息の減りが{n}%少ない。"
+      },
+      "poumon_noir": {
+        "name": "黒い肺",
+        "line": "術を放つたびに息が{n}%戻る。"
+      },
+      "marcheur": {
+        "name": "歩く者",
+        "line": "息が{n}%早く戻り、隠し場所に{n}%遠くから気づく。"
+      },
+      "sang_froid": {
+        "name": "冷たい血",
+        "line": "気づいていない相手を殺すと生命が{n}%戻る。"
+      },
+      "chair_noire": {
+        "name": "黒い肉",
+        "line": "術を放つたびに生命が{n}%戻る。"
+      },
+      "avare": {
+        "name": "強欲",
+        "line": "生命が{n}%、見つかる硬貨が{n}%増える。"
+      },
+      "voile_noir": {
+        "name": "黒い面紗",
+        "line": "見つかる距離が{n}%短く、魔術が{n}%強くなる。"
+      },
+      "detrousseur": {
+        "name": "追い剥ぎ",
+        "line": "気づいていない相手を殺すと手に入る硬貨：{n}。"
+      },
+      "pacte": {
+        "name": "闇の取引",
+        "line": "魔術が{n}%強くなり、持ち帰る聖痕が{n}%増える。"
+      },
+      "haute_garde": {
+        "name": "高い構え",
+        "line": "受け流した後4秒のあいだ、傷で失う生命が{n}%減る。"
+      },
+      "sangles": {
+        "name": "合わせた鎧",
+        "line": "鎧のせいで息が切れなくなる。"
+      },
+      "ecorche": {
+        "name": "同じ肉",
+        "line": "皮なき者を殺すと生命が{n}%戻る。"
+      },
+      "recousue": {
+        "name": "縫い合わせた肉",
+        "line": "薬の効き目がほかの生存者と同じになる。"
+      },
+      "gantelet": {
+        "name": "裏打ちの籠手",
+        "line": "黄金の剣と虚無の品による心のすり減りが{n}%遅くなる。"
+      },
+      "sans_visage": {
+        "name": "顔なき者",
+        "line": "敵を殺した後4秒のあいだ、傷で失う生命が半分になる。"
+      },
+      "cautere": {
+        "name": "熱した鉄",
+        "line": "「焼灼」で戻る生命が{n}%増える。"
+      },
+      "brandon": {
+        "name": "火花",
+        "line": [
+          "「火種」が近くの敵をもう一人燃やす。",
+          "「火種」が近くの敵をもう二人燃やす。"
+        ]
+      },
+      "brasier": {
+        "name": "東の風",
+        "line": "「火群」が{n}%遠くまで届く。"
+      },
+      "foyer": {
+        "name": "炉",
+        "line": "燃えている敵が死ぬと、術が{n}秒早く整う。"
+      },
+      "ecran": {
+        "name": "陽炎",
+        "line": "術の後4秒のあいだ、傷で失う生命が{n}%減る。"
+      },
+      "litanie": {
+        "name": "連祷",
+        "line": "心のすり減りが{n}%遅くなる。"
+      },
+      "absolution": {
+        "name": "赦し",
+        "line": "皮なき者を殺すと心が{n}%戻る。"
+      },
+      "vigile": {
+        "name": "徹夜の祈り",
+        "line": "生命が10%増え、倒した敵から戻る生命が50%増える。"
+      },
+      "onguent": {
+        "name": "軟膏の支度",
+        "line": "薬を{n}%早く使える。"
+      },
+      "tisane": {
+        "name": "苦い薬湯",
+        "line": "薬を使うと息もすべて戻る。"
+      },
+      "cataplasme": {
+        "name": "湿布",
+        "line": "薬を使った後8秒のあいだ、傷で失う生命が{n}%減る。"
+      },
+      "lame_fine": {
+        "name": "薄刃",
+        "line": "攻撃が{n}%速くなる。"
+      },
+      "execution": {
+        "name": "処刑",
+        "line": "最も大きな敵を除き、気づいていない相手への威力が{n}%上がる。"
+      },
+      "disparue": {
+        "name": "消えた女",
+        "line": "気づいていない相手を殺すと、ほかの敵は{n}秒のあいだこちらを見失う。"
+      }
+    },
+    "then": "次：{n}%。"
+  },
+  "OATHS": {
+    "refuses": "誓いがそれを禁じている。",
+    "kept": "{date}に果たした",
+    "open": "誓いは最後まで守るものだ。",
+    "page": {
+      "name": "ページなし",
+      "line": "黒いページを一枚も読まない。"
+    },
+    "armure": {
+      "name": "鎧なし",
+      "line": "軽い服しか着ない。"
+    },
+    "arme": {
+      "name": "ただ一つの武器",
+      "line": "最初の武器を使い続ける。その武器は壊れない。"
+    },
+    "remede": {
+      "name": "薬なし",
+      "line": "傷を癒せるのは焚き火だけだ。"
+    },
+    "nuit": {
+      "name": "長夜",
+      "line": "敵が初めから強い。"
+    }
+  },
+  "LEAVES": {
+    "title": "呪われた学者の手記",
+    "sign": "モルオルト",
+    "shut": "閉じる",
+    "erudit": "学者",
+    "oeil": "眼",
+    "voile": "帳",
+    "sort": "その運命",
+    "l1": "父祖たちは火を癒しに使い、それで満足している。城壁に向けたらどうなるかと尋ねると、黙るように言われた。",
+    "l2": "三十年、彼らの書を写してきたが、なぜ隠れて暮らすのかはどこにもない。今朝、新しい長が選ばれた。私ではなかった。",
+    "l3": "館の古井戸は塞がれていた。縄を使って独りで下り、彼らが底に隠した物を引き上げた。",
+    "l4": "丸い物の半分だ。石のように重く、鉄のように冷たい。長くは見ていられないので、背を向けて仕事をしている。",
+    "l5": "夜になるとささやく。何もわからなかったが、手が書き始めた。朝には四枚のページがあり、墨はまだ動いていた。",
+    "l6": "パンを運んでくる男がページに触れた。パンを頼む相手を、ほかに探さなければならない。",
+    "l7": "印は日ごとに正確になる。村の者はもう眠らず、通りに立ったままでいる。構っている暇はない。",
+    "l8": "今夜、大いなる印を書き終えた。館の上で空が開いた。夜よりも黒い。私より前に、これを成した者はいない。",
+    "l9": "今朝から、白い女が畑の端に立っている。死者から死者へと歩き、一人ひとりをのぞき込む。",
+    "l10": "もう半分が足りない。城の下にあると聞いた。誰から聞いたのか、もう思い出せない。",
+    "l11": "獣が戸の前に伏せ、誰も中に入れない。私を守っているのだろう。食べるのをやめたが、腹は減らない。",
+    "l12": "今日、筆を置こうとした。手は私なしで書き続けた。"
+  },
+  "GRACES": {
+    "title": "恩寵",
+    "glow": "聖痕 {n}",
+    "glow1": "聖痕 {n}",
+    "leave": "出発",
+    "bare": "恩寵なしで行く",
+    "asks": "誓いをあと{n}つ立てる",
+    "asks_n": "誓いをあと{n}つ立てる",
+    "touch": "恩寵に触れて願う。",
+    "dear": "聖痕が{n}足りない。",
+    "roof": "さらに願うには、蝕まれた騎士を倒す。",
+    "full": "器は満ちている。",
+    "clash": "誓いがそれを禁じている。",
+    "first": "聖痕を最も多く持つのはボスだ。",
+    "had": "{date}に願った",
+    "seen": "白い貴婦人が授けてくれる。",
+    "waits": "条件：{what}",
+    "gain": "道で得る聖痕：+{n}%",
+    "opens": {
+      "pas": "レベル5に達する",
+      "corps": "形見を取り戻す",
+      "morts": "敵を100体殺す",
+      "voile": "蝕まれた騎士を殺す",
+      "froid": "攻撃を50回受け流す",
+      "sort": "異なる術を三つ放つ",
+      "oubli": "追跡を生き延びる",
+      "temps": "死にかけたまま敵を10体殺す",
+      "relever": "面紗の貴族を殺す"
+    },
+    "main": {
+      "name": "深淵の手",
+      "line": "穴や崖に落ちても死なない。落ちるたびに、一つの手が引き上げてくれる。"
+    },
+    "noir": {
+      "name": "闇の明かり",
+      "line": "隠し場所が遠くから光って見える。"
+    },
+    "plaie": {
+      "name": "傷の屍衣",
+      "line": "新しい場所に着くたび、傷が一つふさがる。"
+    },
+    "pas": {
+      "name": "霧の歩み",
+      "line": "一つの場所につき、打たないかぎり十秒間は誰にも見えない。"
+    },
+    "corps": {
+      "name": "死者の呼び声",
+      "line": "かつての己の体、堕ちた還り人が、初めの場所のどこかで待っている。"
+    },
+    "morts": {
+      "name": "死者の息",
+      "line": "倒した敵から戻る生命が増える。"
+    },
+    "voile": {
+      "name": "貴婦人の面紗",
+      "line": "一つの場所につき、最初に受けた攻撃は何の害も与えない。"
+    },
+    "froid": {
+      "name": "墓の霜",
+      "line": "傷つけてきた敵がしばらく凍りつく。"
+    },
+    "sort": {
+      "name": "学者のささやき",
+      "line": "初めから術を一つ知っている。"
+    },
+    "oubli": {
+      "name": "虚無の忘却",
+      "line": "虚無に追われるまでの時間が二倍になる。"
+    },
+    "temps": {
+      "name": "今際の猶予",
+      "line": "一つの場所につき一度、死にかけた時に時間が遅くなる。"
+    },
+    "relever": {
+      "name": "石像の目覚め",
+      "line": "一度だけ、死なずに立ち上がる。"
+    },
+    "against": "「{name}」がそれを禁じている。",
+    "leads": "ほかの者も、同じだけの聖痕を願える。",
+    "limit": "{who}と同じ、聖痕{n}まで",
+    "none": "{who}は恩寵なしで行く",
+    "mulls": "{who}が恩寵を選んでいる",
+    "mulls_n": "{who}がまだ選んでいる、聖痕{n}",
+    "over": "聖痕が{n}多い、恩寵を一つ外す",
+    "beyond": "{who}の合計を超えてしまう。"
+  },
+  "DAILY": {
+    "title": "今日の試練",
+    "alone": "今日の試練に挑もう。挑めるのは一度だけだ。",
+    "once": "今日の試練に挑もう。世界順位に入る機会は一度だけだ。",
+    "done": "今日の試練にはもう挑んだ。",
+    "next": "次の試練まで{time}。",
+    "hours": "{h}時間{m}分",
+    "minutes": "{m}分",
+    "ready": "新しい試練が待っている。",
+    "over": "試練はここで終わる。",
+    "rank": "順位",
+    "home": "メインメニュー",
+    "board": "世界順位",
+    "far": "距離",
+    "fell": "倒した数",
+    "first": "まだ誰も出発していない。",
+    "lost": "順位を読み込めない。インターネット接続が必要だ。",
+    "sign": "出発するにはログインする。",
+    "busy": "少し待て…",
+    "leave": "出発",
+    "back": "戻る",
+    "names": [
+      "灰の道",
+      "吊られた者の道",
+      "盲人の小道",
+      "絞首台の道",
+      "骨の道",
+      "寡婦の道",
+      "鐘の道",
+      "鴉の道",
+      "墓掘りの小道",
+      "いない者の道",
+      "蝋燭の道",
+      "屍衣の道",
+      "狼の道",
+      "病み人の道",
+      "泥の小道",
+      "罪なき者の道",
+      "修道士の道",
+      "処刑人の道",
+      "溺れた者の道",
+      "荷車の道",
+      "茨の小道",
+      "飢えの道",
+      "墓の道",
+      "影の道",
+      "弔鐘の道",
+      "物乞いの道",
+      "雌狼の小道",
+      "十字架の道",
+      "熱病の道",
+      "ささやきの道",
+      "最後の火の道",
+      "皮なき者の道",
+      "横たわる像の小道",
+      "冬の道",
+      "呪われた者の道",
+      "井戸の道",
+      "狂人の道"
+    ]
+  },
+  "PERSONA": {
+    "name": "名前",
+    "keep": "決定",
+    "short": "英字で二文字以上が必要だ。",
+    "waits": "まずゲームの中でこの場面を見ること。",
+    "face": "プロフィール画像"
+  },
+  "MENU": {
+    "title": "メニュー",
+    "sound": "音",
+    "music": "音楽",
+    "vibration": "振動",
+    "on": "はい",
+    "off": "いいえ",
+    "hand": "手",
+    "right": "右利き",
+    "left": "左利き",
+    "tongue": "言語",
+    "me": "名前とプロフィール画像",
+    "leave": "ゲームを終了",
+    "closed": "ゲームを閉じてよい。",
+    "version": "バージョン",
+    "help": {
+      "title": "手引き",
+      "show": "手引きを表示",
+      "says": "初めて何かを見つけた時や、できるようになった時に手引きが出る。",
+      "again": "手引きを再表示",
+      "ready": "どの手引きも、あと一度ずつ出る。"
+    },
+    "home": "タイトル画面",
+    "newest": "いつも最後に解放したもの",
+    "homes": {
+      "dame": "白い貴婦人",
+      "guard": "死んだ若者",
+      "noble": "貴族の暗殺者",
+      "scholar": "虚無の学者"
+    },
+    "needs": "魔導書を{n}%埋める必要がある。",
+    "anew": {
+      "says": "功績、解放した生存者、魔導書のページをすべて消すか。名前、画像、聖痕、過去の命は残る。再び目覚めさせる生存者の印は、聖痕に戻る。",
+      "here": "ログインしていなければ、この端末だけが初期化される。",
+      "yes": "すべて消す",
+      "no": "消さない",
+      "done": "消した。",
+      "kept": "この端末では消した。アカウントは次のログイン時に消える。",
+      "full": "この端末では何も消せなかった。",
+      "on": "続ける"
+    }
+  },
+  "CONTROLS": {
+    "title": "操作",
+    "moves": {
+      "title": "移動",
+      "rows": [
+        [
+          "歩く",
+          "左の親指"
+        ],
+        [
+          "ゆっくり歩く",
+          "左の親指を軽く"
+        ],
+        [
+          "走る（戦いの外）",
+          "左の親指を遠くへ押す"
+        ],
+        [
+          "かわす（敵が近い時）",
+          "左の親指を払う"
+        ],
+        [
+          "短剣で突進（息が満ちた時）",
+          "敵の方へかわす"
+        ]
+      ]
+    },
+    "fight": {
+      "title": "戦い",
+      "rows": [
+        [
+          "打つ",
+          "右の親指で描く"
+        ],
+        [
+          "攻撃の向き",
+          "線の向き"
+        ],
+        [
+          "攻撃の大きさ",
+          "線の長さ"
+        ],
+        [
+          "続けて打つ",
+          "逆の向きに描く"
+        ],
+        [
+          "溜めた一撃",
+          "押さえ、待ち、描く"
+        ],
+        [
+          "溜めた一撃をやめる",
+          "描かずに離す"
+        ],
+        [
+          "受け流す",
+          "左の親指で二度"
+        ],
+        [
+          "技",
+          "その絵に触れる"
+        ]
+      ]
+    },
+    "magic": {
+      "title": "魔術",
+      "rows": [
+        [
+          "選んだ術を放つ",
+          "右の親指で二度"
+        ],
+        [
+          "別の術を放つ",
+          "クイック使用"
+        ],
+        [
+          "術を選ぶ",
+          "袋、魔術"
+        ]
+      ]
+    },
+    "bag": {
+      "title": "持ち物",
+      "rows": [
+        [
+          "袋を開ける",
+          "上の中央"
+        ],
+        [
+          "戦いの中で袋",
+          "同じ所に短く触れる"
+        ],
+        [
+          "クイック使用",
+          "右上の隅"
+        ],
+        [
+          "品を使う",
+          "クイック使用"
+        ],
+        [
+          "着ける、しまう、捨てる",
+          "袋、品に触れる"
+        ],
+        [
+          "品を動かす",
+          "袋、品を引っ張る"
+        ],
+        [
+          "傷を癒す",
+          "袋、肉体、薬"
+        ],
+        [
+          "見つけた品を取る",
+          "品に触れる"
+        ],
+        [
+          "見つけた品を残す",
+          "上へ払う"
+        ],
+        [
+          "入れ替える（袋が満杯）",
+          "取って、品を選ぶ"
+        ],
+        [
+          "ほかの売り物",
+          "商人の前で払う"
+        ],
+        [
+          "レベルのカード",
+          "左上の隅"
+        ]
+      ]
+    },
+    "world": {
+      "title": "周り",
+      "rows": [
+        [
+          "探る、開ける、拾う",
+          "触れる"
+        ],
+        [
+          "火の傍に座る",
+          "火に触れる"
+        ],
+        [
+          "立つ",
+          "親指を動かす"
+        ],
+        [
+          "裂け目に手を入れる",
+          "黒い所に触れる"
+        ]
+      ]
+    },
+    "party": {
+      "title": "仲間とともに",
+      "rows": [
+        [
+          "仲間を起こす",
+          "傍にいる"
+        ],
+        [
+          "メッセージを書く",
+          "右下の隅"
+        ],
+        [
+          "メッセージを読み返す",
+          "チャットに触れる"
+        ]
+      ]
+    },
+    "keyboard": {
+      "title": "キーボードとマウス",
+      "rows": [
+        [
+          "歩く",
+          "WASDか矢印"
+        ],
+        [
+          "ゆっくり歩く",
+          "Shift"
+        ],
+        [
+          "走る",
+          "R"
+        ],
+        [
+          "かわす",
+          "スペース"
+        ],
+        [
+          "打つ",
+          "マウスで描く、またはJ"
+        ],
+        [
+          "溜めた一撃",
+          "クリックしたまま描く"
+        ],
+        [
+          "受け流す",
+          "右クリック、またはF"
+        ],
+        [
+          "選んだ術を放つ",
+          "E"
+        ],
+        [
+          "決まった術を放つ",
+          "4, 5, 6"
+        ],
+        [
+          "クイック使用",
+          "1, 2, 3"
+        ],
+        [
+          "袋を開ける",
+          "Esc"
+        ]
+      ]
+    },
+    "gamepad": {
+      "title": "コントローラー",
+      "rows": [
+        [
+          "歩く",
+          "左スティック"
+        ],
+        [
+          "走る",
+          "左スティック押し込み"
+        ],
+        [
+          "かわす",
+          "AかB"
+        ],
+        [
+          "打つ",
+          "右スティック"
+        ],
+        [
+          "溜めた一撃",
+          "トリガーを押さえたまま右スティック"
+        ],
+        [
+          "受け流す",
+          "XかLB、RB"
+        ],
+        [
+          "選んだ術を放つ",
+          "Y"
+        ]
+      ]
+    }
+  }
+}

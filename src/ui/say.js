@@ -1,4 +1,5 @@
 import { hands } from '../data/hands.js';
+import { pieces } from './cut.js';
 import { grid, maskInk } from './press.js';
 
 // The size, in css px, at which one pixel of the blackletter is so many whole pixels of the screen, the nearest to what is wished: its letters are only sharp there.
@@ -11,7 +12,7 @@ export class Say {
   write(text) {
     text = hands(text); this.text = text; this.el.textContent = ''; this.words = [];
     // Non-breaking before high punctuation, so that no line starts with it.
-    text.replace(/ ([?!;:%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' ').forEach((w, i, a) => { const s = document.createElement('span'); s.textContent = w; this.el.append(s); if (i < a.length - 1) this.el.append(' '); this.words.push(s); });
+    pieces(text.replace(/ ([?!;:%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')).forEach(({ w, gap }) => { const s = document.createElement('span'); s.textContent = w; if (gap) this.el.append(gap); this.el.append(s); this.words.push(s); });
     this.set(this.v); return this;
   }
   // 0: nothing, 1: everything.

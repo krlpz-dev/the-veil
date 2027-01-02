@@ -1,4 +1,5 @@
 import { Word, breaks } from './word.js';
+import { long } from './cut.js';
 import { grid } from './press.js';
 import { Vapour } from './vapour.js';
 
@@ -7,7 +8,7 @@ import { Vapour } from './vapour.js';
 // A touch: those that are missing come at once, then the next paragraph. A touch on Skip, that breathes at the bottom, and it is over.
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 const INKS = 0.4, STAY = (n) => 1.3 + n * 0.009, GOES = 0.65, DIES = 1.3;        // seconds: a word takes its ink; a paragraph of n letters stays, then goes; the white of the title goes out
-const SAID = (w) => 0.1 + w.length * 0.026 + (/[.?!…]$/.test(w) ? 0.32 : /[,;:]$/.test(w) ? 0.2 : 0);              // from one word to the next
+const SAID = (w) => 0.1 + long(w) * 0.026 + (/[.?!…。！？]$/.test(w) ? 0.32 : /[,;:、，]$/.test(w) ? 0.2 : 0);              // from one word to the next
 const EM = 43, LINE = 43, LARGE = 74;                                          // dots of the letters: a body, a line. And how large they may be, in css px
 
 // Whole pixels for each dot of the letters, as many as leave all the paragraphs inside the screen.
@@ -41,7 +42,7 @@ export async function tale(ui, again = false) {
       if (light > 0) { light = Math.max(0, light - dt / DIES); if (light > 0) pales(); else air.canvas.remove(); }
       if (phase === 'dark') { if (left) { ok(); return false; } if (age > (air ? DIES * 0.75 : 0.35)) opens(0); }
       else if (phase === 'come') { said += dt * (hurry ? 9 : 1); paint(); if (left) phase = 'go'; else if (said >= words.at(-1).at + INKS) { phase = 'stay'; age = 0; hurry = false; } }
-      else if (phase === 'stay') { if (age > STAY(all[i].length) || hurry || left) { phase = 'go'; hurry = false; } }
+      else if (phase === 'stay') { if (age > STAY(long(all[i])) || hurry || left) { phase = 'go'; hurry = false; } }
       else { gone = Math.min(1, gone + dt / GOES); paint(); if (gone >= 1) { if (left || i === all.length - 1) { ok(); return false; } opens(i + 1); } }
       shown = left ? Math.max(0, shown - dt * 5) : Math.min(1, shown + (light < 0.3 ? dt / 0.9 : 0)); skip.word.set(shown, 1.05); skip.style.opacity = 0.66 - 0.34 * Math.cos(t * 2.7);          // softly
     });

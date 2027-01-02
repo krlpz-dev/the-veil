@@ -1,3 +1,4 @@
+import { broad } from './cut.js';
 import { SURVIVORS } from '../data/survivors.js';
 import { held } from '../data/graces.js';
 import { level, ranks } from '../game/stigmata.js';
@@ -35,7 +36,7 @@ async function lies(ui, el, list, at, turned, gone) {
 
   let answer, over = false, ups = true, seen = null, turn = 0; const done = new Promise((ok) => { answer = ok; }), was = el.onclose, ends = (v) => { if (!over) { over = true; answer(v); } }; el.onclose = () => { was?.(); ends(null); };
   const kept = new Map(), carved = (o) => { if (!kept.has(o.id)) kept.set(o.id, carves(ui, o.at, aw, ah).then((c) => new Effigy(...c, { side: 1, foot: flat ? 0.94 : 0.86, seed: 3 }).light(0)).catch((e) => { kept.delete(o.id); throw e; })); return kept.get(o.id); };
-  const says = (o) => { const t = T[o.id], n = o.up && at.profile ? level(ranks(at.profile, o.id)) : 0, big = flat || tight ? 27 : 34, long = t.name.length * big * 0.5 > ww, name = o.up ? new Word(t.name, { face: 'small', left: true, size: long ? big - 6 : big, width: ww, seed: o.id.length + 3, worn: 0.25 }) : null, l = o.up ? [...(n ? [new Say(texts.fill(texts.STIGMATA.level, { n }), 'gothic rank5', { size: 21 })] : []), new Say(t.gift, 'gift'), ...(t.lack ? [new Say(t.lack, 'lack')] : [])] : [new Say(waits(texts, o.id, o.near), 'lack')]; return { name, l, els: [...(name ? [name.el] : []), ...l.map((s) => s.el)] }; };
+  const says = (o) => { const t = T[o.id], n = o.up && at.profile ? level(ranks(at.profile, o.id)) : 0, big = flat || tight ? 27 : 34, long = broad(t.name) * big * 0.5 > ww, name = o.up ? new Word(t.name, { face: 'small', left: true, size: long ? big - 6 : big, width: ww, seed: o.id.length + 3, worn: 0.25 }) : null, l = o.up ? [...(n ? [new Say(texts.fill(texts.STIGMATA.level, { n }), 'gothic rank5', { size: 21 })] : []), new Say(t.gift, 'gift'), ...(t.lack ? [new Say(t.lack, 'lack')] : [])] : [new Say(waits(texts, o.id, o.near), 'lack')]; return { name, l, els: [...(name ? [name.el] : []), ...l.map((s) => s.el)] }; };
   const paint = (v, k, on = 1) => { v.man?.light(k * LIT * on); v.name?.set(clamp(k * 1.6 - 0.3), 1.2); v.l.forEach((s, i) => { const q = clamp(k * 1.7 - 0.5 - i * 0.12); if (q !== s.was) { s.was = q; s.set(q); } }); v.k = k; };
   const pw = at.profile ? Math.min(178, (gw - 10) / 2) : 230, size = at.profile && gw < 330 ? 21 : tight || at.profile ? 25 : 28, go = plate(ui, T.choose, () => { const o = list.find((q) => q.id === at.id); if (t < WAITS && !turned) return; if (!o.up || seen?.id !== at.id) { ui.buzz(8); return; } ends(at.id); }, { main: true, size, wide: pw });
   // His marks, over all this. He comes back to the one whose marks he has looked at last.

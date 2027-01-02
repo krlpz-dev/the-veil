@@ -20,7 +20,7 @@ import { wearing } from '../src/ui/effigy.js';
 import { SEG } from '../src/anim/skeleton.js';
 
 const q = new URLSearchParams(location.search), still = q.get('still') === '1', $ = (id) => document.getElementById(id), canvas = $('game'), log = $('log');
-document.body.classList.toggle('still', still); texts.speak(q.get('lang') || 'en');
+document.body.classList.toggle('still', still); const asked = q.get('lang') || 'en'; await texts.brings(asked); texts.speak(asked);
 
 // ---- the forest that is not one
 let hero = { x: 0.5, y: 0.52, a: 0 }, lit = 1, flash = 0;
