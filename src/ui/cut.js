@@ -1,7 +1,7 @@
-// Where a line can be cut. Japanese and Chinese have no spaces: there it is between two words, never before a mark that closes nor after one that opens.
+// Where a line can be cut. Japanese and Chinese have no spaces: there it is between two words, never before a mark that closes nor after one that opens, and a number keeps what it counts.
 //   pieces(text)   -> [{ w, gap }]   gap: what stands between it and the one before, '' or ' '
 //   long(text)     how many letters it is worth for whoever reads it: one of theirs says as much as two or three of ours
-const CJ = /[\u3040-\u30ff\u3400-\u9fff]/, SHUTS = /^[、。，．：；！？」』）〉》〕】ー・…—%’”,.!?:;)]/, OPENS = /[「『（〈《〔【‘“(]$/, KANA = /^[\u3040-\u309f]{1,2}$/, cutters = {};
+const CJ = /[\u3040-\u30ff\u3400-\u9fff]/, SHUTS = /^[、。，．：；！？」』）〉》〕】ー・…—%’”,.!?:;)]/, OPENS = /[「『（〈《〔【‘“(]$/, COUNTS = /[一二三四五六七八九十百千兩]+$/, KANA = /^[\u3040-\u309f]{1,2}$/, cutters = {};
 const words = (text) => { if (typeof Intl === 'undefined' || !Intl.Segmenter) return [...text]; const id = /[\u3040-\u30ff]/.test(text) ? 'ja' : 'zh-TW'; return [...(cutters[id] ||= new Intl.Segmenter(id, { granularity: 'word' })).segment(text)].map((s) => s.segment); };
 export const tight = (text) => CJ.test(text);
 export function pieces(text) {
@@ -9,7 +9,7 @@ export function pieces(text) {
   const out = []; let gap = '';
   for (const s of words(text)) {
     if (s === ' ') { gap = ' '; continue; } const last = out.at(-1);
-    if (last && !gap && (SHUTS.test(s) || KANA.test(s) || OPENS.test(last.w) || /\u00a0$/.test(last.w) || s === '\u00a0' || (/[\d+×]$/.test(last.w) && !OPENS.test(s)))) last.w += s; else { out.push({ w: s, gap }); gap = ''; }
+    if (last && !gap && (SHUTS.test(s) || KANA.test(s) || OPENS.test(last.w) || /\u00a0$/.test(last.w) || s === '\u00a0' || ((/[\d+×]$/.test(last.w) || COUNTS.test(last.w)) && !OPENS.test(s)))) last.w += s; else { out.push({ w: s, gap }); gap = ''; }
   }
   return out;
 }
