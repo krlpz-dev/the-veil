@@ -1,7 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
 import { GAUGES, YEAR, ages, html, letter, line, period, rings } from './gauges.js';
+import { adds, tells } from './told.js';
 
 // Twice an hour it reads how much has been used, writes a mail when something is at 75 % or at its end, and stops the servers in between before they cost anything.
+//   reported(r)   somebody has been reported from the game (told.js): false when there have been too many today
 //   looks()   reads, and tells        full()   nothing more is carried this month        page(key)   the same thing, to be looked at
 const DAY = 86400000, FS = 'https://monitoring.googleapis.com/v3/projects', b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, 'Z');
 
@@ -9,7 +11,12 @@ export class Watch extends DurableObject {
   async full() { const u = await this.ctx.storage.get('last'), g = GAUGES[0]; return !!u && u.month === period(g, Date.now()).key && (u.used.relay ?? 0) >= +this.env.STOP_GB; }
   async page(key) { if (!this.env.USAGE_KEY || !(await same(key, this.env.USAGE_KEY))) return new Response(null, { status: 404 }); const { used = {}, at = 0, note = '' } = (await this.ctx.storage.get('last')) || {}; return new Response(html({ used, at, note }), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } }); }
 
+  async reported(r) { const s = adds(await this.ctx.storage.get('reports'), r, Date.now()); if (!s) return false; await this.ctx.storage.put('reports', s); return true; }
+  // They stay until the mail has gone. Others may come meanwhile.
+  async posts() { const { list = [] } = (await this.ctx.storage.get('reports')) || {}; if (!list.length) return; await this.mail(tells(list)); const now = await this.ctx.storage.get('reports'); await this.ctx.storage.put('reports', { ...now, list: now.list.slice(list.length) }); }
+
   async looks() {
+    try { await this.posts(); } catch (e) { console.error('[reports]', e.message); }
     const now = Date.now(), { storage } = this.ctx, last = (await storage.get('last')) || { used: {} }, told = (await storage.get('told')) || {}, seen = (await storage.get('seen')) || {}, used = {}, wrong = [];
     for (const g of GAUGES) { const f = this[g.id === 'reads' || g.id === 'writes' ? 'fires' : 'clouds']; if (f === this.fires && !this.env.GOOGLE_KEY) continue; seen[g.id] ||= now; try { used[g.id] = await f.call(this, g, now); seen[g.id] = now; } catch (e) { console.error('[watch]', g.id, e.message); used[g.id] = null; wrong.push(g); } }
     // What could not be read this time is still at least what it was, as long as the month is the same.
