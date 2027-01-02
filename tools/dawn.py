@@ -3,7 +3,7 @@
     python3 tools/dawn.py <folder> [name ...]     the folder has the shots and the paintings that STORY names
 
 In greys: the game prints them itself, in the inks and the dots of the film of the first screen. She does not walk and hardly moves, only her veils are alive, and nothing is ever lit by a beam. Each place tells it its own way, in one shot, and at the end it is the thing he hides in that is lit:
-  puits      the whole of her, from far: she comes down out of the black and lands behind the well
+  puits      close: her hand comes down on the rim
   maison     her veils only, over the black hole in the floor
   cage       close: her hand comes in between the bars, over somebody who is huddled there
   grotte     nobody: her light round the edge of the rock, and the end of a veil
@@ -46,7 +46,7 @@ def folds(f, k=0.55, most=0.86):
 
 
 bent = lambda f, x, y: cv2.remap(np.float32(f), np.float32(x), np.float32(y), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-def read(path): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', 'scale=1280:720,format=gray', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE, check=True).stdout, np.uint8).reshape(-1, 720, 1280)
+def read(path, w=1280, h=720): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', f'scale={w}:{h},format=gray', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE, check=True).stdout, np.uint8).reshape(-1, h, w)
 
 
 # A picture of the wide painting, as much of it as this shape shows: all of it, or a tall piece whose middle is there.
@@ -96,14 +96,13 @@ def leaves(f, on, thread, k, bare=None, much=0.35): here = 1 - ease(-1.5, 1.5, e
 
 
 def puits(g):
-    M, S, x, y = g.M, g.S, g.x, g.y; (t0, t1), small, out, wide, thread = (0.0, 3.2), [part(f)[0] for f in g.film('puits')], [], 1 if g.tall else 1.9, threads(1 if g.tall else 3)
+    v = read(os.path.join(g.folder, 'puits_B1.mp4'), 720, 1280); out = []; bare = v[-1].astype(np.float32); y, x = np.mgrid[0:1280, 0:720] / np.float32([[[1280]], [[720]]]); side = ease(0, 0.34, x) * ease(0, 0.24, 1 - x) if not g.tall else 1
+    spot = np.exp(-((x - 0.43) / 0.17) ** 2 - ((y - 0.625) / 0.055) ** 2)
     for i in range(g.n):
-        q = i / (g.n - 1); k = min(1, q / 0.68); zoom = 1.04 + 0.14 * ease(-0.3, 1.25, q); f = moved(g.at(small, t0 + (t1 - t0) * (1 - (1 - k) ** 1.5) + 0.25 * max(0, q - 0.68)), zoom, 0.5, 0.62); bare = folds(np.clip(moved(small[0], zoom, 0.5, 0.62) - 0.03, 0, 1) * 2.5); cy = H * (0.34 + 0.20 * ease(0.1, 0.9, k)); far = np.hypot((x - W / 2) / M / wide, (y - cy) / H * 1.15)
-        X, Y = ((x / W - 0.5) / zoom) * W / H * 9 / 16 + 0.5, (y / H - 0.62) / zoom + 0.62; well = (1 - ease(0.55, 1.55, np.hypot((X - 0.5) / 0.115, (Y - 0.79) / 0.17))) * ease(0.60, 0.72, Y)
-        cloth_ = ease(0.10, 0.42, soft(f, 5 * S)) * (1 - ease(0.26, 0.46, (y - cy) / H)); lit = np.exp(-(far / (0.28 + 0.34 * k)) ** 2) * (0.80 + 0.40 * k) + 0.16 + 0.20 * k + 1.1 * well * ease(0.55, 0.85, q); f = np.clip(f - 0.03, 0, 1) * np.maximum(lit, cloth_ * (1.02 + 0.10 * k)) * 1.34
-        f = folds(f); f += 0.07 * ease(0.1, 1, k) * (1 - f) * np.exp(-(far / 0.34) ** 2); f = leaves(f, well, thread, (q - 0.68) / 0.28, bare)                      # the air round her is white too
-        u = ease(0.62, 1.0, k) * (1 - ease(0.74, 0.94, q)); f = over(f, g.veil(0.4 + 3.4 * k, 1.9, -0.06 + 0.10 * k, 0.90 - 0.05 * k, 150, False) * (0.40 + 0.4 * u) * (1 - ease(0.74, 0.94, q))); f = over(f, g.veil(1.0 + 3.4 * k, 2.1, 1.05 - 0.12 * k - 0.15 * u, 0.86 - 0.14 * u, 205, True) * (0.34 + 0.5 * u) * (1 - ease(0.70, 0.92, q)))
-        out.append(np.clip(f * ease(0, 0.16, q), 0, 1))
+        t = i / FPS; k = i / (g.n - 1); back = 2.95 - 2.55 * ease(0.02, 0.50, k) if k < 0.5 else 0.40 - 0.38 * ease(0.5, 1.1, k)          # it was filmed as it goes: turned round, it comes and lays itself down
+        f = g.at(v, back).astype(np.float32); gone = ease(0.72, 0.93, k); touch = ease(0.40, 0.66, k); f = f * (1 - gone) + bare * gone; f = f * (1 - 0.62 * spot * (1 - touch)) * side; cx, cy, high = 0.5, (0.50 if g.tall else 0.53) + 0.015 * k, (0.90 if g.tall else 0.56) - 0.05 * k
+        f = g.sees(f, cx, cy, high); X, Y = ((g.x - W / 2) / H * high * 1280 / 720 + cx), (g.y / H - 0.5) * high + cy; near = np.exp(-((X - 0.62) / 0.50) ** 2 - ((Y - 0.52) / 0.24) ** 2); stone = np.exp(-((X - 0.46) / 0.34) ** 2 - ((Y - 0.64) / 0.11) ** 2)
+        f = np.clip(f - 0.03, 0, 1) * (0.30 + 1.15 * near * (1 - 0.55 * gone) + 1.0 * stone * touch) * 1.35; f = folds(f); tip = np.exp(-((X - 0.43) / 0.15) ** 2 - ((Y - 0.62) / 0.05) ** 2); out.append(np.clip(g.dust(f * ease(0, 0.10, k), t, tip * 0.5 * touch), 0, 1))
     return out
 
 
@@ -139,11 +138,12 @@ def grotte(g):
 
 
 def barque(g):
-    v, out = g.film('barque_2'), []; sky_ = 400 if g.tall else 0; x = (g.x - W / 2) / g.M; all_ = 720 + sky_
-    Y, X = np.mgrid[0:720, 0:1280].astype(np.float32); near = 1 - ease(0.75, 1.0, np.hypot((X - 622) / 420, (Y - 262) / 128)); track = (1 - ease(50, 120, np.abs(X - 622))) * ease(340, 365, Y) * (1 - ease(470, 490, Y)); her = np.maximum(near, track)
+    v, out = g.film('barque_2'), []; sky_, sand = (150, 250) if g.tall else (0, 110); x = (g.x - W / 2) / g.M; all_ = 720 + sky_ + sand
+    Y, X = np.mgrid[0:720, 0:1280].astype(np.float32); near = 1 - ease(0.75, 1.0, np.hypot((X - 622) / 420, (Y - 262) / 128)); track = (1 - ease(50, 120, np.abs(X - 622))) * ease(340, 365, Y) * (1 - ease(491, 497, Y)); her = np.maximum(near, track)
     for i in range(g.n):
-        k = i / (g.n - 1); f = g.at(v, 3.2 * ease(-0.15, 0.95, k)).astype(np.float32); there = np.roll(f, 560, 1); gone = ease(0.72, 0.93, k); f = f + (soft(there, 2) - f) * her * gone; high = 1.0 - 0.05 * ease(0, 1, k); cy = 1 - high / 2
-        f = g.sees(np.vstack([np.full((sky_, 1280), 9, np.float32), f]), 0.486, cy, high); y = (((g.y / H - 0.5) * high + cy) * all_ - sky_) / 720; boat = np.exp(-(x / (0.42 if g.tall else 0.50)) ** 2 - ((y - 0.83) / 0.14) ** 2); sky = 0.85 + 0.65 * np.exp(-(x / 0.55) ** 2); lit = ease(0.45, 0.86, k)          # higher than the painting: more black over her, and she is smaller
+        k = i / (g.n - 1); f = g.at(v, 3.2 * ease(-0.15, 0.95, k)).astype(np.float32); there = f[:, np.abs(np.arange(1280) - 560)]; gone = ease(0.72, 0.93, k); f = f + (soft(there, 2) - f) * her * gone; high = (1.0 if g.tall else 720 / all_) * (1 - 0.05 * ease(0, 1, k)); cy = 0.5 if g.tall else 1 - high / 2
+        low = f[590:715, 940:1280]; low = low * low.mean() / soft(low.mean(0)[None, :], 30); low = np.hstack([low, low[:, ::-1]])[:, :640]; low = np.roll(cv2.resize(low, (1280, 300), interpolation=cv2.INTER_CUBIC), 290, 1); seam = ease(0, 1, np.linspace(0, 1, 50))[:, None]; f = f.copy(); f[-50:] = f[-50:] * (1 - seam) + low[:50] * seam
+        f = g.sees(np.vstack([np.full((sky_, 1280), 9, np.float32), f, low[50:50 + sand] * np.linspace(1, 0.15, sand)[:, None]]), 0.486, cy, high); y = (((g.y / H - 0.5) * high + cy) * all_ - sky_) / 720; boat = np.exp(-(x / (0.42 if g.tall else 0.50)) ** 2 - ((y - 0.83) / 0.14) ** 2); sky = 0.85 + 0.65 * np.exp(-(x / 0.55) ** 2); lit = ease(0.45, 0.86, k)          # higher than the painting: more black over her, and she is smaller
         f = np.clip(f - 0.035, 0, 1) * (sky * (1 - 0.62 * ease(0.74, 1, k)) + boat * (0.25 + 2.1 * lit)) * 1.25; f = folds(f); out.append(np.clip(f * ease(0, 0.20, k), 0, 1))
     return out
 
