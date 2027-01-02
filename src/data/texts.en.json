@@ -8519,5 +8519,5 @@
       ]
     }
   },
-  "SHOP": {"whole": "The full game", "road": "The road goes on", "first": "Launch offer", "buy": "Unlock", "again": "Start again", "had": "I already bought the game", "busy": "One moment…", "pending": "Your payment is pending. The game will open as soon as it is accepted.", "none": "No purchase found on this Google Play account.", "lost": "Google Play cannot be reached. Check your connection."}
+  "SHOP": {"whole": "Unlock the full game", "row": "The full game", "road": "The road goes on", "first": "Launch offer", "buy": "Buy", "again": "Start again", "had": "I already bought the game", "busy": "One moment…", "pending": "Your payment is pending. The game will open as soon as it is accepted.", "none": "No purchase found on this Google Play account.", "lost": "Google Play cannot be reached. Check your connection."}
 }

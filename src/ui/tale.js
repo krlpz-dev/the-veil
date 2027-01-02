@@ -1,5 +1,6 @@
 import { Word, breaks } from './word.js';
 import { grid } from './press.js';
+import { Shade } from './shade.js';
 import { Vapour } from './vapour.js';
 
 // What happened, before every life: words on nothing, large, in the letters of the title. They come one by one, as somebody would say them, stay as long as it takes to have read them, and make room for the next ones.
@@ -15,13 +16,15 @@ function fits(all, vw, vh) {
   for (let k = Math.max(1, Math.round((LARGE / EM) * grid.dpr)); ; k--) { const dot = k / grid.dpr, wide = Math.min(vw - 34, EM * dot * 11) / dot, laid = all.map((t) => breaks(t, wide)); if (k === 1 || laid.every((l) => l.wide <= wide && l.lines.length * LINE * dot < vh * 0.62)) return { k, dot, laid }; }
 }
 
-// A paragraph on its page, each word on its own piece of paper, as large as in the tale: also for what is said elsewhere in that voice (sells.js). at: when each of them comes, in seconds.
+// What is heard when a paragraph begins.
+export const breathes = (audio) => audio?.stuff?.('halo', { dur: 3.4, gain: 0.1, rate: 0.5 });
+// A paragraph on its page, each word on its own piece of paper, as large as in the tale: also for what is said elsewhere in that voice (sells.js). at: when each of them comes, in seconds. shade: over a painting, with a little black around them (shade.js).
 export const measure = (ui, all = Object.values(ui.texts.PROLOGUE).filter(Boolean)) => fits(all, ui.vw, ui.vh);
-export function writes(ui, page, text, { k, dot }, { laid = breaks(text, Math.min(ui.vw - 34, EM * dot * 11) / dot), seed = 0, mid = 0.455 } = {}) {
+export function writes(ui, page, text, { k, dot }, { laid = breaks(text, Math.min(ui.vw - 34, EM * dot * 11) / dot), seed = 0, mid = 0.455, shade = false } = {}) {
   const { lines } = laid, W = Math.ceil(ui.vw / dot), top = Math.round((ui.vh * mid) / dot - (lines.length * LINE) / 2), words = []; let at = 0; page.replaceChildren();
-  lines.forEach((l, y) => { for (const { text: said, x } of l.words) { const w = new Word(said, { face: 'big', size: (EM * k) / grid.dpr, width: 4000, seed: 11 + words.length * 5 + seed * 31, worn: 0.5, tone: 255 }); w.el.style.cssText = `position:absolute;left:${(Math.round((W - l.wide) / 2) + x - 3) * dot}px;top:${(top + y * LINE - 3) * dot}px`; w.at = at; at += SAID(said); words.push(w); page.append(w.el); } }); return words;
+  lines.forEach((l, y) => { for (const { text: said, x } of l.words) { const w = new Word(said, { face: 'big', size: (EM * k) / grid.dpr, width: 4000, seed: 11 + words.length * 5 + seed * 31, worn: 0.5, tone: 255 }); w.el.style.cssText = `position:absolute;left:${(Math.round((W - l.wide) / 2) + x - 3) * dot}px;top:${(top + y * LINE - 3) * dot}px`; w.at = at; at += SAID(said); if (shade) page.prepend((w.shade = new Shade(w, Math.round((W - l.wide) / 2) + x - 3, top + y * LINE - 3)).el); words.push(w); page.append(w.el); } }); return words;
 }
-export const inks = (words, said, gone = 0) => { for (const w of words) { const k = clamp((said - w.at) / INKS), s = k * k * (3 - 2 * k); w.set(s * (1 - gone), 0.7 + 0.5 * k); } };
+export const inks = (words, said, gone = 0) => { for (const w of words) { const k = clamp((said - w.at) / INKS), s = k * k * (3 - 2 * k); w.set(s * (1 - gone), 0.7 + 0.5 * k); w.shade?.set(s * (1 - gone)); } };
 
 export async function tale(ui, again = false) {
   const { clock, texts, audio } = ui, all = Object.values(again ? texts.PROLOGUE_NEXT : texts.PROLOGUE).filter(Boolean), white = ui.screen?.dataset.name === 'title', el = ui.open('tale', 'black');
@@ -36,7 +39,7 @@ export async function tale(ui, again = false) {
 
   let size = measure(ui, all), words = [], i = -1, t = 0, age = 0, said = 0, phase = 'dark', gone = 0, shown = 0;          // age: of the phase; said: how far one has come in the paragraph, in seconds
   const lay = () => { words = writes(ui, page, all[i], size, { laid: size.laid[i], seed: i }); };
-  const opens = (n) => { i = n; said = gone = 0; phase = 'come'; hurry = false; live.textContent = all[i]; lay(); heard.push(audio?.stuff?.('halo', { dur: 3.4, gain: 0.1, rate: 0.5 })); };
+  const opens = (n) => { i = n; said = gone = 0; phase = 'come'; hurry = false; live.textContent = all[i]; lay(); heard.push(breathes(audio)); };
   const paint = () => inks(words, said, gone);
   el.refit = () => { air?.fit(ui.vw, ui.vh); size = measure(ui, all); if (i >= 0) { lay(); paint(); } }; audio?.loop?.('amb_ruines_2', { gain: 0.42, fade: 2.2, after: 1.5 });
   await new Promise((ok) => {

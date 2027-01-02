@@ -2,7 +2,7 @@ import { plate } from './closer.js';
 import { cross } from './icons.js';
 import { Say } from './say.js';
 import { Scene } from './scene.js';
-import { inks, measure, writes } from './tale.js';
+import { breathes, inks, measure, writes } from './tale.js';
 import { Word } from './word.js';
 
 // The whole game, for whoever has only its beginning (src/game/shop.js): a small window with what it costs, as Google says it, a plate of iron and a cross. Nothing else is explained there (Karl).
@@ -27,13 +27,13 @@ export async function sells(ui, { host = null } = {}) {
   function tells(text, red) { note.write(text).set(1); note.el.style.display = text ? '' : 'none'; note.el.classList.toggle('red', !!red); }
   const fit = () => {
     if (ok) scene.fit({ over: OVER }); const room = Math.min(ui.vw - 28, 380); foot.style.width = `${room}px`; for (const b of pair) b.style.width = `${Math.min(184, (ui.vw - 46) / 2)}px`;
-    if (page) { page.style.cssText = 'position:absolute;inset:0;pointer-events:none'; road = writes(ui, page, T.road, measure(ui, [T.road])); }
-    if (room !== wide) { wide = room; word?.el.remove(); word = new Word(T.whole, { face: 'big', size: 34, seed: 14, width: room - 36, worn: 0.3 }).set(1, 1.15); foot.prepend(word.el); } paint();
+    if (page) { page.style.cssText = 'position:absolute;inset:0;pointer-events:none'; road = writes(ui, page, T.road, measure(ui, [T.road]), { shade: true }); }
+    if (room !== wide) { wide = room; word?.el.remove(); word = new Word(T.whole, { face: 'big', size: 34, seed: 14, width: room - 110, worn: 0.3 }).set(1, 1.15); foot.prepend(word.el); } paint();
   };
   const paint = () => { const k = clamp((t - at) / OPENS) * (1 - clamp((t - gone) / OPENS)), o = clamp((t - gone) / OPENS); if (outs) { outs.style.opacity = o; outs.style.pointerEvents = o > 0 ? '' : 'none'; } veil.style.opacity = k; veil.style.pointerEvents = k > 0 ? '' : 'none'; if (scene) scene.come = ease(clamp(t / COMES)); inks(road, t - NAMED, k); };
-  fit(); off = shop.on(() => shows()); shows(); if (over) return done; (host || el).refit = fit; audio?.play?.('whisper', { gain: 0.2, rate: 0.42 });
+  fit(); off = shop.on(() => shows()); shows(); if (over) return done; (host || el).refit = fit; if (host) audio?.play?.('whisper', { gain: 0.2, rate: 0.42 }); let said = !!host;
   clock.add((dt) => {
-    if (!el.isConnected) return false; t += dt; acc += dt; if (!over) { if (at === Infinity && t > ROAD) at = t; paint(); } if (!ok) return;
+    if (!el.isConnected) return false; t += dt; acc += dt; if (!over) { if (!said && t > NAMED) { said = true; breathes(audio); } if (at === Infinity && t > ROAD) at = t; paint(); } if (!ok) return;
     if (!ui.still) scene.canvas.style.transform = `${scene.pans(t / LONG)} scale(${(1 + NEARER * ease(clamp(t / LONG))).toFixed(4)})`; if (acc > 0.022) { scene.draw(acc); acc = 0; }
   });
   // A touch on the road: the window is there. A touch beside the window of something he has touched: it goes.

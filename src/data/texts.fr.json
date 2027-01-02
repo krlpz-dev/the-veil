@@ -8244,5 +8244,5 @@
       ]
     }
   },
-  "SHOP": {"whole": "Le jeu complet", "road": "La route continue", "first": "Offre de lancement", "buy": "Débloquer", "again": "Recommencer", "had": "J’ai déjà acheté le jeu", "busy": "Un instant…", "pending": "Votre paiement est en attente. Le jeu s’ouvrira dès qu’il sera accepté.", "none": "Aucun achat trouvé sur ce compte Google Play.", "lost": "Google Play est injoignable. Vérifiez votre connexion."}
+  "SHOP": {"whole": "Débloquer le jeu entier", "row": "Le jeu entier", "road": "La route continue", "first": "Offre de lancement", "buy": "Acheter", "again": "Recommencer", "had": "J’ai déjà acheté le jeu", "busy": "Un instant…", "pending": "Votre paiement est en attente. Le jeu s’ouvrira dès qu’il sera accepté.", "none": "Aucun achat trouvé sur ce compte Google Play.", "lost": "Google Play est injoignable. Vérifiez votre connexion."}
 }
