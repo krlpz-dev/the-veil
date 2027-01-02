@@ -1,6 +1,6 @@
 import { yawOf } from '../core/mathx.js';
 import { hash, makeRng } from '../core/rng.js';
-import { CALM, LATE, WAVES, wave } from '../data/tocsin.js';
+import { CALM, FEW, LATE, SOFT, WAVES, wave } from '../data/tocsin.js';
 import { ENEMIES } from '../data/enemies.js';
 import { BELL } from '../data/texts.js';
 import { nearestFloor } from '../world/collide.js';
@@ -13,9 +13,9 @@ import { shows } from './reach.js';
 // Nothing forces him to: he can walk past it, and he can run away from them. The bell says when the next ones come, and it stops when there is nobody left.
 //   still   it hangs there      on   it has been rung      over   they are all down
 // Several of them: whoever touches it first rings it for everybody. The first of them who is there sends the waves, and says which one it is, so that another can go on in his place.
-const MOST = 11, LIE = 14, FAR = 4.6;                                             // how many of them are up at once; how many dead stay on the ground; metres between him and where they come out
+const MOST = 12, LIE = 12, FAR = 4.6;                                             // how many of them are up at once; how many dead stay on the ground; metres between him and where they come out
 const BEAT = 1.55, LAST = 7, TURNS = 3;                                           // seconds from one side to the other and back; until it hangs still again; how many pictures it has on each side
-const HANGS = 2.45, SIDE = 0.8, GAP = [0.35, 0.75], SQUAD = [0.6, 1.8];                          // metres from the ground to the foot of the bell; metres between two of a squad; seconds between two of them, and between two squads
+const HANGS = 2.45, SIDE = 0.8, GAP = [0.15, 0.4], SQUAD = [0.2, 0.6];                          // metres from the ground to the foot of the bell; metres between two of a squad; seconds between two of them, and between two squads
 
 export class Bell {
   constructor(run) { this.run = run; this.ctx = run.ctx; this.at = null; this.state = 'none'; this.off = this.ctx.bus.on('kill', (e) => { if (e.target?.spawn?.rings && this.at) this.falls(e.target); }); }
@@ -46,11 +46,11 @@ export class Bell {
   // Where they come from: the doors of the houses and the ends of the way, out of the picture when there is one, never on top of him. Not twice from the same side.
   door(was) {
     const { build, hero, director, net } = this.ctx, all = [hero, ...(net?.there || [])].filter((h) => h.alive !== false), near = (p) => Math.min(...all.map((h) => Math.hypot(p.x - h.x, p.z - h.z)));
-    let best = null, bv = -1e9; for (const p of [...this.at.doors, build.entry, ...build.exits]) { const d = near(p); if (d < FAR) continue; const v = this.rng.range(0, 5) - Math.abs(d - 9) * 0.5 - (director.visible(p, 0.3) ? 4 : 0) - (was.includes(p) ? 9 : 0); if (v > bv) { bv = v; best = p; } } return best || build.entry;
+    let best = null, bv = -1e9; for (const p of [...this.at.doors, build.entry, ...build.exits]) { const d = near(p); if (d < FAR) continue; const v = this.rng.range(0, 5) - Math.abs(d - 7) * 0.5 - (director.visible(p, 0.3) ? 4 : 0) - (was.includes(p) ? 9 : 0); if (v > bv) { bv = v; best = p; } } return best || build.entry;
   }
   comes(n) {
     const { net } = this.ctx, was = []; let at = 0.4; this.n = n + 1; this.age = 0; this.toll(n === WAVES.length - 1 ? 5 : 2); this.say({ s: 'wave', n: this.n });
-    for (const squad of wave(n, this.rng, this.run.regard.level, net?.busy ? net.size - 1 : 0)) { const p = this.door(was); was.push(p); squad.forEach((s, i) => { this.queue.push({ at, p, i, s: this.dress(s) }); at += this.rng.range(...GAP); }); at += this.rng.range(...SQUAD); }
+    for (const squad of wave(n, this.rng, this.run.regard.level, net?.busy ? net.size - 1 : 0)) { const p = this.door(was); was.push(p); squad.forEach((s, i) => { this.queue.push({ at, p, i, s: { ...this.dress(s), ...(!s.rings && { soft: SOFT }) } }); at += this.rng.range(...GAP); }); at += this.rng.range(...SQUAD); }
   }
   sends({ p, i, s }) {
     const { director, world, hero, flow } = this.ctx, a = i * 2.4, r = i ? SIDE : 0, f = nearestFloor(p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, world, 0.4, {}), q = flow.dist(f.x, f.z) < 1e3 ? f : p; director.add({ ...s, x: q.x, z: q.z, yaw: yawOf(hero.x - q.x, hero.z - q.z), trigger: 'hunt', group: 'bell' }).emerge?.();
@@ -63,7 +63,7 @@ export class Bell {
     this.age += dt; if (!this.leads) return; this.buries();
     for (let k = 0; k < this.queue.length; k++) { const q = this.queue[k]; if ((q.at -= dt) <= 0 && director.alive < MOST) { this.queue.splice(k--, 1); this.sends(q); } } if (this.queue.length) return;
     if (this.n >= WAVES.length) { if (director.alive === 0) this.ends(); return; }
-    if (director.alive > 0 && (this.n === 0 || this.age < LATE)) { if (this.n) this.left = CALM[1]; return; } if ((this.left -= dt) <= 0 || (this.n && this.age > LATE)) { this.comes(this.n); this.left = CALM[1]; }
+    if (director.alive > (this.n ? FEW : 0) && (this.n === 0 || this.age < LATE)) { if (this.n) this.left = CALM[1]; return; } if ((this.left -= dt) <= 0 || (this.n && this.age > LATE)) { this.comes(this.n); this.left = CALM[1]; }
   }
   ends(told = false) { if (this.state !== 'on') return; this.state = 'over'; this.ctx.director.waits = false; if (!told) this.say({ s: 'over' }); this.ctx.bus.emit('deed', { of: 'bell_end' }); this.toll(1); this.run.lines.say(BELL.over, 3.4, 'low', 5); }
   falls(e) { this.run.marks.spoils(e, { on: this.gift }); }

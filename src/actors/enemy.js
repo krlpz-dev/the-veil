@@ -323,7 +323,7 @@ export class Enemy {
     const b = this._b, m = b.move = b.move && b.name === name ? b.move : Object.create(base);
     const mirror = o?.mirror ?? false;
     m.clip = o?.clip || base.clip || name; m.name = name;
-    m.wind = wind; m.bite = b.bite = bites(this.type, this.others, harms(this.climb, base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1) * (this.def.slow ? HEAVY : 1)));
+    m.wind = wind; m.bite = b.bite = bites(this.type, this.others, harms(this.climb, base.bite * (o?.bite ?? 1) * (this.weak ? 0.8 : 1) * (this.spawn.soft ?? 1) * (this.def.slow ? HEAVY : 1)));
     m.reach = base.reach; m.mirror = mirror; m.dmg = (against ? this.def.duels ?? Math.max(base.dmg, base.bite) : base.dmg) * lives(this.climb, GREAT.has(this.type));      // what they do to one another keeps up with what they can take
     m.hands = this.armed && !base.bare ? null : mirror ? (base.hands === 'L' ? 'R' : base.hands === 'both' ? 'both' : 'L') : base.hands || 'R';
     b.name = name; b.t = 0; b.stage = 'wind'; b.wind = wind; b.hit = base.hit; b.end = base.end * (o?.end ?? 1);
