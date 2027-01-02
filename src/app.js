@@ -3,8 +3,8 @@
 // The shell gives one object, window.Shell: closes(), the application ends; shares(text), the phone asks whom it is for; opens(page), its browser shows a page of the site (ui/about.js). It calls window.VEIL_BACK() when the phone's own way back is used: false, and there is nothing behind, it steps aside.
 export const APP = typeof __APP__ !== 'undefined' && __APP__;
 export const STORE = typeof __STORE__ !== 'undefined' && __STORE__, SHELL = APP || STORE;
-// Inside a shell the page has an address that leads nowhere: whoever is invited is sent to the one on the web, and the phone is what hands it to him.
-export const WEB = 'https://krlpz-dev.github.io/the-veil/', SITE = 'https://krlpz-dev.github.io/the-veil-site/';
+// Inside a shell the page has an address that leads nowhere: whoever is invited is sent to a page of ours, and the phone is what hands it to him. Where the game is, his phone opens it there instead of the page (Veil.java, called; web/public/.well-known); where it is not, the page says where to find it (web/join).
+export const JOIN = 'https://theveilrpg.com/join/', SITE = 'https://krlpz-dev.github.io/the-veil-site/';
 export const closes = () => { if (globalThis.Shell?.closes) globalThis.Shell.closes(); else window.close(); };
 
 // The way back of the phone does what Escape does: it leaves a page, opens the bag on the way. On the first screen, with nothing over it, there is nothing behind.

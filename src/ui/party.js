@@ -1,5 +1,5 @@
 import { shown } from '../core/glass.js';
-import { APP, SHELL, STORE, WEB } from '../app.js';
+import { APP, SHELL, STORE, JOIN } from '../app.js';
 import { Chat } from './chat.js';
 import { Icon, parse, padlock } from './icons.js';
 import { BLOOD, COLD, Sheet, grid, print } from './press.js';
@@ -67,7 +67,7 @@ class Knife extends Sheet {
 }
 
 export class PartyView {
-  constructor(ui, party, { page = () => { if (SHELL) return WEB; const u = new URL(location.href); u.searchParams.delete('new'); u.searchParams.delete('app'); u.hash = ''; return u.href.replace(/[?#]+$/, ''); } } = {}) { this.ui = ui; this.party = party; this.page = page; this.words = ui.texts.PARTY; this.points = new Map(); this.shown = [false, false, false]; party.on((what, seat, more) => this.heard(what, seat, more)); }
+  constructor(ui, party, { page = () => { if (SHELL) return JOIN; const u = new URL(location.href); u.searchParams.delete('new'); u.searchParams.delete('app'); u.hash = ''; return u.href.replace(/[?#]+$/, ''); } } = {}) { this.ui = ui; this.party = party; this.page = page; this.words = ui.texts.PARTY; this.points = new Map(); this.shown = [false, false, false]; party.on((what, seat, more) => this.heard(what, seat, more)); }
   // What the game asks before each life, and what the door says when it opens.
   through(run) { return this.party.through(run); }
   begins() { return this.party.begins(); }
@@ -84,6 +84,7 @@ export class PartyView {
     // While he waits, a touch anywhere else is not for the eye.
     this.veil = document.createElement('div'); this.veil.style.cssText = 'position:absolute;inset:0;display:none'; el.insertBefore(this.veil, box);
     ui.clock.run(0.6, (k) => icon.set(0.85 * k), { delay: 1.7 }); this.refresh(true);
+    const to = this.called; if (to) { this.called = null; ui.clock.wait(2).then(() => this.there && this.comes(to)).then((went) => { if (!went) history.replaceState(history.state, '', location.pathname + location.search); }); }
   }
   get there() { return !!this.el && this.ui.screen === this.el; }
   // He has begun: nobody else can be asked now.
@@ -99,6 +100,11 @@ export class PartyView {
     if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share(data).catch((e) => { if (e.name !== 'AbortError') copy(); }); else copy(); this.refresh();
   }
   say(text) { this.ui.whisper(text, { dur: 4 }); }
+  // The one that is sold, and he has been invited: he goes to their door once he has the whole game, and has read what one may not do to them. to: the door. Gives back whether he has gone.
+  async comes(to) {
+    const { ui, party } = this; if (ui.shop?.shut) { await ui.screen?.asks?.(); if (ui.shop.shut || !this.there) return false; }
+    if (ui.agrees && !(await ui.agrees(ui.screen))) return false; if (!this.there || party.state !== 'alone') return false; party.join(to.code, to.host); return true;
+  }
 
   heard(what, seat, more) {
     if (what === 'chat') { this.chat?.hears(seat, more); return; }

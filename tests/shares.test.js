@@ -7,5 +7,5 @@ const { PartyView } = await import('../src/ui/party.js');
 test('in the application the phone is asked to share an address that leads somewhere', () => {
   const given = []; globalThis.Shell = { shares: (t) => given.push(t) };
   const party = { state: 'alone', code: null, on() {}, open() { this.state = 'opening'; this.code = 'abcdefghjk'; } }, ui = { texts: { TITLE: 'The Veil', PARTY: { share: 'come' } }, whisper() {} };
-  new PartyView(ui, party).invite(); assert.deepEqual(given, ['come\nhttps://krlpz-dev.github.io/the-veil/#j=abcdefghjk']);
+  new PartyView(ui, party).invite(); assert.deepEqual(given, ['come\nhttps://theveilrpg.com/join/#j=abcdefghjk']);
 });

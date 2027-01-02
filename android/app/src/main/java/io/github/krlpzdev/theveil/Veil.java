@@ -29,7 +29,7 @@ import java.util.Map;
 /** The game, whole, on the phone: one page that fills the glass. Every file it asks for is taken from the application, under an address that nobody else can have. */
 public class Veil extends Activity {
     // Kept by Google for this very use: it never leads anywhere on the network. What he has done is kept under it, so it can never change.
-    private static final String HOST = "appassets.androidplatform.net", ROOT = "/game/", HOME = "https://" + HOST + ROOT + "index.html", SITE = "https://krlpz-dev.github.io/the-veil-site/";
+    private static final String HOST = "appassets.androidplatform.net", ROOT = "/game/", HOME = "https://" + HOST + ROOT + "index.html", SITE = "https://krlpz-dev.github.io/the-veil-site/", JOIN = "theveilrpg.com";
     private static final Map<String, String> KINDS = new HashMap<>();
     static {
         String[] k = { "html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "txt", "text/plain", "svg", "image/svg+xml", "png", "image/png", "webp", "image/webp", "mp3", "audio/mpeg", "mp4", "video/mp4", "woff2", "font/woff2", "glb", "model/gltf-binary", "bin", "application/octet-stream", "wasm", "application/wasm" };
@@ -49,10 +49,21 @@ public class Veil extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         shop = new Shop(this, o -> says("VEIL_SHOP", o));
         account = new Account(this, o -> says("VEIL_ACCOUNT", o));
-        opens();
+        opens(was == null ? called(getIntent()) : null);
     }
 
-    private void opens() {
+    /** Somebody has invited him, and he has touched the link: the code of their door, or null. Whoever comes back by the list of what was open has not touched it again. */
+    private static String called(Intent i) {
+        Uri u = i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0 ? null : i.getData();
+        if (u == null || !u.isHierarchical() || !JOIN.equals(u.getHost())) return null;
+        String said = u.getFragment() != null ? u.getFragment() : u.getQuery();
+        return said != null && said.matches("j=[a-z0-9]{6,20}") ? said : null;
+    }
+
+    /** The game was open already: the page sees its address change, and does the rest (src/main.js, company). */
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String to = called(i); if (to != null && web != null) web.evaluateJavascript("location.hash = '" + to + "'", null); }
+
+    private void opens(String to) {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -72,7 +83,7 @@ public class Veil extends Activity {
         web.setWebViewClient(new Files());
         setContentView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         fills();
-        web.loadUrl(HOME);
+        web.loadUrl(to == null ? HOME : HOME + '#' + to);
     }
 
     /** What the shop or his account has to say, once the page is there to hear it (src/game/shop.js, src/game/cloud.js). */
@@ -112,7 +123,7 @@ public class Veil extends Activity {
 
         /** The phone took its memory back while he was elsewhere: the game opens again. Not for ever, if it cannot stand up. */
         @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail how) {
-            if (view == web) { ((ViewGroup) view.getParent()).removeView(view); view.destroy(); web = null; if (++lost > 3) finishAndRemoveTask(); else opens(); }
+            if (view == web) { ((ViewGroup) view.getParent()).removeView(view); view.destroy(); web = null; if (++lost > 3) finishAndRemoveTask(); else opens(null); }
             return true;
         }
     }

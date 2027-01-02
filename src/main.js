@@ -2,7 +2,7 @@ import { watches } from './core/glass.js';
 import * as texts from './data/texts.js';
 import { Cloud } from './game/cloud.js';
 import { Hidden } from './game/hidden.js';
-import { rules } from './ui/rules.js';
+import { agreed, rules } from './ui/rules.js';
 import { Profile, profile } from './game/profile.js';
 import { Roads } from './game/roads.js';
 import { LOUD, loadMeta, saveMeta, hintsAgain, setSetting } from './game/meta.js';
@@ -107,11 +107,12 @@ function renew(version, code, host) {
 
 // Playing with somebody: nothing of it is loaded, and nobody is spoken to, before he asks for it or has been asked (src/net). #j=code: he is invited. ?wire=near: two pages of the same phone (tests).
 async function company(ui, game) {
-  const [{ Party, codeOf }, { PartyView }, link] = await Promise.all([import('./net/party.js'), import('./ui/party.js'), import('./net/link.js')]), at = shop?.shut ? null : codeOf(location.hash), local = q.get('wire') === 'near';
+  const [{ Party, codeOf }, { PartyView }, link] = await Promise.all([import('./net/party.js'), import('./ui/party.js'), import('./net/link.js')]), to = codeOf(location.hash), waits = STORE && to && !to.host && (shop.shut || !agreed()), at = shop?.shut || waits ? null : to, local = q.get('wire') === 'near';
   const party = new Party({ tie: (code) => (local ? link.near(code, { lag: num('lag', 0) }) : link.far(code, { relays: q.get('relay')?.split(','), service: (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && q.get('service')) || undefined, path: q.get('path') })), game, version: __SAME__, made: __MADE__, renew }), view = (ui.party = new PartyView(ui, party)); window.PARTY = party;
   party.on(() => { const h = party.state === 'open' && party.code ? `#h=${party.code}` : null; if (h && location.hash !== h) history.replaceState(history.state, '', h); });      // loaded again, the page finds its friends again
   const writes = () => window.GAME?.run.writes(); document.addEventListener('visibilitychange', () => { if (document.hidden) { writes(); party.away(); } else party.back(); }); addEventListener('pagehide', () => { writes(); party.link?.close(); });
   view.offers = door && left && (!at || at.code === left.party?.code);                       // whoever comes by an invitation to other people has not come back for that life
+  if (waits) view.called = to;                                                               // the first screen asks him what has to be asked, then he goes (ui/party.js, comes)
   if (at) party.join(at.code, at.host);                                                      // he is at their door before he has chosen anything: the one who has invited him sees him come in
   addEventListener('hashchange', () => { const to = codeOf(location.hash); if (to && to.code !== party.code) location.reload(); }); return view;          // another invitation, touched while the game was open: the phone only changes the end of the address
 }

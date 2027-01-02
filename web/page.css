@@ -16,3 +16,4 @@ html:is([lang=ja],[lang=ko],[lang=zh-Hant]) body{font-size:17px;line-height:1.75
 .google{display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 20px 0 16px;border-radius:4px;background:#fff;color:#1f1f1f;font:500 16px/1 "Google Sans",Roboto,Arial,sans-serif}.google img{width:20px;height:20px}
 .does{padding:0 20px;height:48px;border:1px solid #c39a55;color:#f0cd8a}.act{margin:26px 0;display:flex;flex-wrap:wrap;gap:14px;align-items:center}.said{min-height:1.5em;color:#f6f4e8}
 mark{background:#4a3a1c;color:#f6e3b8;padding:0 4px}
+a.does{display:inline-flex;align-items:center;min-height:48px;text-decoration:none}[data-open]:not([hidden]){display:inline-flex;align-items:center;min-height:48px}
