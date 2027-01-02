@@ -28,7 +28,7 @@ android {
     dependenciesInfo { includeInApk false }
 }
 
-dependencies { storeImplementation 'com.android.billingclient:billing:9.2.1' }
+dependencies { storeImplementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22'); storeImplementation 'com.android.billingclient:billing:9.2.1' }          // the bom: otherwise two ages of the same library are in it
 
 def carries = tasks.register('carries', Sync) { from(game) { into 'game' }; into layout.buildDirectory.dir('game'); doFirst { if (!new File(game, 'index.html').exists()) throw new GradleException('no game: run android/build.sh') } }
 tasks.named('preBuild') { dependsOn carries }
