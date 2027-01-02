@@ -51,7 +51,7 @@ export class Chat {
     const { ui } = this, { stage, hero } = net.ctx, low = this.open ? this.open.top : ui.vh - ui.safe.b, all = [];
     for (const [seat, h] of this.heads) {
       const own = seat === net.seat, who = own ? hero : net.ally(seat); if (!who) { this.drops(seat); continue; }
-      const shown = !quiet && (own ? !!hero.body : who.here && !who.waking); h.el.style.visibility = shown ? '' : 'hidden'; if (!shown) { if (!own && !who.here && !quiet) { this.news = true; this.drops(seat); } continue; }          // he is somewhere else: it can be read in the list
+      const seen = !quiet && (own ? !!hero.body : who.here && !who.waking); h.el.style.visibility = seen ? '' : 'hidden'; if (!seen) { if (!own && !who.here && !quiet) { this.news = true; this.drops(seat); } continue; }          // he is somewhere else: it can be read in the list
       if ((h.left -= dt) <= 0) { this.drops(seat); continue; } const p = shown(stage.toScreen({ x: who.x, y: who.alive ? HEAD : FALLEN, z: who.z })), w = h.el.offsetWidth, tall = h.el.offsetHeight, side = p.x < 0 || p.x > ui.vw || p.y < 0 || p.y > ui.vh ? 46 : 8;
       h.el.style.opacity = Math.min(1, (h.T - h.left) / 0.18, h.left / 0.6).toFixed(2); all.push({ h, w, tall, y0: p.y, x: clamp(p.x, ui.safe.l + side + w / 2, ui.vw - ui.safe.r - side - w / 2), y: clamp(p.y - (who.alive ? NEAR : 76), ui.safe.t + side + tall, low - 8) });
     }

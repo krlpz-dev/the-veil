@@ -18,3 +18,8 @@ test('what one of three says is heard by all of them, with his name, wherever th
     all[0].hear({ k: 'chat', t: 'non' }, 'somebody'); all[0].hear({ k: 'chat', t: 5 }, all[1].link.id); assert.equal(got[0].length, 2);
   } finally { for (const p of all) p.close(); await rest(120); }
 });
+
+test('the words stand over the head of whoever has said them, and go', async () => {
+  const { Chat } = await import('../src/ui/chat.js'), el = { style: {}, offsetWidth: 80, offsetHeight: 30, remove() { this.gone = true; } }, heads = new Map([[0, { el, T: 4, left: 3 }]]), chat = { ui: { vw: 400, vh: 800, safe: { t: 0, b: 0, l: 0, r: 0 } }, heads, open: null, button: { classList: { toggle() {} } }, drops: Chat.prototype.drops }, net = { seat: 0, ally: () => null, ctx: { hero: { body: {}, x: 0, z: 0, alive: true }, stage: { toScreen: () => ({ x: 200, y: 400 }) } } };
+  Chat.prototype.places.call(chat, net, 0.1, false); assert.equal(el.style.visibility, ''); assert.match(el.style.transform, /^translate\(160\.0px,3\d\d\.0px\)$/); Chat.prototype.places.call(chat, net, 5, false); assert.ok(el.gone); assert.equal(heads.size, 0);
+});
