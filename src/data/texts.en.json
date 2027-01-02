@@ -8410,6 +8410,14 @@
   },
   "MENU": {
     "about": {
+      "lent": {
+        "says": "Access code",
+        "busy": "Signing in…",
+        "wrong": "This code is not valid.",
+        "lost": "Signing in failed. Try again.",
+        "yes": "Confirm",
+        "no": "Cancel"
+      },
       "title": "About",
       "privacy": "Privacy",
       "rules": "Rules between players",

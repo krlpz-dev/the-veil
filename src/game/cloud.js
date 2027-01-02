@@ -7,7 +7,7 @@ import { SERVICE } from '../data/turn.js';
 //   state    'off' (nothing to sign in to), 'out', 'busy', 'in', 'lost' (it could not be reached: what he does is kept here, and goes there the next time)
 //   erases() everything that is kept of him there, and the account itself (ui/erase.js, web/suppression): call it from a touch too, he shows once more who he is.   reports(o)  somebody else, by a name or by what he has written
 //   enter()  a window of Google opens: call it from a touch, once ready() has been kept.   leave()   on(fn)   sync()
-const KEY = 'the-veil-account', APART = 45;                                    // whose profile this phone holds, and whether he is signed in. Seconds between two visits
+const KEY = 'the-veil-account', APART = 45, LENT = 'review@theveilrpg.com';                                    // whose profile this phone holds, and whether he is signed in. Seconds between two visits. The one account that is not Google's: ours, for those who judge the game (src/ui/lent.js). Its password is never written here, and it is shut in the console of Firebase
 // In the application that is sold, no window can open: the phone asks him, and gives a proof of who he is (android, Account.java). { what } when there is none.
 export const phone = (page = globalThis) => ({ enter: () => new Promise((ok, no) => { page.VEIL_ACCOUNT = (o) => { page.VEIL_ACCOUNT = null; if (o.token) ok(o.token); else no(Object.assign(new Error(o.what), { code: o.what === 'closed' ? 'phone/popup-closed' : 'phone/lost' })); }; page.Shell.enters(); }), leave: () => page.Shell.leaves() });
 // The days somebody may have had a try, from the one he first came: 'YYYY-MM-DD', one more at each end for the other side of the world.
@@ -16,12 +16,13 @@ export const google = async (config) => {
   const [app, auth, base] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite')]), a = app.initializeApp(config), his = STORE && phone(), who = his ? auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence] }) : auth.getAuth(a), db = base.getFirestore(a), at = (uid) => base.doc(db, 'profiles', uid), runs = (day) => base.collection(db, 'roads', day, 'runs'); await who.authStateReady();
   return {
     get uid() { return who.currentUser?.uid || null; }, get since() { return Date.parse(who.currentUser?.metadata.lastSignInTime) || 0; }, enter: () => (his ? his.enter().then((proof) => auth.signInWithCredential(who, auth.GoogleAuthProvider.credential(proof))) : auth.signInWithPopup(who, new auth.GoogleAuthProvider())).then((r) => r.user.uid), leave: () => { his?.leave(); return auth.signOut(who); },
+    lent: (code) => auth.signInWithEmailAndPassword(who, LENT, code).then((r) => r.user.uid),
     // He shows once more who he is: an account is only erased for whoever has just done it.
-    again: () => (his ? his.enter().then((proof) => auth.reauthenticateWithCredential(who.currentUser, auth.GoogleAuthProvider.credential(proof))) : auth.reauthenticateWithPopup(who.currentUser, new auth.GoogleAuthProvider())),
+    again: async () => (who.currentUser.email === LENT ? null : his ? his.enter().then((proof) => auth.reauthenticateWithCredential(who.currentUser, auth.GoogleAuthProvider.credential(proof))) : auth.reauthenticateWithPopup(who.currentUser, new auth.GoogleAuthProvider())),
     // First it is written that this account is going, which nothing can undo: it cannot begin anything again, not even the road of today, and his lines there can be taken away (tools/firestore.rules). The account last: until then he can ask again.
     erases: async () => {
-      const u = who.currentUser, all = daysFrom(Date.parse(u.metadata.creationTime) || Date.now(), Date.now()); await base.setDoc(base.doc(db, 'gone', u.uid), { at: base.serverTimestamp() }).catch((e) => { if (e?.code !== 'permission-denied') throw e; }); await base.deleteDoc(at(u.uid));
-      for (let i = 0; i < all.length; i += 20) await Promise.all(all.slice(i, i + 20).map(async (day) => { const d = base.doc(runs(day), u.uid); if ((await base.getDoc(d)).exists()) await base.deleteDoc(d); })); await auth.deleteUser(u); his?.leave();
+      const u = who.currentUser, ours = u.email === LENT, all = daysFrom(Date.parse(u.metadata.creationTime) || Date.now(), Date.now()); if (!ours) await base.setDoc(base.doc(db, 'gone', u.uid), { at: base.serverTimestamp() }).catch((e) => { if (e?.code !== 'permission-denied') throw e; }); await base.deleteDoc(at(u.uid));
+      for (let i = 0; i < all.length; i += 20) await Promise.all(all.slice(i, i + 20).map(async (day) => { const d = base.doc(runs(day), u.uid); if ((await base.getDoc(d)).exists()) await base.deleteDoc(d); })); if (ours) { await auth.signOut(who); return; } await auth.deleteUser(u); his?.leave();          // ours is emptied, and can be lent again
     },
     // fn(what is there, or null) -> what has to be there
     write: (uid, fn) => base.runTransaction(db, async (t) => { const d = await t.get(at(uid)); t.set(at(uid), { data: fn(d.exists() ? d.data().data : null), at: Date.now() }); }),
@@ -48,9 +49,10 @@ export class Cloud {
   later() { this.keeps({ ...this.held, later: true }); }
   // At the start of the game: whoever was signed in still is.
   async wakes() { if (!this.config || !this.held.in) return; this.is('busy'); try { this.k = await this.ready(); if (this.k.uid) await this.sync(); else { this.keeps({ ...this.held, in: false }); this.is('out'); } } catch { this.is('lost'); } }
-  async enter() {
+  // code: the account that is lent, instead of his own.
+  async enter(code = '') {
     if (this.state === 'busy' || this.state === 'off') return; const was = this.state; this.is('busy');
-    try { this.k ||= await this.ready(); const uid = await this.k.enter(); if (this.held.uid && this.held.uid !== uid) this.profile.empties(); this.keeps({ uid, in: true }); await this.sync(); } catch (e) { this.is(this.held.in ? 'lost' : was === 'busy' ? 'out' : was); if (!/popup-closed|cancelled-popup/.test(e?.code || '')) console.warn('[cloud]', e?.code || e); return e?.code || 'failed'; }
+    try { this.k ||= await this.ready(); const uid = await (code ? this.k.lent(code) : this.k.enter()); if (this.held.uid && this.held.uid !== uid) this.profile.empties(); this.keeps({ uid, in: true }); await this.sync(); } catch (e) { this.is(this.held.in ? 'lost' : was === 'busy' ? 'out' : was); if (!/popup-closed|cancelled-popup/.test(e?.code || '')) console.warn('[cloud]', e?.code || e); return e?.code || 'failed'; }
   }
   async leave() { if (this.state === 'off') return; await this.sync().catch(() => {}); try { await this.k?.leave(); } catch { /* he is out here anyway */ } this.keeps({ ...this.held, in: false }); this.is('out'); }
   // Gives back nothing, or what has gone wrong. Nothing goes there any more meanwhile; if it stops halfway, what is on this phone is still there.

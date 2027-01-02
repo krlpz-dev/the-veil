@@ -8135,6 +8135,14 @@
   },
   "MENU": {
     "about": {
+      "lent": {
+        "says": "Code d’accès",
+        "busy": "Connexion…",
+        "wrong": "Ce code n’est pas valable.",
+        "lost": "La connexion n’a pas abouti. Réessayez.",
+        "yes": "Valider",
+        "no": "Annuler"
+      },
       "title": "À propos",
       "privacy": "Confidentialité",
       "rules": "Règles entre joueurs",

@@ -3,13 +3,16 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // An account that is being erased (src/game/cloud.js, erases): written by him alone, once, and never taken back. Nothing can be begun with it any more, so nobody has another try at the road of the day by leaving.
     function going(uid) { return exists(/databases/$(database)/documents/gone/$(uid)); }
+    // Everybody comes with Google, but for one account of ours, with a password, for those who judge the game (src/ui/lent.js). Any other that has a password writes nothing. Ours is emptied, never erased, and its try of the day can be taken back: the next of them begins anew.
+    function ours() { return request.auth.token.firebase.sign_in_provider == 'password' && request.auth.token.email == 'review@theveilrpg.com'; }
+    function known() { return request.auth.token.firebase.sign_in_provider != 'password' || ours(); }
     match /gone/{uid} {
-      allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      allow create: if request.auth != null && request.auth.uid == uid && !ours() && known() && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
     }
     // His profile: his alone.
     match /profiles/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid && (resource != null || !going(uid))
+      allow create, update: if request.auth != null && request.auth.uid == uid && known() && (resource != null || !going(uid))
         && request.resource.data.keys().hasOnly(['data', 'at'])
         && request.resource.data.data is string
         && request.resource.data.data.size() < 200000;
@@ -28,7 +31,7 @@ service cloud.firestore {
       }
       allow get: if true;
       allow list: if request.query.limit <= 1000;
-      allow create: if mine() && !going(uid) && dated() && line(request.resource.data)
+      allow create: if mine() && known() && !going(uid) && dated() && line(request.resource.data)
         && request.time > dawn() - duration.value(14, 'h') && request.time < dawn() + duration.value(37, 'h')
         && request.resource.data.at == request.time && request.resource.data.m == 0 && request.resource.data.n == 0 && request.resource.data.over == false;
       allow update: if mine() && line(request.resource.data) && resource.data.over == false
@@ -38,7 +41,7 @@ service cloud.firestore {
         && request.resource.data.m <= 100 + 6 * (request.time.toMillis() - resource.data.at.toMillis()) / 1000
         && request.resource.data.n <= 12 + (request.time.toMillis() - resource.data.at.toMillis()) / 2000;
       // Once nobody can write there any more: not to try twice. Or at once, for whoever takes his whole account back.
-      allow delete: if mine() && dated() && (request.time > dawn() + duration.value(61, 'h') || going(uid));
+      allow delete: if mine() && dated() && (request.time > dawn() + duration.value(61, 'h') || going(uid) || ours());
     }
   }
 }

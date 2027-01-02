@@ -73,3 +73,8 @@ test('what Google says: the price, what has come of it, and a purchase that come
   let p = shop.buy(); tells({ has: false, what: 'closed' }); assert.equal(await p, 'closed'); p = shop.buy(); tells({ what: 'pending' }); assert.equal(await p, 'pending'); assert.ok(shop.shut, 'not before it is paid'); p = shop.restore(); tells({ has: false, what: 'none' }); assert.equal(await p, 'none');
   p = shop.buy(); tells({ has: true }); assert.equal(await p, 'bought'); assert.ok(!shop.shut); assert.deepEqual(s.said, ['shops', 'buys', 'buys', 'restores', 'buys']); assert.equal(await new Shop(null, {}).buy(), 'lost'); assert.ok(!shell(true).shop.shut, 'the phone knows it without a network');
 });
+
+test('what is lent opens everything, stays until it is taken back, and never hides what he has bought', () => {
+  const kept = {}, store = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } }, w = {}, s = new Shop({ owns: () => false }, w, store); assert.ok(s.shut); s.lends(true); assert.ok(!s.shut); w.VEIL_SHOP({ has: false, price: '1' }); assert.ok(!s.shut, 'Google says he has not bought it'); assert.ok(!new Shop({ owns: () => false }, {}, store).shut);
+  s.lends(false); assert.ok(s.shut); assert.ok(new Shop({ owns: () => false }, {}, store).shut); w.VEIL_SHOP({ has: true }); s.lends(true); s.lends(false); assert.ok(!s.shut);
+});
