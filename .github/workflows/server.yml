@@ -23,14 +23,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Is there an account yet?
+      - name: Is there an account, and somebody to tell?
         id: is
-        run: if [ -n "$CLOUDFLARE_API_TOKEN" ]; then echo "there=yes" >> "$GITHUB_OUTPUT"; else echo "Not yet, nothing to do."; fi
-      - if: steps.is.outputs.there
-        working-directory: server
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node rename.mjs theveilrpg theveilodyssey
+          MAIL_TO: ${{ secrets.ALERT_EMAIL }}
+        run: if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$MAIL_TO" ]; then echo "there=yes" >> "$GITHUB_OUTPUT"; else echo "Not yet, nothing to do."; fi
       - if: steps.is.outputs.there
         working-directory: server
         env:
