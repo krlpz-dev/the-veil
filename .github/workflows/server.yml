@@ -29,6 +29,11 @@ jobs:
       - if: steps.is.outputs.there
         working-directory: server
         env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node rename.mjs theveilrpg theveilodyssey
+      - if: steps.is.outputs.there
+        working-directory: server
+        env:
           ANALYTICS: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           MAIL_KEY: ${{ secrets.BREVO_API_KEY }}
