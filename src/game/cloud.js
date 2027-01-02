@@ -1,3 +1,4 @@
+import { STORE } from '../app.js';
 import { CLOUD } from '../data/cloud.js';
 
 // His profile, kept with his Google account too: the same grimoire on every phone he signs in on. Without it, or without a network, the game is the same, and everything is on this phone.
@@ -5,10 +6,12 @@ import { CLOUD } from '../data/cloud.js';
 //   state    'off' (nothing to sign in to), 'out', 'busy', 'in', 'lost' (it could not be reached: what he does is kept here, and goes there the next time)
 //   enter()  a window of Google opens: call it from a touch, once ready() has been kept.   leave()   on(fn)   sync()
 const KEY = 'the-veil-account', APART = 45;                                    // whose profile this phone holds, and whether he is signed in. Seconds between two visits
+// In the application that is sold, no window can open: the phone asks him, and gives a proof of who he is (android, Account.java). { what } when there is none.
+export const phone = (page = globalThis) => ({ enter: () => new Promise((ok, no) => { page.VEIL_ACCOUNT = (o) => { page.VEIL_ACCOUNT = null; if (o.token) ok(o.token); else no(Object.assign(new Error(o.what), { code: o.what === 'closed' ? 'phone/popup-closed' : 'phone/lost' })); }; page.Shell.enters(); }), leave: () => page.Shell.leaves() });
 const google = async (config) => {
-  const [app, auth, base] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite')]), a = app.initializeApp(config), who = auth.getAuth(a), db = base.getFirestore(a), at = (uid) => base.doc(db, 'profiles', uid), runs = (day) => base.collection(db, 'roads', day, 'runs'); await who.authStateReady();
+  const [app, auth, base] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite')]), a = app.initializeApp(config), his = STORE && phone(), who = his ? auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence] }) : auth.getAuth(a), db = base.getFirestore(a), at = (uid) => base.doc(db, 'profiles', uid), runs = (day) => base.collection(db, 'roads', day, 'runs'); await who.authStateReady();
   return {
-    get uid() { return who.currentUser?.uid || null; }, enter: () => auth.signInWithPopup(who, new auth.GoogleAuthProvider()).then((r) => r.user.uid), leave: () => auth.signOut(who),
+    get uid() { return who.currentUser?.uid || null; }, enter: () => (his ? his.enter().then((proof) => auth.signInWithCredential(who, auth.GoogleAuthProvider.credential(proof))) : auth.signInWithPopup(who, new auth.GoogleAuthProvider())).then((r) => r.user.uid), leave: () => { his?.leave(); return auth.signOut(who); },
     // fn(what is there, or null) -> what has to be there
     write: (uid, fn) => base.runTransaction(db, async (t) => { const d = await t.get(at(uid)); t.set(at(uid), { data: fn(d.exists() ? d.data().data : null), at: Date.now() }); }),
     // The road of the day (roads.js).

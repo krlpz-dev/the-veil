@@ -37,6 +37,7 @@ public class Veil extends Activity {
     private WebView web;
     private int lost;
     private Shop shop;
+    private Account account;
 
     @Override protected void onCreate(Bundle was) {
         super.onCreate(was);
@@ -44,7 +45,8 @@ public class Veil extends Activity {
         if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         getWindow().setAttributes(p);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        shop = new Shop(this, this::says);
+        shop = new Shop(this, o -> says("VEIL_SHOP", o));
+        account = new Account(this, o -> says("VEIL_ACCOUNT", o));
         opens();
     }
 
@@ -71,16 +73,18 @@ public class Veil extends Activity {
         web.loadUrl(HOME);
     }
 
-    /** What the shop has to say, once the page is there to hear it (src/game/shop.js). */
-    private void says(String json) { if (web != null) web.evaluateJavascript("window.VEIL_SHOP && VEIL_SHOP(" + json + ")", null); }
+    /** What the shop or his account has to say, once the page is there to hear it (src/game/shop.js, src/game/cloud.js). */
+    private void says(String to, String json) { if (web != null) web.evaluateJavascript("window." + to + " && " + to + "(" + json + ")", null); }
 
-    /** What the page can ask of the phone (src/app.js, src/game/shop.js). */
+    /** What the page can ask of the phone (src/app.js, src/game/shop.js, src/game/cloud.js). */
     private final class Shell {
         @JavascriptInterface public void closes() { runOnUiThread(Veil.this::finishAndRemoveTask); }
         @JavascriptInterface public boolean owns() { return shop.owns(); }
         @JavascriptInterface public void shops() { runOnUiThread(shop::shops); }
         @JavascriptInterface public void buys() { runOnUiThread(shop::buys); }
         @JavascriptInterface public void restores() { runOnUiThread(shop::restores); }
+        @JavascriptInterface public void enters() { runOnUiThread(account::enters); }
+        @JavascriptInterface public void leaves() { runOnUiThread(account::leaves); }
     }
 
     private final class Files extends WebViewClient {
