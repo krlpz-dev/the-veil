@@ -90,7 +90,7 @@ export class PartyView {
   leaves() { const { box, line, ui } = this; if (!box) return; box.style.pointerEvents = 'none'; ui.clock.run(0.5, (k) => { box.style.opacity = 1 - k; line.style.opacity = 1 - k; }); this.veil.remove(); }
 
   invite() {
-    if (this.ui.shop?.shut) { this.ui.audio?.unlock?.(); this.ui.screen?.asks?.('party'); return; }          // whoever plays with others has the whole game (src/game/shop.js)
+    if (this.ui.shop?.shut) { this.ui.audio?.unlock?.(); this.ui.screen?.asks?.(); return; }          // whoever plays with others has the whole game (src/game/shop.js)
     const { party, ui } = this; ui.audio?.unlock?.(); if (APP) { this.say(ui.texts.UI.absent); ui.line.say.el.style.bottom = `calc(${ui.flat ? 2 : 54}px + var(--b))`; return; }          // under the lines, just above what he has touched
     if (party.state === 'alone') { party.open(); } if (!party.code) return; const url = this.link, data = { title: ui.texts.TITLE, text: this.words.share, url };
     const copy = () => navigator.clipboard?.writeText(url).then(() => this.say(this.words.copied), () => this.say(url)) ?? this.say(url);
@@ -116,7 +116,7 @@ export class PartyView {
   refresh(quick) {
     if (!this.there) return; if (this.lock && !this.ui.shop.shut) { this.lock.remove(); this.lock = null; } this.icon.canvas.parentElement.setAttribute('aria-label', this.words.invite); const { party, ui } = this, open = party.state !== 'alone', text = this.message; this.row.style.transition = quick ? '' : 'opacity .5s'; this.row.style.opacity = open ? 1 : 0;
     for (const n of this.knives) { const on = !!party.seats[n.s]; if (on && !this.shown[n.s] && quick) this.shown[n.s] = true; if (!on) this.shown[n.s] = false; if (!on || this.shown[n.s]) { n.k.set({ gain: on ? 1 : 0.8, empty: !on }); n.name.set(1, on ? 1.1 : 0.45); } }
-    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; const others = party.others.length > 0; for (const [id, b] of Object.entries(this.lines)) b.style.visibility = waits || (id === 'back' && party.state === 'open' && others) || ((id === 'day' || id === 'sill') && others) ? 'hidden' : '';          // somebody has come for another life; and one is alone on the path of the day
+    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; const others = party.others.length > 0; for (const [id, b] of Object.entries(this.lines)) b.style.visibility = waits || (id === 'back' && party.state === 'open' && others) || (id === 'day' && others) ? 'hidden' : '';          // somebody has come for another life; and one is alone on the path of the day
     if (text !== this.told) { this.told = text; this.line.replaceChildren(); if (text) { const word = new Word(text, { size: 23, width: Math.min(ui.vw - 176, 330), worn: 0.25 }); this.line.append(word.el); ui.clock.run(0.6, (k) => word.set(k)); } } this.line.style.top = `${this.at() + (waits ? ui.vh * 0.1 : -30)}px`;
   }
   // Somebody has come in: his knife falls, and goes into the stone.

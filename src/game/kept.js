@@ -43,7 +43,7 @@ export function setHis(run, r) {
   things.fresh = new Set(r.things.fresh.map((p) => things.at[p]).filter(Boolean)); things.coins = r.things.coins; things.parts(); things.act(); growth.count();
 }
 
-// The life of whoever has come to the end of what is free, and has not bought the rest yet (shop.js): the one life lived alone that is kept. It waits at the entrance of the next place, as he would have come into it. next, followers: what was behind that way out (run.js, onward).
+// The life of whoever has come to the end of what is free, while he pays for the rest (shop.js): the one life lived alone that is kept. It waits at the entrance of the next place, as he would have come into it. next, followers: what was behind that way out (run.js, onward).
 export function waiting(run, { next, followers }) {
   const me = his(run), door = { node: plain(next), followers: plain(next.rare ? [] : followers), theirs: theirs(run), his: me, first: false };
   return { v: VERSION, at: Date.now(), sill: true, seed: run.seed, salt: run.salt, asked: plain(run.asked), life: run.life, past: run.past, shared: false, own: false, party: null, door, now: { x: 0, z: 0, yaw: 0, light: me.light, his: me, own: null } };
@@ -65,7 +65,7 @@ export class Shelf {
   write(k) { if (!k) return; try { this.store.setItem(this.key, JSON.stringify(k)); } catch { /* nothing is remembered */ } }
   clear() { try { this.store.removeItem(this.key); } catch { /* there was nothing */ } }
 }
-// Where the life that waits behind the knight is written. There is one, and only another that has come as far takes its place. It stays there until he has gone on from where it begins again, or has fallen there: whoever has just bought the game cannot lose it by a phone that goes dark.
+// Where the life that waits behind the knight is written. Nothing on the first screen speaks of it. Once he has paid it stays there until he has gone on from where it begins again, or has fallen there: whoever has just bought the game cannot lose it by a phone that goes dark.
 export class Sill extends Shelf {
   constructor(store) { super('sill', store); }
   fits(k) { return k.sill === true; }

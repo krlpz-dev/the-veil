@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALL, wakes } from '../src/data/survivors.js';
+import { homeOf } from '../src/data/homes.js';
 import { Shelf, Sill } from '../src/game/kept.js';
 import { Profile } from '../src/game/profile.js';
 import { Shop } from '../src/game/shop.js';
@@ -15,7 +16,7 @@ const run = (g, s, until = () => false) => { for (let i = 0; i < s * 60 && !unti
 // A shell that answers what one tells it to.
 const shell = (owns = false) => { const w = {}, s = { said: [], owns: () => owns, shops: () => s.said.push('shops'), buys: () => s.said.push('buys'), restores: () => s.said.push('restores') }, shop = new Shop(s, w); return { s, shop, tells: (o) => w.VEIL_SHOP(o) }; };
 const seller = (answers, { owns = false, sill = new Sill(store()), seed = 42 } = {}) => {
-  const { shop, tells } = shell(owns), g = makeGame({ meta: { v: 1, runs: 5, deaths: 4 } }), { ui } = g.ctx; Object.assign(ui, { shop, sill, asked: [] }); ui.sells = async (o) => { ui.asked.push(o.why); const how = answers.shift(); if (how === 'bought') tells({ has: true }); return how; };
+  const { shop, tells } = shell(owns), g = makeGame({ meta: { v: 1, runs: 5, deaths: 4 } }), { ui } = g.ctx; Object.assign(ui, { shop, sill, asked: [] }); ui.sells = async (o) => { ui.asked.push(o || 'road'); const how = answers.shift(); if (how === 'bought') tells({ has: true }); return how; };
   ui.title = (o) => { ui.log.push('title'); return new Promise((ok) => { ui.goes = ok; }); }; g.run.prepare({ seed, weapon: 'epee' }); g.run.open(); run(g, 2); g.god = true; return { g, shop, tells, sill, ui };
 };
 const nave = (g) => g.run.plan.steps.find((l) => l[0].knight)[0];
@@ -26,13 +27,23 @@ test('in every life somebody waits behind whom the free part ends, and there is 
   for (let s = 1; s <= 400; s++) for (const start of [null, true]) { const { steps } = planRun(s * 7919, { runs: s % 7, deaths: s % 5 }, { start }), i = steps.findIndex((l) => l.some((n) => n.knight)); assert.ok(i > 3, `${s}: ${i}`); assert.ok(steps[i].every((n) => n.knight && n.exits.length && !n.below), `${s}`); }
 });
 
-test('he goes as far as the knight without being asked anything; there the way stops, and the life he has waits at the other side', async () => {
-  const { g, ui, sill } = seller(['later']); g.run.leave(g.ctx.build.exits[0]); run(g, 12, () => g.run.playing && g.run.node.place === 2); assert.equal(g.run.node.place, 2); assert.deepEqual(ui.asked, []);
-  there(g); const at = nave(g), { things, hero } = g.ctx; things.earn(17); things.accept({ kind: 'item', id: 'bandage' }); hero.light = 0.5; g.run.kills = 9; g.run.leave(g.ctx.build.exits[0]); assert.equal(g.run.playing, false); await settle(g); run(g, 3); await settle(g, 60);
-  assert.deepEqual(ui.asked, ['road']); assert.ok(ui.log.includes('title'), 'later: the first screen'); const k = sill.read(); assert.equal(k.door.node.place, at.place + 1); assert.equal(k.now.light, 0.5); assert.ok(JSON.stringify(k).length < 60000);
-  ui.goes('new'); await settle(g); assert.ok(sill.read(), 'another life does not take it away'); g.dispose();
+test('he goes as far as the knight without being asked anything; there the way stops, and whoever does not buy it is in front of the title', async () => {
+  const { g, ui, sill } = seller(['quit']); g.run.leave(g.ctx.build.exits[0]); run(g, 12, () => g.run.playing && g.run.node.place === 2); assert.equal(g.run.node.place, 2); assert.deepEqual(ui.asked, []);
+  there(g); g.run.leave(g.ctx.build.exits[0]); assert.equal(g.run.playing, false); await settle(g); run(g, 3); await settle(g, 60); assert.equal(ui.asked.length, 1); assert.ok(ui.log.includes('title')); assert.equal(sill.read(), null, 'that life is over'); g.dispose();
+});
 
-  // Another day, on a page that has just been opened, and he has bought it.
+test('he would rather begin again: another life at once, without the first screen', async () => {
+  const { g, ui, sill } = seller(['again']); there(g); g.run.leave(g.ctx.build.exits[0]); await settle(g); run(g, 3); await settle(g, 60); run(g, 12, () => g.run.playing); assert.ok(g.run.playing); assert.equal(g.run.node.place, 1); assert.ok(!ui.log.includes('title')); assert.equal(sill.read(), null); g.dispose();
+});
+
+test('on the first screen there is always the Lady until it is bought, then whoever has come', () => {
+  const { shop, tells } = shell(), p = new Profile(memory(), () => 1e12, shop); p.most('home', 2); assert.equal(homeOf(p), 'dame'); tells({ has: true }); assert.equal(homeOf(p), 'noble');
+});
+
+test('the phone closes the game while he pays, or Google takes its time: once it is paid his life goes on', async () => {
+  const { g, ui, sill, shop, tells } = seller(['quit']), sells = ui.sells; ui.sells = (o) => { tells({ what: 'pending' }); return sells(o); }; there(g); const at = nave(g), { things, hero } = g.ctx; things.earn(17); things.accept({ kind: 'item', id: 'bandage' }); hero.light = 0.5; g.run.kills = 9; g.run.leave(g.ctx.build.exits[0]); await settle(g); run(g, 3); await settle(g, 60);
+  assert.ok(shop.pays); const k = sill.read(); assert.equal(k.door.node.place, at.place + 1); assert.equal(k.now.light, 0.5); assert.ok(JSON.stringify(k).length < 60000); g.dispose();
+  // Another day, on a page that has just been opened.
   const b = seller([], { owns: true, sill, seed: 7 }); b.g.run.co.run(b.g.run.again({ sill: sill.read() })); await settle(b.g); run(b.g, 3, () => b.g.run.playing); const c = b.g.ctx; assert.equal(c.node.place, at.place + 1); assert.equal(c.node.id, k.door.node.id); assert.deepEqual([c.things.coins, c.things.has('bandage'), c.hero.weapon, b.g.run.kills], [17, true, 'epee', 9]);
   assert.ok(sill.read(), 'it stays until he has gone on'); b.g.run.leave(c.build.exits[0]); assert.equal(sill.read(), null); run(b.g, 12, () => b.g.run.playing && c.node.place === at.place + 2); assert.equal(c.node.place, at.place + 2); assert.deepEqual(b.ui.asked, []); b.g.dispose();
 });
@@ -44,7 +55,7 @@ test('bought on the spot, he walks on with all he has', async () => {
 });
 
 test('whoever runs past the knight does not get any further, and without a shop nobody is asked', () => {
-  const { g } = seller(['later']); there(g); assert.ok(g.run.stops(g.ctx.build.exits[0])); g.ctx.ui.shop = null; assert.equal(g.run.stops(g.ctx.build.exits[0]), false); g.dispose();
+  const { g } = seller(['quit']); there(g); assert.ok(g.run.stops(g.ctx.build.exits[0])); g.ctx.ui.shop = null; assert.equal(g.run.stops(g.ctx.build.exits[0]), false); g.dispose();
 });
 
 test('a life that waits is not one of those one plays with others, and the other way round', () => {

@@ -8,5 +8,5 @@ export function reached(profile) {
   const i = HOMES.findIndex((h) => h.id === homeAt(profile.written() / PAGES)); if (i > profile.top('home')) { profile.most('home', i); profile.save(true); } return Math.max(i, Math.min(profile.top('home'), HOMES.length - 1));
 }
 export const came = (profile, id) => HOMES.findIndex((h) => h.id === id) <= reached(profile);
-// Who is there: the one he has chosen (src/ui/homes.js), or else the last who has come.
-export const homeOf = (profile) => (HOMES.some((h) => h.id === profile.p.home) && came(profile, profile.p.home) ? profile.p.home : HOMES[reached(profile)].id);
+// Who is there: the one he has chosen (src/ui/homes.js), or else the last who has come. Always the Lady for whoever has only what is free (Karl).
+export const homeOf = (profile) => (profile.shop?.shut ? HOMES[0].id : HOMES.some((h) => h.id === profile.p.home) && came(profile, profile.p.home) ? profile.p.home : HOMES[reached(profile)].id);

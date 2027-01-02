@@ -313,14 +313,14 @@ export class Run {
   stops(exit) {
     if (!this.ctx.ui.shop?.shut || exit.trail || this.node.up) return false; const last = this.plan.steps.find((l) => l.some((n) => n.knight)); return !last || this.node.place >= last[0].place;
   }
-  // He is asked there, once. What he has lived is written down before that: he finds it again at the other side of that way out, now or another day.
+  // He is asked there, once. What he has lived is written down meanwhile, for a phone that closes the game while he pays: then it goes on by itself the next time. Whoever does not buy it has ended that life: the first screen, or another one at once (Karl).
   waitsThere(exit) {
     const { hero } = this.ctx; this.leaving = true; this.playing = false; this.crown.leaves(); hero.safe = 1e9; this.co.run(this.sold(exit));
   }
   *sold(exit) {
-    const { ui, hero } = this.ctx, way = this.onward(exit); this.hunt.pack = way.pack; this.hunt.near = way.near; ui.sill?.write(waiting(this, way)); this.first.hide(); this.pause(); const how = yield ui.sells({ why: 'road' });
+    const { ui, hero } = this.ctx, way = this.onward(exit); this.hunt.pack = way.pack; this.hunt.near = way.near; ui.sill?.write(waiting(this, way)); this.first.hide(); this.pause(); const how = yield ui.sells();
     if (how === 'bought') { this.g.paused = 0; hero.safe = 2; hero.auto = { x: hero.x + Math.sin(hero.yaw) * 3, z: hero.z + Math.cos(hero.yaw) * 3, speed: hero.pace }; this.co.run(this.pass(exit, way)); this.owes = true; return; }
-    this.setLid(1); this.state = 'left'; this.co.run(this.goes(null));
+    if (!ui.shop.pays) ui.sill?.clear(); this.setLid(1); this.state = 'left'; this.co.run(this.goes(null, how === 'again'));
   }
   // The life that waited has been taken up again, and has gone on from there, or ended.
   spends() { if (this.owes) { this.owes = false; this.ctx.ui.sill?.clear(); } }
@@ -499,7 +499,7 @@ export class Run {
     if (this.state !== 'place' || this.leaving || !this.ctx.hero.alive) return false; this.counts(false, true); this.writes(); this.spends(); const k = this.shelf?.read() || null;
     this.breaks(); this.playing = false; this.state = 'left'; this.pause(); this.ctx.hero.safe = 1e9; this.party?.close(); this.co.run(this.goes(k)); return true;          // held: nothing of that place can touch him any more
   }
-  *goes(k) { const { audio } = this.ctx; this.first.end(); audio.music(null, { fade: 0.5 }); this.score = null; yield* this.shut(0.32); audio.stop('fire', { fade: 0.5 }); audio.muffle(0); const { day } = this, wait = this.prepare(); this.co.run(day ? this.ranks(day, wait) : this.stays(k, wait)); }
+  *goes(k, anew = false) { const { audio } = this.ctx; this.first.end(); audio.music(null, { fade: 0.5 }); this.score = null; yield* this.shut(0.32); audio.stop('fire', { fade: 0.5 }); audio.muffle(0); const { day } = this, wait = this.prepare(); this.co.run(day ? this.ranks(day, wait) : anew ? this.again(wait) : this.stays(k, wait)); }          // anew: another life at once, without the first screen
   *stays(k, wait) {
     const { ui } = this.ctx, party = k?.party && this.party, how = yield ui.title({ ready: wait, kept: k && (() => { if (party) Promise.resolve(wait).then(() => party.returns(k)); return !!party; }) });
     if (how === 'back') { this.comesBack(k); return; }

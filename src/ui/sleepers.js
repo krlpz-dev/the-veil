@@ -3,7 +3,7 @@ import { held } from '../data/graces.js';
 import { level, ranks } from '../game/stigmata.js';
 import { Avatar } from './avatar.js';
 import { plate } from './closer.js';
-import { face, sold, waits } from './company.js';
+import { face, waits } from './company.js';
 import { Effigy, carves } from './effigy.js';
 import { padlock } from './icons.js';
 import { grid } from './press.js';
@@ -53,7 +53,7 @@ async function lies(ui, el, list, at, turned, gone, anew) {
     if (late) next.then((e) => { if (n !== turn || over || !page.isConnected) return; v.man = e; man.replaceChildren(e.el); clock.run(ui.still ? 0.02 : COMES, (k) => { if (n === turn && !over) e.light(soft(k) * LIT); }); }).catch(() => {});          // his picture is still on its way: his words are there meanwhile
     seen = v; paint(v, turned && dur === 0 ? 1 : 0); if (dur) await clock.run(ui.still ? 0.02 : dur, (k) => { if (n === turn && !over) paint(v, soft(k)); });
   };
-  const asks = async (o) => { if ((await sold(ui, el, o.id, o.near)) !== 'bought' || over) return; if (anew) list.splice(0, list.length, ...anew()); if (list.find((q) => q.id === o.id)?.up) at.id = o.id; ends('again'); };
+  const asks = async (o) => { if ((await ui.sells({ host: el })) !== 'bought' || over) return; if (anew) list.splice(0, list.length, ...anew()); if (list.find((q) => q.id === o.id)?.up) at.id = o.id; ends('again'); };
   const faces = list.map((o, i) => {
     const b = make('one8', `left:${gx + (i % ACROSS) * cw}px;top:${gy + Math.floor(i / ACROSS) * ch}px;width:${cw}px;height:${ch}px;justify-content:center`, 'button'), a = new Avatar(ui, ring, { fine: true, crisp: true, dim: o.up ? 1 : 0.45 }), halo = make('halo5'), q = { o, b, a, halo, on: 0, to: 0, at: 0, there: false }; a.el.append(halo); a.set(0); b.type = 'button'; b.append(a.el); if (!o.up && ui.shop?.shut) a.el.append(padlock(Math.round(ring * 0.36)));
     b.setAttribute('aria-label', o.up ? T[o.id].name : waits(texts, o.id, o.near)); ui.tap(b, () => { if (over || at.id === o.id) return; if (!o.up && ui.shop?.shut) { asks(o); return; } ui.buzz(8); looks(o); }, { sound: 'ui_tick', after: turned ? 0 : WAITS }); page.append(b); return q;

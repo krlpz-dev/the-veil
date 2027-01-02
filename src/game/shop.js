@@ -8,13 +8,13 @@ import { STORE } from '../app.js';
 //   shell   window.Shell:  owns()  shops()  buys()  restores()          it answers by window.VEIL_SHOP({ has, price, full, what })
 //     price, full    as Google writes them, in his money. full: what it costs when nothing is taken off, or null
 //     what           what has come of what he asked: 'bought', 'pending' (he pays elsewhere, later), 'closed' (he has thought better of it), 'none' (this account has not bought it), 'lost' (Google cannot be reached)
-//   shop.shut   buy()   restore()   on(fn): fn(shop) each time something has changed. Gives back what ends it
+//   shop.shut   shop.pays: he has paid, and Google has not got it yet   buy()   restore()   on(fn): fn(shop) each time something has changed. Gives back what ends it
 export class Shop {
-  constructor(shell = globalThis.Shell, world = globalThis) { this.shell = shell; this.ears = new Set(); this.waits = []; this.price = this.full = null; this.has = !!shell?.owns?.(); world.VEIL_SHOP = (o) => this.hears(o); }
+  constructor(shell = globalThis.Shell, world = globalThis) { this.shell = shell; this.ears = new Set(); this.waits = []; this.price = this.full = null; this.pays = false; this.has = !!shell?.owns?.(); world.VEIL_SHOP = (o) => this.hears(o); }
   get shut() { return !this.has; }
   on(fn) { this.ears.add(fn); return () => this.ears.delete(fn); }
   hears({ has = this.has, price = this.price, full = this.full, what = null } = {}) {
-    const was = this.has; this.has = !!has; this.price = price; this.full = full === price ? null : full; if (!was && this.has) what = 'bought';
+    const was = this.has; this.has = !!has; if (this.has) this.pays = false; else if (what) this.pays = what === 'pending' || (what === 'none' && this.pays); this.price = price; this.full = full === price ? null : full; if (!was && this.has) what = 'bought';
     for (const f of [...this.ears]) f(this); if (what) for (const ok of this.waits.splice(0)) ok(what);
   }
   // He only ever waits for the last thing he has asked.
