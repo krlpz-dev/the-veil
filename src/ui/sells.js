@@ -2,34 +2,35 @@ import { plate } from './closer.js';
 import { cross } from './icons.js';
 import { Say } from './say.js';
 import { Scene } from './scene.js';
+import { inks, measure, writes } from './tale.js';
 import { Word } from './word.js';
 
 // The whole game, for whoever has only its beginning (src/game/shop.js): a small window with what it costs, as Google says it, a plate of iron and a cross. Nothing else is explained there (Karl).
 //
 //   await ui.sells({ host })      -> 'bought', 'later' (the cross), 'quit' or 'again' (on the road), or null: the screen was closed
-//     host   the screen over which it opens: he has touched something that is not free. Without it the way stops there, behind the knight: first the road that goes on and its name, for a moment or until a touch, then the window over it. Once that is closed the road is there again, with two ways out: the first screen, or another life
-const ART = 'aube', COMES = 1.8, NAMED = 0.5, INKS = 0.8, ROAD = 3.4, OPENS = 0.3, GOES = 0.5, LONG = 14, NEARER = 0.06, OVER = 1.34;          // seconds: out of the dark; when its name begins, and how long that takes; how long there is only the road; the window; back into the dark; how long it goes on coming nearer, and how much. How much taller than the screen the painting is, on its side
+//     host   the screen over which it opens: he has touched something that is not free. Without it the way stops there, behind the knight: first the road that goes on and its name, in the voice of the tale before a life (tale.js) and as large as the screen lets it, for a moment or until a touch, then the window over it. Once that is closed the road is there again, with two ways out: the first screen, or another life
+const ART = 'aube', COMES = 1.8, NAMED = 0.5, ROAD = 3.4, OPENS = 0.3, GOES = 0.5, LONG = 14, NEARER = 0.06, OVER = 1.34;          // seconds: out of the dark; when its name begins; how long there is only the road; the window; back into the dark; how long it goes on coming nearer, and how much. How much taller than the screen the painting is, on its side
 const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), ease = (t) => t * t * (3 - 2 * t), make = (cls, tag = 'div') => { const e = document.createElement(tag); e.className = cls; return e; };
 
 export async function sells(ui, { host = null } = {}) {
   const { clock, audio, texts, shop } = ui, T = texts.SHOP; if (!shop) return null; const el = host ? make('over9') : ui.open('dip', 'black'), was = host && { keys: host.keys, refit: host.refit }, scene = host ? null : new Scene(ui, ART); let over = false, busy = false, off = () => {}, t = 0, acc = 1, at = host ? 0 : Infinity, gone = Infinity, answer; const done = new Promise((ok) => { answer = ok; });
   if (host) { host.append(el); el.addEventListener('pointerdown', (e) => e.stopPropagation()); } else { el.quiet = () => true; el.onclose = () => { if (!over) { over = true; off(); scene.leaves(); answer(null); } }; } el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T.whole);
   const [ok] = await Promise.all([scene && scene.load().catch(() => false), ui.letters, ui.fonts]); if (over) return done; if (host && !el.isConnected) return null; shop.looks();
-  const veil = make('veil9'), foot = make('foot7 sells9'), cost = make('cost9'), ways = make('pick3'), had = make('had9', 'button'), note = new Say('', 'note9'); let word = null, road = null, wide = 0;
+  const veil = make('veil9'), foot = make('foot7 sells9'), cost = make('cost9'), ways = make('pick3'), had = make('had9', 'button'), note = new Say('', 'note9'); let word = null, road = [], wide = 0; const page = host ? null : make('');
   const buy = plate(ui, T.buy, () => buys(), { how: 'buy', main: true, wide: 200 }), x = cross(), stop = make('icon shut9', 'button'), outs = host ? null : make('pick3 outs9'); ways.append(buy); x.set(0.95); stop.type = 'button'; stop.setAttribute('aria-label', texts.PACK.close); stop.append(x.canvas); stop.onlit = (on) => x.set(on ? 1.5 : 0.95); ui.tap(stop, () => later());
   const pair = outs ? [plate(ui, texts.UI.quits, () => parts('quit'), { how: 'quit', wide: 150, size: 23 }), plate(ui, T.again, () => parts('again'), { how: 'again', main: true, wide: 150, size: 23 })] : []; outs?.append(...pair); had.type = 'button'; had.textContent = T.had; ui.tap(had, () => asks(() => shop.restore()), { sound: 'ui_tick' });
-  const there = () => t - at > OPENS && gone === Infinity; veil.append(foot); foot.append(cost, ways, had, note.el, stop); tells(''); veil.style.opacity = 0; veil.style.pointerEvents = 'none'; if (ok) { el.append(scene.canvas); scene.canvas.style.transformOrigin = '50% 45%'; } el.append(...(outs ? [outs] : []), veil);
-  // What it costs, when Google has said it. Nothing is ever written there that does not come from it: the price of the first weeks is called what it is, with the one that comes after it.
+  const there = () => t - at > OPENS && gone === Infinity; veil.append(foot); foot.append(cost, ways, had, note.el, stop); tells(''); veil.style.opacity = 0; veil.style.pointerEvents = 'none'; if (ok) { el.append(scene.canvas); scene.canvas.style.transformOrigin = '50% 45%'; } el.append(...(outs ? [page, outs] : []), veil);
+  // What it costs, when Google has said it. Nothing is ever written there that does not come from it: the price of the first weeks is called what it is, and the one that comes after it is not said: it read like a second sum to pay (Karl).
   function shows() {
-    if (over) return; const first = shop.price && shop.full; cost.replaceChildren(...(first ? [Object.assign(make('first9', 'b'), { textContent: T.first })] : []), ...(shop.price ? [Object.assign(make('', 'span'), { textContent: shop.price })] : []), ...(first ? [Object.assign(make('', 'i'), { textContent: texts.fill(T.then, { price: shop.full }) })] : [])); if (shop.has) ends('bought');
+    if (over) return; const first = shop.price && shop.full; cost.replaceChildren(...(first ? [Object.assign(make('first9', 'b'), { textContent: T.first })] : []), ...(shop.price ? [Object.assign(make('', 'span'), { textContent: shop.price })] : [])); if (shop.has) ends('bought');
   }
   function tells(text, red) { note.write(text).set(1); note.el.style.display = text ? '' : 'none'; note.el.classList.toggle('red', !!red); }
   const fit = () => {
     if (ok) scene.fit({ over: OVER }); const room = Math.min(ui.vw - 28, 380); foot.style.width = `${room}px`; for (const b of pair) b.style.width = `${Math.min(184, (ui.vw - 46) / 2)}px`;
-    if (!host) { road?.el.parentElement.remove(); const box = make('mid'); box.style.cssText = `pointer-events:none;top:${Math.round(ui.vh * (ui.flat ? 0.68 : 0.62))}px`; road = new Word(T.road, { face: 'big', size: ui.vh < 700 ? 42 : 52, seed: 16, width: ui.vw - 36, worn: 0.4 }); box.append(road.el); el.insertBefore(box, outs); }
+    if (page) { page.style.cssText = 'position:absolute;inset:0;pointer-events:none'; road = writes(ui, page, T.road, measure(ui, [T.road])); }
     if (room !== wide) { wide = room; word?.el.remove(); word = new Word(T.whole, { face: 'big', size: 34, seed: 14, width: room - 36, worn: 0.3 }).set(1, 1.15); foot.prepend(word.el); } paint();
   };
-  const paint = () => { const k = clamp((t - at) / OPENS) * (1 - clamp((t - gone) / OPENS)), o = clamp((t - gone) / OPENS); if (outs) { outs.style.opacity = o; outs.style.pointerEvents = o > 0 ? '' : 'none'; } veil.style.opacity = k; veil.style.pointerEvents = k > 0 ? '' : 'none'; if (scene) scene.come = ease(clamp(t / COMES)); road?.set(clamp((t - NAMED) / INKS) * (1 - k), 1.15); };
+  const paint = () => { const k = clamp((t - at) / OPENS) * (1 - clamp((t - gone) / OPENS)), o = clamp((t - gone) / OPENS); if (outs) { outs.style.opacity = o; outs.style.pointerEvents = o > 0 ? '' : 'none'; } veil.style.opacity = k; veil.style.pointerEvents = k > 0 ? '' : 'none'; if (scene) scene.come = ease(clamp(t / COMES)); inks(road, t - NAMED, k); };
   fit(); off = shop.on(() => shows()); shows(); if (over) return done; (host || el).refit = fit; audio?.play?.('whisper', { gain: 0.2, rate: 0.42 });
   clock.add((dt) => {
     if (!el.isConnected) return false; t += dt; acc += dt; if (!over) { if (at === Infinity && t > ROAD) at = t; paint(); } if (!ok) return;

@@ -161,7 +161,6 @@ const CSS = `
 .veil.flat .outs9{bottom:calc(16px + var(--b))}
 .veil .cost9{display:flex;margin-bottom:10px;flex-direction:column;align-items:center;gap:5px;min-height:30px;font-size:28px;line-height:30px;color:#e0a63c}
 .veil .cost9 .first9{padding:3px 10px;border:1px solid #e0a63c;font-size:16px;line-height:18px;font-weight:400}
-.veil .cost9 i{font-style:normal;font-size:17px;line-height:19px;color:#b9b19b}
 .veil .padlock9{display:block;line-height:0;color:#a9b3a4;pointer-events:none}
 .veil .avatar>.padlock9{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .veil .title .lines6 .padlock9{position:absolute;top:50%;transform:translateY(-54%);color:#e2d9c0;opacity:var(--k,0)}

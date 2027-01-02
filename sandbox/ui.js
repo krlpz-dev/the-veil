@@ -71,6 +71,7 @@ const SHOW = {
   title: (o = {}) => { known({ cloud: 'in', ...o }); if (o.shop) { sold(o); ui.profile.shop = ui.shop; const party = { state: 'alone', others: [], seats: [], on() {} }; ui.party = new PartyView(ui, party); } ui.profile.add('deaths', 3); ui.profile.add('glow', 74); ui.version = 'v0.312'; return ui.title(o); },
   whisper: (o = {}) => ui.whisper(o.text || texts.HUNT.signs[turn++ % texts.HUNT.signs.length], { dur: 2.4, ...o }),
   take: (o = {}) => { somebody(o); const { things } = ui.who, at = (x, y) => () => ({ x: innerWidth * x, y: innerHeight * y }); return ui.take({ items: items(o.items || finds[turn++ % finds.length]), from: at(0.6, 0.66), to: at(0.45, 0.62), finds: (t) => things.finds(t), beside: (t) => things.beside(t), swaps: (t) => things.swaps(t).map((q) => ({ t: q, place: things.where(q) })), keep: (t, give) => things.accept(t, give) !== null, leave: (t) => say(`thrown away: ${t.id}`) }); },
+  tale: () => ui.tale(),
   sells: (o = {}) => { sold(o); return ui.sells(); }, 'menu, not bought': (o = {}) => { known(); sold(o); const el = ui.open('title', 'black'); return ui.menu({ host: el }); },
   unveils: (o = {}) => { somebody(o); const [t] = items([o.item || ['relic:perles', 'relic:sceau', 'weapon:dame'][turn++ % 3]]); return ui.unveils({ art: o.art || (t.id === 'dame' ? 'dame_dague' : t.id), t, ...o.more }); },
   lets: (o = {}) => { somebody({ give: ['hache', 'epee'], ...o }); const [t] = items([o.item || 'weapon:dame']), l = ui.who.things.swaps(t); return ui.lets({ t, list: l, title: texts.UI.arms, first: l[0] }); },
