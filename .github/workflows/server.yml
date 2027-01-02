@@ -1,6 +1,6 @@
 name: Service
 
-# Puts server/ at Cloudflare. It needs four secrets of this repository: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ANALYTICS_TOKEN, BREVO_API_KEY, ALERT_EMAIL. GOOGLE_KEY too, if Firebase is watched.
+# Puts server/ at Cloudflare. It needs four secrets of this repository: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ANALYTICS_TOKEN, BREVO_API_KEY, ALERT_EMAIL. GOOGLE_KEY too, if Firebase is watched, and CLOUDFLARE_ACCOUNT_ID if the token sees several accounts.
 on:
   workflow_dispatch:
   push:
@@ -30,6 +30,7 @@ jobs:
         working-directory: server
         env:
           ANALYTICS: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           MAIL_KEY: ${{ secrets.BREVO_API_KEY }}
           MAIL_TO: ${{ secrets.ALERT_EMAIL }}
           GOOGLE_KEY: ${{ secrets.GOOGLE_KEY }}

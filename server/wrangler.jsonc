@@ -6,8 +6,8 @@
   "workers_dev": true,
   "durable_objects": { "bindings": [{ "name": "DOOR", "class_name": "Door" }, { "name": "WATCH", "class_name": "Watch" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Door", "Watch"] }],
-  // The same address cannot ask more often than that: nobody empties the month by himself.
-  "ratelimits": [{ "name": "PACE", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
+  // The same address cannot ask more often than that: nobody empties the month by himself. The number is ours alone in the account: two projects with the same one would count together.
+  "ratelimits": [{ "name": "PACE", "namespace_id": "83450217", "simple": { "limit": 60, "period": 60 } }],
   "triggers": { "crons": ["*/30 * * * *"] },
   "observability": { "enabled": true },
   // STOP_GB: no new server in between once that much has been carried this month. Cloudflare gives 1000, and asks for money after that.
