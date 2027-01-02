@@ -1,5 +1,6 @@
 import { Sheet, COLD, BLOOD, image, tones, wear, level, hash, grid } from './press.js';
 import { Word, breaks } from './word.js';
+import { flows } from './cut.js';
 import { CARDS, STEPS } from '../data/cards.js';
 
 // One card: a carved frame lying on its side, a picture, and beside it what the card does. Used where one chooses (cards.js) and where one looks at what one has (character.js).
@@ -41,7 +42,7 @@ export class Card {
   // stands: the picture is above the words
   constructor(ui, { id, tier = 1, n = 1, more = 1 }, { w, h, live = true, stands = false }) {
     const { texts } = ui, c = CARDS[id], t = texts.CARDS[id], L = texts.LEVEL, el = (this.el = document.createElement(live ? 'button' : 'div')); this.ui = ui; this.id = id; this.rare = c.rare === 2; this.gain = 1;
-    const effect = t.effects[tier - 1], step = STEPS.indexOf(n), set = step >= 0 && more ? `${texts.fill(L.set, { n, skill: texts.PATHS[c.of].name })} ${texts.SETS[c.of][step]}` : '', cool = c.cool ? texts.fill(L.every, { n: c.cool[tier - 1] }) : '';
+    const effect = t.effects[tier - 1], step = STEPS.indexOf(n), set = step >= 0 && more ? flows(texts.fill(L.set, { n, skill: texts.PATHS[c.of].name }), texts.SETS[c.of][step]) : '', cool = c.cool ? texts.fill(L.every, { n: c.cool[tier - 1] }) : '';
     if (live) { el.type = 'button'; } el.className = 'card' + (this.rare ? ' rare' : ''); el.setAttribute('aria-label', [t.name + (tier > 1 ? ' ' + ROMAN[tier] : ''), effect, cool, set].filter(Boolean).join('. '));
     const s = (this.sheet = new Sheet(w / grid.dot, h / grid.dot)), d = s.dot; this.w = s.w * d; this.h = s.h * d; el.style.width = this.w + 'px'; el.style.height = this.h + 'px';
     const thick = (this.thick = Math.round(clamp(s.h * 0.082, 9, 15))), ah = stands ? Math.round((s.h - thick * 2) * (h < 275 ? 0.38 : 0.46)) : s.h - thick * 2, aw = stands ? s.w - thick * 2 : Math.round(Math.min(ah * 0.8, (s.w - thick * 2) * 0.47)); this.stands = stands; this.art = { x: thick, y: thick, w: aw, h: ah };

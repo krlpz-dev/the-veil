@@ -1,3 +1,4 @@
+import { long as worth } from './cut.js';
 import { plate, seat } from './closer.js';
 import { grid, image } from './press.js';
 import { cost } from './purse.js';
@@ -539,7 +540,7 @@ export async function meet(ui, page) {
 
 
   // ---- what is said, and what can be answered
-  const long = (text) => clamp(text.length * 0.016, ...LETTERS);
+  const long = (text) => clamp(worth(text) * 0.016, ...LETTERS);
   async function says(text, late = 0) {
     const old = said; if (old) { said = null; await clock.run(0.22, (k) => old.fade(k)); old.el.remove(); } if (over || !text) return; const s = (said = new Say(text, 'gothic line3', { size: ui.vh < 600 ? LINE - 3 : LINE })); foot.prepend(s.el); scene.hushed = true; await clock.run(long(text), (k) => s.set(k), { delay: late });
   }
@@ -564,7 +565,7 @@ export async function meet(ui, page) {
   async function speaks(id) {
     const at = page.talk.find((q) => q.id === id); if (!at || over) return leave(); if ((acts.says || at.shows) && said) await says(''); if (over) return; if (acts.says) { await acts.says(o, id); if (over) return; } if (at.shows) { page.hears?.(id); await gives(o, at.shows); if (over) return; await acts.got?.(o); if (over) return; } now = id; if (!at.shows) page.hears?.(id);
     if (at.says) ui.sound('whisper', { gain: 0.10, rate: (acts.tone || 0.8) * (0.94 + Math.random() * 0.12) }); await says(at.says); if (over) return;
-    if (!at.answers.length) { given = 'heard'; last = true; await clock.wait(STAYS + at.says.length * 0.02); leave(); return; }
+    if (!at.answers.length) { given = 'heard'; last = true; await clock.wait(STAYS + worth(at.says) * 0.02); leave(); return; }
     offers(at.answers, async (q) => { given = q.id; picked?.(q.id, q.id); ui.buzz(6); await clears(); if (over) return; if (q.to === 'end') leave(); else speaks(q.to); });
   }
 

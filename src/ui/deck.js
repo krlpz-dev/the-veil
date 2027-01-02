@@ -2,6 +2,7 @@ import { xOf } from '../core/glass.js';
 import { Say } from './say.js';
 import { Word } from './word.js';
 import { ROMAN, pips } from './card.js';
+import { flows } from './cut.js';
 import { copy, engraving } from './fine.js';
 import { hash } from './press.js';
 import { CARDS, STEPS } from '../data/cards.js';
@@ -25,7 +26,7 @@ export function deck(ui, host) {
     if (id && sel === id) return; sel = id; for (const o of all) o.b.classList.toggle('on', o.id === sel); under.replaceChildren(); under.style.removeProperty('--z'); const says = [], add = (text, cls) => { if (!text) return; const s = new Say(text, cls); under.append(s.el); says.push(s); };
     if (!sel) add(L.none, 'quiet'); else {
       const c = CARDS[id], t = texts.CARDS[id], tier = g.cards.get(id), of = texts.PATHS[c.of].name, n = g.held(c.of), set = g.set(c.of), i = all.findIndex((o) => o.id === id), word = new Word(t.name + (tier > 1 ? ' ' + ROMAN[tier] : ''), { face: 'small', size: tight ? 30 : 36, seed: id.length + 3, width: (flat ? all_ - W : W) - 40, worn: 0.25 }), line = make('div', 'of3'); clock.run(0.2, (k) => word.set(k, 1.15)); line.append(make('span', '', of), pips(n).canvas); under.append(word.el, line);
-      add(t.effects[tier - 1], 'does'); add(c.cool ? texts.fill(L.every, { n: c.cool[tier - 1] }) : '', 'quiet'); const next = set || 1; if (STEPS[next - 1]) add(`${texts.fill(L.set, { n: STEPS[next - 1], skill: of })} ${texts.SETS[c.of][next - 1]}`, set ? 'has' : 'quiet'); const a = PAD + i * (w + GAP) - x; if (a < PAD) glide(x + a - PAD); else if (a + w > W - PAD) glide(x + a + w - W + PAD);
+      add(t.effects[tier - 1], 'does'); add(c.cool ? texts.fill(L.every, { n: c.cool[tier - 1] }) : '', 'quiet'); const next = set || 1; if (STEPS[next - 1]) add(flows(texts.fill(L.set, { n: STEPS[next - 1], skill: of }), texts.SETS[c.of][next - 1]), set ? 'has' : 'quiet'); const a = PAD + i * (w + GAP) - x; if (a < PAD) glide(x + a - PAD); else if (a + w > W - PAD) glide(x + a + w - W + PAD);
     }
     for (let z = 1; z > 0.7 && under.offsetTop + under.scrollHeight > H; z -= 0.04) under.style.setProperty('--z', z.toFixed(2));          // some languages take more room
     says.forEach((s, i) => clock.run(0.24, (k) => s.set(k), { delay: i * 0.05 }));

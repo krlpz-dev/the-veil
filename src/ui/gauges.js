@@ -52,5 +52,5 @@ export function brief(ui, t, his = null) {
   const { texts } = ui, T = texts.STATS, el = make('div', 'brief5'), c = cureOf(t, ui.who?.growth?.heal), use = useOf(t), add = (text, cls = '') => el.append(make('span', cls, text)), by = (key, n, good) => add(`${T[key]} ${n > 0 ? '+' : '−'}${Math.abs(n)}`, good ? 'more' : 'less');
   if (c) { add(ITEMS[t.id].clears ? T.calms : c.life < 3 && c.breath > c.life && !c.closes ? T.airs : T.heals, 'more'); if (c.closes) add(T.closes, 'more'); return el; } if (use) { add(sale(texts, use)); return el; }
   const l = changes(t, his); if (l) { for (const o of l) by(o.key, o.by, o.good); if (!l.length) add(T.same); if (t.kind === 'weapon') el.classList.add('row'); return el; }
-  const w = wordsOf(texts, t); add((w.effect || w.line || '').split(/(?<=[.!?…]) /)[0]); return el;
+  const w = wordsOf(texts, t); add((w.effect || w.line || '').split(/(?<=[.!?…]) |(?<=[。！？])/)[0]); return el;
 }

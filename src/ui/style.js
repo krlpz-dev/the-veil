@@ -1,5 +1,6 @@
 // Style of the interface, injected once. No transitions here: everything that moves follows clock.js.
 const CSS = `
+.veil:lang(ja),.veil:lang(zh){line-break:strict;word-break:auto-phrase;font-synthesis:none}.veil:lang(ko){word-break:keep-all;overflow-wrap:break-word;font-synthesis:none}.veil:lang(de){overflow-wrap:break-word}
 .veil{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;color:#cfc6ae;font:400 20px/1.34 VeilText,"Iowan Old Style",Georgia,serif;font-kerning:normal;
  --t:calc(env(safe-area-inset-top,0px)/var(--zoom,1));--b:calc(env(safe-area-inset-bottom,0px)/var(--zoom,1));--l:calc(env(safe-area-inset-left,0px)/var(--zoom,1));--r:calc(env(safe-area-inset-right,0px)/var(--zoom,1));
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:none;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
@@ -298,6 +299,8 @@ const CSS = `
 .veil .menu6 .level6 s{position:absolute;top:50%;width:11px;height:11px;margin:-6.5px 0 0 -6.5px;transform:rotate(45deg);background:#0c0d0d;border:1.5px solid #cfc6ae;box-shadow:0 0 0 3px #0c0d0d}
 .veil .menu6 .level6.held s{background:#cfc6ae}
 .veil .menu6 .go6{width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0}
+.veil .menu6 .now6{display:flex;align-items:center;gap:12px}
+.veil .menu6 .tongue6{position:absolute;display:flex;align-items:center;justify-content:center;padding:0;border-top:1px solid #1f2b29}
 .veil .menu6 .go6 svg{display:block;color:#8ba497}
 .veil .left6{position:absolute;inset:0;z-index:4;background:#000;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center}
 .veil .keys6{position:absolute;inset:0;z-index:3;background:#0c0d0d;pointer-events:auto;touch-action:none}
