@@ -9,6 +9,7 @@ const wrangler = (args, input) => { const r = spawnSync('npx', ['--yes', W, ...a
 const found = (await ask('/accounts')).result.filter((a) => !chosen || a.id === chosen.trim()); if (found.length !== 1) throw new Error(`This token sees ${found.length} accounts that could be the one. Make it for one account only, or name it in the secret CLOUDFLARE_ACCOUNT_ID.`); const account = found[0].id; console.log(`::add-mask::${account}`);
 
 // A new account has no address of its own yet. One that is there already is kept as it is: the others use it. Any other answer than "none" stops here.
+if (!MAIL_TO) throw new Error('ALERT_EMAIL is missing: nobody would be told, and the address could not be checked. Nothing has been put there.');
 const sub = await ask(`/accounts/${account}/workers/subdomain`).then((j) => j.result?.subdomain, (e) => { if (/: 404 /.test(e.message)) return null; throw e; });
 // That address is written in the game, where anybody reads it: not if it is made of the name in his mail.
 const flat = (x) => x.toLowerCase().replace(/[^a-z0-9]/g, ''); if (sub && (MAIL_TO || '').split('@')[0].split(/[^a-zA-Z]+/).some((n) => n.length > 3 && flat(sub).includes(n.toLowerCase()))) { console.log(`::add-mask::${sub}`); throw new Error('The workers.dev address of this account carries the name in the mail address. Nothing has been put there.'); }
