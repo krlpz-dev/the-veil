@@ -13,7 +13,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url)), eye = { nam
 export default defineConfig({
   base: './',
   plugins: [eye],
-  define: { __BUILD__: JSON.stringify(build), __SAME__: JSON.stringify(process.env.VEIL_SAME || same()), __MADE__: JSON.stringify(made), __EARLY__: JSON.stringify(process.env.VEIL_EARLY || null), __APP__: JSON.stringify(!!process.env.VEIL_APP), __STORE__: JSON.stringify(!!process.env.VEIL_STORE), __VERSION__: JSON.stringify(process.env.VEIL_VERSION || (nth ? `v0.${nth}` : `v0.${build}`)) },
+  define: { __JOIN__: JSON.stringify(process.env.VEIL_JOIN || null), __BUILD__: JSON.stringify(build), __SAME__: JSON.stringify(process.env.VEIL_SAME || same()), __MADE__: JSON.stringify(made), __EARLY__: JSON.stringify(process.env.VEIL_EARLY || null), __APP__: JSON.stringify(!!process.env.VEIL_APP), __STORE__: JSON.stringify(!!process.env.VEIL_STORE), __VERSION__: JSON.stringify(process.env.VEIL_VERSION || (nth ? `v0.${nth}` : `v0.${build}`)) },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
   server: { hmr: false },
 });

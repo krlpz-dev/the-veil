@@ -4,7 +4,8 @@
 export const APP = typeof __APP__ !== 'undefined' && __APP__;
 export const STORE = typeof __STORE__ !== 'undefined' && __STORE__, SHELL = APP || STORE;
 // Inside a shell the page has an address that leads nowhere: whoever is invited is sent to a page of ours, and the phone is what hands it to him. Where the game is, his phone opens it there instead of the page (Veil.java, called; web/public/.well-known); where it is not, the page says where to find it (web/join).
-export const JOIN = 'https://theveilrpg.com/join/', SITE = 'https://krlpz-dev.github.io/the-veil-site/';
+// VEIL_JOIN: somewhere else, as long as that page is not there.
+export const JOIN = (typeof __JOIN__ !== 'undefined' && __JOIN__) || 'https://theveilrpg.com/join/', SITE = 'https://krlpz-dev.github.io/the-veil-site/';
 export const closes = () => { if (globalThis.Shell?.closes) globalThis.Shell.closes(); else window.close(); };
 
 // The way back of the phone does what Escape does: it leaves a page, opens the bag on the way. On the first screen, with nothing over it, there is nothing behind.
