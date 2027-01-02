@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hears } from '../server/src/room.js';
-import { GAUGES, html, letter, period, rings } from '../server/src/gauges.js';
+import { GAUGES, YEAR, ages, html, letter, period, rings } from '../server/src/gauges.js';
 import { roomOf } from '../src/net/link.js';
 
 const peer = () => { const p = { subs: {}, got: [], send: (t) => p.got.push(JSON.parse(t)) }; return p; }, ev = (topic, content = 'x') => JSON.stringify(['EVENT', { id: 'e', tags: [['x', topic]], content }]);
@@ -23,4 +23,8 @@ test('75 %, then the end: each is said once in a month, or in a day, and again t
   assert.deepEqual(tells({ relay: 749, calls: null }), []); assert.deepEqual(tells({ relay: 750 }), ['relay 75']); assert.deepEqual(tells({ relay: 900 }), []); assert.deepEqual(tells({ relay: 951, calls: 80000 }), ['relay 95', 'calls 75']); assert.deepEqual(tells({ relay: 1200, calls: 90000 }), []);
   assert.deepEqual(tells({ relay: 800, calls: 100000 }, at + 30 * 86400000), ['relay 75', 'calls 100']);
   const m = letter(rings({ relay: 760 }, {}, at), { relay: 760, calls: null }); assert.equal(m.subject, 'The Veil : 75 % de la limite gratuite (Parties relayées)'); assert.match(m.text, /760 sur 1\s000 Go ce mois-ci, soit 76 %/); assert.match(m.text, /Appels du service : mesure indisponible/); assert.match(html({ used: { relay: 760 }, at, note: '<' }), /&#60;/);
+});
+
+test('the key of the mails is about to be a year old: a month is left to make another, which begins again', () => {
+  const day = 86400000, a = ages(undefined, 'one', 0); assert.deepEqual(a, { known: { id: 'one', since: 0 }, soon: false }); assert.equal(ages(a.known, 'one', YEAR - 31 * day).soon, false); assert.equal(ages(a.known, 'one', YEAR - 29 * day).soon, true); assert.deepEqual(ages(a.known, 'two', YEAR), { known: { id: 'two', since: YEAR }, soon: false });
 });

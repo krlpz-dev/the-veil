@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { GAUGES, html, letter, line, period, rings } from './gauges.js';
+import { GAUGES, YEAR, ages, html, letter, line, period, rings } from './gauges.js';
 
 // Twice an hour it reads how much has been used, writes a mail when something is at 75 % or at its end, and stops the servers in between before they cost anything.
 //   looks()   reads, and tells        full()   nothing more is carried this month        page(key)   the same thing, to be looked at
@@ -22,7 +22,9 @@ export class Watch extends DurableObject {
     const blind = wrong.filter((g) => now - seen[g.id] > DAY); if (blind.length && told.blind !== month) await sends({ subject: 'The Veil : le suivi de l’usage ne répond plus', text: `Ces compteurs n’ont pas pu être lus depuis plus d’un jour : ${blind.map((g) => g.name).join(', ')}.` }, { blind: month });
     // Once a month, how the month before has ended.
     if (last.month && last.month !== month && told.month !== month) await sends({ subject: `The Veil : usage de ${new Date(`${last.month}-15`).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`, text: `${line(GAUGES[0], last.used.relay).replace(' ce mois-ci', '')}.` }, { month });
-    await storage.put({ last: { used, at: now, month, note }, told, seen }); return used;
+    // The key that sends these mails may end after a year: a new one is asked for while the old one still works.
+    const { known, soon } = ages(await storage.get('key'), await print(this.env.MAIL_KEY || ''), now); if (soon && told.key !== known.id) await sends({ subject: 'The Veil : clé des alertes à renouveler', text: `La clé Brevo qui envoie ces mails aura un an le ${new Date(known.since + YEAR).toLocaleDateString('fr-FR', { dateStyle: 'long', timeZone: 'Europe/Paris' })}. Si elle a été créée pour un an, il faut en créer une autre dans Brevo avant cette date et la mettre dans GitHub à la place de BREVO_API_KEY, puis relancer « Service » dans l’onglet Actions. Sans cela, les alertes ne partiront plus.` }, { key: known.id });
+    await storage.put({ key: known, last: { used, at: now, month, note }, told, seen }); return used;
   }
 
   async clouds(g, now) {
@@ -49,3 +51,5 @@ export class Watch extends DurableObject {
 }
 // Takes as long whether the first letter is wrong or the last one.
 async function same(a, b) { const h = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))), [x, y] = [await h(a), await h(b)]; return x.reduce((d, v, i) => d | (v ^ y[i]), 0) === 0; }
+// Enough to know that a key is another one, and nothing of it.
+async function print(s) { return b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))).slice(0, 12); }
