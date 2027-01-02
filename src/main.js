@@ -17,7 +17,7 @@ import { APP, goesBack } from './app.js';
 import { holds } from './back.js';
 import { DAWNS } from './ui/dawn.js';
 
-let ui = null; turns(window, { asks: () => ui?.whisper(texts.UI.turn, { dur: 4 }), heard: () => ui?.whisper(null) }); if (APP) goesBack(() => ui); else holds();
+let ui = null; turns(); if (APP) goesBack(() => ui); else holds();
 
 // The life he has left without meaning to, if there is one (src/game/kept.js). ?keep=b: another shelf, for two pages of one phone (tests).
 // ?dawn=cage: a life that begins there, with the pictures of the White Lady each time (one of DAWNS, src/ui/dawn.js). It touches neither the life he has left nor his grimoire.
