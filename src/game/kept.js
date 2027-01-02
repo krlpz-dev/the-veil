@@ -43,6 +43,12 @@ export function setHis(run, r) {
   things.fresh = new Set(r.things.fresh.map((p) => things.at[p]).filter(Boolean)); things.coins = r.things.coins; things.parts(); things.act(); growth.count();
 }
 
+// The life of whoever has come to the end of what is free, and has not bought the rest yet (shop.js): the one life lived alone that is kept. It waits at the entrance of the next place, as he would have come into it. next, followers: what was behind that way out (run.js, onward).
+export function waiting(run, { next, followers }) {
+  const me = his(run), door = { node: plain(next), followers: plain(next.rare ? [] : followers), theirs: theirs(run), his: me, first: false };
+  return { v: VERSION, at: Date.now(), sill: true, seed: run.seed, salt: run.salt, asked: plain(run.asked), life: run.life, past: run.past, shared: false, own: false, party: null, door, now: { x: 0, z: 0, yaw: 0, light: me.light, his: me, own: null } };
+}
+
 // How he stands in the way now, for the next time this page is opened. null: there is nothing to come back to.
 export function kept(run) {
   const { ctx, door } = run, { hero, net } = ctx, me = ctx.ui.party?.party || ctx.ui.party; if (!door || run.state !== 'place' || !run.shared || !me?.code) return null;
@@ -54,7 +60,13 @@ export const lightOf = (k, together) => (together ? (k.now.light > 0 ? k.now.lig
 // Where it is written. of: another name for it, when two pages of one phone play together (tests).
 export class Shelf {
   constructor(of = '', store = globalThis.localStorage) { this.key = KEY + (of ? '.' + of : ''); this.store = store; }
-  read() { try { const k = JSON.parse(this.store.getItem(this.key)); return k?.v === VERSION && k.party?.code && k.door?.node?.biome && k.door.his && k.door.theirs && k.now ? k : null; } catch { return null; } }
+  read() { try { const k = JSON.parse(this.store.getItem(this.key)); return k?.v === VERSION && this.fits(k) && k.door?.node?.biome && k.door.his && k.door.theirs && k.now ? k : null; } catch { return null; } }
+  fits(k) { return !!k.party?.code; }
   write(k) { if (!k) return; try { this.store.setItem(this.key, JSON.stringify(k)); } catch { /* nothing is remembered */ } }
   clear() { try { this.store.removeItem(this.key); } catch { /* there was nothing */ } }
+}
+// Where the life that waits behind the knight is written. There is one, and only another that has come as far takes its place. It stays there until he has gone on from where it begins again, or has fallen there: whoever has just bought the game cannot lose it by a phone that goes dark.
+export class Sill extends Shelf {
+  constructor(store) { super('sill', store); }
+  fits(k) { return k.sill === true; }
 }

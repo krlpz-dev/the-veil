@@ -10,18 +10,19 @@ import { readies } from './ui/title.js';
 import { patient } from './game/net.js';
 import { Beat, remember, remembered } from './gfx/pace.js';
 import { GEAR } from './data/wear.js';
-import { Shelf } from './game/kept.js';
+import { Shelf, Sill } from './game/kept.js';
+import { shop } from './game/shop.js';
 import { turns } from './turns.js';
 import { HASTE } from './data/seldom.js';
-import { APP, goesBack } from './app.js';
+import { SHELL, goesBack } from './app.js';
 import { holds } from './back.js';
 import { DAWNS } from './ui/dawn.js';
 
-let ui = null; turns(); if (APP) goesBack(() => ui); else holds();
+let ui = null; turns(); if (SHELL) goesBack(() => ui); else holds();
 
 // The life he has left without meaning to, if there is one (src/game/kept.js). ?keep=b: another shelf, for two pages of one phone (tests).
 // ?dawn=cage: a life that begins there, with the pictures of the White Lady each time (one of DAWNS, src/ui/dawn.js). It touches neither the life he has left nor his grimoire.
-const dawn = Object.entries(DAWNS).find(([, v]) => v === new URLSearchParams(location.search).get('dawn'))?.[0].split('_'), shelf = new Shelf(new URLSearchParams(location.search).get('keep') || (dawn ? 'essai' : '')), left = dawn ? null : shelf.read();
+const dawn = Object.entries(DAWNS).find(([, v]) => v === new URLSearchParams(location.search).get('dawn'))?.[0].split('_'), shelf = new Shelf(new URLSearchParams(location.search).get('keep') || (dawn ? 'essai' : '')), left = dawn || shop?.shut ? null : shelf.read();
 
 // The door. The title needs almost nothing and shows at once; the game itself arrives behind it.
 // ?perf=1 (one line of numbers: worth a screenshot) ?seed= ?node=1..9 ?kind=meute (boss: the noble, fin: those who keep the Eye) ?biome=ruines ?depart=grotte ?weapon=hache ?at=ruines_ronde (this place, by its land and its name in src/world/scenes.<land>.js) ?know=tear,noon (what the black pages have taught him) ?who=chevalier (one of src/data/survivors.js, with his things) ?rift=1 (the ground gives way wherever he goes) ?trader=1 (somebody sells wherever he can sit down, and he has coins; 4: with what he has the fourth time) ?dealer=1 (the same for the burnt knight, who sells black bones) ?meet=dague (this one is wherever he could be) ?lake=1 (the lake of the White Lady) ?foe=assise (this kind of enemy, and nobody else; chevalier: the dead knight in his nave; creuseur, rampant: those of the crypts; ramasseuse: those of the strand) ?sign=passant|fresque (what one may notice on the way) ?rare=<name>, ?rare=<name>.3 (this place that is an event by itself: PLACES, src/data/seldom.js; and how deep he already is in it) ?ledge=flame|mist (the ledge from where one sees the castle of the scholars, with what it takes or without it) ?view=oeil (this painting of src/data/views.js, as soon as he can look) ?coins=60 ?give=log,kindling,flint (what he already has on him) ?width=540 ?skip=1 (no title) ?tale=1 (what happened before, even with ?skip) ?mute=1 ?debug=1 ?pack=1 (squeeze the pictures even without a graphics card) ?film=3 (the film of the first screen after three seconds without a touch; 0: never) ?lang=fr (the language, this time only) ?still=1 (nothing moves by itself, window.T drives)
@@ -103,7 +104,7 @@ function renew(version, code, host) {
 
 // Playing with somebody: nothing of it is loaded, and nobody is spoken to, before he asks for it or has been asked (src/net). #j=code: he is invited. ?wire=near: two pages of the same phone (tests).
 async function company(ui, game) {
-  const [{ Party, codeOf }, { PartyView }, link] = await Promise.all([import('./net/party.js'), import('./ui/party.js'), import('./net/link.js')]), at = codeOf(location.hash), local = q.get('wire') === 'near';
+  const [{ Party, codeOf }, { PartyView }, link] = await Promise.all([import('./net/party.js'), import('./ui/party.js'), import('./net/link.js')]), at = shop?.shut ? null : codeOf(location.hash), local = q.get('wire') === 'near';
   const party = new Party({ tie: (code) => (local ? link.near(code, { lag: num('lag', 0) }) : link.far(code, { relays: q.get('relay')?.split(',') })), game, version: __BUILD__, made: __MADE__, renew }), view = (ui.party = new PartyView(ui, party)); window.PARTY = party;
   party.on(() => { const h = party.state === 'open' && party.code ? `#h=${party.code}` : null; if (h && location.hash !== h) history.replaceState(history.state, '', h); });      // loaded again, the page finds its friends again
   const writes = () => window.GAME?.run.writes(); document.addEventListener('visibilitychange', () => { if (document.hidden) { writes(); party.away(); } else party.back(); }); addEventListener('pagehide', () => { writes(); party.link?.close(); });
@@ -116,7 +117,8 @@ async function boot() {
   window.fetch = patient(); const long = after(Math.max(0, LONG - performance.now())).then(() => false); long.then(() => eye?.done());
   const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound, loud: meta.settings.loud / LOUD, music: meta.settings.music / LOUD });
   ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))), onAgain: () => (window.GAME ? window.GAME.remember(hintsAgain) : saveMeta(hintsAgain(loadMeta()))) });
-  ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile, APP ? { config: null } : {})); ui.roads = new Roads(cloud, profile); ui.version = __VERSION__; after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node') || dawn) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
+  ui.shop = shop; if (shop) { ui.sill = new Sill(); shop.on(() => { profile.settles(); profile.rouses(); profile.save(); }); }          // whoever was only waiting for it gets up at once
+  ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile, SHELL ? { config: null } : {})); ui.roads = new Roads(cloud, profile); ui.version = __VERSION__; after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node') || dawn) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
   document.documentElement.lang = own; document.getElementById('sorry').textContent = texts.UI.refuses;
   const ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
   // asks: once the game is here, his account keeps him three seconds at most, and the stone is still there meanwhile.
@@ -125,7 +127,7 @@ async function boot() {
     if (q.has('anew') && !guest) { const { anew } = await import('./ui/anew.js'); await anew(ui); const u = new URL(location.href); u.searchParams.delete('anew'); history.replaceState(history.state, '', u); if (window.GAME?.run.life) return; }          // ?anew: he begins his grimoire again (ui/anew.js)
     const offers = ui.party ? ui.party.offers : left, how = await ui.title({ ready: failed, kept: offers ? () => (left.party && ui.party ? (ui.party.party.returns(left), true) : false) : null }); if (window.GAME?.run.life) return;
     if (offers && how === 'back' && !(await failed)) { (await ready).run.comesBack(left); return; }
-    if (how?.day && !(await failed)) { const { run } = await ready; run.co.run(run.again(how)); return; }
+    if ((how?.day || how?.sill) && !(await failed)) { const { run } = await ready; run.co.run(run.again(how)); return; }
   }          // life: the first of them has begun, and the game knows what to do
   if (await failed) { ui.close(); document.getElementById('sorry').style.display = 'flex'; return; }
   (await ready).run.open();

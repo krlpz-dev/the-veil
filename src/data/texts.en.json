@@ -8518,5 +8518,6 @@
         ["Cast the chosen spell", "Y"]
       ]
     }
-  }
+  },
+  "SHOP": {"whole": "The full game", "road": "The road goes on", "says": "A single purchase unlocks the full game.", "waits": "Your run is waiting for you here.", "holds": "The whole road, the other survivors to unlock, playing together and the trial of the day.", "buy": "Unlock", "later": "Later", "had": "I already bought the game", "sill": "Resume at the threshold", "sleeper": "This survivor is part of the full game.", "busy": "One moment…", "pending": "Your payment is pending. The game will open as soon as it is accepted.", "none": "No purchase found on this Google Play account.", "lost": "Google Play cannot be reached. Check your connection.", "asleep": "Once the game is unlocked, you still have to wake them.", "earned": "You have already met their condition, they wake as soon as you buy the game.", "day": ["The trial of the day is part of the full game.", "A new road every day and a world ranking."], "party": ["Playing together is part of the full game.", "Every player must have unlocked it."]}
 }

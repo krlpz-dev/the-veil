@@ -11,6 +11,8 @@ import { BREWS } from '../src/data/items.js';
 import { Growth } from '../src/game/growth.js';
 import { Magic } from '../src/game/magic.js';
 import { Wounds } from '../src/game/wounds.js';
+import { PartyView } from '../src/ui/party.js';
+import { Shop } from '../src/game/shop.js';
 import { Profile } from '../src/game/profile.js';
 import { CHAPTERS } from '../src/data/book.js';
 import { FEATS } from '../src/data/feats.js';
@@ -60,13 +62,16 @@ function known({ every = 2, fresh = 6, name = 'Aldric', cloud = null } = {}) {
   ui.cloud = cloud && { state: cloud, on: () => () => {}, ready: async () => {}, enter: async () => 'failed', leave: async () => {} }; return (ui.profile = p);
 }
 const paid = (p) => { p.add('glow', 240); for (const id of ['force', 'force', 'vie']) raise(p, 'nonne', id); return p; };          // his stigmata, and some of them spent on the nun
+// Somebody who has not bought the game (src/game/shop.js). how: what comes of it when he wants to.
+function sold({ price = '4,99 €', full = '6,99 €', how = 'bought' } = {}) { const w = {}, tells = (o) => setTimeout(() => w.VEIL_SHOP(o), 600); ui.shop = new Shop({ owns: () => false, shops() {}, buys: () => tells(how === 'bought' ? { has: true } : { what: how }), restores: () => tells({ what: 'none' }) }, w); if (price) w.VEIL_SHOP({ price, full }); }
 const SHOW = {
   gate: (o = {}) => { known({ cloud: 'out' }); Object.assign(ui.cloud, { later() {}, enter: async () => o.enter ?? 'failed' }); return ui.gate(); },
   honours: (o = {}) => { known(); for (const id of o.ids || ['kills_50', 'looks_4']) ui.honours(id); },
   book: (o = {}) => { known(o); ui.open('title', 'black'); return ui.book({ at: o.at }); }, 'book, empty': () => { ui.profile = new Profile(null); ui.open('title', 'black'); return ui.book(); },
-  title: (o = {}) => { known({ cloud: 'in', ...o }); ui.profile.add('deaths', 3); ui.profile.add('glow', 74); ui.version = 'v0.312'; return ui.title(o); },
+  title: (o = {}) => { known({ cloud: 'in', ...o }); if (o.shop) { sold(o); ui.sill = { read: () => ({ sill: true }) }; const party = { state: 'alone', others: [], seats: [], on() {} }; ui.party = new PartyView(ui, party); } ui.profile.add('deaths', 3); ui.profile.add('glow', 74); ui.version = 'v0.312'; return ui.title(o); },
   whisper: (o = {}) => ui.whisper(o.text || texts.HUNT.signs[turn++ % texts.HUNT.signs.length], { dur: 2.4, ...o }),
   take: (o = {}) => { somebody(o); const { things } = ui.who, at = (x, y) => () => ({ x: innerWidth * x, y: innerHeight * y }); return ui.take({ items: items(o.items || finds[turn++ % finds.length]), from: at(0.6, 0.66), to: at(0.45, 0.62), finds: (t) => things.finds(t), beside: (t) => things.beside(t), swaps: (t) => things.swaps(t).map((q) => ({ t: q, place: things.where(q) })), keep: (t, give) => things.accept(t, give) !== null, leave: (t) => say(`thrown away: ${t.id}`) }); },
+  sells: (o = {}) => { sold(o); return ui.sells({ why: o.why || 'road' }); }, 'menu, not bought': (o = {}) => { known(); sold(o); const el = ui.open('title', 'black'); return ui.menu({ host: el }); },
   unveils: (o = {}) => { somebody(o); const [t] = items([o.item || ['relic:perles', 'relic:sceau', 'weapon:dame'][turn++ % 3]]); return ui.unveils({ art: o.art || (t.id === 'dame' ? 'dame_dague' : t.id), t, ...o.more }); },
   lets: (o = {}) => { somebody({ give: ['hache', 'epee'], ...o }); const [t] = items([o.item || 'weapon:dame']), l = ui.who.things.swaps(t); return ui.lets({ t, list: l, title: texts.UI.arms, first: l[0] }); },
   void: async (o = {}) => { somebody(o); const { magic, things } = ui.who; for (const id of o.spells || ['flame', 'thread', 'hands']) magic.learn(id); const held = magic.known.length > 2 ? magic.known : null, sign = o.sign || 'tear'; await ui.page({ sign, read: o.read }); const r = await ui.pageResult('won', { sign, held, read: o.read }); if (r !== false && r !== null) magic.learn(sign, held ? things.where(held[r]) : null); return `${r} ${magic.known.map((q) => q.id)}`; },
@@ -78,7 +83,7 @@ const SHOW = {
   hold: () => { ui.who = null; return ui.hold(); },
   pack: (o) => { somebody(o); return ui.pack(); }, 'pack, hurt': () => { somebody({ hurt: ['chest', 'leg'] }); return ui.pack(); },
   leaf: ({ id = 'l5' } = {}) => ui.leaf(id),
-  sleepers: (o = {}) => ui.sleepers(ALL.map((id) => ({ id, at: wearing(id), up: !o.up || o.up.includes(id), near: [3, 10] })), { last: o.last || null, profile: o.poor ? null : paid(known()) }),
+  sleepers: (o = {}) => { if (o.shop) sold(o); return ui.sleepers(ALL.map((id) => ({ id, at: wearing(id), up: !o.up || o.up.includes(id), near: [3, 10] })), { last: o.last || null, profile: o.poor ? null : paid(known()) }); },
   cards: (o) => { somebody(o); return ui.cards(); }, play: (o) => { somebody(o); }, learn: (o = {}) => { ui.who.growth.learn(o.path || 'strength', o.v ?? 0.4); },
   attributes: (o) => { somebody(o); return ui.pack({ tab: 4 }); }, deck: (o) => { somebody(o); return ui.pack({ tab: 5 }); },
   magic: (o = {}) => { somebody({ give: ['herbs', 'bandage'], ...o }); const { magic, things } = ui.who; for (const id of o.spells || ['flame', 'thread', 'hands']) magic.learn(id); for (const id of o.bones || ['tear', 'pyre', 'hush']) things.accept({ kind: 'bone', id: 'bone_' + id }); if (magic.known[1]) magic.known[1].wait = 6; return ui.pack({ tab: 3 }); },

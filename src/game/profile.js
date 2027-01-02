@@ -19,6 +19,7 @@ import { open } from '../data/graces.js';
 import { OPENS as SWEARS } from '../data/oaths.js';
 import { JEWELS } from '../data/jewels.js';
 import { loadMeta } from './meta.js';
+import { shop } from './shop.js';
 
 export const KEY = 'the-veil-profile', LONGEST = 18;
 const NAME = /^[a-z][\w.]{0,47}$/i, num = (v) => (Number.isFinite(v) && v > 0 ? v : 0), group = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
@@ -74,7 +75,7 @@ export function returns(p) {
 function box() { try { return globalThis.localStorage ?? null; } catch { return null; } }
 
 export class Profile {
-  constructor(store = box(), clock = () => Date.now()) { this.store = store; this.clock = clock; this.ears = new Set(); this.read(); }
+  constructor(store = box(), clock = () => Date.now(), sold = shop) { this.shop = sold; this.store = store; this.clock = clock; this.ears = new Set(); this.read(); }
   read() {
     let raw = null; try { raw = JSON.parse(this.store.getItem(KEY)); } catch { /* nothing has been kept */ }
     this.p = raw ? cleanProfile(raw) : freshProfile(this.clock()); this.settles(); if (!raw) this.before(); this.quiet = true; this.rouses(); this.quiet = false; this.dirty = false;

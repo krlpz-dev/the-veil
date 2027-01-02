@@ -3,6 +3,7 @@ import { held } from '../data/graces.js';
 import { CHARTED, level, ranks } from '../game/stigmata.js';
 import { Avatar } from './avatar.js';
 import { plate } from './closer.js';
+import { padlock } from './icons.js';
 import { carves, wearing } from './effigy.js';
 import { Say } from './say.js';
 import { Word } from './word.js';
@@ -18,6 +19,8 @@ export const face = (ui, id, n) => { const key = `${id}|${n}`; if (!cut.has(key)
 
 // What wakes somebody who still sleeps, and how far along he is: [so far, how much it takes].
 export const waits = (texts, id, [v, of]) => { const { deed, page: p } = SURVIVORS[id].opens, N = texts.SURVIVORS, what = deed ? texts.FEATS[deed].name : texts.BOOK.people?.[p.split('.')[1]]?.name || N[id].name; return texts.fill(N.opens, { name: what }) + (of > 1 ? `, ${Math.floor(v)} / ${of}` : ''); };
+// He belongs to the whole game, and it does not wake him by itself: what there is to do for him is said before anything is bought. -> 'bought', or nothing has changed
+export const sold = (ui, host, id, near) => ui.sells({ host, lines: [ui.texts.SHOP.sleeper, ...(near[0] >= near[1] ? [ui.texts.SHOP.earned] : [ui.texts.SHOP.asleep, `${waits(ui.texts, id, near)}.`])] });
 
 export async function company(ui, host, { profile, last, leave, still = false }) {
   const { clock, texts, flat, safe } = ui, T = texts.STIGMATA, N = texts.SURVIVORS, tight = ui.vh < 720, all = CHARTED, page = make('company8', still ? '' : 'opacity:0'); host.append(page); let open = true, answer; const done = new Promise((ok) => { answer = ok; });
@@ -28,9 +31,9 @@ export async function company(ui, host, { profile, last, leave, still = false })
   // What wakes him takes the place of the way back for a moment.
   let quiet = 0; const says = (text) => { const s = new Say(text, ''); s.set(1); tells.replaceChildren(s.el); quiet = 3; ways.style.visibility = 'hidden'; };
   const faces = all.map((id, i) => {
-    const up = wakes(profile, id), b = make('one8', `left:${x0 + (i % across) * w}px;top:${y0 + Math.floor(i / across) * h}px;width:${w}px;height:${h}px`, 'button'), a = new Avatar(ui, ring, { fine: true, dim: up ? (id === last ? 1.5 : 1) : 0.45, crisp: true }), mine = level(ranks(profile, id)), q = { id, up, b, a, on: 0, to: 0, at: 0 }; b.type = 'button'; b.append(a.el); a.set(0);
+    const up = wakes(profile, id), b = make('one8', `left:${x0 + (i % across) * w}px;top:${y0 + Math.floor(i / across) * h}px;width:${w}px;height:${h}px`, 'button'), a = new Avatar(ui, ring, { fine: true, dim: up ? (id === last ? 1.5 : 1) : 0.45, crisp: true }), mine = level(ranks(profile, id)), q = { id, up, b, a, on: 0, to: 0, at: 0 }; b.type = 'button'; b.append(a.el); a.set(0); if (!up && ui.shop?.shut) a.el.append(padlock(Math.round(ring * 0.3)));
     if (up) { const t = N[id].name, l = new Word(t, { face: 'small', size: two ? 18 : 21, width: w + 10, seed: t.length + 4, worn: 0.15 }).set(1, id === last ? 1.4 : 1.1); b.append(l.el); q.word = l; } b.setAttribute('aria-label', up ? `${N[id].name}. ${texts.fill(T.level, { n: mine })}` : waits(texts, id, near(profile, id)));
-    b.onlit = (on) => { q.to = on ? 1 : 0; }; ui.tap(b, () => { if (!open) return; if (!up) { ui.buzz(8); says(waits(texts, id, near(profile, id))); return; } ui.sound('ui_confirm', { gain: 0.5 }); ui.buzz([10, 30, 10]); q.to = 1; ends(id); }, { sound: 'ui_tick' }); page.append(b); return q;
+    b.onlit = (on) => { q.to = on ? 1 : 0; }; ui.tap(b, () => { if (!open) return; if (!up && ui.shop?.shut) { sold(ui, host, id, near(profile, id)).then((how) => { if (how === 'bought') ends('again'); }); return; } if (!up) { ui.buzz(8); says(waits(texts, id, near(profile, id))); return; } ui.sound('ui_confirm', { gain: 0.5 }); ui.buzz([10, 30, 10]); q.to = 1; ends(id); }, { sound: 'ui_tick' }); page.append(b); return q;
   });
   let t = still ? 9 : 0; clock.add((dt) => {
     if (!page.isConnected) return false; t += dt; if (quiet > 0 && (quiet -= dt) <= 0) { tells.replaceChildren(); ways.style.visibility = ''; }

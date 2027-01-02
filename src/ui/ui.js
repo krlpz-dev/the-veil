@@ -19,6 +19,7 @@ import { take } from './take.js';
 import { joins } from './join.js';
 import { Scene } from './scene.js';
 import { trade } from './trade.js';
+import { sells } from './sells.js';
 import { unveils } from './unveil.js';
 import { swaps } from './swap.js';
 import { book } from './book.js';
@@ -133,6 +134,8 @@ export class UI {
   // The grimoire, over whatever is open: book.js. profile: whose (src/game/profile.js).
   book(o) { return Promise.resolve(book(this, o)).catch((e) => { console.error('[ui]', e); }); }
   honours(id) { try { honours(this, id); } catch (e) { console.error('[ui]', e); } }
+  // The whole game, for whoever has only its beginning: sells.js. ui.shop: src/game/shop.js, null where nothing is sold. ui.sill: the life that waits behind the knight (kept.js).
+  sells(o) { return this.guard(sells(this, o), null); }
   unveils(o) { return this.guard(unveils(this, o), null); }
   // He has taken something and has no room for it: what goes, or null (swap.js).
   async lets(o) { const el = this.open('swap', 'black'); el.quiet = () => true; try { return await swaps(this, el, o); } finally { this.close(el); } }

@@ -8,7 +8,7 @@
 //   the piece of the title ----------------------------------------------------^ (while it plays, the loops are silent)
 //   (*) the world goes away, what is close stays as it is: his own steps, a breath
 
-import { APP } from '../app.js';
+import { SHELL } from '../app.js';
 import { pace } from '../data/film.js';
 import { stone } from './stone.js';
 import { leather } from './leather.js';
@@ -427,7 +427,7 @@ export class AudioBox {
     el.preload = 'auto'; el.addEventListener('error', () => { if (el.getAttribute('src')) s.bad = true; }); el.addEventListener('loadedmetadata', from); el.addEventListener('ended', () => {
       el.currentTime = at < el.duration ? at : 0; if (this.song !== s || !s.on) return; if (!rest) { el.play().catch(() => {}); return; }
       s.on = false; if (s.g) this.ramp(s.g.gain, 0, 0.02); s.wait = setTimeout(() => { s.wait = 0; if (this.song === s && !document.hidden) this.sing(); }, rest * 1000);
-    }); if (pad) el.addEventListener('timeupdate', () => { if (this.song === s && s.on && el.duration - el.currentTime < low && !this.running.has(pad)) this.loop(pad, { fade: low * 0.6 }); }); if (APP && !url) { s.wait = -1; fetch(src).then((r) => r.blob()).then((b) => { s.wait = 0; if (this.song !== s) return; el.src = s.url = URL.createObjectURL(b); this.sing(); }).catch(() => { s.bad = true; }); return; } el.src = url || src; this.sing();          // the shell of the application hands a file over in one piece, and a piece of music wants to be read from anywhere
+    }); if (pad) el.addEventListener('timeupdate', () => { if (this.song === s && s.on && el.duration - el.currentTime < low && !this.running.has(pad)) this.loop(pad, { fade: low * 0.6 }); }); if (SHELL && !url) { s.wait = -1; fetch(src).then((r) => r.blob()).then((b) => { s.wait = 0; if (this.song !== s) return; el.src = s.url = URL.createObjectURL(b); this.sing(); }).catch(() => { s.bad = true; }); return; } el.src = url || src; this.sing();          // the shell of the application hands a file over in one piece, and a piece of music wants to be read from anywhere
   }
   sing() {
     const s = this.song; if (!s || s.on || s.asks || s.wait || this.muted) return; this.start(); const c = this.ctx; if (!c) return; s.asks = true;

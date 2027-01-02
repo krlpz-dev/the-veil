@@ -36,6 +36,7 @@ public class Veil extends Activity {
 
     private WebView web;
     private int lost;
+    private Shop shop;
 
     @Override protected void onCreate(Bundle was) {
         super.onCreate(was);
@@ -43,6 +44,7 @@ public class Veil extends Activity {
         if (Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         getWindow().setAttributes(p);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        shop = new Shop(this, this::says);
         opens();
     }
 
@@ -69,14 +71,22 @@ public class Veil extends Activity {
         web.loadUrl(HOME);
     }
 
-    /** What the page can ask of the phone (src/app.js). */
+    /** What the shop has to say, once the page is there to hear it (src/game/shop.js). */
+    private void says(String json) { if (web != null) web.evaluateJavascript("window.VEIL_SHOP && VEIL_SHOP(" + json + ")", null); }
+
+    /** What the page can ask of the phone (src/app.js, src/game/shop.js). */
     private final class Shell {
         @JavascriptInterface public void closes() { runOnUiThread(Veil.this::finishAndRemoveTask); }
+        @JavascriptInterface public boolean owns() { return shop.owns(); }
+        @JavascriptInterface public void shops() { runOnUiThread(shop::shops); }
+        @JavascriptInterface public void buys() { runOnUiThread(shop::buys); }
+        @JavascriptInterface public void restores() { runOnUiThread(shop::restores); }
     }
 
     private final class Files extends WebViewClient {
         @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest ask) {
             Uri u = ask.getUrl(); String path = u.getPath();
+            if (Shop.ONLINE && !HOST.equals(u.getHost())) return null;
             if (!HOST.equals(u.getHost()) || path == null || !path.startsWith(ROOT)) return none();
             int dot = path.lastIndexOf('.'); String kind = KINDS.get(path.substring(dot + 1));
             if (kind == null) kind = "application/octet-stream";
@@ -112,6 +122,6 @@ public class Veil extends Activity {
     @Override public void onBackPressed() { if (web != null) web.evaluateJavascript("window.VEIL_BACK ? VEIL_BACK() : false", r -> { if ("false".equals(r)) moveTaskToBack(true); }); }
 
     @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
-    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); fills(); }
-    @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); fills(); shop.looks(); }
+    @Override protected void onDestroy() { if (web != null) web.destroy(); shop.ends(); super.onDestroy(); }
 }

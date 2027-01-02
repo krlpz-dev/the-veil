@@ -148,6 +148,23 @@ const CSS = `
 .veil .foot7 .brief5{display:block;max-width:360px;font-size:18px}
 .veil .foot7 .pick3{margin-top:13px}
 .veil .foot7.many .pick3{margin-top:37px}
+.veil .over9{position:absolute;inset:0;z-index:4;background:#0a0c0c;pointer-events:auto;touch-action:none;overflow:hidden}
+.veil .dark9{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(transparent,rgba(10,12,12,.9) 45%,#0a0c0c);pointer-events:none}
+.veil .over9.pop9{background:rgba(6,8,8,.78)}
+.veil .pop9 .foot7,.veil.flat .pop9 .foot7{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);box-sizing:border-box;padding:20px 14px 4px;border:1px solid #6f897e;background:#0c0f0f;box-shadow:0 0 0 3px #0b0d0d,0 0 0 4px #3e544d,0 14px 40px #000c}
+.veil .sells9 .brief5 p{margin:0}
+.veil .pop9 .brief5 p+p{margin-top:7px}
+.veil .pop9 .note9{min-height:0;padding-bottom:14px}
+.veil .padlock9{display:block;line-height:0;color:#a9b3a4;pointer-events:none}
+.veil .avatar>.padlock9{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.veil .title .lines6 .padlock9{position:absolute;top:50%;transform:translateY(-54%);color:#e2d9c0;opacity:var(--k,0)}
+.veil .icon>.padlock9{position:absolute;right:7px;bottom:9px;padding:3px;border-radius:50%;background:#0b0d0dcc;color:#e2d9c0}
+.veil .cost9{min-height:26px;font-size:22px;line-height:26px;color:#e0a63c;text-shadow:0 0 3px #0b0b0c,0 0 6px #0b0b0c}
+.veil .cost9 s{margin-left:.5em;font-size:18px;opacity:.65}
+.veil .sells9 .off9{opacity:.5;pointer-events:none}
+.veil .sells9 .had9{min-height:44px;padding:0 14px;font:inherit;font-size:17px;color:#b9b19b;text-decoration:underline;text-underline-offset:3px}
+.veil .sells9 .note9{min-height:40px;margin:0;max-width:340px;font-size:17px;line-height:20px;text-align:center;text-wrap:balance;color:#cfc6ae}
+.veil .sells9 .note9.red{color:#d8775b}
 .veil.flat .foot7{top:0;bottom:0;right:var(--r);justify-content:center}
 .veil .his{position:absolute;left:0;right:0;padding:0 34px;text-align:center;font-size:21px;line-height:1.25;color:#d8d0ba;text-wrap:balance;pointer-events:none;text-shadow:0 0 3px #0b0b0c,0 0 3px #0b0b0c,0 1px 9px #0b0b0c,0 0 18px #0b0b0c}
 .veil .gothic{font-family:Veil12,VeilText,serif;font-kerning:none;line-height:1.12;color:#e0d8c2;text-shadow:0 0 2px #0b0b0c,0 0 3px #0b0b0c,0 0 5px #0b0b0c,0 1px 10px #0b0b0c,0 0 20px #0b0b0c}

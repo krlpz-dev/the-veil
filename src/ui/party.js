@@ -1,7 +1,7 @@
 import { shown } from '../core/glass.js';
 import { APP } from '../app.js';
 import { Chat } from './chat.js';
-import { Icon, parse } from './icons.js';
+import { Icon, parse, padlock } from './icons.js';
 import { BLOOD, COLD, Sheet, grid, print } from './press.js';
 import { Word } from './word.js';
 
@@ -79,7 +79,7 @@ export class PartyView {
   mount(el, { lines = {}, at = () => this.ui.vh * 0.86 } = {}) {
     this.lines = lines; this.at = at; const { ui } = this, box = document.createElement('div'); this.el = el; this.box = box; this.shown = [false, false, false]; box.className = 'party'; box.style.cssText = 'position:absolute;right:calc(10px + var(--r));bottom:calc(8px + var(--b));width:64px;z-index:2';
     const row = document.createElement('div'); row.style.cssText = 'display:flex;justify-content:space-between;height:92px;opacity:0'; this.row = row; this.knives = [1, 2].map((s) => { const c = document.createElement('div'), k = new Knife(), name = new Word(this.words.seats[s], { size: 21, width: 40, worn: 0.2, seed: 3 + s }); c.style.cssText = 'width:32px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px'; k.canvas.style.display = 'block'; c.append(k.canvas, name.el); row.append(c); return { c, k, name, s }; });
-    const b = document.createElement('button'), icon = (this.icon = new Icon(HOODS)); b.type = 'button'; b.className = 'icon'; b.style.position = 'static'; b.setAttribute('aria-label', this.words.invite); b.append(icon.canvas); b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onlit = (on) => icon.set(on ? 1.3 : 0.85); icon.set(0); ui.tap(b, () => this.invite()); box.append(row, b); el.append(box);
+    const b = document.createElement('button'), icon = (this.icon = new Icon(HOODS)); b.type = 'button'; b.className = 'icon'; b.style.position = 'static'; b.setAttribute('aria-label', this.words.invite); b.append(icon.canvas); if (ui.shop?.shut) { this.lock = padlock(14); b.append(this.lock); } b.addEventListener('pointerdown', (e) => e.stopPropagation()); b.onlit = (on) => icon.set(on ? 1.3 : 0.85); icon.set(0); ui.tap(b, () => this.invite()); box.append(row, b); el.append(box);
     this.line = document.createElement('div'); this.line.style.cssText = `position:absolute;left:0;right:0;text-align:center;pointer-events:none;transform:translateY(-50%);top:${at()}px`; el.append(this.line);
     // While he waits, a touch anywhere else is not for the eye.
     this.veil = document.createElement('div'); this.veil.style.cssText = 'position:absolute;inset:0;display:none'; el.insertBefore(this.veil, box);
@@ -90,6 +90,7 @@ export class PartyView {
   leaves() { const { box, line, ui } = this; if (!box) return; box.style.pointerEvents = 'none'; ui.clock.run(0.5, (k) => { box.style.opacity = 1 - k; line.style.opacity = 1 - k; }); this.veil.remove(); }
 
   invite() {
+    if (this.ui.shop?.shut) { this.ui.audio?.unlock?.(); this.ui.screen?.asks?.('party'); return; }          // whoever plays with others has the whole game (src/game/shop.js)
     const { party, ui } = this; ui.audio?.unlock?.(); if (APP) { this.say(ui.texts.UI.absent); ui.line.say.el.style.bottom = `calc(${ui.flat ? 2 : 54}px + var(--b))`; return; }          // under the lines, just above what he has touched if (party.state === 'alone') { party.open(); } if (!party.code) return; const url = this.link, data = { title: ui.texts.TITLE, text: this.words.share, url };
     const copy = () => navigator.clipboard?.writeText(url).then(() => this.say(this.words.copied), () => this.say(url)) ?? this.say(url);
     if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share(data).catch((e) => { if (e.name !== 'AbortError') copy(); }); else copy(); this.refresh();
@@ -112,9 +113,9 @@ export class PartyView {
   get chooses() { const p = this.party; return !!this.lines?.back && !p.lives && (p.state === 'seeking' || (p.state === 'seated' && !p.first && p.running)); }
   get waits() { const p = this.party; if (this.chooses) return false; return !!p.lives || (p.state === 'seeking' && !p.trouble) || (p.state === 'seated' && !p.first); }
   refresh(quick) {
-    if (!this.there) return; this.icon.canvas.parentElement.setAttribute('aria-label', this.words.invite); const { party, ui } = this, open = party.state !== 'alone', text = this.message; this.row.style.transition = quick ? '' : 'opacity .5s'; this.row.style.opacity = open ? 1 : 0;
+    if (!this.there) return; if (this.lock && !this.ui.shop.shut) { this.lock.remove(); this.lock = null; } this.icon.canvas.parentElement.setAttribute('aria-label', this.words.invite); const { party, ui } = this, open = party.state !== 'alone', text = this.message; this.row.style.transition = quick ? '' : 'opacity .5s'; this.row.style.opacity = open ? 1 : 0;
     for (const n of this.knives) { const on = !!party.seats[n.s]; if (on && !this.shown[n.s] && quick) this.shown[n.s] = true; if (!on) this.shown[n.s] = false; if (!on || this.shown[n.s]) { n.k.set({ gain: on ? 1 : 0.8, empty: !on }); n.name.set(1, on ? 1.1 : 0.45); } }
-    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; const others = party.others.length > 0; for (const [id, b] of Object.entries(this.lines)) b.style.visibility = waits || (id === 'back' && party.state === 'open' && others) || (id === 'day' && others) ? 'hidden' : '';          // somebody has come for another life; and one is alone on the path of the day
+    const waits = this.waits; this.veil.style.display = waits ? '' : 'none'; const others = party.others.length > 0; for (const [id, b] of Object.entries(this.lines)) b.style.visibility = waits || (id === 'back' && party.state === 'open' && others) || ((id === 'day' || id === 'sill') && others) ? 'hidden' : '';          // somebody has come for another life; and one is alone on the path of the day
     if (text !== this.told) { this.told = text; this.line.replaceChildren(); if (text) { const word = new Word(text, { size: 23, width: Math.min(ui.vw - 176, 330), worn: 0.25 }); this.line.append(word.el); ui.clock.run(0.6, (k) => word.set(k)); } } this.line.style.top = `${this.at() + (waits ? ui.vh * 0.1 : -30)}px`;
   }
   // Somebody has come in: his knife falls, and goes into the stone.

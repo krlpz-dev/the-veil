@@ -1,5 +1,5 @@
 import { FILMS, ends, fits, kindOf } from '../data/film.js';
-import { APP } from '../app.js';
+import { SHELL } from '../app.js';
 import { LOUD } from '../game/meta.js';
 
 // The film, over the first screen (title.js says when). Its music is not in it: title.js plays it.
@@ -15,7 +15,7 @@ const whole = new Map();                                                        
 export function reel(ui, kind = kindOf(ui.vw, ui.vh), { now = false } = {}) {
   const all = (ui.films ||= {}); if (all[kind]) return all[kind]; const v = document.createElement('video'), r = (all[kind] = { v, kind, url: null, ready: false, bad: false, stop: null }), src = ui.base + FILMS[kind].file;
   v.preload = 'auto'; v.playsInline = true; v.disableRemotePlayback = true; v.disablePictureInPicture = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.addEventListener('canplay', () => { r.ready = true; }); v.addEventListener('error', () => { r.bad = true; });
-  const shows = (b) => { if (ui.films !== all) return; v.src = r.url = URL.createObjectURL(b); v.load(); }, had = whole.get(kind); if (had) { shows(had); return r; } if (now && !APP) { v.src = src; v.load(); return r; }
+  const shows = (b) => { if (ui.films !== all) return; v.src = r.url = URL.createObjectURL(b); v.load(); }, had = whole.get(kind); if (had) { shows(had); return r; } if (now && !SHELL) { v.src = src; v.load(); return r; }
   r.stop = new AbortController(); fetch(src, { signal: r.stop.signal }).then((f) => { if (!f.ok) throw new Error('film ' + f.status); return f.blob(); }).then((b) => { whole.set(kind, b); shows(b); }).catch(() => { r.bad = true; }).finally(() => { r.stop = null; }); return r;
 }
 export function drops(ui) { for (const { v, url, stop } of Object.values(ui.films || {})) { stop?.abort(); v.pause(); v.removeAttribute('src'); v.load(); if (url) URL.revokeObjectURL(url); } ui.films = null; }

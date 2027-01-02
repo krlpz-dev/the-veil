@@ -95,7 +95,7 @@ import { ranks } from './stigmata.js';
 import { SPELLS } from '../data/spells.js';
 import { belongings } from './start.js';
 import { Tally } from './tally.js';
-import { EVERY, his, kept, lightOf, plain, setHis, setTheirs, theirs } from './kept.js';
+import { EVERY, his, kept, lightOf, plain, setHis, setTheirs, theirs, waiting } from './kept.js';
 
 // One life: one place after the other, until he falls. Night before it and night after it, and never in between: there he only walks through the air of the country.
 const SHUT = 0.3, DAWN = 1.7, INTO = 0.8, OUT = 1.0, REST = 0.08, CLEARS = -0.8;                    // CLEARS: how much light there is when the night gives way: below zero, more than there ever was
@@ -146,7 +146,7 @@ export class Run {
   // depart: the name of the place where he was hidden. Whoever is given a weapon (testers) was not hidden: his way begins on the road.
   prepare({ seed = (Math.random() * 4294967296) >>> 0, step = 1, weapon = null, kind = null, wear = null, biome = null, depart = null, shared = null, salt = 0, back = null, day = null, by = null } = {}) {
     this.frees?.(); this.frees = null;                                             // whoever the shadow took is seen again
-    this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.by = by; this.back = back; this.door = this.sent = null; this.day = day; this.since = back && !shared ? { ...this.ctx.meta, ...back.past } : day ? blank(this.ctx.meta, this.ctx.kit.meta.freshMeta()) : null; this.fallen = this.telling = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
+    this.asked = { step, kind, biome, depart, weapon }; this.shared = shared; this.salt = salt; this.life = 0; this.by = by; this.back = back; this.door = this.sent = null; this.owes = false; this.day = day; this.since = back && !shared ? { ...this.ctx.meta, ...back.past } : day ? blank(this.ctx.meta, this.ctx.kit.meta.freshMeta()) : null; this.fallen = this.telling = false; const { ctx, g } = this, { kit, hero } = ctx, from = inherit(); if (weapon) from.weapon = weapon; if (wear) from.wear = wear;
     this.co.clear(); this.waking = this.asleep = false; ctx.stage.hide = true; this.first.end(); kit.feel.reset?.(); g.paused = 0; g.haste = 1; this.state = 'waiting'; ctx.director.leave(); this.setLid(1);
     hero.look = back?.look ? { ...back.look } : { ...somebody(makeRng(salt ? hash(seed, 79, salt) : hash(seed, 79))), ...from.wear };                    // somebody else, every time
     const start = depart || (!weapon && !kind && step === 1), go = () => this.begin(from, { seed, step, kind, biome, start }), wait = kit.clothes?.(hero.look); return wait ? wait.then(go, go) : go();           // a garment that got lost on the way does not keep him from living
@@ -176,7 +176,7 @@ export class Run {
     this.hidden = door.first && !this.shared ? hide(this) : null; if (now.here) { this.marks.owns(now.own); hero.place(now.x, now.z, now.yaw); this.g.aim(hero.x, hero.z); } hero.light = Math.min(relics.maxLight, back.light);
   }
   // The life he had left. k: what is kept of it.   alone: nobody is there any more, or there never was anybody.
-  comesBack(k) { this.joined({ ...k.asked, seed: k.seed, salt: k.salt, meta: k.past, life: k.life, own: k.own, alone: !k.shared, back: { door: k.door, now: k.now, his: k.door.his, look: k.door.his.look, light: lightOf(k, false) } }); }
+  comesBack(k) { this.joined({ ...k.asked, seed: k.seed, salt: k.salt, meta: k.past, life: k.life, own: k.own, alone: !k.shared, back: { door: k.door, now: k.now, his: k.door.his, look: k.door.his.look, light: lightOf(k, false) } }); this.owes = !!k.sill; }
 
   // The first place that is about this hard (testers can ask for a kind or a country the plan did not choose there).
   nodeAt(step, kind = null, biome = null) {
@@ -211,7 +211,7 @@ export class Run {
   }
   // What happened, before him (ui/tale.js). It is told once: whoever begins again is somebody else, in the same world. tells: false for whoever comes to look at one place only.
   *before() {
-    const { heard, graces, ctx } = this, { ui } = ctx; if (this.dawning) ui.dawns?.(this.dawning); const says = (n, sure) => graces.says(n, sure); this.heard = true; if (!this.offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some, { last: lastOf(ctx.profile), profile: ctx.profile }) : null, { offers } = this;          // what she holds is counted after he has chosen: he may have spent some of it there
+    const { heard, graces, ctx } = this, { ui } = ctx; if (this.dawning) ui.dawns?.(this.dawning); const says = (n, sure) => graces.says(n, sure); this.heard = true; if (!this.offers) says(0, true); if (!this.fell) yield ui.tale(heard); const some = this.lying(), who = some.length > 1 ? yield ui.sleepers(some, { last: lastOf(ctx.profile), profile: ctx.profile, anew: () => this.lying() }) : null, { offers } = this;          // what she holds is counted after he has chosen: he may have spent some of it there
     // Then the White Lady, for the one he has chosen. Whoever has been asked to come takes no more than the one who has begun.
     const { limit } = graces, none = !offers || (limit?.sure && !limit.n && !offers.oaths.length), deal = none ? null : yield ui.wishes({ ...offers, limit: () => graces.limit, leads: graces.leads, told: (n) => says(n, false) }); says(costs(deal?.graces || []), true);
     if (who || deal || this.ctx.profile) this.becomes(who?.id, deal?.sworn, deal?.graces); yield* this.dawns(); this.telling = false; this.open();
@@ -302,13 +302,28 @@ export class Run {
   // ---- from one place to the next --------------------------------------------------------------------------------------
   leave(exit, sent = null) {
     if (sent && this.state === 'ready') { this.sent = [exit, sent]; return; }
-    if (this.leaving || this.state !== 'place') return;
+    if (this.leaving || this.state !== 'place') return; if (!sent && this.stops(exit)) { this.waitsThere(exit); return; } this.spends();
     this.leaving = true; this.playing = false; this.crown.leaves();
     const { hero } = this.ctx; if (sent) { this.breaks(); this.ctx.ui.close?.(); hero.gaze = null; if (hero.alive) hero.body.anim.pose(null); }     // the others are going: whatever he was looking at stays here
     hero.safe = 2;
     hero.auto = { x: hero.x + Math.sin(hero.yaw) * 3, z: hero.z + Math.cos(hero.yaw) * 3, speed: hero.pace };
     this.co.run(this.pass(exit, sent));
   }
+  // The end of what is free (src/game/shop.js): the way out of the nave where the dead knight is, whether he lies there or not. What goes down from there and comes up again is still the same place.
+  stops(exit) {
+    if (!this.ctx.ui.shop?.shut || exit.trail || this.node.up) return false; const last = this.plan.steps.find((l) => l.some((n) => n.knight)); return !last || this.node.place >= last[0].place;
+  }
+  // He is asked there, once. What he has lived is written down before that: he finds it again at the other side of that way out, now or another day.
+  waitsThere(exit) {
+    const { hero } = this.ctx; this.leaving = true; this.playing = false; this.crown.leaves(); hero.safe = 1e9; this.co.run(this.sold(exit));
+  }
+  *sold(exit) {
+    const { ui, hero } = this.ctx, way = this.onward(exit); this.hunt.pack = way.pack; this.hunt.near = way.near; ui.sill?.write(waiting(this, way)); this.first.hide(); this.pause(); const how = yield ui.sells({ why: 'road' });
+    if (how === 'bought') { this.g.paused = 0; hero.safe = 2; hero.auto = { x: hero.x + Math.sin(hero.yaw) * 3, z: hero.z + Math.cos(hero.yaw) * 3, speed: hero.pace }; this.co.run(this.pass(exit, way)); this.owes = true; return; }
+    this.setLid(1); this.state = 'left'; this.co.run(this.goes(null));
+  }
+  // The life that waited has been taken up again, and has gone on from there, or ended.
+  spends() { if (this.owes) { this.owes = false; this.ctx.ui.sill?.clear(); } }
   // Who follows, what hunts, and the place behind this edge.
   onward(exit) {
     const { kit, director } = this.ctx; this.hunt.follow(); const followers = director.followers || [], chased = followers.length > 0 || this.hunt.pack.length > 0, meant = kit.ripe(kit.nextNode(this.plan, exit) || this.nodeAt(this.step + 1, exit.next), this.regard.level); if (exit.trail || this.node.up) return { followers: [], next: exit.trail ? this.dungeon.goes(meant, exit) : this.dungeon.leaves(), pack: this.hunt.pack, near: this.hunt.near };
@@ -417,7 +432,7 @@ export class Run {
   death() {
     if (this.state === 'dead') return; if (!this.fallen && this.state === 'place' && this.ctx.net?.hope) { this.falls(); return; }
     const { ctx, g } = this, { hero, kit, stage, audio } = ctx, was = this.fallen; this.fallen = false;
-    this.state = 'dead'; this.playing = false; this.hurry = false; this.shelf?.clear();
+    this.state = 'dead'; this.playing = false; this.hurry = false; this.shelf?.clear(); this.spends();
     hero.spoil(); hero.alive = false; hero.phase = 'down'; hero.light = 0;
     // first of all, what must not be lost
     const n = this.node, at = { biome: n.biome, kind: n.kind, scene: n.scene || ctx.build.scene, seed: n.seed, ways: n.exits?.length || 1, ...(n.wide && { wide: true }), ...(n.below && { below: n.below }), x: hero.x, z: hero.z };
@@ -481,7 +496,7 @@ export class Run {
   // He has asked to stop, in what he carries (ui/pack.js). The others see him go, and he is in front of the title again, where he can go back to them (kept.js) or begin another life. Alone, that life is over.
   get party() { const { party } = this.ctx.ui; return party?.party || party || null; }
   quits() {
-    if (this.state !== 'place' || this.leaving || !this.ctx.hero.alive) return false; this.counts(false, true); this.writes(); const k = this.shelf?.read() || null;
+    if (this.state !== 'place' || this.leaving || !this.ctx.hero.alive) return false; this.counts(false, true); this.writes(); this.spends(); const k = this.shelf?.read() || null;
     this.breaks(); this.playing = false; this.state = 'left'; this.pause(); this.ctx.hero.safe = 1e9; this.party?.close(); this.co.run(this.goes(k)); return true;          // held: nothing of that place can touch him any more
   }
   *goes(k) { const { audio } = this.ctx; this.first.end(); audio.music(null, { fade: 0.5 }); this.score = null; yield* this.shut(0.32); audio.stop('fire', { fade: 0.5 }); audio.muffle(0); const { day } = this, wait = this.prepare(); this.co.run(day ? this.ranks(day, wait) : this.stays(k, wait)); }
@@ -492,7 +507,7 @@ export class Run {
   }
   // shown: what the screen is busy with. The first screen may answer that he wants the road of the day (src/data/daily.js).
   *again(shown) {
-    const how = shown?.then ? yield shown : shown; if (how?.day) { const wait = this.prepare({ seed: seedOf(how.day), day: how.day }); this.co.run(this.again(wait)); return; }          // prepare() has cleared what was running, this included
+    const how = shown?.then ? yield shown : shown; if (how?.sill) { this.comesBack(how.sill); return; } if (how?.day) { const wait = this.prepare({ seed: seedOf(how.day), day: how.day }); this.co.run(this.again(wait)); return; }          // prepare() has cleared what was running, this included
     if (this.state !== 'ready') yield () => this.state === 'ready'; this.open();
   }
 

@@ -6,4 +6,4 @@ set -e
 cd "$(dirname "$0")/.."
 export VEIL_APP=1 VEIL_EARLY="${VEIL_EARLY-gabriel}" VEIL_VERSION="${1:?version}" VEIL_CODE="${2:?code}"
 npm run build
-cd android && gradle --no-daemon assembleRelease && ls -l app/build/outputs/apk/release/*.apk
+cd android && gradle --no-daemon assembleCousinRelease && ls -l app/build/outputs/apk/cousin/release/*.apk

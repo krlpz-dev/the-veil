@@ -37,8 +37,9 @@ export const ALL = Object.keys(SURVIVORS).filter((id) => { const o = SURVIVORS[i
 export const DAILY = ALL.filter((id) => !SURVIVORS[id].late);
 // The face he has on the lid. at: what he has on him, by place (src/game/things.js).
 export const faceOf = (id, at) => { const { under, also } = SURVIVORS[id] || {}; return under && !also.includes(at.brow?.id) ? under : id; };
-// Is he among them? p: the profile. How far along: [so far, how much it takes].
+// Is he among them? p: the profile. Before the game is bought only those who were always there get up (p.shop, src/game/shop.js); whatever the others wait for is written down all the same.
+//  How far along: [so far, how much it takes].
 const kept = (p, id) => p.sum('who.' + id) > 0 || p.sum('paid.' + id) > p.sum('back.' + id);
-export const wakes = (p, id) => { const { opens: o, had, was } = SURVIVORS[id]; return !o || (o.deed ? p.has(o.deed) : p.knows(o.page)) || (!!had && kept(p, id)) || (!!was && p.p.done[was.deed] < was.until); };
+export const wakes = (p, id) => { const { opens: o, had, was } = SURVIVORS[id]; if (o && p.shop?.shut) return false; return !o || (o.deed ? p.has(o.deed) : p.knows(o.page)) || (!!had && kept(p, id)) || (!!was && p.p.done[was.deed] < was.until); };
 export const lastOf = (p) => ALL.reduce((a, b) => (p && p.top('who_at.' + b) > (a ? p.top('who_at.' + a) : 0) ? b : a), null);          // the one he was last: the choice begins with him
 export const near = (p, id) => { const o = SURVIVORS[id].opens; return !o ? [1, 1] : o.deed ? p.along(o.deed) : [p.knows(o.page) ? 1 : 0, 1]; };
