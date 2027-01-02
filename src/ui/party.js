@@ -106,7 +106,7 @@ export class PartyView {
   hears() { if (this.listens) return; this.listens = true; const { audio } = this.ui; if (audio?.unlock && !audio.ctx) addEventListener('pointerup', () => { audio.unlock(); }, { capture: true, once: true }); }
   // What he is told, if he has to be told something.
   get message() {
-    const p = this.party, w = this.words; if (this.chooses) return null; if (p.trouble && !p.others.length && (p.state !== 'open' || p.trouble !== 'nobody')) return w[p.trouble]; if (p.state === 'opening' || p.state === 'seeking' || p.state === 'full' || p.state === 'old' || p.state === 'lost') return w[p.state] || w.relay; if (p.state === 'seated') return p.first ? null : p.running ? w.running : w.seated; return null;
+    const p = this.party, w = this.words; if (this.chooses) return null; if (p.trouble && !p.others.length && (p.state !== 'open' || p.trouble !== 'nobody')) return w[p.trouble]; if (p.state === 'old' && p.ahead) return w.older; if (p.state === 'opening' || p.state === 'seeking' || p.state === 'full' || p.state === 'old' || p.state === 'lost') return w[p.state] || w.relay; if (p.state === 'seated') return p.first ? null : p.running ? w.running : w.seated; return null;
   }
   // He can only wait for the first of them. When nobody answers, or when there is no place for him, the eye is his again.
   // There is a life he can go back to, and it is for him to say: they are in the middle of it, or have not answered yet. Those who wait at the door for a new one do not leave him that choice.

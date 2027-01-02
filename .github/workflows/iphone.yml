@@ -1,0 +1,44 @@
+name: iPhone with Android
+
+# Safari on a simulated iPhone and Chrome, in the same game (tools/iphone.mjs).
+on:
+  workflow_dispatch:
+  push:
+    branches: [cloudflare]
+    paths: [src/net/**, src/data/turn.js, server/src/**, tools/iphone.mjs, .github/workflows/iphone.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  together:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - name: The game and the service on this machine
+        run: |
+          (npx vite preview --port 4199 > game.log 2>&1 &)
+          (cd server && CI=1 WRANGLER_SEND_METRICS=false npx --yes wrangler@4.177.0 dev --port 8787 > ../server.log 2>&1 &)
+          for i in $(seq 60); do curl -sf localhost:8787/ > /dev/null && curl -sf localhost:4199/ > /dev/null && break; sleep 2; done
+      - name: An iPhone
+        run: |
+          ID=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const l=Object.entries(d).filter(([k])=>/iOS/.test(k)).flatMap(([k,v])=>v.filter((x)=>/^iPhone/.test(x.name)).map((x)=>[x.udid,x.name,k]));const x=l.at(-1);console.error(x.join(" "));console.log(x[0])')
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
+          xcrun simctl openurl "$ID" http://localhost:4199/; sleep 20
+      - run: node tools/iphone.mjs direct udp tcp tls
+        env:
+          SERVICE: http://localhost:8787
+      - if: always()
+        run: tail -40 server.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seen
+          path: seen

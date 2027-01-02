@@ -1,0 +1,16 @@
+// The small service behind the games of several phones, at Cloudflare. What each part does: src/index.js. How it is put there: .github/workflows/server.yml.
+{
+  "name": "the-veil",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "DOOR", "class_name": "Door" }, { "name": "WATCH", "class_name": "Watch" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Door", "Watch"] }],
+  // The same address cannot ask more often than that: nobody empties the month by himself.
+  "ratelimits": [{ "name": "PACE", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }],
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "observability": { "enabled": true },
+  // STOP_GB: no new server in between once that much has been carried this month. Cloudflare gives 1000, and asks for money after that.
+  "vars": { "STOP_GB": "950", "TURN_API": "https://rtc.live.cloudflare.com/v1/turn/keys", "GRAPH_API": "https://api.cloudflare.com/client/v4/graphql", "MAIL_API": "https://api.brevo.com/v3/smtp/email" }
+  // Secrets, never written anywhere here: TURN_KEY, TURN_SECRET, ACCOUNT, HOME, ANALYTICS, MAIL_KEY, MAIL_TO, USAGE_KEY, and GOOGLE_KEY if Firebase is watched too.
+}

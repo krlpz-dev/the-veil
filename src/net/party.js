@@ -2,7 +2,7 @@
 //   alone     nobody has been asked
 //   opening   the door is being opened     open   it is, and the code is known: whoever has it can come in
 //   seeking   he has been invited, and looks for the others     seated   he has a place, and waits for the first of them
-//   full, old, lost     no place left; their game is not the same as his, and loading the page again has not helped; no way leads to them
+//   full, old, lost     no place left; their game is not the same as his, and loading the page again has not helped (ahead: his is the newer one); no way leads to them
 // The first seat opened the door. Should he leave, whoever sits next is the first one: seats do not change, and the door stays open.
 import { lies } from '../game/bodies.js';
 import { kept, lightOf, theirs } from '../game/kept.js';
@@ -16,7 +16,7 @@ export const newCode = (random = crypto.getRandomValues(new Uint8Array(LENGTH)))
 export class Party {
   // tie(code): a promise of a link (link.js). game: a promise of the game. version, made: of what is played, and when it was made. renew(version, code, host): loads the page again to have that one; false when it has not helped. clock, delay, patience: tests.
  
-  constructor({ tie, game, version = '0', made = 0, renew = () => false, patience = PATIENCE, clock, delay }) { this.tie = tie; this.game = Promise.resolve(game); this.version = version; this.made = made; this.renew = renew; this.patience = patience; this.o = { clock, delay }; this.state = 'alone'; this.code = null; this.link = null; this.seats = [null, null, null]; this.net = null; this.life = 0; this.trouble = null; this.playing = false; this.lives = null; this.begun = null; this.woke = -1e9; this.heard = new Set(); this.past = new Map(); }
+  constructor({ tie, game, version = '0', made = 0, renew = () => false, patience = PATIENCE, clock, delay }) { this.tie = tie; this.game = Promise.resolve(game); this.version = version; this.made = made; this.renew = renew; this.patience = patience; this.o = { clock, delay }; this.state = 'alone'; this.ahead = false; this.code = null; this.link = null; this.seats = [null, null, null]; this.net = null; this.life = 0; this.trouble = null; this.playing = false; this.lives = null; this.begun = null; this.woke = -1e9; this.heard = new Set(); this.past = new Map(); }
   on(f) { this.heard.add(f); return () => this.heard.delete(f); }
   tell(what, seat, more) { for (const f of [...this.heard]) f(what, seat, more); }
   set(state) { if (this.state !== state) { this.state = state; this.tell('state'); } }
@@ -79,7 +79,7 @@ export class Party {
   hear(m, id) {
     const seat = this.seats.indexOf(id);
     if (m.k === 'knock') { if (this.me >= 0 && this.first) this.sit(m, id); }
-    else if (m.k === 'seats') this.placed(m); else if (m.k === 'no') { if (this.me < 0 && !(m.why === 'full' && this.state === 'seated')) { if (m.why === 'old' && m.at > this.made && this.renew(m.v, this.code, false)) return; this.trouble = null; this.set(m.why); } }
+    else if (m.k === 'seats') this.placed(m); else if (m.k === 'no') { if (this.me < 0 && !(m.why === 'full' && this.state === 'seated')) { if (m.why === 'old' && m.at > this.made && this.renew(m.v, this.code, false)) return; this.trouble = null; this.ahead = m.why === 'old' && m.at < this.made; this.set(m.why); } }
     else if (m.k === 'chat') { const t = tidy(m.t); if (seat >= 0 && t) this.tell('chat', seat, { t, n: whose(m.n) }); }
     else if (m.k === 'start') { if (seat >= 0) this.start(m); } else if (seat >= 0) this.net?.hear(m, seat);
   }
