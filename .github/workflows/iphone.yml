@@ -31,7 +31,7 @@ jobs:
           ID=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const l=Object.entries(d).filter(([k])=>/iOS/.test(k)).flatMap(([k,v])=>v.filter((x)=>/^iPhone/.test(x.name)).map((x)=>[x.udid,x.name,k]));const x=l.at(-1);console.error(x.join(" "));console.log(x[0])')
           echo "SIM=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
-          xcrun simctl openurl "$ID" http://localhost:4199/; sleep 20
+          for i in 1 2 3 4 5; do xcrun simctl openurl "$ID" http://localhost:4199/ && break; sleep 15; done; sleep 20
       - run: node tools/iphone.mjs direct udp tcp tls
         env:
           SERVICE: http://localhost:8787
