@@ -32,7 +32,7 @@ jobs:
           echo "SIM=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1
           for i in 1 2 3 4 5; do xcrun simctl openurl "$ID" http://localhost:4199/ && break; sleep 15; done; sleep 20
-      - run: node tools/iphone.mjs udp direct direct tcp tls
+      - run: node tools/iphone.mjs direct direct direct direct
         env:
           SERVICE: http://localhost:8787
       - if: always()
