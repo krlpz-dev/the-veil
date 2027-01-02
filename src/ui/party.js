@@ -90,7 +90,8 @@ export class PartyView {
   leaves() { const { box, line, ui } = this; if (!box) return; box.style.pointerEvents = 'none'; ui.clock.run(0.5, (k) => { box.style.opacity = 1 - k; line.style.opacity = 1 - k; }); this.veil.remove(); }
 
   invite() {
-    const { party, ui } = this; ui.audio?.unlock?.(); if (APP) { this.say(ui.texts.UI.absent); ui.line.say.el.style.bottom = `calc(${ui.flat ? 2 : 54}px + var(--b))`; return; }          // under the lines, just above what he has touched if (party.state === 'alone') { party.open(); } if (!party.code) return; const url = this.link, data = { title: ui.texts.TITLE, text: this.words.share, url };
+    const { party, ui } = this; ui.audio?.unlock?.(); if (APP) { this.say(ui.texts.UI.absent); ui.line.say.el.style.bottom = `calc(${ui.flat ? 2 : 54}px + var(--b))`; return; }          // under the lines, just above what he has touched
+    if (party.state === 'alone') { party.open(); } if (!party.code) return; const url = this.link, data = { title: ui.texts.TITLE, text: this.words.share, url };
     const copy = () => navigator.clipboard?.writeText(url).then(() => this.say(this.words.copied), () => this.say(url)) ?? this.say(url);
     if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share(data).catch((e) => { if (e.name !== 'AbortError') copy(); }); else copy(); this.refresh();
   }
