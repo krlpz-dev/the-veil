@@ -157,7 +157,7 @@ const CSS = `
 .veil .sells9 .off9{opacity:.5;pointer-events:none}
 .veil .sells9 .had9{min-height:44px;padding:0 14px;font:inherit;font-size:17px;color:#b9b19b;text-decoration:underline;text-underline-offset:3px}
 .veil .sells9 .shut9{position:absolute;right:0;top:0}
-.veil .outs9{position:absolute;gap:16px;left:0;right:0;bottom:calc(44px + var(--b))}
+.veil .outs9{position:absolute;left:0;right:0;bottom:calc(44px + var(--b))}
 .veil.flat .outs9{bottom:calc(16px + var(--b))}
 .veil .cost9{display:flex;margin-bottom:10px;flex-direction:column;align-items:center;gap:5px;min-height:30px;font-size:28px;line-height:30px;color:#e0a63c}
 .veil .cost9 .first9{padding:3px 10px;border:1px solid #e0a63c;font-size:16px;line-height:18px;font-weight:400}
