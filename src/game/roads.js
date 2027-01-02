@@ -3,7 +3,7 @@ import { nameable } from './profile.js';
 
 // The list of all those who have tried the road of the day: what each of them goes by, how far he went, how many fell. It is kept in the base (tools/firestore.rules), one line for each player and each day, and only his account can write his.
 // The line is there from the moment he leaves, and it grows as he goes: whoever leaves the road, or loses it, has had his try. Nothing but the name and the picture he has chosen goes there.
-//   await top(day)             -> { rows: [{ name, face, m, n, mine }], mine: { name, face, m, n, rank } | null }, or throws: it could not be reached
+//   await top(day)             -> { rows: [{ name, face, m, n, uid, mine }], mine: { name, face, m, n, rank } | null }, or throws: it could not be reached
 //   await begins(day)          -> 'goes', 'had' (he has left already, from another phone perhaps), or 'lost' (no network, no account)
 //   tells(day, { m, n, over }) as he goes. Without a network it waits here, and goes the next time.
 const KEY = 'the-veil-road', FIRST = 20, SLOW = 9000, whole = (v) => Math.max(0, Math.floor(Number.isFinite(v) ? v : 0)), box = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
@@ -18,7 +18,7 @@ export class Roads {
   async top(day) {
     for (let i = 0; i < 2 && this.owes; i++) await this.sends();          // what he has just done is in it
     const k = await soon(this.kit()), me = this.signed ? k.uid : null, [rows, own] = await soon(Promise.all([k.rows(day, FIRST), me ? k.row(day, me) : null])), line = (r) => ({ name: nameable(r.name) || '…', face: FACE.test(r.face) ? r.face : null, m: whole(r.m), n: whole(r.n) });
-    const all = rows.map((r) => ({ ...line(r), mine: r.uid === me })).sort((a, b) => b.m - a.m || b.n - a.n), at = all.findIndex((r) => r.mine); if (own && at < 0) return { rows: all, mine: { ...line(own), rank: 1 + (await soon(k.above(day, whole(own.m)))) } }; return { rows: all, mine: own ? { ...all[at], rank: at + 1 } : null };
+    const all = rows.map((r) => ({ ...line(r), uid: r.uid, mine: r.uid === me })).sort((a, b) => b.m - a.m || b.n - a.n), at = all.findIndex((r) => r.mine); if (own && at < 0) return { rows: all, mine: { ...line(own), rank: 1 + (await soon(k.above(day, whole(own.m)))) } }; return { rows: all, mine: own ? { ...all[at], rank: at + 1 } : null };
   }
   async begins(day) {
     if (!this.signed || !this.named) return 'lost'; const { name, face } = this.profile.p;

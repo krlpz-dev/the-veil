@@ -4,7 +4,7 @@
 //   await gate(ui)      kept once he is signed in, once he goes on without, or when a life begins without waiting for him (run.joined).
 const make = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; };
 let letters = null; const sans = (ui) => (letters ||= (async () => { if (typeof FontFace === 'undefined') return; const f = new FontFace('Google Sans', `url(${ui.base}fonts/google-sans.woff2)`, { weight: '500' }); document.fonts.add(f); await f.load().catch(() => null); })());
-const clicks = (b, fn) => { b.type = 'button'; b.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); b.addEventListener('click', fn); return b; };          // the game refuses the touches of the browser (ui.listen), and with them the click
+export const clicks = (b, fn) => { b.type = 'button'; b.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); b.addEventListener('click', fn); return b; };          // the game refuses the touches of the browser (ui.listen), and with them the click
 
 export function official(ui, fn) {
   const b = clicks(make('button', 'google'), fn), g = make('img', ''); sans(ui); g.src = `${ui.base}ui/google.svg`; g.alt = ''; g.draggable = false; b.append(g, make('span', '', ui.texts.BOOK.account.enter)); return b;

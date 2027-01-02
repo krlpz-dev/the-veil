@@ -3788,6 +3788,14 @@
     ]
   },
   "PARTY": {
+    "report": "Signaler",
+    "block": "Bloquer",
+    "shows": "Débloquer",
+    "hidden": "Message masqué",
+    "masked": "Joueur bloqué",
+    "reporting": "Envoi…",
+    "reported": "Signalement envoyé.",
+    "unsent": "Le signalement n’est pas parti. Réessayez.",
     "seats": [
       "J1",
       "J2",
@@ -6945,6 +6953,7 @@
       "places": "Lieux"
     },
     "account": {
+      "erase": "Supprimer le compte",
       "enter": "Se connecter avec Google",
       "without": "Continuer sans connexion",
       "busy": "Connexion…",
@@ -8109,6 +8118,17 @@
     "face": "Image de profil"
   },
   "MENU": {
+    "erase": {
+      "says": "Supprimer votre compte ? Votre progression, votre nom et vos résultats au classement seront effacés pour toujours, sur ce téléphone aussi.",
+      "bought": "Le jeu acheté reste à vous.",
+      "yes": "Supprimer mon compte",
+      "no": "Annuler",
+      "busy": "Suppression…",
+      "other": "Choisissez le compte Google avec lequel vous jouez.",
+      "failed": "La suppression n’a pas abouti. Vérifiez votre connexion à Internet et réessayez.",
+      "done": "Votre compte est supprimé.",
+      "on": "Continuer"
+    },
     "title": "Menu",
     "sound": "Son",
     "music": "Musique",

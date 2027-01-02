@@ -5,6 +5,7 @@ import { any, known } from '../data/avatars.js';
 import { Avatar } from './avatar.js';
 import { plate } from './closer.js';
 import { controls } from './controls.js';
+import { erase } from './erase.js';
 import { official } from './gate.js';
 import { help } from './help.js';
 import { homes } from './homes.js';
@@ -55,7 +56,7 @@ async function lays(ui, host, spoken, picked, turned) {
   // ---- his account
   const his = make('div', 'acc6', flat ? `left:${safe.l}px;width:${half - safe.l}px;bottom:${foot - 4}px;min-height:52px` : `left:0;width:${ui.vw}px;bottom:${foot + 52 + (tight ? 10 : 20)}px;height:${accH}px`); let failed = false, off = null;
   const enters = async () => { if (busy || !open) return; busy = true; failed = false; const e = await acc.enter(); busy = false; if (!open) return; failed = !!e && !/closed|cancelled/.test(e); if (!e && !ui.roads?.named) { await knows(); } draws(); };
-  const draws = () => { if (!open) return; const line = (t) => { const s = make('span'); s.textContent = t; return s; }; if (acc.state === 'busy') { his.replaceChildren(line(A.busy)); return; } if (acc.state === 'out') { const g = official(ui, enters); if (flat) g.style.fontSize = `${Math.min(16.8, ((half - safe.l - 24) / 275) * 16.8)}px`; his.replaceChildren(...(failed ? [line(A.refused)] : []), g); return; } const b = make('button'), w = word(A.leave, 23, 0.8); b.type = 'button'; b.setAttribute('aria-label', A.leave); b.append(w.el); b.onlit = (on) => w.set(1, on ? 1.6 : 0.8); ui.tap(b, () => acc.leave()); his.replaceChildren(line(acc.state === 'lost' ? A.lost : A.signed), b); };
+  const draws = () => { if (!open) return; const line = (t) => { const s = make('span'); s.textContent = t; return s; }; if (acc.state === 'busy') { his.replaceChildren(line(A.busy)); return; } if (acc.state === 'out') { const g = official(ui, enters); if (flat) g.style.fontSize = `${Math.min(16.8, ((half - safe.l - 24) / 275) * 16.8)}px`; his.replaceChildren(...(failed ? [line(A.refused)] : []), g); return; } const two = make('div', flat ? 'two6 down6' : 'two6'), way = (text, light, fn) => { const b = make('button'), w = word(text, flat ? 17 : ui.vw < 380 ? 19 : 21, light); b.type = 'button'; b.setAttribute('aria-label', text); b.append(w.el); b.onlit = (on) => w.set(1, on ? 1.6 : light); ui.tap(b, fn); two.append(b); }; way(A.leave, 0.8, () => { if (!busy) acc.leave(); }); way(A.erase, 0.55, async () => { if (busy || !open) return; busy = true; await erase(ui, el); busy = false; if (other) ends('again'); }); his.replaceChildren(line(acc.state === 'lost' ? A.lost : A.signed), two); };
   if (acc) { el.append(his); acc.ready().catch(() => {}); draws(); off = acc.on(draws); }
   const press = make('div', 'ways3', flat ? `left:${x}px;right:auto;width:${wide}px;bottom:${foot}px` : `bottom:${foot}px`); press.append(plate(ui, texts.DAILY.back, () => { if (!busy) { ui.sound('ui_tick', { gain: 0.5 }); ends('back'); } }, { how: 'back', wide: 210 })); el.append(press);
   host.keys = { ok: () => busy && el.keys?.ok?.(), no: () => { if (busy) el.keys?.no?.(); else ends('back'); }, left: () => busy && el.keys?.left?.(), right: () => busy && el.keys?.right?.() }; host.refit = () => { if (busy) { other = true; el.refit?.(); } else ends('again'); }; if (!turned) clock.run(ui.still ? 0.02 : 0.3, (k) => { if (open) el.style.opacity = k; }); return done;

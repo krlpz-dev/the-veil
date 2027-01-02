@@ -2,6 +2,9 @@
 //   ?still=1 : nothing moves by itself. await T.show('loot'), await T.step(0.5)
 //   ?lang=fr : in the other language
 //   ?safe=1  : pretends there is a notch
+import { Hidden } from '../src/game/hidden.js';
+import { Chat } from '../src/ui/chat.js';
+import { ranks } from '../src/ui/daily.js';
 import * as texts from '../src/data/texts.js';
 import { UI } from '../src/ui/ui.js';
 import { Input } from '../src/core/input.js';
@@ -72,6 +75,10 @@ const SHOW = {
   whisper: (o = {}) => ui.whisper(o.text || texts.HUNT.signs[turn++ % texts.HUNT.signs.length], { dur: 2.4, ...o }),
   take: (o = {}) => { somebody(o); const { things } = ui.who, at = (x, y) => () => ({ x: innerWidth * x, y: innerHeight * y }); return ui.take({ items: items(o.items || finds[turn++ % finds.length]), from: at(0.6, 0.66), to: at(0.45, 0.62), finds: (t) => things.finds(t), beside: (t) => things.beside(t), swaps: (t) => things.swaps(t).map((q) => ({ t: q, place: things.where(q) })), keep: (t, give) => things.accept(t, give) !== null, leave: (t) => say(`thrown away: ${t.id}`) }); },
   tale: () => ui.tale(),
+  menu: (o = {}) => { known({ cloud: 'in', ...o }); Object.assign(ui.cloud, { held: { in: true }, state: 'in', going: null, erases: async () => { await new Promise((r) => setTimeout(r, 1500)); return o.fails ? 'failed' : undefined; } }); const el = ui.open('title', 'black'); return ui.menu({ host: el }); },
+  // The list of the day, and what one says to each other: he can be reported and blocked in both.
+  board: (o = {}) => { known({ cloud: 'in', ...o }); ui.hidden ||= new Hidden(null); ui.cloud.reports = async () => !o.fails; const day = new Date().toISOString().slice(0, 10), names = ['Aldric', 'Mahaut', 'Vil Nom', 'Élise d’Ys', 'Gontran', 'Le Borgne'], rows = names.map((name, i) => ({ name, uid: `u${i}`, face: 'scene_crane', m: 4200 - i * 530, n: 61 - i * 9, mine: i === 3 })); ui.roads = { on: true, signed: true, named: true, cloud: ui.cloud, top: async () => ({ rows, mine: { ...rows[3], rank: 4 } }) }; return ui.ranks ? ui.ranks(day) : ranks(ui, day); },
+  chat: (o = {}) => { known({ cloud: 'in' }); ui.hidden = new Hidden(null); ui.cloud.reports = async () => !o.fails; const c = new Chat(ui, { me: 0, code: 'x', seats: ['a', 'b', 'c'], talks() {} }); c.hears(0, { t: 'on passe par la crypte ?', n: 'Karl' }); c.hears(1, { t: 'non, sale type, va mourir', n: 'Vil Nom' }); c.hears(2, { t: 'attendez-moi', n: null }); ui.close?.(); c.on = true; c.writes(); window.CHAT = c; },
   sells: (o = {}) => { sold(o); return ui.sells(); }, 'menu, not bought': (o = {}) => { known(); sold(o); const el = ui.open('title', 'black'); return ui.menu({ host: el }); },
   unveils: (o = {}) => { somebody(o); const [t] = items([o.item || ['relic:perles', 'relic:sceau', 'weapon:dame'][turn++ % 3]]); return ui.unveils({ art: o.art || (t.id === 'dame' ? 'dame_dague' : t.id), t, ...o.more }); },
   lets: (o = {}) => { somebody({ give: ['hache', 'epee'], ...o }); const [t] = items([o.item || 'weapon:dame']), l = ui.who.things.swaps(t); return ui.lets({ t, list: l, title: texts.UI.arms, first: l[0] }); },

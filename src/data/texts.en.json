@@ -4063,6 +4063,14 @@
     ]
   },
   "PARTY": {
+    "report": "Report",
+    "block": "Block",
+    "shows": "Unblock",
+    "hidden": "Hidden message",
+    "masked": "Blocked player",
+    "reporting": "Sending…",
+    "reported": "Report sent.",
+    "unsent": "The report was not sent. Try again.",
     "seats": [
       "J1",
       "J2",
@@ -7220,6 +7228,7 @@
       "places": "Places"
     },
     "account": {
+      "erase": "Delete account",
       "enter": "Sign in with Google",
       "without": "Continue without signing in",
       "busy": "Signing in…",
@@ -8384,6 +8393,17 @@
     "face": "Profile picture"
   },
   "MENU": {
+    "erase": {
+      "says": "Delete your account? Your progress, your name and your ranking results will be erased forever, on this phone too.",
+      "bought": "The game you bought is still yours.",
+      "yes": "Delete my account",
+      "no": "Cancel",
+      "busy": "Deleting…",
+      "other": "Choose the Google account you play with.",
+      "failed": "Your account could not be deleted. Check your internet connection and try again.",
+      "done": "Your account is deleted.",
+      "on": "Continue"
+    },
     "title": "Menu",
     "sound": "Sound",
     "music": "Music",

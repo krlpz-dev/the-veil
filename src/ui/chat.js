@@ -1,10 +1,12 @@
 import { glass, shown, xOf, yOf } from '../core/glass.js';
+import { named } from '../game/hidden.js';
 import { KEPT, MOST, lasts, tidy } from '../net/talk.js';
 
 // What they say to each other, when there are several of them. Alone, nothing of this is there.
 //   A small mark in the corner, under the thumb that draws. A line that begins there is still a blow: only a short touch is for it.
 //   The keyboard of the phone comes up with one line to write on, and what has been said before stands beside it, each with the name of whoever said it.
 //   Sent, it hangs for a few seconds over the head of whoever wrote it, on every phone. Nothing waits meanwhile: the night goes on.
+//   A touch on what somebody else has said: he can be reported, or not be read any more. It is undone from the same place.
 //   The keyboard goes down (its own button, the cross, or it is sent), and all of it goes with it.
 const ZONE = 58, SHORT = 350, SHAKE = 18, FOOT = 66;                              // css px of the corner; ms and css px of a short touch; css px the corner takes from what stands above it (powers.js)
 const HEAD = 2.05, FALLEN = 0.5, NEAR = 10, LATE = 900, KEYS = 120, SHUT = 60;   // metres: over a man, over one who lies there; css px between a head and its words; ms after which the keyboard must have been seen; css px: it is up, it is down
@@ -14,7 +16,7 @@ const make = (tag, cls, text = '') => { const e = document.createElement(tag); e
 
 export class Chat {
   constructor(ui, party) {
-    this.ui = ui; this.party = party; this.words = ui.texts.PARTY; this.log = []; this.code = null; this.draft = ''; this.heads = new Map(); this.on = false; this.v = 0; this.open = null; this.off = [];
+    this.ui = ui; this.party = party; this.words = ui.texts.PARTY; this.log = []; this.code = null; this.draft = ''; this.heads = new Map(); this.on = false; this.v = 0; this.open = null; this.off = []; this.mute = new Set();          // mute: those of this party who have no name, by their place in the link
     const b = (this.button = make('button', 'chat9')); b.type = 'button'; b.innerHTML = svg(BUBBLE, 27); b.style.display = 'none'; b.addEventListener('click', () => this.writes()); ui.root.insertBefore(b, ui.turn);
   }
   // A phone only shows its keyboard in the very moment of a touch: the game hears it a frame too late, so this listens to the glass itself.
@@ -30,9 +32,11 @@ export class Chat {
 
   // ---- what has been said ---------------------------------------------------------------------------------------------
   hears(seat, { t, n }) {
-    if (this.code !== this.party.code) { this.code = this.party.code; this.log.length = 0; } const own = seat === this.party.me, m = { seat, own, text: t, name: n || this.words.seats[seat] };
-    this.log.push(m); if (this.log.length > KEPT) this.log.shift(); this.open?.adds(m); this.over(seat, t); if (!own) this.ui.sound('ui_tick', { gain: 0.3, rate: 0.8 });
+    if (this.code !== this.party.code) { this.code = this.party.code; this.log.length = 0; } const own = seat === this.party.me, m = { seat, own, text: t, n, id: this.party.seats[seat], name: n || this.words.seats[seat] };
+    this.log.push(m); if (this.log.length > KEPT) this.log.shift(); this.open?.adds(m); if (this.hides(m)) return; this.over(seat, t); if (!own) this.ui.sound('ui_tick', { gain: 0.3, rate: 0.8 });
   }
+  hides(m) { return !m.own && (this.mute.has(m.id) || !!this.ui.hidden?.has(named(m.n))); }
+  hide(m, on) { if (on) this.mute.add(m.id); else this.mute.delete(m.id); this.ui.hidden?.set(named(m.n), on); if (on) this.drops(m.seat); this.open?.again(); }
   over(seat, text) { this.heads.get(seat)?.el.remove(); const el = make('p', 'said9', text), T = lasts(text); el.setAttribute('role', 'status'); el.style.visibility = 'hidden'; this.ui.root.insertBefore(el, this.button); this.heads.set(seat, { el, T, left: T }); }
   drops(seat) { this.heads.get(seat)?.el.remove(); this.heads.delete(seat); }
 
@@ -67,12 +71,19 @@ class Writing {
     f.type = 'text'; f.maxLength = MOST; f.value = chat.draft; f.placeholder = words.chat; f.enterKeyHint = 'send'; f.autocomplete = 'off'; f.setAttribute('autocapitalize', 'sentences'); f.setAttribute('aria-label', words.chat);
     for (const el of [f, list]) for (const n of ['touchstart', 'touchmove', 'pointerdown', 'pointerup', 'selectstart', 'contextmenu']) el.addEventListener(n, (e) => e.stopPropagation(), { passive: true });          // the interface refuses the touches of the browser (ui.listen), and with them the keyboard and the scrolling
     for (const n of ['keydown', 'keyup']) f.addEventListener(n, (e) => { e.stopPropagation(); if (n === 'keydown' && e.key === 'Escape') this.shut(); }); f.addEventListener('input', () => { chat.draft = f.value; }); f.addEventListener('blur', () => this.shut());
-    const x = make('button', 'x9'), go = make('button', 'go9', words.send); x.type = go.type = 'button'; x.innerHTML = svg(CROSS, 24); x.setAttribute('aria-label', words.closes); ui.tap(x, () => this.shut()); ui.tap(go, () => this.sends()); bar.addEventListener('mousedown', (e) => { if (e.target !== f) e.preventDefault(); }); bar.addEventListener('submit', (e) => { e.preventDefault(); this.sends(); });
+    const x = make('button', 'x9'), go = make('button', 'go9', words.send); x.type = go.type = 'button'; x.innerHTML = svg(CROSS, 24); x.setAttribute('aria-label', words.closes); ui.tap(x, () => this.shut()); ui.tap(go, () => this.sends()); this.seen = []; list.addEventListener('mousedown', (e) => e.preventDefault()); bar.addEventListener('mousedown', (e) => { if (e.target !== f) e.preventDefault(); }); bar.addEventListener('submit', (e) => { e.preventDefault(); this.sends(); });
     bar.append(x, f, go); list.setAttribute('role', 'log'); list.classList.toggle('right', ui.lefty); ui.root.insertBefore(list, ui.turn); ui.root.insertBefore(bar, ui.turn); if (chat.code === chat.party.code) for (const m of chat.log) this.adds(m);
     if (vk && (document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches)) { this.vk = vk; vk.overlaysContent = true; }          // a page that fills the whole glass is not told how much of it the keyboard takes, unless it asks
     f.focus({ preventScroll: true }); this.lays();
   }
-  adds(m) { const { list } = this, b = make('div', m.own ? 'own' : ''); b.append(make('b', '', m.name), make('p', '', m.text)); list.append(b); list.scrollTop = list.scrollHeight; }
+  adds(m) { const { list } = this, b = make('div', m.own ? 'own' : ''), q = { m, b, on: false, said: '' }; this.seen.push(q); if (!m.own) b.addEventListener('click', () => { q.on = !q.on; q.said = ''; this.draws(q); }); this.draws(q); list.append(b); list.scrollTop = list.scrollHeight; }
+  again() { for (const q of this.seen) this.draws(q); }
+  draws(q) {
+    const { chat } = this, { m, b } = q, W = chat.words, hid = chat.hides(m); b.classList.toggle('hid', hid); b.replaceChildren(make('b', '', m.name), make('p', '', hid ? W.hidden : m.text)); if (q.said) b.append(make('em', '', q.said)); if (!q.on) return;
+    const row = make('nav', ''), does = (text, fn) => { const k = make('button', '', text); k.type = 'button'; k.addEventListener('click', (e) => { e.stopPropagation(); this.ui.buzz(7); q.on = false; fn(); }); row.append(k); };
+    if (!m.told) does(W.report, async () => { q.said = W.reporting; this.draws(q); m.told = !!(await this.ui.cloud?.reports({ kind: 'chat', name: m.name, text: m.text })); q.said = m.told ? W.reported : W.unsent; this.draws(q); });
+    does(hid ? W.shows : W.block, () => chat.hide(m, !hid)); b.append(row); if (this.seen.at(-1) === q) this.list.scrollTop = this.list.scrollHeight;
+  }
   // Just above the keyboard, wherever it is. Some phones make the page smaller, others lay the keyboard over it.
   lays() {
     if (this.over) return; const { ui, bar, list } = this, W = ui.root.clientWidth, H = ui.root.clientHeight, vv = window.visualViewport, { zoom } = glass; if (W !== this.wide) { this.wide = W; this.tall = H; this.most = 0; this.turned = true; }

@@ -4,14 +4,25 @@ import { CLOUD } from '../data/cloud.js';
 // His profile, kept with his Google account too: the same grimoire on every phone he signs in on. Without it, or without a network, the game is the same, and everything is on this phone.
 // Only the profile goes there (what he has found, done, and the name he gave himself), never his address nor the name of his account.
 //   state    'off' (nothing to sign in to), 'out', 'busy', 'in', 'lost' (it could not be reached: what he does is kept here, and goes there the next time)
+//   erases() everything that is kept of him there, and the account itself (ui/erase.js, web/suppression): call it from a touch too, he shows once more who he is.   reports(o)  somebody else, by a name or by what he has written
 //   enter()  a window of Google opens: call it from a touch, once ready() has been kept.   leave()   on(fn)   sync()
 const KEY = 'the-veil-account', APART = 45;                                    // whose profile this phone holds, and whether he is signed in. Seconds between two visits
 // In the application that is sold, no window can open: the phone asks him, and gives a proof of who he is (android, Account.java). { what } when there is none.
 export const phone = (page = globalThis) => ({ enter: () => new Promise((ok, no) => { page.VEIL_ACCOUNT = (o) => { page.VEIL_ACCOUNT = null; if (o.token) ok(o.token); else no(Object.assign(new Error(o.what), { code: o.what === 'closed' ? 'phone/popup-closed' : 'phone/lost' })); }; page.Shell.enters(); }), leave: () => page.Shell.leaves() });
-const google = async (config) => {
+// The days somebody may have had a try, from the one he first came: 'YYYY-MM-DD', one more at each end for the other side of the world.
+export const daysFrom = (from, now) => { const out = []; for (let t = from - 864e5; t < now + 2 * 864e5; t += 864e5) { const d = new Date(Math.min(t, now + 864e5)).toISOString().slice(0, 10); if (out.at(-1) !== d) out.push(d); } return out; };
+export const google = async (config) => {
   const [app, auth, base] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore/lite')]), a = app.initializeApp(config), his = STORE && phone(), who = his ? auth.initializeAuth(a, { persistence: [auth.indexedDBLocalPersistence, auth.browserLocalPersistence] }) : auth.getAuth(a), db = base.getFirestore(a), at = (uid) => base.doc(db, 'profiles', uid), runs = (day) => base.collection(db, 'roads', day, 'runs'); await who.authStateReady();
   return {
-    get uid() { return who.currentUser?.uid || null; }, enter: () => (his ? his.enter().then((proof) => auth.signInWithCredential(who, auth.GoogleAuthProvider.credential(proof))) : auth.signInWithPopup(who, new auth.GoogleAuthProvider())).then((r) => r.user.uid), leave: () => { his?.leave(); return auth.signOut(who); },
+    get uid() { return who.currentUser?.uid || null; }, get since() { return Date.parse(who.currentUser?.metadata.lastSignInTime) || 0; }, enter: () => (his ? his.enter().then((proof) => auth.signInWithCredential(who, auth.GoogleAuthProvider.credential(proof))) : auth.signInWithPopup(who, new auth.GoogleAuthProvider())).then((r) => r.user.uid), leave: () => { his?.leave(); return auth.signOut(who); },
+    // He shows once more who he is: an account is only erased for whoever has just done it.
+    again: () => (his ? his.enter().then((proof) => auth.reauthenticateWithCredential(who.currentUser, auth.GoogleAuthProvider.credential(proof))) : auth.reauthenticateWithPopup(who.currentUser, new auth.GoogleAuthProvider())),
+    // The profile first: while it is there, the road of today cannot be taken away (tools/firestore.rules). The account last: until then he can ask again.
+    erases: async () => {
+      const u = who.currentUser, all = daysFrom(Date.parse(u.metadata.creationTime) || Date.now(), Date.now()); await base.deleteDoc(at(u.uid));
+      for (let i = 0; i < all.length; i += 20) await Promise.all(all.slice(i, i + 20).map(async (day) => { const d = base.doc(runs(day), u.uid); if ((await base.getDoc(d)).exists()) await base.deleteDoc(d); })); await auth.deleteUser(u); his?.leave();
+    },
+    reports: (o) => base.addDoc(base.collection(db, 'reports'), { ...o, at: base.serverTimestamp() }),
     // fn(what is there, or null) -> what has to be there
     write: (uid, fn) => base.runTransaction(db, async (t) => { const d = await t.get(at(uid)); t.set(at(uid), { data: fn(d.exists() ? d.data().data : null), at: Date.now() }); }),
     // The road of the day (roads.js).
@@ -42,10 +53,17 @@ export class Cloud {
     try { this.k ||= await this.ready(); const uid = await this.k.enter(); if (this.held.uid && this.held.uid !== uid) this.profile.empties(); this.keeps({ uid, in: true }); await this.sync(); } catch (e) { this.is(this.held.in ? 'lost' : was === 'busy' ? 'out' : was); if (!/popup-closed|cancelled-popup/.test(e?.code || '')) console.warn('[cloud]', e?.code || e); return e?.code || 'failed'; }
   }
   async leave() { if (this.state === 'off') return; await this.sync().catch(() => {}); try { await this.k?.leave(); } catch { /* he is out here anyway */ } this.keeps({ ...this.held, in: false }); this.is('out'); }
+  // Gives back nothing, or what has gone wrong. Nothing goes there any more meanwhile; if it stops halfway, what is on this phone is still there.
+  async erases() {
+    if (!this.held.in || this.erasing) return 'failed'; this.erasing = true; clearTimeout(this.wait); this.wait = null;
+    try { this.k ||= await this.ready(); await this.k.again(); await this.going; await this.k.erases(); this.keeps({ later: true }); this.is('out'); } catch (e) { const code = e?.code || 'failed'; if (!/closed|cancelled/.test(code)) console.warn('[cloud]', code === 'failed' ? e : code); return code; } finally { this.erasing = false; }
+  }
+  // false: it has not gone. Whoever has no account can do it too.
+  async reports({ kind, name, text = '', uid = '' }) { let t; try { const k = await this.ready(); await Promise.race([k.reports({ kind, name: String(name).slice(0, 24), text, uid }), new Promise((_, no) => { t = setTimeout(() => no(new Error('slow')), 9000); t.unref?.(); })]); return true; } catch (e) { console.warn('[reports]', e?.code || e); return false; } finally { clearTimeout(t); } }
   // What is there comes in, what is here goes there. Nothing is lost: profile.js, merge().
   async sync() {
-    if (!this.held.in || this.going) return this.going; clearTimeout(this.wait); this.wait = null; this.last = this.clock(); const { profile } = this;
+    if (!this.held.in || this.going || this.erasing) return this.going; clearTimeout(this.wait); this.wait = null; this.last = this.clock(); const { profile } = this;
     this.going = (async () => { try { this.k ||= await this.ready(); if (this.k.uid !== this.held.uid) throw new Error('signed out'); await this.k.write(this.held.uid, (there) => { if (there) { let raw = null; try { raw = JSON.parse(there); } catch { /* not a profile */ } if (raw) profile.joins(raw, true); } return JSON.stringify(profile.p); }); this.is('in'); } catch (e) { this.is('lost'); console.warn('[cloud]', e?.code || e); } finally { this.going = null; } })(); return this.going;
   }
-  soon() { if (!this.held.in || this.wait || this.going) return; this.wait = setTimeout(() => { this.wait = null; this.sync(); }, Math.max(1, APART - (this.clock() - this.last) / 1000) * 1000); this.wait.unref?.(); }
+  soon() { if (!this.held.in || this.wait || this.going || this.erasing) return; this.wait = setTimeout(() => { this.wait = null; this.sync(); }, Math.max(1, APART - (this.clock() - this.last) / 1000) * 1000); this.wait.unref?.(); }
 }

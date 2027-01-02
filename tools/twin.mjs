@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { counts } from './same.js';
-const SHOP = new Set(['src/data/homes.js', 'src/data/survivors.js', 'src/game/cloud.js', 'src/game/kept.js', 'src/game/profile.js', 'src/game/run.js', 'src/game/shop.js', 'src/data/texts.js']);
+const SHOP = new Set(['src/data/homes.js', 'src/data/survivors.js', 'src/game/cloud.js', 'src/game/hidden.js', 'src/game/kept.js', 'src/game/profile.js', 'src/game/roads.js', 'src/game/run.js', 'src/game/shop.js', 'src/data/texts.js']);
 const git = (...a) => execFileSync('git', a, { maxBuffer: 1 << 30 }), main = process.argv[2] || git('merge-base', 'HEAD', 'origin/main').toString().trim();
 const other = git('diff', '--name-only', main, '--', 'src', 'public/assets/chars', 'package-lock.json').toString().split('\n').filter((p) => p && counts(p) && !SHOP.has(p));
 if (other.length) { console.error(`not the same game as on the web: ${other.join(', ')}`); process.exit(1); }

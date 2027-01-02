@@ -255,6 +255,9 @@ const CSS = `
 .veil .line6 .gothic{flex:none;transform-origin:0 50%;overflow:hidden;white-space:nowrap;text-overflow:clip;text-align:left;color:#cfc6ae;padding:3px 0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
 .veil .line6.mine6{color:#efe7cf;background:linear-gradient(90deg,transparent,rgba(97,124,113,.24) 18%,rgba(97,124,113,.24) 82%,transparent)}
 .veil .line6.mine6 em,.veil .line6.mine6 .gothic{color:#efe7cf}
+.veil .line6.hid6{opacity:.5}
+.veil .line6 .said6{flex:1;text-align:center;color:#cfc6ae}
+.veil .line6 .does6{flex:1;text-align:center;line-height:34px;border:1px solid #3e544d;border-radius:8px;color:#e6dec8}
 .veil .line6.apart6{position:absolute;left:0;right:0;bottom:0;border-top:1px solid #3e544d}
 .veil .empty6{margin-top:22px;text-align:center;font-size:18px;color:#8ba497;text-wrap:balance;padding:0 20px}
 .veil .note6{height:28px;text-align:center;pointer-events:none}
@@ -322,6 +325,7 @@ const CSS = `
 .veil .help6 .more6{position:absolute;min-height:48px;padding:0}
 .veil .menu6 .acc6{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px;color:#8ba497;text-align:center}
 .veil .menu6 .acc6 button:not(.google){min-height:42px;padding:0 14px}
+.veil .menu6 .acc6 .two6{display:flex;justify-content:center} .veil .menu6 .acc6 .two6 button{padding:0 9px} .veil .menu6 .acc6 .two6.down6{flex-direction:column;align-items:center} .veil .menu6 .acc6 .down6 button{min-height:36px}
 .veil .faces6 .on6{border-radius:50%;box-shadow:0 0 0 1.5px #cfc6ae}
 .veil .sleepers .words.alone .ink{align-self:center;text-align:center;font-size:21px}
 .veil.flat .sleepers .words .ink{font-size:17px}
@@ -457,6 +461,7 @@ const CSS = `
 .veil .gate6 .without:active{opacity:.6}
 .veil .gate6 p{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(300px,86vw);margin:10px 0 0;text-align:center;font:500 14px/1.45 'Google Sans',Roboto,Arial,sans-serif;color:#8d928d}
 .veil .anew6{width:min(320px,86vw)} .veil .anew6 span{text-align:center;font:500 15px/1.5 'Google Sans',Roboto,Arial,sans-serif;color:#b4b8b4} .veil .anew6 .google span{font:inherit;color:inherit}
+.veil .erase6{position:absolute;inset:0;z-index:5;background:#0c0d0d} .veil .erase6 .anew6 span{font:400 20px/1.35 VeilText,serif;color:#cfc6ae;margin-bottom:14px} .veil .erase6 button{min-height:52px;display:flex;align-items:center;justify-content:center}
 .veil .account5 button:not(.google){min-height:40px;padding:0 6px;font-size:18px;color:#141713;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .veil .account5 button:not(.google).lit{opacity:.6}
 .veil .last5{position:absolute;display:flex;justify-content:center;gap:12px}
@@ -498,6 +503,8 @@ const CSS = `
 .veil .heard9 div{flex:none;max-width:100%;padding:5px 11px 7px;border:1px solid #3a4a43;border-radius:11px;background:rgba(12,13,13,.84)}
 .veil .heard9 b{display:block;font-weight:400;font-size:15px;line-height:1.2;color:#8ba497}.veil .heard9 .own b{color:#c9b98a}
 .veil .heard9 p{font-size:18.5px;line-height:1.18;overflow-wrap:anywhere;color:#e6dec8}
+.veil .heard9 .hid{opacity:.6}.veil .heard9 em{display:block;font-size:15px;color:#8ba497}
+.veil .heard9 nav{display:flex;gap:8px;margin:7px 0 3px}.veil .heard9 nav button{min-height:38px;padding:0 13px;border:1px solid #3e544d;border-radius:8px;font-size:16.5px;color:#e6dec8}
 .veil.flat .tabs{flex-direction:column;padding:0;gap:7px}
 .veil.flat .tab3{max-width:none;max-height:72px;width:100%}
 .veil .row4{position:absolute;left:0;top:0;bottom:0;overflow:hidden}

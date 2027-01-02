@@ -32,7 +32,16 @@ service cloud.firestore {
         && request.resource.data.m >= resource.data.m && request.resource.data.n >= resource.data.n
         && request.resource.data.m <= 100 + 6 * (request.time.toMillis() - resource.data.at.toMillis()) / 1000
         && request.resource.data.n <= 12 + (request.time.toMillis() - resource.data.at.toMillis()) / 2000;
-      allow delete: if mine() && dated() && request.time > dawn() + duration.value(61, 'h');          // once nobody can write there any more: not to try twice
+      // Once nobody can write there any more: not to try twice. Or at once, for whoever takes his whole account back: his profile has gone first.
+      allow delete: if mine() && dated() && (request.time > dawn() + duration.value(61, 'h') || !exists(/databases/$(database)/documents/profiles/$(uid)));
+    }
+    // Somebody is reported, for what he has written or for his name (src/game/cloud.js). Anybody can do it, nobody can read it from the game: it is looked at in the console of Firebase.
+    match /reports/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['kind', 'name', 'text', 'uid', 'at']) && request.resource.data.keys().hasAll(['kind', 'name', 'text', 'uid', 'at'])
+        && request.resource.data.kind in ['chat', 'name'] && request.resource.data.at == request.time
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24
+        && request.resource.data.text is string && request.resource.data.text.size() <= 240
+        && request.resource.data.uid is string && request.resource.data.uid.size() <= 128;
     }
   }
 }
