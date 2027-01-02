@@ -2,6 +2,7 @@ import { watches } from './core/glass.js';
 import * as texts from './data/texts.js';
 import { Cloud } from './game/cloud.js';
 import { Hidden } from './game/hidden.js';
+import { rules } from './ui/rules.js';
 import { Profile, profile } from './game/profile.js';
 import { Roads } from './game/roads.js';
 import { LOUD, loadMeta, saveMeta, hintsAgain, setSetting } from './game/meta.js';
@@ -15,7 +16,7 @@ import { Shelf, Sill } from './game/kept.js';
 import { shop } from './game/shop.js';
 import { turns } from './turns.js';
 import { HASTE } from './data/seldom.js';
-import { APP, SHELL, goesBack } from './app.js';
+import { APP, SHELL, STORE, goesBack } from './app.js';
 import { holds } from './back.js';
 import { DAWNS } from './ui/dawn.js';
 
@@ -120,7 +121,7 @@ async function boot() {
   const meta = loadMeta(), own = texts.speak(q.get('lang') || meta.settings.tongue || texts.spoken(navigator.languages)), audio = new AudioBox('assets/audio/', { muted: flag('mute') || !meta.settings.sound, loud: meta.settings.loud / LOUD, music: meta.settings.music / LOUD });
   ui = new UI(root, { texts, audio, settings: { ...meta.settings, sound: audio.on }, onSetting: (k, v) => (window.GAME ? window.GAME.remember(setSetting, k, v) : saveMeta(setSetting(loadMeta(), k, v))), onAgain: () => (window.GAME ? window.GAME.remember(hintsAgain) : saveMeta(hintsAgain(loadMeta()))) });
   ui.shop = shop; if (shop) { ui.sill = new Sill(); shop.on(() => { profile.settles(); profile.rouses(); profile.save(); }); }          // whoever was only waiting for it gets up at once
-  ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile, APP ? { config: null } : {})); ui.roads = new Roads(cloud, profile); ui.hidden = new Hidden(); ui.version = __VERSION__; after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node') || dawn) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
+  ui.profile = profile; const cloud = (ui.cloud = new Cloud(profile, APP ? { config: null } : {})); ui.roads = new Roads(cloud, profile); ui.hidden = new Hidden(); if (STORE) ui.agrees = (host) => rules(ui, host); ui.version = __VERSION__; after(4000).then(() => cloud.wakes()); if (flag('skip') || q.has('node') || dawn) { ui.profile = new Profile(null); ui.profile.joins(profile.p); }                    // a life somebody tries by its address: it sees what he has, and writes nothing in his grimoire
   document.documentElement.lang = own; document.getElementById('sorry').textContent = texts.UI.refuses;
   const ready = (door ? her(ui) : Promise.resolve()).then(() => load(ui, audio)), met = company(ui, ready.catch(() => null)).catch((e) => { console.error(e); }), failed = ready.then(() => { try { sessionStorage.removeItem('veil.lost'); } catch { /* nothing to forget */ } return false; }, (e) => { console.error(e); return lost(e) ? new Promise(() => {}) : true; });
   // asks: once the game is here, his account keeps him three seconds at most, and the stone is still there meanwhile.

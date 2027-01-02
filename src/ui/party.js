@@ -89,8 +89,9 @@ export class PartyView {
   // He has begun: nobody else can be asked now.
   leaves() { const { box, line, ui } = this; if (!box) return; box.style.pointerEvents = 'none'; ui.clock.run(0.5, (k) => { box.style.opacity = 1 - k; line.style.opacity = 1 - k; }); this.veil.remove(); }
 
-  invite() {
+  invite(sure = false) {
     if (this.ui.shop?.shut) { this.ui.audio?.unlock?.(); this.ui.screen?.asks?.(); return; }          // whoever plays with others has the whole game (src/game/shop.js)
+    if (this.ui.agrees && !sure) { this.ui.agrees(this.ui.screen).then((ok) => ok && this.there && this.invite(true)); return; }          // and has read what one may not do to them (rules.js)
     const { party, ui } = this; ui.audio?.unlock?.(); if (APP) { this.say(ui.texts.UI.absent); ui.line.say.el.style.bottom = `calc(${ui.flat ? 2 : 54}px + var(--b))`; return; }          // under the lines, just above what he has touched
     if (party.state === 'alone') { party.open(); } if (!party.code) return; const url = this.link, data = { title: ui.texts.TITLE, text: this.words.share, url };
     if (STORE && globalThis.Shell?.shares) { globalThis.Shell.shares(`${data.text}\n${url}`); this.refresh(); return; }

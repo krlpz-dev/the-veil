@@ -71,7 +71,7 @@ async function lays(ui, host, { day, who, days = {}, after = false }, seen, turn
     if (how !== 'goes' || !ui.audio?.iron?.('great', { gain: 0.5 })) ui.sound(how === 'goes' ? 'ui_confirm' : 'ui_tick', { gain: 0.5 }); if (how === 'goes') ui.buzz([10, 40, 22]); clock.run(ui.still ? 0.02 : how === 'goes' ? 0.7 : 0.22, (k) => { el.style.opacity = 1 - k; }).then(() => { if (how !== 'goes') el.remove(); answer(how); }); };
   const names = async () => { if (roads.named) return true; busy = true; const ok = await persona(ui, { host: el, back: true }); busy = false; if (other && !ok) leaves('again'); return ok; };
   const goes = async () => {
-    if (busy || shut) return; if (!roads) { leaves('goes'); return; } if (!(await names())) return; busy = true; go?.classList.add('off'); const how = await roads.begins(day); busy = false; go?.classList.remove('off'); if (shut) return;
+    if (busy || shut) return; if (!roads) { leaves('goes'); return; } if (ui.agrees) { busy = true; const ok = await ui.agrees(el); busy = false; if (shut) return; if (!ok) { if (other) leaves('again'); return; } } if (!(await names())) return; busy = true; go?.classList.add('off'); const how = await roads.begins(day); busy = false; go?.classList.remove('off'); if (shut) return;
     if (how === 'goes') leaves('goes'); else if (how === 'had') { await seen.reads(); leaves('again'); } else says(T.lost);
   };
   const enters = async () => { if (busy || shut) return; busy = true; const e = await roads.cloud.enter(); busy = false; if (shut) return; if (e) { if (!/closed|cancelled/.test(e)) says(texts.BOOK.account.refused); return; } await names(); seen.reads(); leaves('again'); };

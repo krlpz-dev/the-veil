@@ -462,6 +462,8 @@ const CSS = `
 .veil .gate6 p{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(300px,86vw);margin:10px 0 0;text-align:center;font:500 14px/1.45 'Google Sans',Roboto,Arial,sans-serif;color:#8d928d}
 .veil .anew6{width:min(320px,86vw)} .veil .anew6 span{text-align:center;font:500 15px/1.5 'Google Sans',Roboto,Arial,sans-serif;color:#b4b8b4} .veil .anew6 .google span{font:inherit;color:inherit}
 .veil .erase6{position:absolute;inset:0;z-index:5;background:#0c0d0d} .veil .erase6 .anew6 span{font:400 20px/1.35 VeilText,serif;color:#cfc6ae;margin-bottom:14px} .veil .erase6 button{min-height:52px;display:flex;align-items:center;justify-content:center}
+.veil .rules6 .head6{display:flex;justify-content:center;margin-bottom:6px} .veil .rules6 .anew6{width:min(380px,90vw)} .veil .rules6.flat6 .anew6{width:min(600px,84vw);gap:7px} .veil .rules6.flat6 .head6{margin-bottom:2px} .veil .rules6 .anew6 span{font-size:19px;margin-bottom:4px;text-wrap:balance} .veil .rules6 .two6{display:flex;justify-content:space-evenly;margin-top:8px} .veil .rules6 .two6 button{min-width:120px}
+.veil .about6 .rolls6{position:absolute;overflow:hidden} .veil .about6 .link6{display:flex;align-items:center;width:100%;min-height:50px;padding:0;border-bottom:1px solid #1d2624} .veil .about6 p{margin:0 0 11px;font-size:17px;line-height:1.35;color:#8ba497;overflow-wrap:anywhere} .veil .about6 .made6{margin-top:20px;color:#e6dec8}
 .veil .account5 button:not(.google){min-height:40px;padding:0 6px;font-size:18px;color:#141713;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .veil .account5 button:not(.google).lit{opacity:.6}
 .veil .last5{position:absolute;display:flex;justify-content:center;gap:12px}

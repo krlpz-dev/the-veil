@@ -1,7 +1,8 @@
+import { about } from './about.js';
 import { plate } from './closer.js';
 import { Word } from './word.js';
 
-// Whether he is shown what to do the first time (src/game/first.js), over the menu, and a way to be shown all of it once more.
+// Whether he is shown what to do the first time (src/game/first.js), over the menu, and a way to be shown all of it once more. Under them, who has made the game (about.js).
 //   await help(ui, host)     host: the menu, which gives its keys and what happens when the phone is turned
 const make = (tag, cls = '', css = '', text = '') => { const e = document.createElement(tag); e.className = cls; e.style.cssText = css; e.textContent = text; return e; };
 
@@ -17,7 +18,8 @@ export function help(ui, host) {
     pair.append(...all.map(([, b]) => b)); row.append(word(T.show, size, 0.95, { left: true }).el, pair); const says = make('p', 'says6', `${px}top:${y + 60}px`, T.says), more = make('button', 'more6', `left:${x}px;top:${y + (flat ? 116 : 136)}px`); more.type = 'button';
     const shows = () => { for (const [v, b] of all) { b.onlit(false); b.setAttribute('aria-pressed', String(v === is())); } const text = asked ? T.ready : T.again, w = word(text, size, asked ? 0.6 : 0.95, { left: true }); more.replaceChildren(w.el); more.setAttribute('aria-label', text); more.onlit = (on) => { if (!asked) w.set(1, on ? 1.6 : 0.95); }; };
     ui.tap(more, () => { if (asked) return; asked = true; ui.onAgain?.(); if (!is()) ui.setSetting('hints', true); ui.buzz(8); shows(); });
-    const press = make('div', 'ways3', `bottom:${safe.b + (flat ? 12 : tight ? 14 : 28)}px`); press.append(plate(ui, texts.DAILY.back, () => { ui.sound('ui_tick', { gain: 0.5 }); back(); }, { how: 'back', wide: 210 })); el.replaceChildren(head, row, says, more, press); shows();
+    const who = make('button', 'more6', `left:${x}px;top:${y + (flat ? 164 : 190)}px`), whose = word(texts.MENU.about.title, size, 0.95, { left: true }); who.type = 'button'; who.setAttribute('aria-label', texts.MENU.about.title); who.append(whose.el); who.onlit = (on) => whose.set(1, on ? 1.6 : 0.95); ui.tap(who, () => about(ui, el).then(() => { if (!over) lays(); }));
+    const press = make('div', 'ways3', `bottom:${safe.b + (flat ? 12 : tight ? 14 : 28)}px`); press.append(plate(ui, texts.DAILY.back, () => { ui.sound('ui_tick', { gain: 0.5 }); back(); }, { how: 'back', wide: 210 })); el.replaceChildren(head, row, says, more, who, press); shows();
   };
   lays(); host.refit = lays; host.keys = { ok: back, no: back }; clock.run(still ? 0.02 : 0.25, (k) => { if (!over) el.style.opacity = k; }); return done;
 }

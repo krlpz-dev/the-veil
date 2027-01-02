@@ -4063,6 +4063,16 @@
     ]
   },
   "PARTY": {
+    "rules": {
+      "title": "Rules between players",
+      "says": [
+        "Your messages, your name and your profile picture are seen by other players.",
+        "Insults, threats, hate, harassment and sexual or illegal content are forbidden.",
+        "Anyone can report or block a player. The account of a player who breaks these rules can be deleted."
+      ],
+      "yes": "Accept",
+      "no": "Decline"
+    },
     "report": "Report",
     "block": "Block",
     "shows": "Unblock",
@@ -8399,6 +8409,21 @@
     "face": "Profile picture"
   },
   "MENU": {
+    "about": {
+      "title": "About",
+      "privacy": "Privacy",
+      "rules": "Rules between players",
+      "erase": "Delete your account",
+      "game": "The Veil: A Dark Odyssey",
+      "credits": [
+        "Sobs of the flayed: “Sobbing - Young Lady” by AderuMoro (freesound.org/s/272093), CC BY 4.0 licence, and “woman crying” by FreyaMaluk (freesound.org/s/319537), CC BY 3.0 licence. These sounds were cut, filtered and played lower or higher. Licences: creativecommons.org/licenses/by/4.0 and creativecommons.org/licenses/by/3.0.",
+        "Other voices: artisticdude, thebardofblasphemy, AntumDeluge, Darsycho, Exewin, eugeneloza, Nocturnal_Vanguard, rubenwardy, Osiruswaltz, Dinsfire, Grez1 and nick121087.",
+        "Singing women: Fluid R3 by Frank Wen, MIT licence.",
+        "Bodies of the characters: MakeHuman. Skull of the dead knight: Vladimir Petkovic.",
+        "Fonts: Jacquard, IM Fell English, EB Garamond, Jim Nightshade and Google Sans, SIL Open Font License.",
+        "Software: three.js and Trystero, MIT licence, and Firebase, Apache 2.0 licence."
+      ]
+    },
     "erase": {
       "says": "Delete your account? Your progress, your name and your ranking results will be erased forever, on this phone too.",
       "bought": "The game you bought is still yours.",

@@ -3788,6 +3788,16 @@
     ]
   },
   "PARTY": {
+    "rules": {
+      "title": "Règles entre joueurs",
+      "says": [
+        "Vos messages, votre nom et votre image de profil sont vus par d’autres joueurs.",
+        "Les insultes, les menaces, la haine, le harcèlement et les contenus sexuels ou illégaux sont interdits.",
+        "Chacun peut signaler ou bloquer un joueur. Le compte d’un joueur qui ne respecte pas ces règles peut être supprimé."
+      ],
+      "yes": "Accepter",
+      "no": "Refuser"
+    },
     "report": "Signaler",
     "block": "Bloquer",
     "shows": "Débloquer",
@@ -8124,6 +8134,21 @@
     "face": "Image de profil"
   },
   "MENU": {
+    "about": {
+      "title": "À propos",
+      "privacy": "Confidentialité",
+      "rules": "Règles entre joueurs",
+      "erase": "Supprimer son compte",
+      "game": "The Veil: A Dark Odyssey",
+      "credits": [
+        "Sanglots des écorchés : « Sobbing - Young Lady » par AderuMoro (freesound.org/s/272093), licence CC BY 4.0, et « woman crying » par FreyaMaluk (freesound.org/s/319537), licence CC BY 3.0. Ces sons ont été coupés, filtrés et joués plus grave ou plus aigu. Licences : creativecommons.org/licenses/by/4.0 et creativecommons.org/licenses/by/3.0.",
+        "Autres voix : artisticdude, thebardofblasphemy, AntumDeluge, Darsycho, Exewin, eugeneloza, Nocturnal_Vanguard, rubenwardy, Osiruswaltz, Dinsfire, Grez1 et nick121087.",
+        "Chant des femmes : Fluid R3 par Frank Wen, licence MIT.",
+        "Corps des personnages : MakeHuman. Crâne du chevalier mort : Vladimir Petkovic.",
+        "Polices : Jacquard, IM Fell English, EB Garamond, Jim Nightshade et Google Sans, licence SIL Open Font.",
+        "Programmes : three.js et Trystero, licence MIT, et Firebase, licence Apache 2.0."
+      ]
+    },
     "erase": {
       "says": "Supprimer votre compte ? Votre progression, votre nom et vos résultats au classement seront effacés pour toujours, sur ce téléphone aussi.",
       "bought": "Le jeu acheté reste à vous.",

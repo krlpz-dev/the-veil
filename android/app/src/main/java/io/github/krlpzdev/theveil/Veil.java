@@ -1,6 +1,7 @@
 package io.github.krlpzdev.theveil;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.AssetManager;
 import android.graphics.Color;
@@ -28,7 +29,7 @@ import java.util.Map;
 /** The game, whole, on the phone: one page that fills the glass. Every file it asks for is taken from the application, under an address that nobody else can have. */
 public class Veil extends Activity {
     // Kept by Google for this very use: it never leads anywhere on the network. What he has done is kept under it, so it can never change.
-    private static final String HOST = "appassets.androidplatform.net", ROOT = "/game/", HOME = "https://" + HOST + ROOT + "index.html";
+    private static final String HOST = "appassets.androidplatform.net", ROOT = "/game/", HOME = "https://" + HOST + ROOT + "index.html", SITE = "https://krlpz-dev.github.io/the-veil-site/";
     private static final Map<String, String> KINDS = new HashMap<>();
     static {
         String[] k = { "html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "txt", "text/plain", "svg", "image/svg+xml", "png", "image/png", "webp", "image/webp", "mp3", "audio/mpeg", "mp4", "video/mp4", "woff2", "font/woff2", "glb", "model/gltf-binary", "bin", "application/octet-stream", "wasm", "application/wasm" };
@@ -81,6 +82,8 @@ public class Veil extends Activity {
     private final class Shell {
         @JavascriptInterface public void closes() { runOnUiThread(Veil.this::finishAndRemoveTask); }
         @JavascriptInterface public void shares(String text) { runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))); }
+        /** A page of the site, and nothing else, in the browser of the phone. */
+        @JavascriptInterface public void opens(String page) { if (page == null || !page.matches("[a-z]+/(\\?lang=[a-z]{2})?")) return; runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(SITE + page))); } catch (ActivityNotFoundException e) { /* there is no browser on this phone */ } }); }
         @JavascriptInterface public boolean owns() { return shop.owns(); }
         @JavascriptInterface public void shops() { runOnUiThread(shop::shops); }
         @JavascriptInterface public void buys() { runOnUiThread(shop::buys); }
