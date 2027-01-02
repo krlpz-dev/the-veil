@@ -63,6 +63,7 @@ test('the languages that are far are fetched, and come back to English', async (
 test('a line of Japanese or Chinese is cut between two words, and never before what closes', () => {
   for (const s of ['門の前で、男が待っている。', '「{name}」と呼ぶ', '威力が20%上がる。', '你還缺5個聖痕。', '按住 X 或 LB、RB']) { const p = pieces(s); assert.ok(p.length > 1, s); assert.equal(p.map(({ w, gap }) => gap + w).join(''), s); for (const { w } of p) assert.ok(!/^[、。」%]/.test(w), `${s}: ${w}`); }
   assert.deepEqual(pieces('a b'), [{ w: 'a', gap: '' }, { w: 'b', gap: ' ' }]); assert.ok(long('夜の道') > 6);
+  for (const [t, kept] of [['二本目の剣が見える。', '二本'], ['地面有二把劍。', '二把'], ['你還能用三次。', '三次']]) assert.ok(pieces(t).some((q) => q.w.includes(kept)), `${kept}: ${pieces(t).map((q) => q.w).join('|')}`);
 });
 
 test('whoever is left-handed reads the other thumb, in every language', () => {
