@@ -7,7 +7,7 @@ import { Profile } from '../src/game/profile.js';
 import { forgets } from '../src/ui/erase.js';
 import { memory } from './silent.js';
 
-const make = (o = {}) => { const did = [], kit = { uid: 'a', enter: async () => 'a', leave: async () => {}, write: async (_, fn) => { did.push('write'); fn(null); }, again: async () => { did.push('again'); }, erases: async () => { did.push('erases'); }, reports: async (r) => { did.push(r); }, ...o }, c = new Cloud(new Profile(memory()), { config: {}, make: async () => kit, store: memory() }); return { did, c }; };
+const make = (o = {}) => { const did = [], kit = { uid: 'a', enter: async () => 'a', leave: async () => {}, write: async (_, fn) => { did.push('write'); fn(null); }, again: async () => { did.push('again'); }, erases: async () => { did.push('erases'); }, ...o }, c = new Cloud(new Profile(memory()), { config: {}, make: async () => kit, store: memory() }); return { did, c }; };
 const quiet = async (fn) => { const { warn } = console; console.warn = () => {}; try { return await fn(); } finally { console.warn = warn; } };
 
 test('the account goes, and nothing is written there any more', async () => {
@@ -22,7 +22,9 @@ test('he closes the window of Google, or the network is gone: he is still signed
 test('the days somebody may have played', () => { const d = daysFrom(Date.UTC(2026, 11, 30, 23), Date.UTC(2027, 0, 2, 1)); assert.deepEqual(d, ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']); });
 
 test('somebody is reported, with an account or not, and one is told when it has not gone', async () => {
-  const { c, did } = make(); assert.equal(await c.reports({ kind: 'chat', name: 'Bob', text: 'x' }), true); assert.deepEqual(did, [{ kind: 'chat', name: 'Bob', text: 'x', uid: '' }]); const b = make({ reports: async () => { throw new Error('no'); } }); assert.equal(await quiet(() => b.c.reports({ kind: 'name', name: 'Bob', uid: 'b' })), false);
+  const sent = [], cloud = (answer) => new Cloud(new Profile(memory()), { config: {}, make: async () => { throw new Error('no account is needed'); }, store: memory(), ask: async (url, o) => { sent.push([url, o.method, JSON.parse(o.body)]); return answer(); } });
+  assert.equal(await cloud(() => ({ ok: true })).reports({ kind: 'chat', name: 'Bob', text: 'x' }), true); assert.match(sent[0][0], /^https:.*\/report$/); assert.deepEqual(sent[0].slice(1), ['POST', { kind: 'chat', name: 'Bob', text: 'x', uid: '' }]);
+  for (const f of [() => ({ ok: false, status: 429 }), () => { throw new Error('no network'); }]) assert.equal(await quiet(() => cloud(f).reports({ kind: 'name', name: 'Bob', uid: 'b' })), false);
 });
 
 test('whoever is hidden stays so the next time, and can be shown again', () => {

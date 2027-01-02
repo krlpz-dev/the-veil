@@ -28,3 +28,11 @@ test('75 %, then the end: each is said once in a month, or in a day, and again t
 test('the key of the mails is about to be a year old: a month is left to make another, which begins again', () => {
   const day = 86400000, a = ages(undefined, 'one', 0); assert.deepEqual(a, { known: { id: 'one', since: 0 }, soon: false }); assert.equal(ages(a.known, 'one', YEAR - 31 * day).soon, false); assert.equal(ages(a.known, 'one', YEAR - 29 * day).soon, true); assert.deepEqual(ages(a.known, 'two', YEAR), { known: { id: 'two', since: YEAR }, soon: false });
 });
+
+test('a report: what is taken of it, a hundred in a day, and the mail', async () => {
+  const { DAILY, adds, reads, tells } = await import('../server/src/told.js'), say = (o) => reads(JSON.stringify(o)), one = say({ kind: 'chat', name: ' Bob\n', text: 'x'.repeat(300), uid: 'a/b', mail: 'no' });
+  assert.deepEqual(one, { kind: 'chat', name: 'Bob', text: 'x'.repeat(120), uid: '' }); assert.deepEqual(say({ kind: 'name', name: 'Bob', uid: 'u1' }), { kind: 'name', name: 'Bob', text: '', uid: 'u1' });
+  for (const o of [null, 5, {}, { kind: 'x', name: 'Bob' }, { kind: 'name' }, { kind: 'chat', name: 'Bob' }, { kind: 'name', name: 'x'.repeat(3000) }]) assert.equal(say(o), null); assert.equal(reads('{'), null);
+  let s; for (let i = 0; i < DAILY; i++) s = adds(s, one, at); assert.equal(s.list.length, DAILY); assert.equal(adds(s, one, at), null); assert.equal(adds({ ...s, list: [] }, one, at), null, 'they have been mailed, it is still the same day'); assert.equal(adds({ ...s, list: [] }, one, at + 86400000).n, 1);
+  const m = tells([{ ...one, text: 'sale type', at }, { kind: 'name', name: 'Vil', text: '', uid: 'u1', at }]); assert.equal(m.subject, 'The Veil : 2 signalements'); assert.match(m.text, /Joueur : Bob\nMessage : sale type/); assert.match(m.text, /Compte : u1/);
+});

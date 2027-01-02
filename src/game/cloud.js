@@ -1,5 +1,6 @@
 import { STORE } from '../app.js';
 import { CLOUD } from '../data/cloud.js';
+import { SERVICE } from '../data/turn.js';
 
 // His profile, kept with his Google account too: the same grimoire on every phone he signs in on. Without it, or without a network, the game is the same, and everything is on this phone.
 // Only the profile goes there (what he has found, done, and the name he gave himself), never his address nor the name of his account.
@@ -17,12 +18,11 @@ export const google = async (config) => {
     get uid() { return who.currentUser?.uid || null; }, get since() { return Date.parse(who.currentUser?.metadata.lastSignInTime) || 0; }, enter: () => (his ? his.enter().then((proof) => auth.signInWithCredential(who, auth.GoogleAuthProvider.credential(proof))) : auth.signInWithPopup(who, new auth.GoogleAuthProvider())).then((r) => r.user.uid), leave: () => { his?.leave(); return auth.signOut(who); },
     // He shows once more who he is: an account is only erased for whoever has just done it.
     again: () => (his ? his.enter().then((proof) => auth.reauthenticateWithCredential(who.currentUser, auth.GoogleAuthProvider.credential(proof))) : auth.reauthenticateWithPopup(who.currentUser, new auth.GoogleAuthProvider())),
-    // The profile first: while it is there, the road of today cannot be taken away (tools/firestore.rules). The account last: until then he can ask again.
+    // First it is written that this account is going, which nothing can undo: it cannot begin anything again, not even the road of today, and his lines there can be taken away (tools/firestore.rules). The account last: until then he can ask again.
     erases: async () => {
-      const u = who.currentUser, all = daysFrom(Date.parse(u.metadata.creationTime) || Date.now(), Date.now()); await base.deleteDoc(at(u.uid));
+      const u = who.currentUser, all = daysFrom(Date.parse(u.metadata.creationTime) || Date.now(), Date.now()); await base.setDoc(base.doc(db, 'gone', u.uid), { at: base.serverTimestamp() }).catch((e) => { if (e?.code !== 'permission-denied') throw e; }); await base.deleteDoc(at(u.uid));
       for (let i = 0; i < all.length; i += 20) await Promise.all(all.slice(i, i + 20).map(async (day) => { const d = base.doc(runs(day), u.uid); if ((await base.getDoc(d)).exists()) await base.deleteDoc(d); })); await auth.deleteUser(u); his?.leave();
     },
-    reports: (o) => base.addDoc(base.collection(db, 'reports'), { ...o, at: base.serverTimestamp() }),
     // fn(what is there, or null) -> what has to be there
     write: (uid, fn) => base.runTransaction(db, async (t) => { const d = await t.get(at(uid)); t.set(at(uid), { data: fn(d.exists() ? d.data().data : null), at: Date.now() }); }),
     // The road of the day (roads.js).
@@ -34,8 +34,8 @@ export const google = async (config) => {
 const box = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 export class Cloud {
-  constructor(profile, { config = CLOUD, make = google, store = box(), clock = () => Date.now() } = {}) {
-    Object.assign(this, { profile, config, make, store, clock }); this.ears = new Set(); this.state = config ? 'out' : 'off'; this.last = -Infinity; this.held = {}; try { this.held = JSON.parse(store.getItem(KEY)) || {}; } catch { /* never signed in */ }
+  constructor(profile, { config = CLOUD, make = google, store = box(), clock = () => Date.now(), ask = (...a) => fetch(...a) } = {}) {
+    Object.assign(this, { profile, config, make, store, clock, ask }); this.ears = new Set(); this.state = config ? 'out' : 'off'; this.last = -Infinity; this.held = {}; try { this.held = JSON.parse(store.getItem(KEY)) || {}; } catch { /* never signed in */ }
     if (config) profile.on((e) => { if (e.what === 'saved') this.soon(); });
   }
   on(fn) { this.ears.add(fn); return () => this.ears.delete(fn); }
@@ -58,8 +58,8 @@ export class Cloud {
     if (!this.held.in || this.erasing) return 'failed'; this.erasing = true; clearTimeout(this.wait); this.wait = null;
     try { this.k ||= await this.ready(); await this.k.again(); await this.going; await this.k.erases(); this.keeps({ later: true }); this.is('out'); } catch (e) { const code = e?.code || 'failed'; if (!/closed|cancelled/.test(code)) console.warn('[cloud]', code === 'failed' ? e : code); return code; } finally { this.erasing = false; }
   }
-  // false: it has not gone. Whoever has no account can do it too.
-  async reports({ kind, name, text = '', uid = '' }) { let t; try { const k = await this.ready(); await Promise.race([k.reports({ kind, name: String(name).slice(0, 24), text, uid }), new Promise((_, no) => { t = setTimeout(() => no(new Error('slow')), 9000); t.unref?.(); })]); return true; } catch (e) { console.warn('[reports]', e?.code || e); return false; } finally { clearTimeout(t); } }
+  // false: it has not gone. Whoever has no account can do it too: it goes to our own service (server/src/told.js), which takes only so many of them.
+  async reports({ kind, name, text = '', uid = '' }) { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); t.unref?.(); try { const r = await this.ask(`${SERVICE}/report`, { method: 'POST', body: JSON.stringify({ kind, name, text, uid }), signal: c.signal }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return true; } catch (e) { console.warn('[reports]', e?.message || e); return false; } finally { clearTimeout(t); } }
   // What is there comes in, what is here goes there. Nothing is lost: profile.js, merge().
   async sync() {
     if (!this.held.in || this.going || this.erasing) return this.going; clearTimeout(this.wait); this.wait = null; this.last = this.clock(); const { profile } = this;
